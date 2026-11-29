@@ -312,6 +312,22 @@ const CLAIMS = [
     authority: 'scripts/check-*.mjs referenced by a file in .github/workflows/',
   },
   {
+    // THE OTHER HALF OF THE SAME CLAIM, AND IT WAS UNWATCHED UNTIL 2026-11-30.
+    // The grid cell reads "13 run on every change · 4 more by hand". Only the
+    // first number was measured, so the second drifted: five check-*.mjs are in
+    // no workflow (load-bearing, outbound-claims, prose-claims, rationale-drift,
+    // stale-blockers) and the page said four. This gate's whole argument is that
+    // a hand-stated figure on a page served to strangers goes stale with nothing
+    // watching — asserting one half of a sentence and not the other is that
+    // argument half-applied.
+    id: 'gates-by-hand',
+    what: 'document & spec gates that are hand-run',
+    grid: null,
+    sweep: [/(\d+)\s+more by hand/i],
+    measure: () => gateFiles().length - enforcedGates().length,
+    authority: 'scripts/check-*.mjs NOT referenced by any file in .github/workflows/',
+  },
+  {
     id: 'critique-modes',
     what: 'critique modes',
     grid: null,

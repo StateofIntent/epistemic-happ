@@ -332,6 +332,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const nowMicros = () => Date.now() * 1000;
 
 let failures = 0;
+// ROW 7.40 STEP 2: NAME THE REGIME THIS RUN LANDED IN, so a red says the runner
+// was slow instead of appearing to accuse the diff. On 2026-11-30 a PR touching
+// only scripts and docs went red here, and finding out why took reading 1,198
+// log lines for one FAIL line about the baseline. Step 1 — the instrument — is
+// scripts/baseline-history.mjs. Step 3, whether a slow baseline should report
+// CANNOT VERIFY instead of FAIL, is a decision and stays open.
+let baselineRegime = 'unknown';
 const check = (label, cond) => {
   if (cond) log(`  PASS: ${label}`);
   else { log(`  FAIL: ${label}`); failures++; }
@@ -757,6 +764,15 @@ async function main() {
   // See DWELL_CAP_MS. The 5x ideal is kept, bounded, and the baseline that
   // would have made it unaffordable is reported rather than slept through.
   const soundBaseline = base.ms <= MAX_SOUND_BASELINE_MS;
+  baselineRegime = soundBaseline ? 'fast' : 'slow';
+  // Printed on EVERY run, fast or slow: a regime named only when it is bad is a
+  // regime a reader cannot calibrate, and the bimodality in row 7.40 is only
+  // visible as a distribution. The `baseline crossed in Ns` line above is left
+  // exactly as it is — scripts/baseline-history.mjs parses it.
+  log(`    BASELINE REGIME: ${baselineRegime.toUpperCase()} — ${(base.ms / 1000).toFixed(1)}s against a ${MAX_SOUND_BASELINE_MS / 1000}s cap`);
+  // The label is unchanged on purpose: README.md and docs/open-work.md both
+  // quote it, so rewording it would make two documents stale to make one log
+  // line clearer.
   check(`the baseline is fast enough to measure divergence inside the job budget (<= ${MAX_SOUND_BASELINE_MS / 1000}s)`, soundBaseline);
   if (!soundBaseline) {
     log(`    ::warning::THE BASELINE CROSSED IN ${(base.ms / 1000).toFixed(1)}s, with both nodes up and`);
@@ -884,7 +900,20 @@ async function main() {
     }
   } else {
     log(`${failures} CHECK(S) FAILED.`);
+    if (baselineRegime === 'slow') {
+      log('');
+      log('READ THE REGIME BEFORE THE DIFF — THIS RUN LANDED IN THE SLOW BASELINE.');
+      log(`  The Phase 0 baseline crossed in ${(base.ms / 1000).toFixed(1)}s against a ${MAX_SOUND_BASELINE_MS / 1000}s cap, which`);
+      log('  fails one check by itself and weakens the divergence assertion below it.');
+      log('  IF EVERY OTHER CHECK ABOVE PASSED, this run measured the runner and not the');
+      log('  change — row 7.40, and the baseline is bimodal. Do NOT re-run until it goes');
+      log('  green: the figure is the finding, and re-running destroys it. Do NOT raise');
+      log('  the cap: that converts a known-unmeasurable run into a green one, which is');
+      log('  the vacuous green row 7.39\'s check exists to refuse.');
+      log('  Record it instead:  node scripts/baseline-history.mjs');
+    }
   }
+  if (baselineRegime !== 'unknown') log(`BASELINE REGIME: ${baselineRegime}`);
   process.exit(failures === 0 ? 0 : 1);
 }
 
