@@ -11,6 +11,7 @@ import { AdminWebsocket, AppWebsocket, CellType, type AppInfo, type CellId } fro
 // @holochain/client 0.17.1's own .d.ts files, not guessed: both are
 // genuine exports of "@holochain/client"'s root index.
 import { TwitterApi } from 'twitter-api-v2';
+import type { ExternalReply, WitnessPlatform } from './platform';
 // The signal path and the tweet text live in their own module so they can be
 // driven without a conductor or Twitter credentials — see signal.ts's header
 // and scripts/live-verify/bridge-signal.mjs. This file calls main() at module
@@ -316,48 +317,16 @@ class HolochainClient {
 // THE EXTERNAL PLATFORM SEAM
 // ============================================================================
 //
-// THE WHOLE SURFACE THE BRIDGE NEEDS FROM AN OUTSIDE PLATFORM IS THREE CALLS,
-// and that was true before this interface existed — `TwitterBridge` already
-// had exactly these three methods and `EpistemicBridgeService` touched them at
-// five sites. Naming the seam changes no behaviour; it makes the size of the
-// coupling legible, and makes a second platform a new class rather than a
-// rewrite of this file.
+// MOVED TO `platform.ts`, AND THE REASON IS THIS FILE'S LAST STATEMENT. The
+// seam was declared reusable while it lived in a module that calls
+// `main().catch(...)` on import, so referencing the interface from a second
+// implementation STARTED THE TWITTER POLLER. The declarations moved; they are
+// re-exported here, so every existing importer is unaffected.
 //
-// WHY NOW, AND WHAT THIS IS NOT. A second target was proposed (a platform
-// whose API is not published), and the useful half of that conversation is
-// answerable without it: how much of this bridge is actually Twitter? The
-// answer is this interface and nothing else. **No second implementation is
-// included here and none should be written from a reverse-engineered API** —
-// an adapter needs a contract from the platform's author, not a guess at the
-// endpoints its own frontend calls.
-//
-// WHAT THIS DOES NOT FIX, AND DELIBERATELY: the ENTRY fields on the Holochain
-// side are still `twitter_id` and `author_handle`, in the integrity zome. A
-// non-Twitter platform writing through them would be storing one platform's id
-// under another's name — open-work 8.17's one-term-many-referents defect,
-// introduced on purpose. Renaming them is an entry-struct change and therefore
-// a DNA hash, so it belongs in §4's accumulated bump and not here.
-// **This seam is free; the honest field naming is a fork.**
-
-/** One reply from an external platform, reduced to what the importer uses. */
-export interface ExternalReply {
-  id: string;
-  text: string;
-  /** NOT NECESSARILY A HANDLE — see the note in `TwitterBridge.replies`. */
-  author_handle: string;
-}
-
-/** Everything the correlative-witness bridge needs from an outside platform. */
-export interface WitnessPlatform {
-  /** For logs and for saying which platform a record came from. */
-  readonly name: string;
-  /** This account's own id on the platform. */
-  selfId(): Promise<string>;
-  /** Publish text; return the platform's id for it. */
-  post(text: string): Promise<{ id: string; text: string }>;
-  /** Replies addressed to `selfId` since `sinceId`, oldest-first. */
-  replies(selfId: string, sinceId?: string): Promise<ExternalReply[]>;
-}
+// `ExternalReply` also gained an optional `cursor`, because the identity and
+// the pagination cursor are the same value only on Twitter. See its own doc
+// comment and `AichatBridge.replies`.
+export type { ExternalReply, WitnessPlatform } from './platform';
 
 class TwitterBridge implements WitnessPlatform {
   readonly name = 'twitter';

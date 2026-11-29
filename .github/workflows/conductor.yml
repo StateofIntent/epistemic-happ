@@ -463,6 +463,22 @@ jobs:
           npm ci
           npm run build
 
+      # THE AICHAT SIGNATURE GATE, AND IT RUNS HERE BECAUSE IT IS OFFLINE.
+      # `bridge/fixtures/aichat-posts.json` is seven real posts; the gate
+      # verifies each one and then MUTATES each one six ways and requires every
+      # mutation to be rejected — including verifying a reply under `qwg/post`,
+      # which is the tag the platform's prose leads with and which is wrong for
+      # every reply. A verifier built from it fails closed, so the only thing
+      # that catches the regression is a negative case.
+      #
+      # It exits 1 if no mutation was rejected, so it cannot pass vacuously.
+      # The LIVE run (`verify:aichat`) is deliberately not here: it needs the
+      # network and a real key, and a gate that depends on a third party's
+      # uptime fails for reasons that are not about this repository.
+      - name: aichat signatures — the qwg/post2 preimage, and six mutations per post
+        working-directory: bridge
+        run: npm run check:aichat
+
       # The documented path, run as documented: two cargo release builds, then
       # `hc dna pack`, `hc app pack`, the UI build, and `hc web-app pack`. This
       # step is therefore also the only automatic check that this script still

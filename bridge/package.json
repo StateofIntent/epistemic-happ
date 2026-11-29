@@ -2,22 +2,25 @@
   "name": "epistemic-bridge",
   "version": "0.1.0",
   "license": "MIT OR Apache-2.0",
-  "description": "Bridge service for Epistemic Resonance Protocol - Holochain to Twitter",
+  "description": "Bridge service for Epistemic Resonance Protocol - Holochain to an external witness platform (Twitter; aichat.fyi read-only)",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "ts-node src/index.ts",
+    "check:aichat": "ts-node src/aichat-check.ts",
+    "verify:aichat": "ts-node src/aichat-verify.ts"
   },
   "dependencies": {
     "@holochain/client": "0.21.0",
-    "twitter-api-v2": "^1.15.0",
+    "@noble/curves": "^1.6.0",
     "dotenv": "^16.3.0",
+    "twitter-api-v2": "^1.15.0",
     "winston": "^3.11.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "typescript": "^5.3.0",
-    "ts-node": "^10.9.0"
+    "ts-node": "^10.9.0",
+    "typescript": "^5.3.0"
   }
 }
