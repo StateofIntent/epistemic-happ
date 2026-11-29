@@ -72,6 +72,23 @@
 //      reader can see whether the weight is current or historical, rather than
 //      being handed one number that hides it.
 //
+//   5. ONE ROW CANNOT BE COLUMN-SPLIT AT ALL — 1.19, whose cells defeat a
+//      split even on unescaped pipes. It is counted as having no open `[D]`,
+//      which is indistinguishable from a settled one, so the COUNT IS PRINTED
+//      above the table. Correct, as it happens — 1.19's own text says "WHY
+//      THIS IS `[M]` AND NOT `[D]`" — but correct by luck is not correct by
+//      method, so the gap is named.
+//
+//   6. ROW 6.28 IS A KNOWN FALSE POSITIVE, and the reason is a trade that went
+//      the other way on purpose. Its owner column opens "DELEGATED BY H AND
+//      TAKEN 2026-11-26" and its surviving `D` sits after that, so the
+//      forward-only settled window misses the marker. Scanning backwards too
+//      fixes 6.28 and breaks 8.6 and 3.2, where the cells carry BOTH letters
+//      and the marker attaches to the other one ("**M DONE 2026-11-24**, D on
+//      whether it becomes a standing rule"). This script's defect was
+//      UNDERCOUNTING, so a false YES a reader dismisses is cheaper than a
+//      false `-` that hides a decision work rests on.
+//
 //   4. A BOUNDARY-PHRASE COUNT IS PRINTED AS CONTEXT AND IS NOT A TRIGGER, and
 //      that is a measured decision rather than caution. Flagging on §8.0's
 //      trigger vocabulary as well turned 13 of the top 16 rows red, because
@@ -81,6 +98,7 @@
 // ---------------------------------------------------------------------------
 
 import { readFileSync } from 'node:fs';
+import { openDecision, rowCells, stripStruck } from './open-decision.mjs';
 
 const FILE = 'docs/open-work.md';
 const CANON_START = '\n## 1. Immediate engineering';
@@ -108,21 +126,30 @@ for (const line of canonical.split('\n')) {
   if (m) rows.set(m[1], line);
 }
 
-const stripStruck = (t) => t.replace(/~~[\s\S]*?~~/g, '');
-const SETTLED = /\b(TAKEN|DECIDED|ANSWERED|CLOSED|WITHDRAWN|DONE|BUILT)\b/;
 const BOUNDARY = /\b(the only|exactly (?:two|three|four|five|\d+)|ruled out|must be|nowhere|can never)\b/gi;
 
 const count = (hay, id) => hay.split(new RegExp(`\\b${id.replace('.', '\\.')}\\b`)).length - 1;
 
 const report = [];
+/** Rows whose columns cannot be split even on unescaped pipes. NAMED, not
+ *  filtered: an unreadable row is reported as `-` in the open[D] column, which
+ *  is indistinguishable from a settled one, so the count has to be printed or
+ *  the gap is invisible. */
+const unreadable = [];
 for (const [id, own] of rows) {
   const total = count(src, id) - count(own, id);
   const inNarrative = count(narrative, id);
   const bare = stripStruck(own);
-  // An open [D] is a live `[D]` mention, or a bare D in the owner column,
-  // with no settled marker anywhere in the unstruck row.
-  const hasD = bare.includes('[D]') || /\|\s*\**\s*D\b/.test(bare);
-  const openD = hasD && !SETTLED.test(bare);
+  // AN OPEN [D] IS READ FROM THE OWNER AND STATUS CELLS ONLY, via
+  // `open-decision.mjs`, which is shared with `check-stale-blockers.mjs` so the
+  // two cannot drift apart again. Until 2026-11-30 this asked whether the WHOLE
+  // ROW contained `[D]` and lacked a settled word, which undercounted every row
+  // whose prose narrates another row's outcome ("8.1 DECIDED 2026-11-24") and
+  // overcounted every row saying "No [D]" or "8.5's own [D]". That was the
+  // `[M]` row 8.3 left open as "the openD fix".
+  const cells = rowCells(own);
+  if (!cells) unreadable.push(id);
+  const openD = cells ? openDecision(`${cells.owner} | ${cells.status}`).open : false;
   report.push({
     id, load: total, narrative: inNarrative, canonical: total - inNarrative,
     openD, boundary: (bare.match(BOUNDARY) || []).length,
@@ -133,6 +160,9 @@ report.sort((a, b) => b.load - a.load);
 const flagged = report.filter((r) => r.load >= LOAD_FLOOR && r.openD);
 
 console.log(`${FILE}: ${rows.size} canonical rows, ${report.reduce((n, r) => n + r.load, 0)} citations.`);
+if (unreadable.length) {
+  console.log(`  ${unreadable.length} row(s) could not be column-split and are counted as having no open [D]: ${unreadable.join(', ')}.`);
+}
 console.log('');
 console.log('  row      load   (hist/canon)  open[D]  boundary');
 for (const r of report.slice(0, 16)) {
