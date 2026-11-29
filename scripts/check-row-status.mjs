@@ -26,14 +26,37 @@
 // ============================================================================
 
 import fs from 'node:fs';
+// Strike-through is this file's convention for an obsolete half, and the
+// NOT_BUILT test below must honour it: row 8.52's status reads
+// "~~[M], SMALL AND NOT BUILT HERE~~ **BUILT 2026-11-30**", which the first
+// version of that test read as a live claim of unbuiltness and flagged. Shared
+// rather than copied — a third marker parser is how 8.3 happened.
+import { stripStruck } from './open-decision.mjs';
 
 const FILE = 'docs/open-work.md';
 const ROW = /^\| (\d+\.\d+) \| (.*)\|\s*$/;
 const CLOSED_IN_BODY = /\*\*(CLOSED|DONE|BUILT|SENT|WRITTEN|TAKEN)\b/;
 const CLOSED_IN_STATUS = /\bdone\b|DONE|SENT|BUILT|WRITTEN|TAKEN|CLOSED/;
 
+// A SECOND DISAGREEMENT, ADDED 2026-11-30, AND IT COST A WRONG ANSWER TO FIND.
+// The check above only sees a row whose BODY declares closure. Row 7.39's body
+// declares nothing of the kind: its evidence of closure is that the script it
+// asked for EXISTS. `scripts/check-outbound-claims.mjs` was built 2026-11-22
+// and its header names row 7.39, while 7.39's status column still read
+// "nothing — it is `[M]` and unblocked" eight days later. Asked what work was
+// unblocked, I read the column this file tells a reader to read and offered a
+// built thing as available.
+//
+// So: if a row names a script under scripts/ that EXISTS, and its status says
+// the build has not happened, the two halves disagree. Narrow on purpose —
+// NOT_BUILT is the vocabulary the file actually uses for "the [M] is open", and
+// a row merely citing a script as evidence for something else says none of it.
+const SCRIPT_REF = /\bscripts\/([a-z0-9-]+\.mjs)\b/g;
+const NOT_BUILT = /NOT BUILT|not built|unbuilt|is `?\[M\]`? and unblocked|`?\[M\]`?, SMALL AND NOT BUILT/;
+
 const lines = fs.readFileSync(FILE, 'utf-8').split('\n');
 const bad = [];
+const stale = [];
 let rows = 0;
 
 for (const line of lines) {
@@ -52,6 +75,34 @@ for (const line of lines) {
   const declared = CLOSED_IN_STATUS.test(status) || CLOSED_IN_STATUS.test(owner);
 
   if (closed && !declared) bad.push({ id, owner, status });
+
+  // The second disagreement: the row says a script is unbuilt and it is there.
+  const liveStatus = stripStruck(status);
+  const liveOwner = stripStruck(owner);
+  if (NOT_BUILT.test(liveStatus) || NOT_BUILT.test(liveOwner)) {
+    const named = [...`${body} ${owner} ${status}`.matchAll(SCRIPT_REF)].map((x) => x[1]);
+    const present = [...new Set(named)].filter((f) => fs.existsSync(`scripts/${f}`));
+    if (present.length) stale.push({ id, status, present });
+  }
+}
+
+if (stale.length > 0) {
+  console.error(
+    `\n${FILE}: ${stale.length} row(s) say a script is not built while that script exists.\n`
+  );
+  for (const r of stale) {
+    console.error(`  ${r.id} — scripts/${r.present.join(', scripts/')} exist(s)`);
+    console.error(`     status: ${r.status.slice(0, 150)}`);
+  }
+  console.error(
+    '\nA row whose [M] is "build this script" is closed by the script existing, and\n'
+    + 'nothing watched that. Row 7.39 sat eight days saying "[M] and unblocked" with\n'
+    + 'check-outbound-claims.mjs already in the tree and citing 7.39 in its header —\n'
+    + 'long enough for a reader to offer built work as available, which is what\n'
+    + 'happened. Either record the build in the status column, or say why the file\n'
+    + 'present is not the thing the row asked for.\n'
+  );
+  process.exit(1);
 }
 
 if (bad.length > 0) {
@@ -70,4 +121,14 @@ column, whichever matches the row's neighbours.\n`
   process.exit(1);
 }
 
+// BOTH DISAGREEMENTS ARE NAMED ON THE WAY OUT, not just the one that found
+// nothing. A check whose passing output does not say it ran is indistinguishable
+// from one that was never wired up — the same reason §7b.1 insists a read
+// declares the mode it ran in.
+const scriptRefs = new Set();
+for (const line of lines) {
+  const m = ROW.exec(line);
+  if (m) for (const x of m[2].matchAll(SCRIPT_REF)) scriptRefs.add(x[1]);
+}
 console.log(`${FILE}: ${rows} rows, every closed row declares it in its status or owner column.`);
+console.log(`  and no row claims a script is unbuilt while it exists (${scriptRefs.size} scripts named across the file).`);
