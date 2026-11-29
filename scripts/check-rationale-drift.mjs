@@ -61,6 +61,13 @@
 
 import { execSync } from 'node:child_process';
 
+// parseRow and statusSignature live in open-work-rows.mjs since 2026-11-30, so
+// that row 8.42's staleness report could reuse them as that row asks — wholesale
+// and by import, rather than as the second copy of a marker parser this
+// repository has already paid for once (see open-decision.mjs). Moved verbatim;
+// this script's output is unchanged byte for byte.
+import { parseRow, statusSignature } from './open-work-rows.mjs';
+
 const FILE = 'docs/open-work.md';
 // Overridable so BOTH output branches can be exercised on demand. A detector
 // whose "found nothing" path has never rendered is a detector nobody has seen
@@ -73,27 +80,6 @@ const sh = (cmd) => execSync(cmd, { encoding: 'utf8', maxBuffer: 1 << 28 });
 /** Split one table row into id / justification / status / blocked.
  *  The justification legitimately contains ' | ', so the ends are taken from
  *  the outside in rather than by splitting into a fixed count. */
-function parseRow(line) {
-  if (!/^\| \d+\.\d+[a-z]? \|/.test(line)) return null;
-  const inner = line.replace(/^\| /, '').replace(/ \|\s*$/, '');
-  const parts = inner.split(' | ');
-  if (parts.length < 4) return null;           // malformed or a different shape
-  return {
-    id: parts[0].trim(),
-    justification: parts.slice(1, -2).join(' | '),
-    status: parts[parts.length - 2],
-  };
-}
-
-/** The marker shape, which is what "priority did not move" means here. */
-function statusSignature(status) {
-  const markers = [];
-  for (const m of ['D', 'M', 'X']) {
-    if (new RegExp(`(\\[|\\*\\*)${m}(\\]|\\*\\*)|^\\s*${m}\\s*$|\\b${m}\\b(?=\\s*—)`).test(status)) markers.push(m);
-  }
-  return `${markers.sort().join('')}|struck=${status.includes('~~')}`;
-}
-
 /** Characters present in `before` and absent from `after`, as a total. Uses a
  *  coarse segment diff rather than a character LCS: the question is whether a
  *  RUN of reasoning left, not how many characters moved. */
