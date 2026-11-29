@@ -1641,26 +1641,29 @@ whose position moves with the approach is not a boundary at all.
 "SPEC" records whether this document commits to the figure, which turns out to
 track the sort closely.
 
-| constant | value | SPEC | kind |
-|---|---|---|---|
-| `HRR_DIM` | 512 | §8.1 | **specification** — §8.1 fixes the encoding at 512 × 4 = 2048 bytes and calls the round-trip exact, so a zome built at another width decodes to the wrong length and silently mis-scores every resonance query. **Not** a power-of-two requirement: the convolution is direct O(n²) (`coordinator:3268`), so the band's upper edge is compute and §5.7's 64KB cap, not an FFT |
-| `METABOLIC_TICK_SECS` | 60 | — | **specification, one-sided** — a floor, not a period. Below the host scheduler's own granularity the number asserts something the host does not promise; above it is merely slower |
-| `CONDUCTANCE_HALF_LIFE_SECS` | 30 days | §7, past tense | **dial — the only one with a named promiser.** The 2026-10-19 decision moved it onto `ConductancePolicy`, so the reader supplying it is the promiser and omitting it is the previous behaviour. What remains in the zome is the no-promise default |
-| `MAX_RESONANCE_QUERY_PERIODS` | 4096 | §8 | **dial** — a ceiling on work a caller may request; nothing decodes differently at 4095 |
-| `MAX_NEIGHBORHOOD_CRITIQUES` | 512 | §8 | **dial** — bounded rather than unbounded is the whole point, and the position is not argued |
-| `CHECKPOINT_SCAN_CAP` | 50 | — | **dial** — a first-pass scan width; finding no checkpoint falls back to `FALLBACK_SCAN_CAP` rather than failing, so neither edge is a cliff |
-| `FALLBACK_SCAN_CAP` | 200 | — | **dial** — the safety net's width, same reasoning |
-| `ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION` | 30 days | §5.14, hedged *"currently"* | **placeholder, self-admitted** — its own comment: *"a placeholder scale … not a value derived from anything; tunable"* |
-| five `*_WINDOW_SECS` (`CRITIQUE`, `ANTIBODY_PATTERN`, `SYNAPTIC_LINK`, `REINFORCEMENT`) and `ATTESTATION_GRANT` | 3600 ×4, 7 days | §6 | **placeholder** — one hour appears four times and **nothing in either zome or this document argues for an hour** |
-| five `*_MAX_PER_WINDOW` | 20, 20, 20, 40, 5 | §6 | **placeholder** — §6 promises these positions to participants and derives none of them. The grant's comment argues its *relative* tightness (vouching should be rarer than critiquing) and not its value, which is the strongest justification any of the ten carries |
-| `MAX_GROUNDING_SEARCH_NODES` | 100 | — | **placeholder** — no comment |
-| `MAX_ATTESTATION_SEARCH_NODES` | 100 | — | **placeholder** — no comment |
-| `DEFAULT_GROUNDING_MAX_DEPTH` | 20 | — | **placeholder** — no comment |
-| `REINFORCE_WEIGHT` | 1.0 | — | **dial, and the first sort got this cell wrong — corrected 2026-11-28.** It read *"its comment says 'comparable to typical initial conductance' and no initial-conductance constant exists to be comparable to."* **No such CONSTANT exists, and the referent does:** `create_synaptic_link` is the single funnel for every SynapticLink and has exactly one caller, which passes **`1.0`** (`create_critique`), so the shipped ratio of one reinforcement to one original connection is **1:1** — a position somebody chose, not an unargued one. **The grep was for a constant and the verdict was stated over the code**, which is the 2026-11-27 absence-claim error in this document. **The real defect is the one the cell did not reach: the 1:1 ratio is a convention of the only caller and not a protocol guarantee.** `base_conductance` is read out of the link tag as an arbitrary `f32` and `validate_create_link` checks the tag's **length** (≥ 4 bytes) and never the value — no range, no `is_finite` — so a conforming author may write `1e38`, a negative or a NaN, and this weight is added to it. **This protocol fixes the dimensionless weight and leaves the reference it is weighed against unbounded.** Open as a candidate in `docs/the-size-route-is-found-and-it-turns-out-to-be-the-wall.md` §8(v), `[D]` first because a value check is an integrity-zome change and forks |
-| `ratio > 3.0` (`get_discourse_health`) | 3.0 | §10 documents the payload, never the threshold | **false precision** — reached twice independently: by resolution (minimum reportable overshoot is `1/experiential`, 33% at one embodied critique) and by invariance, below |
-| `ONE_DAY_MICROS` | 86,400,000,000 | — | *not a parameter* — a unit conversion, listed so the sort is complete |
+| constant | value | SPEC | shared | kind |
+|---|---|---|---|---|
+| `HRR_DIM` | 512 | §8.1 | **512, ×2** bare — with `MAX_NEIGHBORHOOD_CRITIQUES` | **specification** — §8.1 fixes the encoding at 512 × 4 = 2048 bytes and calls the round-trip exact, so a zome built at another width decodes to the wrong length and silently mis-scores every resonance query. **Not** a power-of-two requirement: the convolution is direct O(n²) (`coordinator:3268`), so the band's upper edge is compute and §5.7's 64KB cap, not an FFT |
+| `METABOLIC_TICK_SECS` | 60 | — | unique | **specification, one-sided** — a floor, not a period. Below the host scheduler's own granularity the number asserts something the host does not promise; above it is merely slower |
+| `CONDUCTANCE_HALF_LIFE_SECS` | 30 days | §7, past tense | **30 days, ×2** composed — with the tenure bar | **dial — the only one with a named promiser.** The 2026-10-19 decision moved it onto `ConductancePolicy`, so the reader supplying it is the promiser and omitting it is the previous behaviour. What remains in the zome is the no-promise default |
+| `MAX_RESONANCE_QUERY_PERIODS` | 4096 | §8 | unique | **dial** — a ceiling on work a caller may request; nothing decodes differently at 4095 |
+| `MAX_NEIGHBORHOOD_CRITIQUES` | 512 | §8 | **512, ×2** bare — with `HRR_DIM` | **dial** — bounded rather than unbounded is the whole point, and the position is not argued |
+| `CHECKPOINT_SCAN_CAP` | 50 | — | unique | **dial** — a first-pass scan width; finding no checkpoint falls back to `FALLBACK_SCAN_CAP` rather than failing, so neither edge is a cliff |
+| `FALLBACK_SCAN_CAP` | 200 | — | unique | **dial** — the safety net's width, same reasoning |
+| `ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION` | 30 days | §5.14, hedged *"currently"* | **30 days, ×2** composed — with `CONDUCTANCE_HALF_LIFE_SECS` | **placeholder, self-admitted** — its own comment: *"a placeholder scale … not a value derived from anything; tunable"* |
+| five `*_WINDOW_SECS` (`CRITIQUE`, `ANTIBODY_PATTERN`, `SYNAPTIC_LINK`, `REINFORCEMENT`) and `ATTESTATION_GRANT` | 3600 ×4, 7 days | §6 | **3600, ×4** bare; the grant's 7 days composed and unique | **placeholder** — one hour appears four times and **nothing in either zome or this document argues for an hour** |
+| five `*_MAX_PER_WINDOW` | 20, 20, 20, 40, 5 | §6 | **20, ×4** bare (a fourth carrier is `DEFAULT_GROUNDING_MAX_DEPTH`); 40 and 5 unique | **placeholder** — §6 promises these positions to participants and derives none of them. The grant's comment argues its *relative* tightness (vouching should be rarer than critiquing) and not its value, which is the strongest justification any of the ten carries |
+| `MAX_GROUNDING_SEARCH_NODES` | 100 | — | **100, ×2** bare — with `MAX_ATTESTATION_SEARCH_NODES` | **placeholder** — no comment |
+| `MAX_ATTESTATION_SEARCH_NODES` | 100 | — | **100, ×2** bare — with `MAX_GROUNDING_SEARCH_NODES` | **placeholder** — no comment |
+| `DEFAULT_GROUNDING_MAX_DEPTH` | 20 | — | **20, ×4** bare — with the three 20-caps | **placeholder** — no comment |
+| `REINFORCE_WEIGHT` | 1.0 | — | unique | **dial, and the first sort got this cell wrong — corrected 2026-11-28.** It read *"its comment says 'comparable to typical initial conductance' and no initial-conductance constant exists to be comparable to."* **No such CONSTANT exists, and the referent does:** `create_synaptic_link` is the single funnel for every SynapticLink and has exactly one caller, which passes **`1.0`** (`create_critique`), so the shipped ratio of one reinforcement to one original connection is **1:1** — a position somebody chose, not an unargued one. **The grep was for a constant and the verdict was stated over the code**, which is the 2026-11-27 absence-claim error in this document. **The real defect is the one the cell did not reach: the 1:1 ratio is a convention of the only caller and not a protocol guarantee.** `base_conductance` is read out of the link tag as an arbitrary `f32` and `validate_create_link` checks the tag's **length** (≥ 4 bytes) and never the value — no range, no `is_finite` — so a conforming author may write `1e38`, a negative or a NaN, and this weight is added to it. **This protocol fixes the dimensionless weight and leaves the reference it is weighed against unbounded.** Open as a candidate in `docs/the-size-route-is-found-and-it-turns-out-to-be-the-wall.md` §8(v), `[D]` first because a value check is an integrity-zome change and forks |
+| `ratio > 3.0` (`get_discourse_health`) | 3.0 | §10 documents the payload, never the threshold | unique | **false precision** — reached twice independently: by resolution (minimum reportable overshoot is `1/experiential`, 33% at one embodied critique) and by invariance, below |
+| `MAX_PAST_CONE` | 256 | — | **256, ×2** bare — with `MAX_SETTLEMENT_INPUTS` | **placeholder** — no comment, and **added 2026-11-30: the sort had missed it** |
+| `MAX_SETTLEMENT_INPUTS` | 256 | — | **256, ×2** bare — with `MAX_PAST_CONE` | **placeholder** — no comment, and **added 2026-11-30: the sort had missed it** |
+| `ONE_DAY_MICROS` | 86,400,000,000 | — | unique, composed | *not a parameter* — a unit conversion, listed so the sort is complete |
 
-**Four results, and the first was not expected.**
+**Five results, and the first was not expected. The fifth came from a second
+pass on 2026-11-30 that added the `shared` column.**
 
 **(a) The `trigger` row is empty.** No named constant in this protocol is a
 regime boundary. The only trigger-*shaped* number is `ratio > 3.0` — below it
@@ -1695,3 +1698,52 @@ checking one". The nine SPEC *does* commit to are already gated — three by
 `namedBounds()`, ten rate-limit figures three ways each by the §6 friction arm.
 The sort's value is the **ordering** it imposes on the question, which no gate
 can hold: ask what kind of number it is before asking who promises it.
+
+**(e) Zero variance across independently named sites is the signature of
+copying, and the `shared` column found five instances the kind column could
+not.** Measured 2026-11-30 by `scripts/check-shared-magnitudes.mjs`: of **26**
+independently named numeric quantities across both zomes, **six magnitudes are
+carried by more than one**. The method collapses each limit's DHT-side and
+coordinator-side copies into one quantity, because that equality is required
+across layers and already enforced by `check-spec-drift.mjs`; this column is
+about identity **across rows**, which nothing checked.
+
+What it shows, in rising order of how much it costs to believe:
+
+- **3600 ×4, bare** — the four rate-limited windows, which is the finding that
+  prompted the column. Nothing anywhere argues for an hour.
+- **20 ×4, bare** — and the fourth carrier is `DEFAULT_GROUNDING_MAX_DEPTH`, a
+  search depth rather than a cap. The five §6 caps do carry real spread
+  (20, 20, 20, 40, 5); the *magnitude* 20 is nonetheless copied into an
+  unrelated role.
+- **100 ×2, bare** — `MAX_GROUNDING_SEARCH_NODES` and
+  `MAX_ATTESTATION_SEARCH_NODES`. Two rows above call each "placeholder — no
+  comment" separately; they are one decision written twice.
+- **256 ×2, bare** — `MAX_PAST_CONE` and `MAX_SETTLEMENT_INPUTS`, **and this
+  sort had missed both constants entirely** while claiming to run over every
+  named numeric constant in both zomes. They are added above.
+- **512 ×2, bare — and this is the sharpest, because it crosses a kind
+  boundary.** `HRR_DIM` is a **specification**: it derives from a byte budget
+  against §5.7's entry cap, and moving it forks the network.
+  `MAX_NEIGHBORHOOD_CRITIQUES` is a **dial** whose position this table already
+  records as unargued. A derived number reappearing as an unargued one is worse
+  than a repeated placeholder: the 512 has a reason, and the reason belongs to
+  the other constant.
+- **2,592,000 ×2, composed** — thirty days, as `CONDUCTANCE_HALF_LIFE_SECS` and
+  the attestation tenure bar. The only *composed* share, and that is exactly
+  why it is the defensible one: both are written `30 * 24 * 3600`, so each
+  shows its reasoning, and two constants that both mean "a month" **should** be
+  equal. Composition is the second tell and it is independent of the first.
+
+**AND THE GATE HERE IS NOT THE ONE (d) REFUSED, which is worth stating because
+the surfaces look alike.** (d) declines a coverage check requiring every future
+constant to carry a stated *kind*, on the ground that SPEC commits to no figure
+for seven of them, so such a gate "would be inventing a requirement rather than
+checking one". `check-shared-magnitudes.mjs` invents no requirement: sharing is
+permitted, and four rows may legitimately share a window. It checks one claim
+this table now makes — *these six magnitudes are shared, by these quantities* —
+and goes red when the code stops matching it. A fifth constant quietly taking
+the value 3600 is the event this row is about, and it would go red. That is the
+difference between a gate over a judgement and a gate over an arithmetic fact,
+and it is also why the derivation question next door stays ungated: nothing can
+mechanically tell a derivation from a citation.

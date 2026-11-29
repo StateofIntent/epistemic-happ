@@ -63,6 +63,21 @@ jobs:
       - name: spec-drift — §10 lists the functions that exist, and §9 states the real surface count
         run: node scripts/check-spec-drift.mjs
 
+      # Beside spec-drift because it is the same kind of question one column
+      # over: that gate checks a limit's DHT-side and coordinator-side copies
+      # are EQUAL ACROSS LAYERS, this one checks which magnitudes are shared
+      # ACROSS ROWS, which nothing watched. Row 8.52: zero variance across
+      # independently named sites is the signature of copying, not of
+      # specification, so a value repeated with no composition behind it has one
+      # decision behind it however many constants carry it.
+      #
+      # It is a GATE and not a report, unlike check-load-bearing.mjs, and the
+      # distinction is §11.4(d)'s: it invents no requirement — sharing is
+      # permitted — it checks the six groups §11.4 now records and goes red when
+      # the code stops matching them. Milliseconds, nothing built.
+      - name: shared-magnitudes — §11.4's shared column still describes the constants
+        run: node scripts/check-shared-magnitudes.mjs
+
       # Cheap, no conductor, and it belongs beside spec-drift: both exist
       # because a hand-stated number in README.md went stale with nothing
       # watching. All seven harness counts were wrong when first measured.
