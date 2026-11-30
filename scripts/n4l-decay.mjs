@@ -379,7 +379,12 @@ if (!process.argv.includes('--dry')) {
     if (band !== last) { out.push(`:: ${band} ::`); out.push(''); last = band; }
     out.push(`@dist_${r.alias} "${r.claim}" (measured as) "cited ${r.cited}x over ${r.revs} revisions"`);
     out.push(`     "                (at locus) "${r.context}"`);
-    if (rank.has(r.alias)) out.push(`     "                (at scale level) "refinement depth ${rank.get(r.alias)}"`);
+    // `at refinement depth`, NOT `at scale level` — a fix. This wrote into the
+    // biology ladder's own field, and measured it split that field 116 real
+    // scale levels to 51 refinement depths, so a query over scale returned
+    // both. The Object keys off `at scale level`, which made the collision
+    // load-bearing rather than merely untidy.
+    if (rank.has(r.alias)) out.push(`     "                (at refinement depth) "${rank.get(r.alias)}"`);
     out.push('');
   }
 
