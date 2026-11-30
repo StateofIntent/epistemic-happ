@@ -1,0 +1,139 @@
+# ============================================================================
+# specmap-synthesis.n4l — verification, analysis, synthesis, meta-analysis of
+# `n4l/specmap-findings.n4l`, which is generated from the specification map.
+#
+# WHAT THIS FILE IS FOR. The findings file is a faithful transcription: 116
+# findings, 143 edges, the map's own level and verdict vocabulary, nothing
+# added. This file is the layer that asks what the SHAPE of those findings
+# says — and it is a separate file precisely so the two can be diffed
+# independently. Regenerate the findings when the map moves; the diff of THAT
+# file is what this one must then answer to.
+#
+# HOW IT SELF-REFERENCES. Every claim below points at the generated aliases
+# (`$specmap_074.1` and so on) rather than restating their content, so a finding
+# that changes verdict upstream leaves a dangling or contradicted reference
+# here rather than a silently stale sentence. That is the whole mechanism: the
+# notes are regenerated, this file is not, and the mismatch is the signal.
+#
+# WHAT IS MEASURED HERE AND WHAT IS READ. Every count below was computed from
+# the map's own `{id:…}` objects and `const E=[…]` edge list, not from its
+# prose — the figures are reproducible by `scripts/specmap-to-n4l.mjs` plus the
+# arithmetic recorded in each note. Where a note is a reading rather than a
+# count, it says so.
+#
+# Vocabulary: n4l/arrows-biology.sst — which must be MERGED into the six stock
+# arrow files, not placed beside them. A seventh file is silently never read.
+# ============================================================================
+
+- biology
+
+# Same chapter as the generated findings file, because the two are BUNDLED into
+# one file before ingestion (sstorytime/bundle.sh) and a bundle declares one
+# chapter. N4L aliases are FILE-scoped — measured — so the back-references below
+# resolve only in the bundle, never across the two files as shipped. The split is
+# kept so the generated half diffs independently of this one.
+
+:: verification — what the map's own numbers actually are ::
+
+@specmap_v_counts "The map is 116 findings over 8 levels and 143 edges" (measured as) "116 nodes, ids contiguous 1..116 with no duplicates; 143 edges; 8 distinct level values 0..7"
+     "                (holds because) "counted from the {id:...} objects and const E=[...] directly, and the method was validated first by reproducing the previous build's published 98 / 61 / 16 / 10 / 11 exactly"
+     "                (evidence note) "A looser first pattern gave 99 nodes. The reproduction step is the reason the figures can be trusted at all."
+
+@specmap_v_verdicts "The verdict split is 73 survive, 17 eliminated, 13 corrected, 13 open" (measured as) "s=73 e=17 c=13 o=13, summing to 116"
+     "                (holds because) "the map's own ST={e,c,s,o} vocabulary, counted per node"
+     "                (evidence note) "13 of 116 findings were corrected after being recorded — an 11% self-correction rate, which is a property of the inquiry rather than of biology."
+
+@specmap_v_notdescent "The descent does not descend" (measured as) "53 edges move to a deeper level, 51 move shallower, 39 stay at the same level"
+     "                (contradicts) "the map's own framing of itself as 'the whole descent'"
+     "                (holds because) "edge-level deltas from const E, each edge's endpoint levels differenced: {-6:1,-5:5,-4:4,-3:10,-2:11,-1:20,0:39,+1:28,+2:10,+3:6,+4:3,+5:5,+6:1}"
+     "                (evidence note) "Almost exactly balanced in both directions, with single edges spanning six levels each way. The inquiry oscillates across scale; it does not walk down it. This is the first finding here that the map does not contain."
+
+@specmap_v_bimodal "Attention is bimodal in scale, and thinnest where the answer was sought" (measured as) "nodes per level: 3, 22, 15, 18, 18, 11, 22, 7"
+     "                (holds because) "ORGANISM (22) and MOLECULAR (22) are the two peaks; SUBCELLULAR (11) and ATOMIC (7) the troughs"
+     "                (evidence note) "A reading, not a count: the two peaks are where a dimension would be USED and where it would be STORED, and the trough between them is where a transducer would have to live. The thinness is of the inquiry, not demonstrably of biology."
+
+:: analysis — the load-bearing structure ::
+
+@specmap_a_pivot "One finding carries the map" (has finding) $specmap_074.1
+     "                (measured as) "fan-in 4, fan-out 7 — the highest of each in the graph, and the only node holding both maxima"
+     "                (holds because) "four independent routes arrive at the three-regime boundary and seven questions leave it"
+     "                (evidence note) "Its verdict is 'survives'. If it ever moves to eliminated or corrected, seven downstream branches are orphaned at once — so this is the single node whose verdict change costs the most, and nothing in the map marks it as such."
+
+@specmap_a_negative "The largest convergence in the map is onto a NEGATIVE" (has finding) $specmap_013.1
+     "                (measured as) "fan-in 4, verdict eliminated"
+     "                (holds because) "four separately motivated routes — governor-versus-register, chromatin positional memory, recipe-not-dimension, per-division register — all arrive at 'no stored dimension anywhere'"
+     "                (evidence note) "This is convergent failure used as evidence: none of the four was built to answer the others, and they fail in the same place. It is the strongest structural result in the map and it is a result about where the answer is not."
+
+@specmap_a_deflation "The map contains its own deflation, and marked it a correction" (has finding) $specmap_080.1
+     "                (restates) $specmap_a_negative.1
+     "                (measured as) "fan-in 2, from the field-asks-this-question route and from the three-regime pivot; verdict corrected"
+     "                (holds because) "'Most convergences are one constraint' — recorded as a CORRECTION, meaning the inquiry first read its convergences as independent confirmations and then withdrew that reading"
+     "                (evidence note) "This is the most important single node for anyone reading the map as evidence: it says the map's own repetitions are mostly one argument wearing several hats. Any synthesis that counts convergences as independent support is overruled by node 80."
+
+@specmap_a_convergences "Twenty-four findings have more than one parent" (measured as) "24 of 116 nodes have fan-in >= 2; the map's only fan-in-4 nodes are the pivot and the central negative"
+     "                (bounds) $specmap_a_deflation.1
+     "                (evidence note) "Read with node 80, the 24 are a list of candidate duplications and not a list of 24 confirmations. The useful next operation is to partition them into genuinely independent arrivals and restatements, which nothing in the map does."
+
+@specmap_a_corrections "The corrections cluster where the answer was expected to be" (measured as) "13 corrections: 4 at ORGANISM, 3 at ORGAN, 2 each at CELL, SUBCELLULAR and MOLECULAR, 0 at EXTERNAL, TISSUE and ATOMIC"
+     "                (holds because) "counted per level from the verdict field"
+     "                (evidence note) "A reading: no correction was needed at the two ends. The map was most often wrong in the middle of the scale ladder, which is also the region v_bimodal shows it attended to least per finding."
+
+@specmap_a_eliminations "Nothing was eliminated at the two ends of the ladder" (measured as) "17 eliminations: 4 at ORGANISM, 4 at CELL, 3 at TISSUE, 3 at MOLECULAR, 2 at ATOMIC, 1 at SUBCELLULAR, 0 at EXTERNAL and 0 at ORGAN"
+     "                (co measured with) $specmap_a_corrections.1
+     "                (evidence note) "ORGAN has 15 findings, 11 surviving and not one eliminated — the only populated level with no negative verdict at all. Either that level was not interrogated adversarially or it is genuinely where the answer lives, and the map does not distinguish those."
+
+:: synthesis — the story the findings tell, in order ::
+
+@specmap_s_one "There is no stored dimension, and that is established rather than assumed" (has finding) $specmap_013.1
+     "                (holds because) "four independent eliminations converge on it, and the first of them — the matrix is deposited output with no program of its own — survived every later attempt to overturn it"
+
+@specmap_s_two "So the reference must be external, material, or absent" (has finding) $specmap_004.1
+     "                (was narrowed from) $specmap_s_one.1
+     "                (co measured with) $specmap_041.1
+     "                (holds because) "distraction osteogenesis supplies the reference from outside and the tissue supplies only sensor, comparator and lineage — eighteen centimetres of new bone with no stored target anywhere"
+     "                (evidence note) "The surviving alternative to a stored dimension is not a cleverer store. It is that the quantity was never stored: it is read off something material, or produced by a process that terminates."
+
+@specmap_s_three "What biology has instead of a dimension is a termination rule" (has finding) $specmap_015.1
+     "                (co measured with) $specmap_050.1
+     "                (holds because) "dimension as the sum of increments, with subtraction forbidden — a quantity that accumulates and stops, rather than one that is compared against a target"
+
+@specmap_s_four "A count is protected and a unit is not, so the magnitude is never the protected thing" (has finding) $specmap_099.1
+     "                (was narrowed from) $specmap_s_three.1
+     "                (co measured with) $specmap_111.1
+     "                (holds because) "protection protects drift and not magnitude — recorded as a CORRECTION, so the inquiry first believed otherwise"
+     "                (evidence note) "This is the hinge of the whole story and it is the reason the search failed. Discreteness buys exactness in a COUNT; the unit the count multiplies is supplied from outside and is not protected. Any protected length is therefore an exact integer times an unprotected quantity."
+
+@specmap_s_five "The scale ceiling is one wall reached by three routes" (has finding) $specmap_097.1
+     "                (co measured with) $specmap_074.1
+     "                (holds because) "the two caps are one wall, and the regime boundary is L squared over D — a diffusive length, which is a time and a diffusivity and not a stored number"
+     "                (evidence note) "Read with $specmap_a_deflation.1 this is NOT three independent derivations of a ceiling. It is one constraint arriving three ways, which is weaker evidence for the ceiling and stronger evidence about the constraint."
+
+@specmap_s_six "The story, in one sentence" (answers) "Biology does not store sizes; it runs processes that accumulate and terminate, reads the few lengths it needs off material objects, and protects counts rather than magnitudes — so every absolute dimension in an organism is an exact count times a unit the organism did not choose and cannot verify."
+     "                (holds because) $specmap_s_one.1
+     "                (holds because) $specmap_s_three.1
+     "                (holds because) $specmap_s_four.1
+     "                (fails because) "it is a negative result dressed as a mechanism: it says what the organism does instead of storing a size, and does not say where the unit comes from"
+     "                (evidence note) "The honest status is that the unit's origin is the open question the map terminates on rather than answers, and $specmap_v_notdescent.1 shows the map reached it by oscillating across scale rather than by descending to it."
+
+:: meta-analysis — what the shape of the inquiry says about the inquiry ::
+
+@specmap_m_selfcorrection "An 11% correction rate is the map's strongest epistemic signal" (has finding) $specmap_v_verdicts.1
+     "                (holds because) "13 of 116 findings were withdrawn or amended after being recorded, and the corrections are visible rather than overwritten"
+     "                (evidence note) "A map with no corrections would be less trustworthy, not more. The two most consequential nodes in this synthesis — $specmap_a_deflation.1 and $specmap_s_four.1 — are both corrections, which means the inquiry's best results came from it overruling itself."
+
+@specmap_m_convergence_trap "Convergence was read as confirmation and then withdrawn, and the withdrawal is the transferable part" (has finding) $specmap_a_deflation.1
+     "                (restates) $specmap_080.1
+     "                (evidence note) "The pattern generalises past biology: independent approaches failing at the same point is evidence about the subject, while independent approaches AGREEING at the same point may be one argument counted several times. The map contains an instance of each and distinguishes them only in node 80."
+
+@specmap_m_noguard "The map has no stopping rule and no guard against its own staleness" (fails because) "116 findings, 13 open, and nothing in the map states when the inquiry would be finished or what would end it"
+     "                (co measured with) $specmap_v_notdescent.1
+     "                (evidence note) "Measured one directory over: docs/open-work.md hit the same absence at 176 rows and recorded it as row 8.42. The same remedy applies — a staleness report over regenerated builds — and that is what diffing n4l/specmap-findings.n4l between map versions provides."
+
+@specmap_m_open "Where the open questions are is itself a finding" (measured as) "13 open: 4 at ORGANISM, 3 at CELL, 2 at MOLECULAR, 1 each at EXTERNAL, ORGAN, TISSUE and SUBCELLULAR, 0 at ATOMIC"
+     "                (holds because) "counted per level from the verdict field"
+     "                (evidence note) "Openness concentrates at ORGANISM and CELL — the levels with the most eliminations too. The atomic level is closed, which is consistent with the story: the bottom of the ladder has answers because it has no choices, and the middle is open because that is where a unit would have to be chosen."
+
+@specmap_m_next "What this synthesis should be asked next, stated so the next iteration has a target" (has open question) "Partition the 24 convergences into genuinely independent arrivals and restatements, because $specmap_a_deflation.1 says most are restatements and nothing says which"
+     "                (has open question) "Name the one verdict change that would cost the most — currently $specmap_074.1, holding both graph maxima — and state what would overturn it"
+     "                (has open question) "Supply the stopping rule $specmap_m_noguard.1 says is absent, or record that the inquiry is open-ended by design"
+     "                (evidence note) "These are written as questions with addresses rather than as prose, so the next pass can be diffed against them."

@@ -1,0 +1,104 @@
+# ============================================================================
+# Biology sources — N4L arrow definitions
+#
+# Vocabulary for the N4L rendering of two biological sources and the analyses
+# built on them:
+#
+#   n4l/specmap-findings.n4l   116 findings from the specification map
+#   n4l/specmap-synthesis.n4l  its analysis
+#   n4l/ecm-findings.n4l       685 sections of the ECM morphogenesis synthesis
+#   n4l/ecm-synthesis.n4l      its analysis
+#
+# One vocabulary rather than two, because the two sources are the same inquiry
+# at different resolutions and a split would make a cross-source relation
+# inexpressible.
+#
+# LOADING — THE SAME TRAP `arrows-epistemic.sst` DOCUMENTS, AND IT APPLIES HERE
+# UNCHANGED. The real N4L binary's ReadConfig() loads a hardcoded list of six
+# exact filenames (arrows-LT-1.sst, arrows-NR-0.sst, arrows-CN-2.sst,
+# arrows-EP-3.sst, annotations.sst, closures.sst). **A seventh file, however
+# named, is silently never read** — so this file is not loaded by being placed
+# beside them, and neither is `arrows-epistemic.sst`. To use these relations,
+# merge each section below into the matching stock file as its own
+# `:: biology ::` context block: `- similarity` into arrows-NR-0.sst,
+# `- leadsto` into arrows-LT-1.sst, `- contains` into arrows-CN-2.sst,
+# `- properties` into arrows-EP-3.sst. This file's four-section layout mirrors
+# that split for exactly that reason.
+#
+# NO STOCK ARROW IS REDEFINED. `arrows-epistemic.sst` learned this the hard
+# way: it had redefined `has description`, `describes` and `has condition`,
+# which N4L flags as long-name redefinition. Every name below was checked
+# against both the stock vocabulary and `arrows-epistemic.sst`, and the
+# overlaps are deliberate re-uses rather than new declarations — `has tag`,
+# `contradicts` and `flags` already exist in the epistemic file and are NOT
+# repeated here.
+#
+# Per SSTorytime's four-type model (docs/N4L.md):
+#   0 similarity  — undirected closeness
+#   1 leadsto     — causal/temporal order, one thing follows/affects another
+#   2 contains    — membership, part-of
+#   3 properties  — descriptive attributes
+#
+# WHY THE DESCENT IS A `leadsto` AND NOT A `contains`. The map's 143 edges read
+# as "this question forced that one", which is order, not membership. Measured:
+# 53 edges descend a level, 51 ascend, 39 stay — so the edge is an inferential
+# step and emphatically not a scale containment, and typing it as `contains`
+# would assert a hierarchy the data refutes.
+# ============================================================================
+
+- similarity
+
+    # SIMILARITY ARROWS CARRY NO SIGNS, and the real N4L binary is what taught
+    # this file so: a first version wrote them in the `+ forward (fwd) -
+    # inverse (inv)` form the other three sections use, and N4L rejected it —
+    # "Arrows for similarity do not have signs, they are directionless". The
+    # stock arrows-NR-0.sst agrees: every entry there is a bare name and a
+    # short code. Nothing in this repository had hit the rule before, because
+    # arrows-epistemic.sst declares no similarity arrows and setup.sh had no
+    # merge target for the type until 2026-11-30.
+    #
+    # Two findings that restate one constraint. The specification map carries
+    # its own instance — node 80, "Most convergences are one constraint" — so
+    # the relation exists to make that deflation expressible rather than
+    # implied. Undirected is the honest typing for it anyway: if two findings
+    # are one constraint, neither is the original.
+    restates                     (restates)
+    co measured with             (comeas)
+
+- leadsto
+
+    # The inferential step: one finding forced the next question.
+    + narrows to (narrows)       - was narrowed from (narrowedfrom)
+    + eliminates (elim)          - is eliminated by (elimby)
+    + forces (forces)            - is forced by (forcedby)
+    + relocates to (reloc)       - is relocation of (relocof)
+    + corrected by (corrby)      - corrects (corrects)
+    + bounds (bounds)            - is bounded by (boundedby)
+    # A section citing another is a dependency, not a containment: the ECM
+    # source's 2,134 internal citations run in every direction, including
+    # backwards from later sections to earlier ones that they amend.
+    + cites (cites)              - is cited by (citedby)
+
+- contains
+
+    + has finding (hasfind)      - is finding of (findof)
+    + has open question (hasopen) - is open question of (openof)
+    + mentions item (mentitem)   - is item mentioned by (itemmentby)
+    + mentions remedy (mentrem)  - is remedy mentioned by (remmentby)
+    + mentions conclusion (mentconc) - is conclusion mentioned by (concmentby)
+
+- properties
+
+    + asks (asks)                - is asked by (askedby)
+    + answers (answers)          - is answered by (answeredby)
+    + at scale level (atlevel)   - is level of (levelof)
+    + at locus (atlocus)         - is locus of (locusof)
+    + has verdict (verdict)      - is verdict of (verdictof)
+    + evidence note (evnote)     - is evidence note for (evnoteof)
+    + fan in (fanin)             - is fan-in of (faninof)
+    + fan out (fanout)           - is fan-out of (fanoutof)
+    + measured as (measas)       - is measurement of (measof)
+    + at section (atsec)         - is section of (secof)
+    + concludes (concl)          - is conclusion of (conclof)
+    + holds because (holdsbc)    - is reason for (reasonof)
+    + fails because (failsbc)    - is failure reason for (failreasonof)
