@@ -1,0 +1,28 @@
+{
+  "schema": "object-model/prediction@1",
+  "written_at": "2026-11-30T18:06:36.804Z",
+  "git_head": "90c4bc6a193cc3fca1cfdfc7c1358584ec111c84",
+  "substrate": "n4l-citation-corpus",
+  "axis": "verdict",
+  "measured_from_the_graph": {
+    "diameter": 6,
+    "penalty_sqrt_ln_D": 1.3385661990458504,
+    "components": 93,
+    "giant_component_nodes": 635,
+    "giant_component_fraction": 0.7551,
+    "nodes": 841
+  },
+  "predicts": {
+    "form": "CV_a / CV_b = sqrt(ln D_a) / sqrt(ln D_b)",
+    "this_substrate_is": "a",
+    "anchors_required": 2,
+    "absolute_cv": null,
+    "absolute_cv_refused_because": "CV = k*sqrt(ln D) with k unconstrained; one (D, CV) pair fits k exactly and leaves no residual",
+    "resolvable_only_if": "the two substrates' diameters differ severalfold — D 4 vs 7 predicts a 16% CV difference, D 4 vs 24 predicts 34%"
+  },
+  "does_not_predict": [
+    "any absolute size variability",
+    "anything about clause 4 — the diameter bears on clause 5 through the penalty and on clause 4 not at all",
+    "anything about this corpus as biology: it is a citation graph, and the giant component holds 76% of its notes, so the diameter prices the connected core only"
+  ]
+}

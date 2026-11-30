@@ -45,9 +45,47 @@
 //   node scripts/the-object-model.mjs              everything
 //   node scripts/the-object-model.mjs --controls   synthetic calibration only
 //   node scripts/the-object-model.mjs --selftest   assert the controls separate
+//   node scripts/the-object-model.mjs --predict    WRITE a prediction, then stop
+//
+// WHY `--predict` EXISTS, AND WHY IT MUST SHIP BEFORE ANY ANCHOR DOES.
+// ---------------------------------------------------------------------------
+// THIS MODEL IS CLOSED, which is the honest diagnosis and it is structural
+// rather than a coding defect. Every statistic here is a function of the graph,
+// and every validation is against another function of the SAME graph or of a
+// synthetic one. There is exactly ONE external anchor — whether the block
+// scores recover the 8 declared scale levels — and that ground truth is a
+// property of the DOCUMENT, not of an organism. `LEVEL_METRES` is not a second
+// anchor either; it is declared as an input, correctly.
+//
+// Predictive means a GRAPH measurement predicts a NON-GRAPH measurement. There
+// is no non-graph measurement anywhere in this file, so nothing it prints can
+// be wrong about anything measured elsewhere.
+//
+// The only link that crosses out of the graph is the hierarchy penalty:
+// measure D, predict CV ∝ √(ln D), compare against size variability measured in
+// the same tissue. `--predict` writes that prediction to a file and stops.
+//
+// AND THE ORDER IS THE WHOLE POINT: a prediction written AFTER the anchor is
+// known is a FIT, and nothing in the file content can distinguish the two. So
+// this mode REFUSES to write a prediction for a substrate that already has an
+// anchor — pre-registration enforced by the tool rather than by intention. It
+// is the same discipline `pre_register` enforces in the zome (a commitment must
+// PREDATE the thing it predicts), applied to this script's own outputs.
+//
+// A SINGLE ANCHOR CANNOT TEST THE LAW, WHICH IS WHY THE PREDICTION IS A RATIO.
+// `CV = k·√(ln D)` has an unconstrained k, so one (D, CV) pair determines k
+// exactly, leaves zero residual, and is unfalsifiable — it FITS k and reports a
+// success. The ratio `CV_a/CV_b = √(ln D_a)/√(ln D_b)` eliminates k, is
+// dimensionless, and licenses no magnitude (8.61, 8.65). Two substrates
+// minimum, and their diameters must differ severalfold: D 4 against 7 predicts
+// a 16% CV difference, which 1–2% CVs will not resolve, while D 4 against 24
+// predicts 34%, which they will.
 // ============================================================================
 
 import { readCorpus, field, CORPUS } from './n4l-read.mjs';
+import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 
 // --- declared magnitudes, in one place --------------------------------------
 /** Rewiring replicates for the null. Declared, not tuned to a result. */
@@ -1188,6 +1226,90 @@ console.log(bs.found
 console.log(`  VERDICT (block score): ${sSeparated ? verdictOf(bs.score) : 'NOT INTERPRETABLE — controls do not separate at corpus density'}`);
 // THE CORPUS'S OWN DIAMETER, priced the same way — row 8.72.
 const cd = diameterOf(nodes, edges);
+
+// === --predict: WRITE THE PREDICTION AND STOP ==============================
+if (process.argv.includes('--predict')) {
+  const ANCHORS = 'scripts/object-model-anchors.mjs';
+  const OUT_DIR = 'docs/predictions';
+  const SUBSTRATE = 'n4l-citation-corpus';
+
+  // ORDERING, ENFORCED. A prediction written after its anchor is a fit, and no
+  // amount of file content can tell the two apart — so the refusal is here
+  // rather than in a comment.
+  let anchored = false;
+  if (existsSync(ANCHORS)) {
+    const txt = execSync(`cat ${ANCHORS}`, { encoding: 'utf8' });
+    anchored = txt.includes(SUBSTRATE);
+  }
+  if (anchored) {
+    console.error('');
+    console.error(`REFUSING TO WRITE A PREDICTION: ${ANCHORS} already carries an anchor for`);
+    console.error(`substrate "${SUBSTRATE}". A prediction made after its anchor is known is a`);
+    console.error('FIT, and the file content cannot distinguish them. Predict on a substrate');
+    console.error('that has no anchor yet, or compare against the prediction already written.');
+    process.exit(2);
+  }
+
+  const penalty = penaltyOf(cd.diameter);
+  const prediction = {
+    schema: 'object-model/prediction@1',
+    written_at: new Date().toISOString(),
+    git_head: (() => {
+      try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); }
+      catch { return null; }
+    })(),
+    substrate: SUBSTRATE,
+    axis: AXIS,
+    measured_from_the_graph: {
+      diameter: cd.diameter,
+      penalty_sqrt_ln_D: penalty,
+      components: cd.components,
+      giant_component_nodes: cd.giantN,
+      giant_component_fraction: Number(cd.giantFrac.toFixed(4)),
+      nodes: cd.nodes,
+    },
+    // THE PREDICTION IS A RATIO, NOT AN ABSOLUTE CV. See the header: an
+    // absolute CV needs a constant this model cannot supply, and fitting it to
+    // one anchor is unfalsifiable.
+    predicts: {
+      form: 'CV_a / CV_b = sqrt(ln D_a) / sqrt(ln D_b)',
+      this_substrate_is: 'a',
+      anchors_required: 2,
+      absolute_cv: null,
+      absolute_cv_refused_because:
+        'CV = k*sqrt(ln D) with k unconstrained; one (D, CV) pair fits k exactly and leaves no residual',
+      resolvable_only_if:
+        'the two substrates\' diameters differ severalfold — D 4 vs 7 predicts a 16% CV difference, D 4 vs 24 predicts 34%',
+    },
+    // Stated so a later comparison cannot quietly widen its own licence.
+    does_not_predict: [
+      'any absolute size variability',
+      'anything about clause 4 — the diameter bears on clause 5 through the penalty and on clause 4 not at all',
+      'anything about this corpus as biology: it is a citation graph, and the giant component holds '
+        + `${(100 * cd.giantFrac).toFixed(0)}% of its notes, so the diameter prices the connected core only`,
+    ],
+  };
+  const body = JSON.stringify(prediction, null, 2);
+  const sha = createHash('sha256').update(body).digest('hex');
+  const stamp = prediction.written_at.replace(/[:.]/g, '-');
+  if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
+  const file = `${OUT_DIR}/${stamp}-${SUBSTRATE}.json`;
+  writeFileSync(file, `${body}\n`);
+  writeFileSync(`${file}.sha256`, `${sha}  ${file.split('/').pop()}\n`);
+
+  console.log('');
+  console.log('PREDICTION WRITTEN — nothing was compared, and that is the point.');
+  console.log(`  file    ${file}`);
+  console.log(`  sha256  ${sha}`);
+  console.log(`  D = ${cd.diameter}  sqrt(ln D) = ${penalty === null ? 'n/a' : penalty.toFixed(4)}`);
+  console.log(`  form    ${prediction.predicts.form}`);
+  console.log('');
+  console.log('  COMMIT THIS FILE BEFORE ANY ANCHOR LANDS. The hash is only evidence if the');
+  console.log('  prediction is in history before the measurement it predicts — which is what');
+  console.log('  the zome\'s pre_register enforces for claims and what this mirrors for outputs.');
+  console.log(`  ${existsSync(ANCHORS) ? 'anchors file exists, no entry for this substrate' : 'no anchors file yet — correct for a first prediction'}`);
+  process.exit(0);
+}
 const cpen = penaltyOf(cd.diameter);
 console.log(`  diameter     ${cd.diameter} over the largest of ${cd.components} component(s)`
   + ` holding ${cd.giantN}/${cd.nodes} notes (${(100 * cd.giantFrac).toFixed(0)}%)`);
