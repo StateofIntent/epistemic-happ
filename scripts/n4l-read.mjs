@@ -16,12 +16,29 @@
 
 import { readFileSync } from 'node:fs';
 
-export const CORPUS = [
+const SOURCE_FILES = [
   'n4l/specmap-findings.n4l',
   'n4l/specmap-synthesis.n4l',
   'n4l/ecm-findings.n4l',
   'n4l/ecm-synthesis.n4l',
 ];
+
+/**
+ * The corpus the readers default to: the four SOURCE files, which are the
+ * notes and the analysis layer. The generated layers — biology-distillation.n4l
+ * and ecm-object.n4l — are deliberately NOT in it, because both are DERIVED
+ * FROM it and including a derivation in its own input is circular: the decay
+ * pass would count its own distillation's citations as reinforcement, and the
+ * object layer's 116 `on rung` edges would be read as corpus structure.
+ *
+ * `N4L_FILES` overrides it with a comma-separated list, so a caller can ask the
+ * other question on purpose — what the tests say about the corpus WITH the
+ * object layer in it — and have the circularity be a stated choice rather than
+ * an accident.
+ */
+export const CORPUS = process.env.N4L_FILES
+  ? process.env.N4L_FILES.split(',').map((f) => f.trim()).filter(Boolean)
+  : SOURCE_FILES;
 
 /**
  * @param {string[]} files

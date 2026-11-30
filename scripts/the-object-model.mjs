@@ -55,6 +55,48 @@ const NULL_REPS = Number(process.env.OBJ_NULL_REPS ?? 30);
 /** Candidate thresholds scanned along the filtration axis. */
 const THRESHOLDS = Number(process.env.OBJ_THRESHOLDS ?? 40);
 const SEED = Number(process.env.OBJ_SEED ?? 20261130);
+/**
+ * WHICH MOVE THE FILTRATION COSTS — and The Object requires this to be a stated
+ * choice rather than a default: "a filtration is a choice of move, which makes
+ * the choice explicit instead of hidden."
+ *
+ *   multiplicity  how many typed relations join two notes. DEGENERATE on this
+ *                 corpus — measured, 2 distinct values over 2248 pairs, 96.6%
+ *                 of them at 1 — so it is kept only as the comparison that
+ *                 shows why it had to be replaced.
+ *   verdict       distance in EVIDENCE STANDING, as an ordinal: eliminated 0,
+ *                 open/retracted 1, corrected 2, standing 3, survives 4. The
+ *                 cost of treating two notes as one thing rises with the gap in
+ *                 how well established they are. 5 distinct values, 48 pairs
+ *                 lacking the attribute. This is the DEFAULT, because it is the
+ *                 corpus's nearest analogue of The Object's depth axis — how
+ *                 robustly is this one thing — and depth is the individuation.
+ *   section       distance in the document's own section index. 578 distinct
+ *                 values, far more range, but it costs DOCUMENT LAYOUT rather
+ *                 than individuation, so a "wall" found under it is a section
+ *                 boundary and the ground-truth check becomes a question about
+ *                 whether sectioning aligns with the scale ladder.
+ *
+ * ALL THREE ARE COUNTS, which is the constraint that matters: a count is
+ * comparable between readers and a tuned weight is not (open-work 8.61), and
+ * nothing here licenses a magnitude (8.65). AND ALL THREE COME FROM NODE
+ * ATTRIBUTES, NOT FROM ADJACENCY — without that the block score has no
+ * independent signal to check the weights against, which is exactly how the
+ * first version of this model collapsed under 3% contamination.
+ */
+const AXIS = process.env.OBJ_AXIS ?? 'verdict';
+
+/** Evidence standing as an ordinal. Dimensionless, and the ordering is the
+ *  corpus's own evidence bar rather than anything invented here. */
+const STANDING = {
+  eliminated: 0,
+  'carries a retraction': 1,
+  open: 1,
+  corrected: 2,
+  'carries a correction': 2,
+  standing: 3,
+  survives: 4,
+};
 /** Support required for a sub-threshold edge to count toward block membership:
  *  how many neighbours its two endpoints must share. 1 = bridge removal only.
  *  Declared, and the variant sweep below reports every value rather than
@@ -114,32 +156,55 @@ const makeUF = (n) => {
 // the currency The Object requires. And it keeps the ground-truth check
 // non-circular: the declared scale level is never consulted when building the
 // axis, so recovering it would be a result rather than a restatement.
-function buildBase(relations) {
+function buildBase(relations, notes) {
   const mult = new Map();
-  const nbr = new Map();
   const key = (a, b) => (a < b ? `${a} ${b}` : `${b} ${a}`);
   for (const { from, to } of relations) {
     if (from === to) continue;
     mult.set(key(from, to), (mult.get(key(from, to)) ?? 0) + 1);
-    if (!nbr.has(from)) nbr.set(from, new Set());
-    if (!nbr.has(to)) nbr.set(to, new Set());
-    nbr.get(from).add(to); nbr.get(to).add(from);
   }
+
+  // The section index: the document's own ordering, used only by the `section`
+  // axis. Built once, from first appearance, so it is deterministic.
+  const secIdx = new Map();
+  for (const n of notes.values()) {
+    const sec = field(n, 'at section');
+    if (sec && !secIdx.has(sec)) secIdx.set(sec, secIdx.size);
+  }
+
+  const standingOf = (n) => STANDING[field(n, 'has verdict')];
+  const sectionOf = (n) => secIdx.get(field(n, 'at section'));
+
+  // A PAIR WHOSE COST IS UNKNOWN IS DROPPED, NOT GIVEN A DEFAULT. Assigning a
+  // maximum would be inventing the one number the whole design refuses to
+  // invent, and it would place the pair at a wall it was never measured at. The
+  // count of drops is reported instead, so the loss is visible.
+  const cost = (a, b) => {
+    const u = notes.get(a); const v = notes.get(b);
+    if (!u || !v) return null;
+    if (AXIS === 'multiplicity') return 1 / (1 + mult.get(key(a, b)));
+    if (AXIS === 'verdict') {
+      const su = standingOf(u); const sv = standingOf(v);
+      return (su === undefined || sv === undefined) ? null : Math.abs(su - sv);
+    }
+    if (AXIS === 'section') {
+      const su = sectionOf(u); const sv = sectionOf(v);
+      return (su === undefined || sv === undefined) ? null : Math.abs(su - sv);
+    }
+    throw new Error(`unknown OBJ_AXIS: ${AXIS}`);
+  };
+
   const edges = [];
-  for (const [k, m] of mult) {
+  let dropped = 0;
+  for (const k of mult.keys()) {
     const [a, b] = k.split(' ');
-    // COST IS THE MULTIPLICITY ONLY, and separating it from topology was a
-    // FIX forced by the first run. The cost was originally
-    // 1/(1 + multiplicity + shared neighbours), which made the weight a
-    // function of the topology — so the block score, whose entire job is to
-    // check the weights AGAINST the topology, had no independent signal and
-    // collapsed under 3% contamination exactly like the statistic it replaces.
-    // In the biological application the two are independent by construction
-    // (a measured affinity knows nothing about the contact graph), and the
-    // model has to preserve that independence to be the same test.
-    edges.push({ a, b, cost: 1 / (1 + m) });
+    const c = cost(a, b);
+    if (c === null) { dropped += 1; continue; }
+    edges.push({ a, b, cost: c });
   }
   edges.sort((x, y) => x.cost - y.cost);
+  edges.dropped = dropped;
+  edges.pairs = mult.size;
   return edges;
 }
 
@@ -346,7 +411,7 @@ function blockScore(edges, nodes) {
 // filter is a density-sensitive instrument, so bands measured at one density do
 // not transfer to another, and the sparse-matched bands below are the ones the
 // corpus verdict is actually read against.
-function synth(kind, { tiers = 4, per = 24, contam = 0, pWithin = 0.5, pAll = 0.08, pWeak = 0.04 } = {}) {
+function synth(kind, { tiers = 4, per = 24, contam = 0, pWithin = 0.5, pAll = 0.08, pWeak = 0.04, levels = 0 } = {}) {
   reseed(SEED + 7);
   const n = tiers * per;
   const nodes = [...Array(n).keys()].map((i) => `s${i}`);
@@ -388,6 +453,22 @@ function synth(kind, { tiers = 4, per = 24, contam = 0, pWithin = 0.5, pAll = 0.
       const i = Math.floor(rnd() * n); let j = Math.floor(rnd() * n);
       if (tierOf(i) === tierOf(j)) j = (j + per) % n;
       if (i !== j) push(Math.min(i, j), Math.max(i, j), 0.05 + 0.05 * rnd());
+    }
+  }
+  // QUANTISE TO MATCH THE AXIS'S GRANULARITY, and this was the second blocker.
+  // The corpus axis is a COUNT: the verdict ordinal gives 5 distinct values, so
+  // there are 5 thresholds to sweep. The controls were continuous, with
+  // hundreds. A statistic swept over 5 thresholds and one swept over 400 are
+  // not the same instrument, so calibrating one against the other compares the
+  // granularity and not the structure — which is why the controls "did not
+  // separate at corpus density" even after the axis was fixed. Matching the
+  // level count makes the comparison like-for-like.
+  if (levels > 0) {
+    const cs = edges.map((e) => e.cost);
+    const lo = Math.min(...cs); const hi = Math.max(...cs);
+    const span = hi - lo || 1;
+    for (const e of edges) {
+      e.cost = Math.round(((e.cost - lo) / span) * (levels - 1));
     }
   }
   edges.sort((x, y) => x.cost - y.cost);
@@ -614,6 +695,12 @@ function clauseCoverage(runnable) {
 // ============================================================================
 // RUN
 // ============================================================================
+// The axis is measured BEFORE the controls, because the controls are calibrated
+// to its granularity. Reordered for that reason: the previous version built the
+// controls first and could not have matched anything.
+const _corpus0 = readCorpus(CORPUS);
+const _edges0 = buildBase(_corpus0.relations, _corpus0.notes);
+const AXIS_LEVELS = new Set(_edges0.map((e) => e.cost)).size;
 const onlyControls = process.argv.includes('--controls');
 const selftest = process.argv.includes('--selftest');
 
@@ -695,6 +782,9 @@ const SPARSE = {
   pWithin: Number(process.env.OBJ_SPARSE_PW ?? 0.107),
   pAll: Number(process.env.OBJ_SPARSE_PALL ?? 0.056),
   pWeak: Number(process.env.OBJ_SPARSE_PWEAK ?? 0.012),
+  // Matched to the live axis's distinct-value count, so the sparse controls
+  // share BOTH the corpus's density and its granularity.
+  levels: AXIS_LEVELS,
 };
 console.log('');
 console.log('  SPARSE CONTROLS — same cases regenerated at the corpus\'s own density');
@@ -758,13 +848,14 @@ if (selftest) {
 if (onlyControls) process.exit(0);
 
 // --- the corpus -------------------------------------------------------------
-const corpus = readCorpus(CORPUS);
+const corpus = _corpus0;
 const nodes = [...corpus.notes.keys()];
-const edges = buildBase(corpus.relations);
+const edges = _edges0;
 console.log('');
 console.log(`CORPUS: ${nodes.length} notes, ${corpus.relations.length} typed relations, ${edges.length} distinct pairs`);
-console.log('  filtration: cost of merging two notes = 1/(1 + edge multiplicity) — the WEIGHT only,');
-console.log('  derived from the graph alone, so the ground-truth check below is not circular');
+console.log(`  axis: OBJ_AXIS=${AXIS} — ${edges.length} of ${edges.pairs} pairs priced, ${edges.dropped} dropped for a missing attribute`);
+console.log('  the cost comes from NODE ATTRIBUTES, not from adjacency, so the block score has');
+console.log('  an independent signal to check the weights against and the check is not circular');
 
 // THE FILTRATION AXIS ITSELF, reported before any statistic computed over it.
 // This is the root cause of Test 1's failure here and it is deeper than the
