@@ -214,6 +214,24 @@ jobs:
       - name: open-work shape — every row has the four columns the parsers need
         run: node scripts/check-open-work-shape.mjs --selftest && node scripts/check-open-work-shape.mjs
 
+      # ROW 1.38's `[M]`. These two scripts carry selftests that NOTHING invoked
+      # until 2026-12-01: #647 changed `the-object-model.mjs` and passed five
+      # green required checks none of which executed it, which is this
+      # repository's vacuous-green class with a live instance. Only two of the
+      # six-script `n4l/` family have a selftest at all — `n4l-read.mjs`,
+      # `ecm-object-layer.mjs`, `specmap-to-n4l.mjs` and `ecm-to-n4l.mjs` have
+      # none, so wiring them would assert nothing and is not done here.
+      #
+      # These are CONTROLS-ONLY runs: the object model's selftest exits on the
+      # calibrated controls without touching the corpus, so it needs no corpus
+      # verdict to be readable. Its exit code tracks the implementation only,
+      # which is the distinction that file records in its own comments.
+      - name: object model — the implementation discriminates on calibrated controls
+        run: node scripts/the-object-model.mjs --selftest
+
+      - name: n4l decay — both arms observed firing and not firing
+        run: node scripts/n4l-decay.mjs --selftest
+
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs
 
