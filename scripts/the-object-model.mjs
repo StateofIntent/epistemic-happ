@@ -818,10 +818,102 @@ const sGap = sBand.coMin - sBand.hiMax;
 const sSeparated = sBand.hiMax < sBand.coMin && sGap >= GAP_MIN && sBand.hiMax <= HI_MAX_REQ;
 console.log(`  sparse bands: hierarchy ${sBand.hiMin.toFixed(3)} to ${sBand.hiMax.toFixed(3)}`
   + `  |  continuum ${sBand.coMin.toFixed(3)} to ${sBand.coMax.toFixed(3)}  (gap ${sGap.toFixed(3)})`);
-console.log(`  ${sSeparated
-  ? 'SEPARATED AT CORPUS DENSITY — a corpus verdict is readable.'
-  : 'NOT SEPARATED AT CORPUS DENSITY — the corpus is too sparse for this instrument,\n'
-    + '  and no corpus verdict below is readable, whatever the dense controls say.'}`);
+// READABILITY IS PER MEASURE, AND THIS BLOCK SAID OTHERWISE UNTIL 2026-12-01.
+// It printed "the corpus is too sparse for this instrument — no corpus verdict
+// below is readable" keyed on `sSeparated` ALONE, which is the BLOCK SCORE's
+// separation, two lines after reporting that the PLATEAU does separate at the
+// same density. The two measures are in fact COMPLEMENTARY, measured: the block
+// score separates on the dense controls and not at corpus density, the plateau
+// at corpus density and not dense. So "too sparse" was a property of one
+// measure being out of range, stated over the corpus and over the whole script.
+//
+// This is the SECOND scope conflation in this same block — the comment below in
+// the selftest records the first, where "the implementation is broken" and "this
+// substrate is unreadable" were conflated into one exit code. Same error, one
+// level in: a summary keyed on a subset of what it summarises.
+const MEASURES = [
+  ['block score', sSeparated],
+  ['plateau', pfSepSparse],
+];
+const readableBy = MEASURES.filter(([, ok]) => ok).map(([name]) => name);
+const blindBy = MEASURES.filter(([, ok]) => !ok).map(([name]) => name);
+const readableList = (xs) => xs.join(' and ');
+
+if (readableBy.length === MEASURES.length) {
+  console.log('  SEPARATED AT CORPUS DENSITY by every measure — a corpus verdict is readable.');
+} else if (readableBy.length === 0) {
+  console.log('  NOT SEPARATED AT CORPUS DENSITY by ANY measure here — no corpus verdict below');
+  console.log('  is readable, whatever the dense controls say.');
+} else {
+  console.log(`  PARTLY READABLE AT CORPUS DENSITY. Separates: ${readableList(readableBy)}.`);
+  console.log(`  Does NOT separate: ${readableList(blindBy)}.`);
+  console.log('  A corpus verdict below is evidence ONLY where it comes from a measure named as');
+  console.log('  separating. The others are out of range at this density and say nothing — which');
+  console.log('  is not the same as the corpus being unreadable.');
+}
+
+// THE CONTAMINATION LADDER, ADDED 2026-12-01 BECAUSE THE OBSERVED VALUE FELL
+// OUTSIDE THE CALIBRATION. With readability now reported per measure, the
+// plateau is in range at corpus density and the corpus reads 0.60 — between the
+// continuum band (<= 0.40) and the hierarchy band (>= 0.67), and just BELOW the
+// most contaminated hierarchy control there was (20% bridges, 0.67). "Between
+// the bands" is all a two-point calibration can say about it.
+//
+// So the series is extended to 30% and 40% to BRACKET the observation rather
+// than to widen a class. These rungs are deliberately NOT added to `HI`: a
+// 40%-contaminated hierarchy is not a clean hierarchy, and folding it into the
+// class definition would drag the band's floor down, weaken the separation test
+// against the continuum, and answer a different question than the one asked.
+// The ladder is a ruler laid beside the measurement, not a new reference class.
+//
+// Inserting it cannot move any figure above or below: `synth` reseeds to
+// SEED + 7 on entry and `blockScore` to SEED before its nulls, so both are
+// independent of prior RNG state. That was checked by diffing the whole output
+// before and after this block was added, not assumed.
+const CONTAM_LADDER = [0, 0.03, 0.10, 0.20, 0.30, 0.40].map((contam) => {
+  const { nodes: nn, edges: ee } = synth('hierarchy', { contam, ...SPARSE });
+  const pf = plateauFraction(ee, nn);
+  return { contam, frac: pf.frac, k: pf.k, deg: 2 * ee.length / nn.length };
+});
+console.log('');
+console.log('  CONTAMINATION LADDER at corpus density — hierarchy, rising bridge fraction');
+for (const r of CONTAM_LADDER) {
+  console.log(`  ${String(Math.round(r.contam * 100)).padStart(3)}% bridges   `
+    + `plateau ${r.frac.toFixed(2)} (k=${String(r.k).padStart(3)})   deg ${r.deg.toFixed(2)}`);
+}
+// A ladder that is not monotone cannot be inverted, and saying so is the whole
+// point of checking: an implied contamination read off a non-monotone series
+// would be a number with no referent.
+const LADDER_MONOTONE = CONTAM_LADDER
+  .every((r, i) => i === 0 || r.frac <= CONTAM_LADDER[i - 1].frac + 1e-9);
+// MONOTONE IS NOT ENOUGH, AND THE FIRST VERSION OF THIS GUARD STOPPED THERE.
+// `<=` admits TIES, and this ladder is flat from 20% onward (0.67, 0.67, 0.67),
+// so a monotone-only test licensed an "implied contamination >= 40%" read off a
+// series that had stopped responding at 20%. A saturated ruler cannot be
+// inverted anywhere past its last change, however monotone it is. Same defect
+// shape as the readability verdict above: a guard weaker than the claim it
+// authorises.
+const LADDER_DISTINCT = new Set(CONTAM_LADDER.map((r) => r.frac.toFixed(3))).size;
+const LADDER_FLOOR = Math.min(...CONTAM_LADDER.map((r) => r.frac));
+// The last rung at which the statistic still moved; past it the ladder is flat.
+const lastChange = CONTAM_LADDER.reduce(
+  (acc, r, i) => (i > 0 && r.frac < CONTAM_LADDER[i - 1].frac - 1e-9 ? i : acc), 0);
+const LADDER_SATURATED = lastChange < CONTAM_LADDER.length - 1;
+const LADDER_INVERTIBLE = LADDER_MONOTONE && LADDER_DISTINCT >= 3;
+console.log(`  monotone: ${LADDER_MONOTONE ? 'YES' : 'NO'}`
+  + `   distinct values: ${LADDER_DISTINCT} of ${CONTAM_LADDER.length}`
+  + `   floor ${LADDER_FLOOR.toFixed(2)}`);
+if (LADDER_SATURATED) {
+  console.log(`  SATURATED — the plateau stops responding at `
+    + `${Math.round(CONTAM_LADDER[lastChange].contam * 100)}% and is flat to `
+    + `${Math.round(CONTAM_LADDER[CONTAM_LADDER.length - 1].contam * 100)}%.`);
+  console.log('  A flat tail cannot be inverted: no implied contamination is available past that');
+  console.log('  rung, and extending the series further would add rungs rather than resolution.');
+}
+if (!LADDER_INVERTIBLE) {
+  console.log(`  NOT INVERTIBLE as a ruler (needs >= 3 distinct values, has ${LADDER_DISTINCT})`
+    + ' — no implied contamination is reported below.');
+}
 
 if (selftest) {
   console.log('');
@@ -832,12 +924,21 @@ if (selftest) {
   // instrument only; substrate readability is a finding, printed either way.
   console.log(`  instrument (dense controls separate with margin): ${separated ? 'OK' : 'BROKEN'}`);
   console.log(`  plateau diagnostic separates at dense: ${pfSepDense}, at corpus density: ${pfSepSparse}`);
-  console.log(`  substrate readable (controls separate at corpus density): ${sSeparated ? 'YES' : 'NO'}`);
+  for (const [name, ok] of MEASURES) {
+    console.log(`  substrate readable by ${name.padEnd(12)} (separates at corpus density): ${ok ? 'YES' : 'NO'}`);
+  }
   console.log('');
-  if (!sSeparated) {
+  if (readableBy.length === 0) {
     console.log('  The substrate being unreadable is a FINDING, not a test failure: it means no');
     console.log('  verdict this script prints about the corpus is evidence. The exit code below');
     console.log('  reports only whether the implementation itself discriminates where it can.');
+    console.log('');
+  } else if (blindBy.length > 0) {
+    console.log(`  PARTIAL READABILITY IS ALSO A FINDING, and it is the one that holds here:`);
+    console.log(`  ${readableList(blindBy)} is out of range at this density while`);
+    console.log(`  ${readableList(readableBy)} separates. A verdict from the first is not`);
+    console.log('  evidence; a verdict from the second is. The exit code tracks the implementation');
+    console.log('  only, as below.');
     console.log('');
   }
   console.log(separated
@@ -907,6 +1008,40 @@ console.log(`  VERDICT (plateau): ${pfSepSparse
     : (cpf.frac <= Math.max(...spfC) ? 'COUNT SLIDES WITH THE CUT — no stratification'
       : 'BETWEEN THE BANDS — unreadable'))
   : 'NOT INTERPRETABLE — plateau does not separate at corpus density either'}`);
+
+// WHERE THE OBSERVATION SITS ON THE LADDER. This is the reason the ladder exists
+// and it is reported as a BRACKET rather than an interpolated point: the rungs
+// are 10 percentage points apart and nothing here licenses a figure finer than
+// the spacing (8.65 — a magnitude needs a carrier, and the carrier here is the
+// rung spacing).
+if (pfSepSparse && LADDER_INVERTIBLE) {
+  const v = cpf.frac;
+  const top = CONTAM_LADDER[0];
+  const bot = CONTAM_LADDER[CONTAM_LADDER.length - 1];
+  if (v > top.frac + 1e-9) {
+    console.log(`  LADDER: plateau ${v.toFixed(2)} is ABOVE the clean-hierarchy rung `
+      + `(${top.frac.toFixed(2)}) — cleaner than any control, which is a result about the`);
+    console.log('          controls rather than the corpus and should be read as one.');
+  } else if (v <= bot.frac + 1e-9) {
+    console.log(`  LADDER: plateau ${v.toFixed(2)} sits BELOW the whole ladder `
+      + `(floor ${LADDER_FLOOR.toFixed(2)}).`);
+    console.log('          No implied contamination follows: the ladder saturated before reaching this');
+    console.log('          value, so the corpus is off the ruler rather than far along it.');
+  } else {
+    let hi = CONTAM_LADDER[0], lo = CONTAM_LADDER[1];
+    for (let i = 0; i < CONTAM_LADDER.length - 1; i += 1) {
+      if (CONTAM_LADDER[i].frac >= v && v > CONTAM_LADDER[i + 1].frac) {
+        hi = CONTAM_LADDER[i]; lo = CONTAM_LADDER[i + 1]; break;
+      }
+    }
+    console.log(`  LADDER: plateau ${v.toFixed(2)} is BRACKETED between the `
+      + `${Math.round(hi.contam * 100)}% rung (${hi.frac.toFixed(2)}) and the `
+      + `${Math.round(lo.contam * 100)}% rung (${lo.frac.toFixed(2)}),`);
+    console.log(`          so the implied bridge fraction is between `
+      + `${Math.round(hi.contam * 100)}% and ${Math.round(lo.contam * 100)}% — a contaminated`);
+    console.log('          HIERARCHY rather than a continuum, which the two-point calibration could not say.');
+  }
+}
 
 // ground truth
 const spec = [...corpus.notes.values()].filter((n) => field(n, 'at scale level'));
