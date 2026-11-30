@@ -1,14 +1,53 @@
 # The Epistemic Resonance Protocol
-## A General Theory of Dimensional Preservation Across Digital-Physical Boundaries
-### Architecture, Implementation & Operating Manual
+
+### Disagreement with a name on it.
+
+**The cost of producing a plausible claim collapsed. The cost of checking one
+did not.** So what is scarce is no longer information — it is *attributable
+disagreement*. This is a protocol that **stores typed disagreement instead of
+scores, cannot delete anything, and publishes its own failure rates.**
+
+It runs on Holochain: every participant holds their own source chain, signs
+their own promises, and keeps the raw record. A critique carries a *type*, not
+a score. A retraction is an append, never an erasure — and the pilot has
+already produced one, an author withdrawing a claim after a participant's
+critique.
+
+*A general theory of dimensional preservation across digital–physical
+boundaries — architecture, implementation and operating manual.*
 
 ---
 
-**Released:** v0.3.7  
-**Document updated:** 2026-11-19  
-**Status:** Pilot live since 2026-11-09 — two participants, claims and critiques crossing the DHT, and one author retraction after a participant's critique. HRR Compressor still deferred.  
+**Released:** v0.3.7 (desktop app) · **Protocol version:** 11 · **Runs on:** Holochain 0.7.0 (hdi 0.8.0)  
+**Status:** Pilot live since 2026-11-09 — two operators, claims and critiques crossing the DHT, and one author retraction after a participant's critique. HRR Compressor still deferred.  
 **Licence:** MIT OR Apache-2.0, at your option — see [Licence](#licence)  
-**Runs on:** Holochain 0.7.0
+**Document updated:** 2026-11-30
+
+> **Live figures are on the site, not here, and that is deliberate.** PR counts,
+> harness counts and function counts move every day; duplicating them in two
+> places is how the two disagree. The site's numbers are checked against this
+> tree by `scripts/check-site-claims.mjs` on every push, so they are the ones to
+> trust. The claims in *this* file are checked too — `scripts/check-prose-claims.mjs`
+> exists because §6.6 once said the suite held nineteen harnesses when it held
+> sixty-four.
+
+---
+
+> ### Start here — the argument, in a form you can read in five minutes
+>
+> **[stateofintent.github.io/epistemic-happ](https://stateofintent.github.io/epistemic-happ/index.html)**
+>
+> Three pages: what the protocol is for and why the problem is shaped the way
+> it is, [how it works](https://stateofintent.github.io/epistemic-happ/how-it-works.html),
+> and [where it sits](https://stateofintent.github.io/epistemic-happ/where-it-sits.html)
+> among the things it is adjacent to. Its counted claims are checked against
+> this tree by `scripts/check-site-claims.mjs`, so the numbers on it are the
+> numbers here.
+>
+> **This README is the operating manual, not the introduction.** It is long on
+> purpose — it carries the architecture, the code walkthrough and the build
+> instructions. If you are deciding whether any of this is worth your time,
+> read the site first.
 
 ---
 
@@ -41,11 +80,40 @@
 
 ## 1. What This Is
 
-This is not a social media app. This is not a blockchain project. This is an **epistemic nervous system** — a distributed computing architecture designed to preserve the full dimensionality of human knowledge on its own substrate (the DHT), and to treat flat external platforms like Twitter honestly: as a one-way funnel *into* that substrate, not a channel that can carry the substrate's full dimensionality back out. Content flowing *into* the DHT from Twitter is deliberately kept lightweight (see `Mew`, §5.2) so its flatness doesn't leak into the graph. Content flowing *out* to Twitter is necessarily lossy — a 200-character excerpt plus a link back to the full record — because no 280-character platform can carry a typed critique graph. The protocol's job is to make sure that loss is legible (the DHT always retains the full original) and one-directional (Twitter never becomes a second source of truth), not to pretend the loss doesn't happen.
+**The cost of producing a plausible claim collapsed. The cost of checking one
+did not.** That inverts what is scarce: not information, but *attributable
+disagreement* — an objection with a name on it, a type, and a record that
+cannot be quietly removed.
+
+This is not a social media app and not a blockchain project. It is a protocol
+that **stores typed disagreement instead of scores, cannot delete anything, and
+publishes its own failure rates.** A claim carries its history, its critiques
+and its evidence; a critique carries a *type* — experiential, methodological,
+logical, phenomenological — and never collapses to a like or a score; and every
+agent runs their own node and signs their own promises.
+
+### A note on what this document used to lead with
+
+**Earlier versions of this section defined the protocol against Twitter**, as a
+one-way funnel into the DHT. That framing is retired, for two reasons. The
+protocol was always platform-agnostic — the transduction argument is about
+*any* low-dimensional channel and never depended on which one — and the Twitter
+integration itself was dropped as a direction when the API stopped being free,
+which made it not worth maintaining for one platform.
+
+**What has NOT changed is the schema, and saying so matters more than tidying
+the prose.** `Mew` is still a live entry type (`dna/integrity/src/lib.rs`), and
+`twitter_id: String` is still a *required* field on two of them. That is not an
+oversight: removing a field is an integrity change, and in this project an
+integrity bump is a **relaunch rather than an upgrade** (`docs/integrity-bump-plan.md`
+§4), so the Twitter-shaped parts of the schema stay until something else forces
+a fork. The live bridge work has moved to **aichat.fyi** (`bridge/src/aichat.ts`,
+read half merged and verified against 610 live posts). Read the Twitter material
+below as the worked example it is, not as the project's purpose.
 
 ### The Problem It Solves
 
-Current platforms (Twitter, Reddit, Instagram) flatten human knowledge into 1D metrics:
+Current platforms flatten human knowledge into 1D metrics:
 - A 10-year rehabilitation protocol → 280 characters → engagement metric → "trending"
 - Each hop is lossy compression. By the time it reaches the receiver, the information is gone.
 - Moderation is algorithmic — AI that doesn't understand context deletes heterodox but true insights.
@@ -57,7 +125,7 @@ A protocol that:
 1. **Preserves full context** — every claim carries its history, its critiques, its evidence
 2. **Types all critiques** — experiential, methodological, logical, phenomenological — never flattening to a like/dislike
 3. **Makes agents sovereign** — each runs their own node, makes their own promises, controls their own data
-4. **Bridges without flattening** — Twitter is raw stimulus; the DHT is cortical processing; the bridge is a transducer, not a pipe
+4. **Bridges without flattening** — an external platform is raw stimulus; the DHT is cortical processing; the bridge is a transducer, not a pipe. The argument is about impedance ratios, not about any one platform
 5. **Evolves like biology** — domains are membranes, critique types speciate, dead knowledge atrophies naturally
 
 ---
