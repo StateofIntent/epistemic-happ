@@ -25,7 +25,13 @@
 # arrow files, not placed beside them. A seventh file is silently never read.
 # ============================================================================
 
-- biology synthesis
+- biology
+
+# Same chapter as the generated findings file, because the two are BUNDLED into
+# one file before ingestion (sstorytime/bundle.sh) and a bundle declares one
+# chapter. N4L aliases are FILE-scoped — measured — so the back-references below
+# resolve only in the bundle, never across the two files as shipped. The split is
+# kept so the generated half diffs independently of this one.
 
 :: verification — what the map's own numbers actually are ::
 
@@ -80,9 +86,9 @@
 
 @specmap_s_one "There is no stored dimension, and that is established rather than assumed" (has finding) $specmap_013.1
      "                (holds because) "four independent eliminations converge on it, and the first of them — the matrix is deposited output with no program of its own — survived every later attempt to overturn it"
-     "                (narrows to) $specmap_s_two.1
 
 @specmap_s_two "So the reference must be external, material, or absent" (has finding) $specmap_004.1
+     "                (was narrowed from) $specmap_s_one.1
      "                (co measured with) $specmap_041.1
      "                (holds because) "distraction osteogenesis supplies the reference from outside and the tissue supplies only sensor, comparator and lineage — eighteen centimetres of new bone with no stored target anywhere"
      "                (evidence note) "The surviving alternative to a stored dimension is not a cleverer store. It is that the quantity was never stored: it is read off something material, or produced by a process that terminates."
@@ -90,9 +96,9 @@
 @specmap_s_three "What biology has instead of a dimension is a termination rule" (has finding) $specmap_015.1
      "                (co measured with) $specmap_050.1
      "                (holds because) "dimension as the sum of increments, with subtraction forbidden — a quantity that accumulates and stops, rather than one that is compared against a target"
-     "                (narrows to) $specmap_s_four.1
 
 @specmap_s_four "A count is protected and a unit is not, so the magnitude is never the protected thing" (has finding) $specmap_099.1
+     "                (was narrowed from) $specmap_s_three.1
      "                (co measured with) $specmap_111.1
      "                (holds because) "protection protects drift and not magnitude — recorded as a CORRECTION, so the inquiry first believed otherwise"
      "                (evidence note) "This is the hinge of the whole story and it is the reason the search failed. Discreteness buys exactness in a COUNT; the unit the count multiplies is supplied from outside and is not protected. Any protected length is therefore an exact integer times an unprotected quantity."

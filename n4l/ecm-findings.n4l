@@ -5,11 +5,11 @@
 # Analysis lives in n4l/ecm-synthesis.n4l, which back-references these
 # aliases; regenerate and diff when the source is revised in place.
 
-- ecm findings
+- biology
 
 :: ledger ::
 
-@ecm_Ledger "(maintained)" (at section) "Ledger"
+@ecm_Ledger "Ledger (maintained)" (at section) "Ledger"
      "                (concludes) "A standing status section, checked and updated on request. Everything below is a pointer into the body; the body is authoritative where the two disagree."
      "                (has verdict) "carries a correction"
      "                (mentions item) "1"
@@ -959,7 +959,7 @@
      "                (has verdict) "standing"
      "                (mentions item) "139"
 
-@ecm_11_13c "'The nucleus acts as a ruler' — the title's claim is the opposite of its mechanism, and the mechanism is this review's" (at section) "11.13c"
+@ecm_11_13c "11.13c 'The nucleus acts as a ruler' — the title's claim is the opposite of its mechanism, and the mechanism is this review's" (at section) "11.13c"
      "                (concludes) "No stored reference exists. The nucleus itself is the reference. That is 13mmm verbatim — the reference is material, not informational — and the strongest-titled counterexample to the central claim is its best confirmation."
      "                (has verdict) "standing"
      "                (fan in) "11 sections cite this one"
@@ -3167,7 +3167,7 @@
      "                (mentions item) "468"
      "                (mentions item) "455"
 
-@ecm_11_174 "'There is only count': the SI already agrees, Duff already argued it, and biology votes against the cellular version" (at section) "11.174"
+@ecm_11_174 "11.174 'There is only count': the SI already agrees, Duff already argued it, and biology votes against the cellular version" (at section) "11.174"
      "                (concludes) "The unit was never the problem. Individuation was. Eliminating the unit renames the difficulty without touching it."
      "                (has verdict) "standing"
      "                (mentions item) "469"

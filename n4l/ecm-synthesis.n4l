@@ -25,7 +25,13 @@
 # arrow files. A seventh file is silently never read.
 # ============================================================================
 
-- ecm synthesis
+- biology
+
+# Same chapter as the generated findings file, because the two are BUNDLED into
+# one file before ingestion (sstorytime/bundle.sh) and a bundle declares one
+# chapter. N4L aliases are FILE-scoped — measured — so the back-references below
+# resolve only in the bundle, never across the two files as shipped. The split is
+# kept so the generated half diffs independently of this one.
 
 :: verification — the source's own numbers ::
 
@@ -72,21 +78,21 @@
      "                (evidence note) "This is the hinge. The solved list and the unsolved list are not rivals and not a coincidence: they are the degree-0 and degree-1 parts of a graded algebra, and degree 1 is unreachable from degree 0. The source states it as Clause 0 of its unifying form."
 
 @e_s_solved "Everything biology specifies well is dimensionless" (restates) $e_v_solvedlist.1
-     "                (narrows to) $e_s_onequantity.1
      "                (holds because) "all twelve solved quantities are ratios, angles, fractions, counts or proportions — form is a set of ratios, orientation needs a frame once and the circle is compact, magnitude is a count, proportion is an expander-repressor set-point, error correction compares a length against a RATIO and so adds no reference"
      "                (evidence note) "The last of those is the sharpest instance: somite surface tension corrects a length while comparing against an aspect ratio, which is why it works and why it supplies nothing."
 
 @e_s_onequantity "The single unsolved quantity is the only one with weight one" (has finding) $ecm_Ledger_2.1
+     "                (was narrowed from) $e_s_solved.1
      "                (holds because) "absolute extent is dimensional; every solved quantity is not"
-     "                (narrows to) $e_s_form.1
 
 @e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (has finding) $ecm_Ledger_3.1
+     "                (was narrowed from) $e_s_onequantity.1
      "                (measured as) "fifteen expressions, one operation: l = (A/B)^(1/n), with the exponent acting as a noise divider bracketed by sqrt(n) <= CV_in/CV_l <= n"
      "                (holds because) "quantities form an algebra graded by the dimension group, so a length is reachable only by combining quantities whose dimensions differ by L^n"
-     "                (narrows to) $e_s_predicate.1
      "                (evidence note) "The source is explicit that Clause 1 is dimensional analysis — a classification and not a theory. The content is in the predicate below."
 
 @e_s_predicate "A length is a reference only if BOTH inputs are exogenous, and in the biological window no such pair exists" (has finding) $ecm_Ledger_3.1
+     "                (was narrowed from) $e_s_form.1
      "                (measured as) "both exogenous gives a fixed length (a0 = 0.053 nm); one gives a cap (hydrostatic, 122-130 m); neither gives nothing, which is every construction in the biological window"
      "                (holds because) "between 0.053 nm and 10^2 m the set of fully exogenous pairs is empty"
      "                (evidence note) "The source's own phrasing is the best available summary of its result: a grand unified equation for why there is no grand unified equation for size, with the unification in the predicate and not the formula."

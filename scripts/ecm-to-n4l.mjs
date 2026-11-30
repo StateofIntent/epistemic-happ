@@ -124,7 +124,15 @@ out.push(`# ${secs.length} headings, ${named.length} with a section id, `
 out.push('# Analysis lives in n4l/ecm-synthesis.n4l, which back-references these');
 out.push('# aliases; regenerate and diff when the source is revised in place.');
 out.push('');
-out.push('- ecm findings');
+// ONE CHAPTER SHARED WITH n4l/ecm-synthesis.n4l, because the two are bundled
+// into a single file before ingestion and a bundle declares one chapter.
+//
+// MEASURED, AND A FIRST READING OF THE SAME EXPERIMENT GOT IT WRONG: N4L
+// aliases are FILE-scoped. Cross-file $alias references do not resolve however
+// the files are chaptered — tested in both reference positions. So the split
+// is for humans and diffs only, and sstorytime/bundle.sh concatenates the pair
+// for N4L.
+out.push('- biology');
 out.push('');
 
 /** Chapters: the document's own top-level grouping (§1..§12, Ledger). */
@@ -139,8 +147,15 @@ for (const g of groups) {
   out.push(`:: ${label} ::`);
   out.push('');
   for (const s of here) {
-    // The heading minus its own id is the claim.
-    const claim = n4l(s.title.replace(/^(Ledger(?:\.\w+)?|\d+(?:\.\d+)*(?:[a-z]+)?(?:-[\w]+)?)[.:]?\s*/, '')) || s.id;
+    // THE HEADING MINUS ITS OWN ID IS THE CLAIM — unless that leaves something
+    // N4L cannot read as an item. "Ledger (maintained)" strips to
+    // "(maintained)", and a value beginning with a parenthesis is parsed as a
+    // RELATION, which the real binary rejects with "No such alias or \" 
+    // reference exists to fill in". So a remainder that does not start with an
+    // alphanumeric is discarded and the full heading is used, which is more
+    // faithful anyway.
+    const stripped = n4l(s.title.replace(/^(Ledger(?:\.\w+)?|\d+(?:\.\d+)*(?:[a-z]+)?(?:-[\w]+)?)[.:]?\s*/, ''));
+    const claim = /^[A-Za-z0-9]/.test(stripped) ? stripped : (n4l(s.title) || s.id);
     out.push(`@${alias(s.id)} "${claim}" (at section) "${s.id}"`);
     if (s.consequence) out.push(`${pad}(concludes) "${s.consequence}"`);
     out.push(`${pad}(has verdict) "${s.retracted ? 'carries a retraction' : s.corrected ? 'carries a correction' : 'standing'}"`);

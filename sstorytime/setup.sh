@@ -5,7 +5,7 @@
 # Resolves README.md §9 Phase 2's "Local SSTorytime instance per agent" and
 # the build half of "N4L ingestion pipeline". Clones and builds the real
 # SSTorytime toolchain (N4L compiler, http_server, pathsolve) and merges
-# this repo's n4l/arrows-epistemic.sst into it, exactly as verified
+# this repo's arrow vocabularies into it, exactly as verified
 # end-to-end in README.md §5.2. Does NOT install Go, PostgreSQL, or
 # openssl — those are real system-level installs this script deliberately
 # leaves to the operator (see README.md §6.1-style prerequisites below),
@@ -113,38 +113,49 @@ fi
 # stays idempotent — see the comment on this exact hazard in
 # n4l/arrows-epistemic.sst's own header.
 
-log "Merging n4l/arrows-epistemic.sst into a fresh SSTconfig ..."
+log "Merging this repo's arrow vocabularies into a fresh SSTconfig ..."
 rm -rf "$CONFIG"
 mkdir -p "$CONFIG"
 cp "$SRC/SSTconfig/"*.sst "$CONFIG/"
 
-EPISTEMIC_ARROWS="$REPO_ROOT/n4l/arrows-epistemic.sst"
-[ -f "$EPISTEMIC_ARROWS" ] || fail "n4l/arrows-epistemic.sst not found at $EPISTEMIC_ARROWS"
-
+# GENERALISED 2026-11-30 to take the arrow file and its context as arguments.
+# It was hard-wired to arrows-epistemic.sst and to the three sections that file
+# happens to carry, so a second vocabulary could not be merged at all and the
+# `similarity` type had no target — arrows-NR-0.sst was never written to.
 merge_section() {
-  local section="$1" target_file="$2"
+  local arrows_file="$1" context="$2" section="$3" target_file="$4"
   local body
   body="$(awk -v sec="$section" '
     $0 == "- " sec { found=1; next }
     found && /^- / { exit }
     found { print }
-  ' "$EPISTEMIC_ARROWS")"
-  # Trim leading/trailing blank lines from the extracted body so the merge
-  # doesn'\''t accumulate stray blank runs across reruns.
+  ' "$arrows_file")"
+  # No section of that name in that file is not an error: arrows-epistemic.sst
+  # declares no `similarity` arrows and should not be forced to.
+  [ -n "$(printf '%s' "$body" | tr -d '[:space:]')" ] || return 0
   body="$(printf '%s\n' "$body" | sed -e '/./,$!d' -e ':a' -e '/^\n*$/{$d;N;ba' -e '}')"
   {
     echo ""
-    echo "    :: epistemic ::"
+    echo "    :: $context ::"
     echo ""
     printf '%s\n' "$body"
   } >> "$CONFIG/$target_file"
 }
 
-merge_section "leadsto" "arrows-LT-1.sst"
-merge_section "contains" "arrows-CN-2.sst"
-merge_section "properties" "arrows-EP-3.sst"
+merge_vocabulary() {
+  local arrows_file="$1" context="$2"
+  [ -f "$arrows_file" ] || fail "arrow vocabulary not found at $arrows_file"
+  merge_section "$arrows_file" "$context" "similarity" "arrows-NR-0.sst"
+  merge_section "$arrows_file" "$context" "leadsto"    "arrows-LT-1.sst"
+  merge_section "$arrows_file" "$context" "contains"   "arrows-CN-2.sst"
+  merge_section "$arrows_file" "$context" "properties" "arrows-EP-3.sst"
+  log "Merged $(basename "$arrows_file") as context '$context'"
+}
 
-log "Merged leadsto/contains/properties sections into $CONFIG"
+merge_vocabulary "$REPO_ROOT/n4l/arrows-epistemic.sst" "epistemic"
+merge_vocabulary "$REPO_ROOT/n4l/arrows-biology.sst"   "biology"
+
+log "Vocabularies merged into $CONFIG"
 
 # --- 6. Create the sstoryline Postgres role/database (idempotent) ----------
 

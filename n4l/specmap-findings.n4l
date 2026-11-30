@@ -4,7 +4,7 @@
 # Analysis and synthesis live in n4l/specmap-synthesis.n4l, which
 # back-references these aliases; regenerate and diff when the map moves.
 
-- biology findings
+- biology
 
 :: level 0 external / operator ::
 

@@ -48,11 +48,22 @@
 
 - similarity
 
-    # Two findings that restate one constraint. The map carries its own instance
-    # of this — node 80, "Most convergences are one constraint" — so the
-    # relation exists to make that deflation expressible rather than implied.
-    + restates (restates)        - is restated by (restatedby)
-    + co measured with (comeas)  - is co measured with (comeasof)
+    # SIMILARITY ARROWS CARRY NO SIGNS, and the real N4L binary is what taught
+    # this file so: a first version wrote them in the `+ forward (fwd) -
+    # inverse (inv)` form the other three sections use, and N4L rejected it —
+    # "Arrows for similarity do not have signs, they are directionless". The
+    # stock arrows-NR-0.sst agrees: every entry there is a bare name and a
+    # short code. Nothing in this repository had hit the rule before, because
+    # arrows-epistemic.sst declares no similarity arrows and setup.sh had no
+    # merge target for the type until 2026-11-30.
+    #
+    # Two findings that restate one constraint. The specification map carries
+    # its own instance — node 80, "Most convergences are one constraint" — so
+    # the relation exists to make that deflation expressible rather than
+    # implied. Undirected is the honest typing for it anyway: if two findings
+    # are one constraint, neither is the original.
+    restates                     (restates)
+    co measured with             (comeas)
 
 - leadsto
 

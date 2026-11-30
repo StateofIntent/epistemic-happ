@@ -93,7 +93,10 @@ out.push(`# ${N.length} findings, ${E.length} edges, ${levels.length} scale leve
 out.push('# Analysis and synthesis live in n4l/specmap-synthesis.n4l, which');
 out.push('# back-references these aliases; regenerate and diff when the map moves.');
 out.push('');
-out.push('- biology findings');
+// One chapter shared with n4l/specmap-synthesis.n4l, which is bundled with this
+// file before ingestion. N4L aliases are FILE-scoped, so the pair must be
+// concatenated; see sstorytime/bundle.sh.
+out.push('- biology');
 out.push('');
 
 for (let l = 0; l < levels.length; l += 1) {
