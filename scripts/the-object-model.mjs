@@ -534,6 +534,83 @@ const power = (rho, n, alpha = 0.05) => {
   return (1 - normCdf(za - d)) + normCdf(-za - d);
 };
 
+// ---------------------------------------------------------------------------
+// CLAUSE COVERAGE — which clause of the unsolved-problem expression does each
+// test actually constrain?
+// ---------------------------------------------------------------------------
+//
+// Ledger.0 of ecm-morphogenesis-synthesis.md carries the whole unsolved content
+// as one expression:
+//
+//   ∄ ℓ : [ℓ] = L ∧ ℓ ∝ L_global ∧ ℓ locally readable
+//         ∧ ∂(A,B)/∂organism = 0 ∧ I(ℓ) ∈ [~6.47, ~7.71] bits
+//         — aimed at the organism's own extent, in any motile animal.
+//
+// The clauses are not a flat conjunction. Three homes: LABEL clauses (1, 2, 4)
+// are conditions on the section; STRUCTURE clauses (3, 5) are properties of the
+// sheaf and the stratification; SCOPE clauses (6, 7) are not geometric at all.
+//
+// AND THE ∄ IS CARRIED BY CLAUSE 4 ALONE. Sections exist — a torsor bundle
+// under the soft sheaf of continuous ℝ⁺-valued functions has H¹ = 0, and the
+// base is an interval, so trivialisations exist in abundance. What fails is
+// CANONICITY, and canonicity is what clause 4 demands. The other six describe
+// what kind of object would have to exist; only clause 4 denies it.
+//
+// So the question this table answers is whether the test battery is aimed at
+// the clause that does the work. It is computed, not asserted.
+// FOUR GROUPS, NOT THREE, and the regrouping is a correction to an earlier
+// version of this table that filed clause 4 with 1 and 2 as a "label" clause.
+// Clauses 1 and 2 are conditions on the map's FORM — be dimensionful, covary
+// with the global extent. Clause 4 is a condition on its PROVENANCE: where the
+// map comes from. Nothing about a section's shape tells you whether the
+// organism can reach in and move it, so clause 4 is alone, and its group is the
+// only one with no geometric content that is nonetheless a condition on the
+// object. That distinction is what turns the coverage result below from an
+// observation about which tests happen to exist into a structural fact.
+const CLAUSES = [
+  { n: 1, group: 'form', geometric: true, text: '[ℓ] = L — ℓ has the dimension of length' },
+  { n: 2, group: 'form', geometric: true, text: 'ℓ ∝ L_global — tracks the organism\'s global extent' },
+  { n: 3, group: 'sheaf', geometric: true, text: 'ℓ locally readable — determinable from local state' },
+  { n: 5, group: 'sheaf', geometric: true, text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket' },
+  { n: 4, group: 'provenance', geometric: false, text: '∂(A,B)/∂organism = 0 — constants outside organism control' },
+  { n: 6, group: 'scope', geometric: false, text: 'in any motile animal' },
+  { n: 7, group: 'scope', geometric: false, text: 'aimed at the organism\'s own extent' },
+];
+/** Which clauses each test can bear on, and why. A test "bears on" a clause if
+ *  a result could change that clause's status. */
+const TESTS = [
+  {
+    name: 'Test 1 — walls (block score)',
+    bears: [3, 5],
+    why: 'a continuum reading would soften the void\'s lower boundary and remove the '
+      + 'argument that the molecular unit is forced; it says nothing about exogeneity',
+  },
+  {
+    // CORRECTED: this test does NOT bear on clause 4, and crediting it with
+    // clause 4 understated the result. A within-stratum depth/position
+    // correlation would establish that position is DETERMINED BY depth —
+    // whether that is exogenous still turns on whether depth is genetically
+    // accessible. Necessary, not sufficient.
+    name: 'Test 2 — section (depth vs position)',
+    bears: [1, 2],
+    why: 'tests whether the labelling map\'s form is constrained by the depth; it cannot '
+      + 'settle provenance, because genetic accessibility is not a property of the map',
+  },
+  {
+    name: 'Test 3 — threshold robustness (plateau)',
+    bears: [3],
+    why: 'it establishes that a COUNT is well defined, never how large; measured, '
+      + 'stratification cost 0.40 bits of precision rather than buying any',
+  },
+];
+const CARRIES_THE_NOT_EXISTS = 4;
+
+function clauseCoverage(runnable) {
+  const cover = new Map(CLAUSES.map((c) => [c.n, []]));
+  for (const t of TESTS) for (const n of t.bears) cover.get(n).push(t);
+  return { cover, runnable };
+}
+
 // ============================================================================
 // RUN
 // ============================================================================
@@ -865,3 +942,56 @@ console.log('');
 console.log(`  Reached ${curNodes.length} nodes in ${step} coarse-grainings. A fixed point with walls`);
 console.log('  intact would hold its long-bar count; one that empties is a flow to triviality,');
 console.log('  which is the "no walls at the fixed point" half of The Object.');
+
+// --- clause coverage -------------------------------------------------------
+console.log('');
+console.log('CLAUSE COVERAGE — is the test battery aimed where the ∄ lives?');
+console.log('');
+// Runnability is taken from what this run actually established, not declared.
+const runnable = {
+  'Test 1 — walls (block score)': axis.length >= AXIS_MIN && sSeparated,
+  'Test 2 — section (depth vs position)': anyRunnable,
+  'Test 3 — threshold robustness (plateau)': axis.length >= AXIS_MIN && pfSepSparse,
+};
+const { cover } = clauseCoverage(runnable);
+console.log('  clause  group        geom   tests bearing on it              runnable here');
+for (const c of CLAUSES) {
+  const ts = cover.get(c.n);
+  const names = ts.length ? ts.map((t) => t.name.split(' — ')[0]).join(', ') : '(none)';
+  const run = ts.length ? ts.some((t) => runnable[t.name]) : false;
+  const mark = c.n === CARRIES_THE_NOT_EXISTS ? ' <= carries the ∄' : '';
+  console.log(`  ${String(c.n).padStart(6)}  ${c.group.padEnd(12)} ${(c.geometric ? 'yes' : 'NO ').padEnd(6)} ${names.padEnd(32)} `
+    + `${ts.length === 0 ? 'n/a' : (run ? 'yes' : 'NO')}${mark}`);
+}
+console.log('');
+const c4 = cover.get(CARRIES_THE_NOT_EXISTS);
+const c4runnable = c4.some((t) => runnable[t.name]);
+console.log(`  Clause ${CARRIES_THE_NOT_EXISTS} is the one the ∄ rests on, and exactly ${c4.length} of ${TESTS.length} tests bears on it:`);
+for (const t of c4) console.log(`    ${t.name} — runnable here: ${runnable[t.name] ? 'yes' : 'NO'}`);
+console.log('');
+if (!c4runnable) {
+  console.log('  NO TEST INTERNAL TO THE FORMALISM REACHES CLAUSE 4, BECAUSE THE GENOME IS NOT');
+  console.log('  IN THE REPRESENTATION. The object has sheaves, stalks, strata and a flow. It has');
+  console.log('  no allele anywhere in it. So the battery misses the load-bearing clause BY');
+  console.log('  CONSTRUCTION, not by omission — denser networks and sharper plateau statistics');
+  console.log('  do not merely fail to move the negative: nothing expressible in this formalism');
+  console.log('  could.');
+  console.log('');
+  console.log('  AND CLAUSE 4 IS ITSELF A ∄ — universally quantified over accessible variation,');
+  console.log('  falsifiable by one allele and confirmable by nothing. The negative existential');
+  console.log('  is carried by the one clause that is itself a negative existential, which is why');
+  console.log('  the programme accumulates failed searches rather than converging on a proof, and');
+  console.log('  why its honest ceiling is "not yet falsified across an enumerated candidate set".');
+  console.log('');
+  console.log('  WHAT WOULD REACH IT IS GENETICS, NOT GEOMETRY: exogenous iff no genetically');
+  console.log('  accessible variation changes its value — accessibility, not authorship. Per');
+  console.log('  candidate constant, a mutagenesis screen and a comparative-genomics survey:');
+  console.log('  does any allele move it, and does it vary across strains and species beyond');
+  console.log('  measurement error? That inverts the research priority.');
+  console.log('');
+  console.log('  AND IT CHANGES WHAT A COUNTEREXAMPLE MUST BE. Not a length: lengths exist, and');
+  console.log('  H1 = 0 means sections exist in abundance. It must be an EXOGENOUS length aimed');
+  console.log('  at the organism\'s own extent — a constant demonstrably outside the organism\'s');
+  console.log('  control. That is a narrower target than the expression\'s seven-clause surface');
+  console.log('  suggests, and it is where any effort should go.');
+}
