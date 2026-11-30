@@ -748,9 +748,10 @@ const power = (rho, n, alpha = 0.05) => {
 //         ∧ ∂(A,B)/∂organism = 0 ∧ I(ℓ) ∈ [~6.47, ~7.71] bits
 //         — aimed at the organism's own extent, in any motile animal.
 //
-// The clauses are not a flat conjunction. Three homes: LABEL clauses (1, 2, 4)
-// are conditions on the section; STRUCTURE clauses (3, 5) are properties of the
-// sheaf and the stratification; SCOPE clauses (6, 7) are not geometric at all.
+// The clauses are not a flat conjunction. FORM clauses (1, 2) are conditions on
+// the section; STRUCTURE clauses (3, 5) are properties of the sheaf and the
+// stratification; the STABILISER clause (4) is a condition on the section's
+// orbit under a second group G; SCOPE clauses (6, 7) are not geometric at all.
 //
 // AND THE ∄ IS CARRIED BY CLAUSE 4 ALONE. Sections exist — a torsor bundle
 // under the soft sheaf of continuous ℝ⁺-valued functions has H¹ = 0, and the
@@ -763,18 +764,42 @@ const power = (rho, n, alpha = 0.05) => {
 // FOUR GROUPS, NOT THREE, and the regrouping is a correction to an earlier
 // version of this table that filed clause 4 with 1 and 2 as a "label" clause.
 // Clauses 1 and 2 are conditions on the map's FORM — be dimensionful, covary
-// with the global extent. Clause 4 is a condition on its PROVENANCE: where the
-// map comes from. Nothing about a section's shape tells you whether the
-// organism can reach in and move it, so clause 4 is alone, and its group is the
-// only one with no geometric content that is nonetheless a condition on the
-// object. That distinction is what turns the coverage result below from an
-// observation about which tests happen to exist into a structural fact.
+// with the global extent.
+//
+// ~~Clause 4 is a condition on its PROVENANCE … its group is the only one with
+// no geometric content.~~ **RECLASSIFIED 2026-12-01: clause 4 is `stabiliser`
+// and IS geometric, and the earlier argument for isolating it was contingent on
+// something the representation happened to lack.** That argument ran: nothing
+// about a section's shape tells you whether the organism can reach in and move
+// it. True — but only while "the organism can reach in" is outside the
+// formalism. Add a SECOND GROUP G acting on sections and reaching in becomes a
+// property OF THE ACTION, so clause 4 becomes a condition on the stabiliser of
+// the section under G: the same kind of statement as the scale-invariance
+// theorem rather than a different kind.
+//
+// THIS FLIP IS CONTINGENT AND THE CONDITION IS NOT IN THIS TREE. It is made on
+// the strength of §2 of the revised Object, which this repository does not hold
+// — the same standing rule that applies to any figure from the source: it is
+// requested, never reconstructed. If §2 does not land, or lands without a
+// second group acting on sections, this entry reverts to
+// `provenance` / `geometric: false` and the argument above is restored.
+//
+// AND THE FLIP IS ONLY NON-VACUOUS IN ONE OF ITS TWO FORMS, which is the open
+// question the reclassification does NOT settle. A STRICT stabiliser condition
+// — for every g in G, g fixes the quantity — is a strict zero in new clothes:
+// binary, decidable once G's action is specified, and empty for exactly the
+// reason open-work 8.70 gives. What survives is the ORBIT-DIAMETER form: the
+// G-orbit of the quantity is narrow relative to the variation needed to move
+// L_global, which is a dimensionless ratio and therefore licenses no magnitude
+// (8.61, 8.65). Invariance is a predicate and has no slot a measurement could
+// fill; orbit diameter is a measurement and does. Only the second form gives
+// this script anything it could ever test.
 const CLAUSES = [
   { n: 1, group: 'form', geometric: true, text: '[ℓ] = L — ℓ has the dimension of length' },
   { n: 2, group: 'form', geometric: true, text: 'ℓ ∝ L_global — tracks the organism\'s global extent' },
   { n: 3, group: 'sheaf', geometric: true, text: 'ℓ locally readable — determinable from local state' },
   { n: 5, group: 'sheaf', geometric: true, text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket' },
-  { n: 4, group: 'provenance', geometric: false, text: '∂(A,B)/∂organism = 0 — constants outside organism control' },
+  { n: 4, group: 'stabiliser', geometric: true, text: '∂(A,B)/∂organism = 0 — constants outside organism control' },
   { n: 6, group: 'scope', geometric: false, text: 'in any motile animal' },
   { n: 7, group: 'scope', geometric: false, text: 'aimed at the organism\'s own extent' },
 ];
@@ -1377,15 +1402,34 @@ console.log(`  Clause ${CARRIES_THE_NOT_EXISTS} is the one the ∄ rests on, and
 for (const t of c4) console.log(`    ${t.name} — runnable here: ${runnable[t.name] ? 'yes' : 'NO'}`);
 console.log('');
 if (!c4runnable) {
-  console.log('  NO TEST INTERNAL TO THE FORMALISM REACHES CLAUSE 4, BECAUSE THE GENOME IS NOT');
-  console.log('  IN THE REPRESENTATION. The object has sheaves, stalks, strata and a flow. It has');
-  console.log('  no allele anywhere in it. So the battery misses the load-bearing clause BY');
-  console.log('  CONSTRUCTION, not by omission — denser networks and sharper plateau statistics');
-  console.log('  do not merely fail to move the negative: nothing expressible in this formalism');
-  console.log('  could.');
+  // TWO CLAIMS THAT WERE ONE SENTENCE UNTIL 2026-12-01, AND SEPARATING THEM IS
+  // THE POINT OF THE RECLASSIFICATION. *No test here reaches clause 4* and
+  // *nothing expressible could* are different assertions, and the second stopped
+  // being true the moment clause 4 got a geometric home. Printing them together
+  // would let the coverage table flatter itself: a clause becoming REACHABLE is
+  // not a test reaching it.
+  console.log('  NO TEST HERE REACHES CLAUSE 4 — still zero, and that has not changed.');
+  console.log('  The battery has sheaves, stalks, strata and a flow, and no allele anywhere in');
+  console.log('  it, so denser networks and sharper plateau statistics do not move the negative.');
   console.log('');
-  console.log('  AND CLAUSE 4 IS ITSELF A ∄ — universally quantified over accessible variation,');
-  console.log('  falsifiable by one allele and confirmable by nothing. The negative existential');
+  console.log('  BUT "NOTHING EXPRESSIBLE IN THIS FORMALISM COULD" IS WITHDRAWN. That held only');
+  console.log('  while the organism\'s reach was outside the representation. Clause 4 is now filed');
+  console.log('  as a STABILISER condition under a second group G acting on sections, so it is');
+  console.log('  geometric and reachable IN PRINCIPLE. What is missing is an implementation of');
+  console.log('  G\'s action, not an expressive capacity — which is a smaller and a different');
+  console.log('  claim than the one this block used to make.');
+  console.log('');
+  console.log('  AND THE RECLASSIFICATION DOES NOT SETTLE WHICH FORM IT TAKES. As STRICT');
+  console.log('  invariance the condition is a predicate: binary, a priori decidable once G is');
+  console.log('  specified, and empty for the reason open-work 8.70 gives. As an ORBIT-DIAMETER');
+  console.log('  condition — the G-orbit narrow against the variation needed to move L_global —');
+  console.log('  it is a dimensionless ratio and a measurement. Only the second has a slot this');
+  console.log('  script could ever fill, and the source\'s §2 has not been read here.');
+  console.log('');
+  console.log('  AND CLAUSE 4 IS ITSELF A ∄ IN ITS STRICT FORM — universally quantified over');
+  console.log('  accessible variation, falsifiable by one allele and confirmable by nothing. That');
+  console.log('  character is exactly what the orbit-diameter form would remove, which is why the');
+  console.log('  choice of form decides whether the programme\'s ceiling moves. The negative existential');
   console.log('  is carried by the one clause that is itself a negative existential, which is why');
   console.log('  the programme accumulates failed searches rather than converging on a proof, and');
   console.log('  why its honest ceiling is "not yet falsified across an enumerated candidate set".');
