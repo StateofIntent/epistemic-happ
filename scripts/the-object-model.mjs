@@ -337,6 +337,78 @@ function blockScoreAt(edges, idx, nNodes, t) {
  *  cost, so the WEIGHT SPECTRUM is held fixed and only the topology moves —
  *  exactly the comparison The Object needs, since its whole point is that the
  *  information is in the graph and not in the weights. */
+// THE GRAPH DIAMETER, AND THE PENALTY IT PRICES — row 8.72, 2026-12-01.
+//
+// WHY DIAMETER AND NOT A PHASE CLASSIFIER. The hierarchy penalty on the
+// bracket's width is `sqrt(ln D)` over the coordination graph's DIAMETER, so the
+// penalty is a function of D ALONE. That replaces the five-class classifier this
+// row first asked for — degree centralization, modularity and clustering — with
+// ONE scalar. Classification was the expensive part and it turns out to be
+// unnecessary: you do not need to know which phase a graph is in to price it.
+//
+// AND THE PENALTY ADDS NO INFORMATION BEYOND D, WHICH MUST BE SAID PLAINLY.
+// `sqrt(ln D)` is monotone increasing in D, so separating phases by penalty is
+// EXACTLY separating them by diameter. The formula matters for the bracket's
+// units — it converts a hop count into a width multiplier — and not for
+// discrimination. Any claim that the penalty "distinguishes" two topologies is
+// a claim about their diameters wearing a square root.
+//
+// DISCONNECTION IS THE HONEST DIFFICULTY. A disconnected graph has INFINITE
+// diameter, so every figure below is the diameter of the LARGEST COMPONENT, and
+// the component count and the giant component's share are reported beside it
+// because a diameter over 12% of the nodes is not a diameter over the graph.
+// Unweighted: the cost axis is a filtration parameter and the diameter is a
+// property of the topology, so edges count as present or absent here.
+function diameterOf(nodes, edges) {
+  const idx = new Map(nodes.map((x, i) => [x, i]));
+  const n = nodes.length;
+  const adj = Array.from({ length: n }, () => []);
+  for (const e of edges) {
+    const a = idx.get(e.a); const b = idx.get(e.b);
+    if (a === undefined || b === undefined || a === b) continue;
+    adj[a].push(b); adj[b].push(a);
+  }
+  const comp = new Int32Array(n).fill(-1);
+  const sizes = [];
+  for (let seed = 0; seed < n; seed += 1) {
+    if (comp[seed] !== -1) continue;
+    const c = sizes.length; let size = 0;
+    const stack = [seed]; comp[seed] = c;
+    while (stack.length) {
+      const u = stack.pop(); size += 1;
+      for (const v of adj[u]) if (comp[v] === -1) { comp[v] = c; stack.push(v); }
+    }
+    sizes.push(size);
+  }
+  let giant = 0;
+  for (let i = 1; i < sizes.length; i += 1) if (sizes[i] > sizes[giant]) giant = i;
+  const members = [];
+  for (let i = 0; i < n; i += 1) if (comp[i] === giant) members.push(i);
+  let diameter = 0;
+  const dist = new Int32Array(n);
+  for (const src of members) {
+    dist.fill(-1); dist[src] = 0;
+    const q = [src]; let head = 0;
+    while (head < q.length) {
+      const u = q[head]; head += 1;
+      for (const v of adj[u]) if (dist[v] === -1) { dist[v] = dist[u] + 1; q.push(v); }
+    }
+    for (const m of members) if (dist[m] > diameter) diameter = dist[m];
+  }
+  return {
+    diameter,
+    components: sizes.length,
+    giantN: sizes[giant] ?? 0,
+    giantFrac: n ? (sizes[giant] ?? 0) / n : 0,
+    nodes: n,
+  };
+}
+
+/** The hierarchy penalty on the bracket's width. `null` when the diameter is
+ *  below 2, where `ln D` is not a usable price (a 1-hop graph has no hierarchy
+ *  to penalise and `ln 1 = 0` would read as a FREE coordination graph). */
+const penaltyOf = (d) => (d >= 2 ? Math.sqrt(Math.log(d)) : null);
+
 function rewire(edges) {
   const e = edges.map((x) => ({ ...x }));
   const kk = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -425,7 +497,56 @@ function synth(kind, { tiers = 4, per = 24, contam = 0, pWithin = 0.5, pAll = 0.
   // against 552 real ones — not a contaminated hierarchy but a different graph,
   // and no statistic should be expected to call it a hierarchy. Scaling to the
   // edge count is what "hierarchy + 3% between-tier edges" has to mean.
-  if (kind === 'continuum') {
+  // THE FIVE PHASE TOPOLOGIES — row 8.72, 2026-12-01. Built at the SAME node
+  // count as every other control so their diameters are comparable, and placed
+  // BEFORE the continuum branch so `hierarchy` and `continuum` are untouched and
+  // the existing calibration cannot move.
+  //
+  // The constructions are chosen to span the diameter range the phase argument
+  // needs, NOT to hit target diameters: each one's measured D is reported and
+  // nothing here asserts what it should be.
+  const PHASES = ['star', 'centralized', 'decentralized', 'federated', 'distributed'];
+  if (PHASES.includes(kind)) {
+    const hubOf = (i) => Math.floor(i / per) * per;   // one hub per module
+    if (kind === 'star') {
+      // One hub, every spoke. D = 2 and NO triangles — the limiting case.
+      for (let i = 1; i < n; i += 1) push(0, i, 0.1 + 0.05 * rnd());
+    } else if (kind === 'centralized') {
+      // A hub that also has local structure: D = 2 like the star, but with
+      // triangles, which is the pair the star/centralized distinction turns on
+      // and which the DIAMETER alone cannot separate. Reported, not hidden.
+      for (let i = 1; i < n; i += 1) push(0, i, 0.1 + 0.05 * rnd());
+      for (let i = 1; i < n; i += 1) {
+        for (let j = i + 1; j < n; j += 1) {
+          if (tierOf(i) === tierOf(j) && rnd() < pWithin) push(i, j, 0.1 + 0.05 * rnd());
+        }
+      }
+    } else if (kind === 'decentralized') {
+      // Hub-of-hubs: members attach to a module hub, and the hubs are FULLY
+      // interconnected. Member -> hub -> hub -> member.
+      for (let i = 0; i < n; i += 1) if (i !== hubOf(i)) push(hubOf(i), i, 0.1 + 0.05 * rnd());
+      for (let x = 0; x < tiers; x += 1) {
+        for (let y = x + 1; y < tiers; y += 1) push(x * per, y * per, 0.2 + 0.1 * rnd());
+      }
+    } else if (kind === 'federated') {
+      // The same modules, but the hubs form a RING rather than a clique, so
+      // crossing the body costs the ring's diameter on top of two local hops.
+      for (let i = 0; i < n; i += 1) if (i !== hubOf(i)) push(hubOf(i), i, 0.1 + 0.05 * rnd());
+      for (let x = 0; x < tiers; x += 1) {
+        const y = (x + 1) % tiers;
+        if (x !== y) push(Math.min(x, y) * per, Math.max(x, y) * per, 0.2 + 0.1 * rnd());
+      }
+    } else {
+      // distributed: a local lattice with no shortcuts at all — degree 4, and a
+      // diameter that grows with the body. This is the diffusive mesh's shape.
+      for (let i = 0; i < n; i += 1) {
+        for (const d of [1, 2]) {
+          const j = (i + d) % n;
+          if (i !== j) push(Math.min(i, j), Math.max(i, j), 0.1 + 0.05 * rnd());
+        }
+      }
+    }
+  } else if (kind === 'continuum') {
     for (let i = 0; i < n; i += 1) {
       for (let j = i + 1; j < n; j += 1) if (rnd() < pAll) push(i, j, 0.4 + 0.2 * rnd());
     }
@@ -915,6 +1036,45 @@ if (!LADDER_INVERTIBLE) {
     + ' — no implied contamination is reported below.');
 }
 
+// THE PHASE LADDER — row 8.72's `[M]`, 2026-12-01. Five topologies at the
+// corpus's own node count, priced by sqrt(ln D).
+//
+// WHAT THIS CAN AND CANNOT DO, STATED BEFORE THE NUMBERS. Diameter is ONE
+// scalar, so it orders the phases it can order and it CANNOT separate two
+// topologies that share a diameter. `star` and `centralized` are built to be
+// exactly that pair — both D = 2, differing only in clustering — so if they come
+// out equal that is the measure's stated limit arriving on schedule, not a
+// failure. Separating them needs clustering, which this row's revision dropped
+// on the grounds that the PENALTY does not need it. Both claims can be true: the
+// penalty needs only D, and D is not a phase classifier.
+const PHASE_LADDER = ['star', 'centralized', 'decentralized', 'federated', 'distributed']
+  .map((kind) => {
+    const { nodes: nn, edges: ee } = synth(kind, { ...SPARSE });
+    const d = diameterOf(nn, ee);
+    return { kind, ...d, penalty: penaltyOf(d.diameter), deg: 2 * ee.length / nn.length };
+  });
+console.log('');
+console.log(`  PHASE LADDER at the controls' node count (n = ${PHASE_LADDER[0].nodes}) — diameter and sqrt(ln D)`);
+for (const r of PHASE_LADDER) {
+  const pen = r.penalty === null ? '   n/a' : r.penalty.toFixed(3).padStart(6);
+  console.log(`  ${r.kind.padEnd(14)} D ${String(r.diameter).padStart(3)}`
+    + `   sqrt(lnD) ${pen}`
+    + `   comps ${String(r.components).padStart(3)}`
+    + `   giant ${(100 * r.giantFrac).toFixed(0).padStart(3)}%`
+    + `   deg ${r.deg.toFixed(2)}`);
+}
+const phaseDs = PHASE_LADDER.map((r) => r.diameter);
+const distinctD = new Set(phaseDs).size;
+console.log(`  distinct diameters: ${distinctD} of ${PHASE_LADDER.length}`
+  + `   monotone in the stated order: ${phaseDs.every((d, i) => i === 0 || d >= phaseDs[i - 1]) ? 'YES' : 'NO'}`);
+const ties = PHASE_LADDER
+  .map((r) => r.kind)
+  .filter((_, i) => i > 0 && phaseDs[i] === phaseDs[i - 1]);
+if (ties.length) {
+  console.log(`  TIED WITH THE PHASE ABOVE, so the diameter cannot separate them: ${ties.join(', ')}`);
+  console.log('  This is the measure\'s declared limit, not a defect — see the comment above.');
+}
+
 if (selftest) {
   console.log('');
   // TWO DIFFERENT CLAIMS, AND THE FIRST VERSION CONFLATED THEM. "The
@@ -1001,6 +1161,27 @@ console.log(bs.found
   : '  block score  NO WALL FOUND — at no threshold did the observed internal fraction\n'
     + '               fall below its rewired null, which is the continuum reading.');
 console.log(`  VERDICT (block score): ${sSeparated ? verdictOf(bs.score) : 'NOT INTERPRETABLE — controls do not separate at corpus density'}`);
+// THE CORPUS'S OWN DIAMETER, priced the same way — row 8.72.
+const cd = diameterOf(nodes, edges);
+const cpen = penaltyOf(cd.diameter);
+console.log(`  diameter     ${cd.diameter} over the largest of ${cd.components} component(s)`
+  + ` holding ${cd.giantN}/${cd.nodes} notes (${(100 * cd.giantFrac).toFixed(0)}%)`);
+console.log(`  sqrt(ln D)   ${cpen === null ? 'n/a — diameter below 2' : cpen.toFixed(3)}`
+  + `   (the bracket-width penalty this diameter prices)`);
+if (cd.giantFrac < 0.9) {
+  console.log(`  READ THAT DIAMETER NARROWLY: ${(100 * (1 - cd.giantFrac)).toFixed(0)}% of notes are OUTSIDE the`);
+  console.log('               component it was measured on, so it is a property of the connected');
+  console.log('               core and not of the corpus. The true graph diameter is INFINITE.');
+}
+{
+  const within = PHASE_LADDER.filter((r) => r.diameter <= cd.diameter).map((r) => r.kind);
+  const beyond = PHASE_LADDER.filter((r) => r.diameter > cd.diameter).map((r) => r.kind);
+  console.log(`  VERDICT (diameter): at or above ${within.length ? within.join(', ') : 'none'}`
+    + `; below ${beyond.length ? beyond.join(', ') : 'none'}`);
+  console.log('               A placement, NOT a phase verdict: these controls are synthetic graphs at');
+  console.log('               this node count, and a citation graph is not a coordination graph — the');
+  console.log('               header says so and it still holds.');
+}
 const cpf = plateauFraction(edges, nodes);
 console.log(`  plateau fraction  ${cpf.frac.toFixed(2)} at k = ${cpf.k} components`);
 console.log(`  VERDICT (plateau): ${pfSepSparse
