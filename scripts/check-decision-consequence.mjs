@@ -137,7 +137,17 @@ if (considered.length === 0) {
 
 if (missing.length === 0) {
   console.log('');
-  console.log(`OK — every [D] opened since ${CUTOFF} states what either branch would change.`);
+  console.log(`OK — every live [D] in a row FIRST SEEN on or after ${CUTOFF} states what`);
+  console.log('either branch would change.');
+  console.log('');
+  console.log('WHAT THIS DOES NOT COVER, said here because the shorter sentence was wrong.');
+  console.log('Scope is keyed on the ROW\'s first appearance, not the [D]\'s, so a [D] added');
+  console.log('today to a row that predates the cutoff is NOT checked — it is invisible to');
+  console.log('this gate rather than passing it. MEASURED 2026-12-01: row 8.60 gained a new');
+  console.log('[D] and stayed out of scope because the row was born 2026-11-28; it had to be');
+  console.log('validated by hand with DC_CUTOFF=2026-11-28, where it passes. Closing it needs');
+  console.log('a per-MARKER first-appearance walk, which is a different and larger walk than');
+  console.log('the per-row one above.');
   process.exit(0);
 }
 

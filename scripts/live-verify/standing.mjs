@@ -313,6 +313,25 @@ async function main() {
   check('the promised threshold is echoed, so a reader can tell which patience produced this',
     tight.threshold_promised_by_caller === true && tight.max_causal_distance === cut);
 
+  // THE VACUITY GUARD, NOW READ OFF THE PRODUCT RATHER THAN THE FIXTURE.
+  // Section 2 asserts this fixture has depth so that a threshold CAN bite;
+  // `threshold_could_bind` is the report saying the same thing about itself,
+  // which is where row 8.60 says the guard belongs. The two arms are the whole
+  // point: the loose threshold's `atrophied === 0` above is vacuous, and the
+  // report now says so instead of leaving a reader to infer it.
+  const deepest = Math.max(...open.claims.map((c) => c.engagement_distance));
+  log(`    deepest engagement_distance over claims=${deepest}; ` +
+      `could_bind: tight(${cut})=${tight.threshold_could_bind}, ` +
+      `loose(${B.engagement_distance})=${loose.threshold_could_bind}, open=${open.threshold_could_bind}`);
+  check('AT THE BITING THRESHOLD THE REPORT SAYS THE THRESHOLD COULD BIND',
+    tight.threshold_could_bind === true);
+  check('AND AT THE LOOSER ONE IT SAYS IT COULD NOT — so that atrophied=0 is the POLICY\'s, not the domain\'s',
+    loose.threshold_could_bind === false);
+  check('with no policy at all there is no comparand, so it could not bind',
+    open.threshold_could_bind === false);
+  check('the comparand is the deepest engagement among CLAIMS, not max_height over the whole graph',
+    deepest <= open.max_height && tight.max_causal_distance < deepest);
+
   // === 3b. A SHORT HORIZON IS REPORTED, NOT HIDDEN =======================
   log('\n--- 3b. A truncated walk says so ---');
   const shallow = await standing(cut, 1);
