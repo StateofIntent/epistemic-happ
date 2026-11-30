@@ -1,0 +1,123 @@
+# ============================================================================
+# ecm-synthesis.n4l — verification, analysis, synthesis and meta-analysis of
+# `n4l/ecm-findings.n4l`, generated from ecm-morphogenesis-synthesis.md
+# (544,000 words, 19,505 lines, 1,163 headings).
+#
+# WHAT THE TWO FILES DO DIFFERENTLY. The findings file is a transcription of
+# structure: 685 sections with ids, each section's own heading as its claim, its
+# blockquote as its consequence, and 2,134 internal citations as edges. Nothing
+# is added there. This file asks what the SHAPE says, and is kept separate so
+# the two diff independently — regenerate the findings when the source is
+# revised in place, and the diff is what this file must then answer to.
+#
+# HOW IT SELF-REFERENCES. Claims here point at generated aliases ($ecm_Ledger_3.1)
+# instead of restating their content, so a section that changes its claim or
+# loses its citations upstream leaves a contradicted reference here rather than
+# a silently stale sentence. 24 references, none dangling at the time of writing.
+#
+# MEASURED VERSUS READ. Every count below was computed from the source's own
+# headings and § references, and is reproducible by `scripts/ecm-to-n4l.mjs`.
+# Where a note is an interpretation it says so in its evidence note, because
+# this source's own §12.1b — its catalogue of reasoning errors — is the most
+# cited section in it, and that is a warning aimed at exactly this kind of file.
+#
+# Vocabulary: n4l/arrows-biology.sst, which must be MERGED into the six stock
+# arrow files. A seventh file is silently never read.
+# ============================================================================
+
+- ecm synthesis
+
+:: verification — the source's own numbers ::
+
+@e_v_scale "The source is 685 identified sections and 2,134 internal citations" (measured as) "1,163 headings, 685 carrying a section id the document itself uses, 2,134 citation edges where both ends carry an id, 543 distinct cited sections"
+     "                (holds because) "parsed from the heading tree and the § references, not from the prose"
+     "                (evidence note) "A narrower id pattern collided: it reads 11.1-0 as 11.1 and silently merges two sections' citations. The generator now treats a collision as fatal. 5,074 § references appear in total; 4,867 resolve to a real heading, and the gap is references to sections that do not exist under that number."
+
+@e_v_corrections "Only 39 of 685 sections carry a retraction or a correction" (measured as) "12 sections carry RETRACTED or WITHDRAWN, 27 carry CORRECTED, AMENDED or RESTATED — 5.7% of identified sections"
+     "                (evidence note) "Low for a document this size, and the reason is visible in the structure rather than in the rate: corrections here are not confined to the section that was wrong. They are issued from later sections that cite back, which is what $e_a_retrospective.1 measures."
+
+@e_v_solvedlist "The solved sector is twelve quantities and every one of them is dimensionless" (has finding) $ecm_Ledger_1.1
+     "                (measured as) "form, position, orientation, magnitude as count/mass/volume, spacing, proportion, storage, local reference below 1 micrometre, precision amplification, error correction, coordination, codebook"
+     "                (holds because) "the source states it: every entry carries scaling weight zero — ratios, angles, fractions, counts, proportions"
+     "                (evidence note) "This is the single most important fact in the source and it is stated as a table caption rather than as a result."
+
+:: analysis — what the citation structure shows ::
+
+@e_a_errorcentre "The most-cited section in the whole document is its own catalogue of reasoning errors" (has finding) $ecm_12_1b.1
+     "                (measured as) "cited by 30 sections, the highest fan-in of 685"
+     "                (evidence note) "Nothing in the source marks it as central. A document whose most-referenced passage is the list of mistakes it has made is organised around its own error-correction rather than around a mechanism — and that is a property of the inquiry, not of biology."
+
+@e_a_retrospective "The document is 64% retrospective" (measured as) "1,372 of 2,134 citations point backward to earlier text, 762 forward"
+     "                (evidence note) "A forward citation announces work to come; a backward one amends work already done. Nearly two thirds of the internal traffic is amendment, which is why $e_v_corrections.1's 5.7% understates the correction rate — most corrections live in the citing section, not the cited one."
+
+@e_a_aggregators "Two sections carry a quarter of all citations between them" (measured as) "11.3 'Falsifiable next steps' cites 387 sections; 13 'Compressed conclusions' cites 211 — together 598 of 2,134 edges"
+     "                (has finding) $ecm_11_3.1
+     "                (co measured with) $ecm_13.1
+     "                (evidence note) "These are indexes rather than arguments, and they should be excluded before any centrality measure is believed. Excluding them leaves 1,536 edges of substantive cross-reference."
+
+@e_a_negative_centre "Strip the indexes and the load-bearing sections are negative or meta, not mechanistic" (measured as) "of the ten highest fan-in sections, six are about the absence of a route, the document's own omissions, or its errors"
+     "                (has finding) $ecm_11_29f.1
+     "                (co measured with) $ecm_11_93b.1
+     "                (co measured with) $ecm_11_66d.1
+     "                (co measured with) $ecm_11_13a.1
+     "                (evidence note) "Why there is no route consolidated; the constructive statement the document has never made; the result the enumeration produced instead; the reporting column every architecture lacks. An interpretation, not a count: the titles were read. But the fan-in figures are measured, and the pattern is that this inquiry's structural centre is what it ruled out."
+
+@e_a_orphans "158 sections are never cited and 143 cite nothing" (measured as) "23% of identified sections have no inbound reference; 21% have no outbound one"
+     "                (evidence note) "Candidate dead ends in both directions. Read with $e_m_nostop.1 this is the measurable form of having no stopping rule: a section that nothing cites and that cites nothing has neither been built on nor built from."
+
+:: synthesis — the story, and it is an algebraic one ::
+
+@e_s_graded "Biology is a weight-zero machine, and that is the whole finding" (has finding) $ecm_11_71a.1
+     "                (holds because) "scaling weight is additive under multiplication, so weight-zero generators generate only weight-zero elements — no composition of dimensionless local rules yields a dimensional quantity at any depth"
+     "                (evidence note) "This is the hinge. The solved list and the unsolved list are not rivals and not a coincidence: they are the degree-0 and degree-1 parts of a graded algebra, and degree 1 is unreachable from degree 0. The source states it as Clause 0 of its unifying form."
+
+@e_s_solved "Everything biology specifies well is dimensionless" (restates) $e_v_solvedlist.1
+     "                (narrows to) $e_s_onequantity.1
+     "                (holds because) "all twelve solved quantities are ratios, angles, fractions, counts or proportions — form is a set of ratios, orientation needs a frame once and the circle is compact, magnitude is a count, proportion is an expander-repressor set-point, error correction compares a length against a RATIO and so adds no reference"
+     "                (evidence note) "The last of those is the sharpest instance: somite surface tension corrects a length while comparing against an aspect ratio, which is why it works and why it supplies nothing."
+
+@e_s_onequantity "The single unsolved quantity is the only one with weight one" (has finding) $ecm_Ledger_2.1
+     "                (holds because) "absolute extent is dimensional; every solved quantity is not"
+     "                (narrows to) $e_s_form.1
+
+@e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (has finding) $ecm_Ledger_3.1
+     "                (measured as) "fifteen expressions, one operation: l = (A/B)^(1/n), with the exponent acting as a noise divider bracketed by sqrt(n) <= CV_in/CV_l <= n"
+     "                (holds because) "quantities form an algebra graded by the dimension group, so a length is reachable only by combining quantities whose dimensions differ by L^n"
+     "                (narrows to) $e_s_predicate.1
+     "                (evidence note) "The source is explicit that Clause 1 is dimensional analysis — a classification and not a theory. The content is in the predicate below."
+
+@e_s_predicate "A length is a reference only if BOTH inputs are exogenous, and in the biological window no such pair exists" (has finding) $ecm_Ledger_3.1
+     "                (measured as) "both exogenous gives a fixed length (a0 = 0.053 nm); one gives a cap (hydrostatic, 122-130 m); neither gives nothing, which is every construction in the biological window"
+     "                (holds because) "between 0.053 nm and 10^2 m the set of fully exogenous pairs is empty"
+     "                (evidence note) "The source's own phrasing is the best available summary of its result: a grand unified equation for why there is no grand unified equation for size, with the unification in the predicate and not the formula."
+
+@e_s_story "The story, in one paragraph" (answers) "Biology specifies shape, orientation, proportion, position, count and timing to roughly a percent, and it specifies absolute size not at all. That is not a list of successes and one failure: scaling weight is additive, so a machine built entirely from dimensionless rules can only ever produce dimensionless results, and absolute extent is the unique dimensional quantity in the list. To get a length an organism must ratio two quantities whose dimensions differ, and the result is a usable reference only if both of them lie beyond genetic reach. Exactly one such pair exists at 0.053 nm and none at all between there and a hundred metres. So biology does not fail to measure itself for want of a better mechanism; it runs on the only algebra available to it, and that algebra has no weight-one generator."
+     "                (holds because) $e_s_graded.1
+     "                (holds because) $e_s_solved.1
+     "                (holds because) $e_s_predicate.1
+     "                (fails because) "it explains an absence and predicts little. The source itself records that in 480,000 words every result reconciled with figures already known, and that its first three genuinely advance predictions arrived only at section 11.142"
+     "                (evidence note) "Stated as the source's own position, not as endorsement. The one place it could be wrong in a way that matters is the exogeneity test: Clause 4's criterion was restated from 'the organism did not choose it' to 'no genetically accessible variation changes its value', and that restatement is what empties the window."
+
+:: meta-analysis — what the shape says about the inquiry ::
+
+@e_m_selfcorrecting "The document's centre of gravity is its own error-correction, measured rather than claimed" (restates) $e_a_errorcentre.1
+     "                (co measured with) $e_a_retrospective.1
+     "                (evidence note) "Most-cited section is the reasoning-error catalogue; 64% of citations amend earlier text. Taken together this is an inquiry whose dominant activity is revising itself, which is a reason to trust its negative result more than its positive one — a negative that survived 2,134 internal cross-examinations is well tested."
+
+@e_m_negative_asymmetry "Five failed dissolutions are stronger evidence than any positive result here" (has finding) $ecm_Ledger_0.1
+     "                (holds because) "shape dynamics, T-duality, relationalism, graph-dimensionlessness and the no-unit hypothesis each RELOCATE the problem without reducing it"
+     "                (evidence note) "This is the convergent-failure pattern: five approaches built for different reasons fail in the same place. It is the same shape as $e_a_negative_centre.1 and it is the inquiry's strongest structural argument — and it is an argument about where the answer is not."
+
+@e_m_nostop "There is no stopping rule, and the orphan count is its measurable form" (co measured with) $e_a_orphans.1
+     "                (measured as) "480 falsifiable items, 156 remedies, 685 sections, and no stated criterion for when the inquiry would be finished"
+     "                (evidence note) "Identical to the absence recorded one directory over as docs/open-work.md row 8.42, found there at 176 rows. The remedy is the same: regenerate n4l/ecm-findings.n4l per revision and diff, so accumulation becomes visible as a rate rather than a total."
+
+@e_m_tworesolutions "The specification map and this source are one inquiry at two resolutions, and they agree on the hinge" (co measured with) $specmap_s_four.1
+     "                (holds because) "the map's 116-node version concludes that protection protects drift and not magnitude; this source's 685-section version derives the same thing algebraically as weight-0 generators being unable to produce weight-1 elements"
+     "                (evidence note) "The agreement is worth recording because the two were parsed independently, by different generators, from different file formats. The map is the compressed statement; this is the derivation. Where they disagree, the larger source is authoritative by its own Ledger's instruction that the body wins over the pointer."
+
+@e_m_next "What the next iteration should be asked, with addresses so it can be diffed" (has open question) "Exclude 11.3 and 13 as indexes and recompute centrality over the remaining 1,536 edges — $e_a_aggregators.1 says the unfiltered ranking is not believable"
+     "                (has open question) "Partition the 158 never-cited sections into superseded, parked and forgotten, because $e_a_orphans.1 cannot distinguish them and the source has no stopping rule to do it either"
+     "                (has open question) "Test $e_s_predicate.1 where it is weakest: Clause 4's restated criterion is what empties the window, so enumerate what the old criterion admitted and the new one excludes"
+     "                (has open question) "Check whether $e_a_retrospective.1's backward-citation ratio is falling or rising across revisions — a rising ratio means the inquiry is converging on amendment rather than extension, which is the quantitative form of $e_m_nostop.1"
+     "                (evidence note) "Written as questions with addresses rather than prose so the next pass can be diffed against them, which is what this file is for."
