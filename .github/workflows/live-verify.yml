@@ -203,6 +203,17 @@ jobs:
       # finished work, and did so twice before anyone noticed. A mechanical
       # disagreement between a row's two halves is exactly the shape a script
       # can catch and a reader cannot.
+      # BEFORE row-status DELIBERATELY, because that step depends on this one.
+      # Its comment above says the file's rot-detection "property lives entirely
+      # in the last column being true" — so it READS the last column, and this
+      # asserts the last column is there to read. On 2026-12-01 eight rows had
+      # fewer than four columns (a pipe written `it.|` instead of `it. |`), and
+      # two INDEPENDENT parsers both silently skipped them and both printed
+      # "200 rows" over a file holding 208 — including row-status' own universal
+      # claim that *every* closed row declares itself.
+      - name: open-work shape — every row has the four columns the parsers need
+        run: node scripts/check-open-work-shape.mjs --selftest && node scripts/check-open-work-shape.mjs
+
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs
 
