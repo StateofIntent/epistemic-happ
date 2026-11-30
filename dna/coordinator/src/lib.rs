@@ -9665,6 +9665,33 @@ pub struct StandingReport {
     /// have its real engagement further back than this read could see.
     pub horizon_exhausted: bool,
 
+    /// TRUE when the promised threshold is below the DEEPEST engagement
+    /// distance in `claims`, so at least one claim could have atrophied under
+    /// it. FALSE means `atrophied: 0` says nothing about the claims: the
+    /// threshold outran the graph, and the zero is a property of the policy
+    /// rather than a finding about the domain.
+    ///
+    /// WHY THIS IS A FIELD AND NOT LEFT TO THE READER. `claims` is public and
+    /// a client can take the max itself, exactly as it could compute
+    /// `own_depth_used`. The reason is the same: a reader who does not know to
+    /// ask cannot ask, and the distinctions this report can draw it draws.
+    ///
+    /// `max_height` is NOT the comparand. It is the maximum over the whole
+    /// examined graph INCLUDING critiques, so a threshold below it can still
+    /// bind nothing — necessary and not sufficient. The tight predicate is the
+    /// max over `claims` of `engagement_distance`.
+    ///
+    /// IT INHERITS THE HORIZON'S LOWER-BOUND PROBLEM. When
+    /// `horizon_exhausted` is FALSE the distances are lower bounds, so a FALSE
+    /// here means *could not bind within the examined horizon* and NOT
+    /// *cannot bind* — a deeper engagement may sit past the cut. Read it
+    /// beside `horizon_exhausted`, the way `own_depth_used` has to be read
+    /// beside an engagement count of zero.
+    ///
+    /// FALSE whenever no threshold was promised: nothing can atrophy without
+    /// one, so there is no comparand and nothing could have bound.
+    pub threshold_could_bind: bool,
+
     /// ALWAYS TRUE. Nothing is deleted, and an atrophied claim is still
     /// fetchable by hash — stated as fields because a reader should not have
     /// to find the section comment to learn it.
@@ -9834,6 +9861,16 @@ pub fn get_standing(payload: GetStandingPayload) -> ExternResult<StandingReport>
         });
     }
 
+    // COULD THE PROMISED THRESHOLD HAVE BOUND ANYTHING? The comparand is the
+    // deepest engagement distance among the CLAIMS, not `max_height` over the
+    // whole examined graph — see the field's comment on why the looser figure
+    // is necessary and not sufficient. One pass over a `Vec` already built.
+    let deepest_engagement = claims.iter().map(|c| c.engagement_distance).max().unwrap_or(0);
+    let threshold_could_bind = match threshold {
+        None => false,
+        Some(n) => n < deepest_engagement,
+    };
+
     let chain_length = query(ChainQueryFilter::new())?.len() as u32;
 
     Ok(StandingReport {
@@ -9849,6 +9886,7 @@ pub fn get_standing(payload: GetStandingPayload) -> ExternResult<StandingReport>
         max_height,
         horizon_levels,
         horizon_exhausted,
+        threshold_could_bind,
         claims,
         nothing_deleted: true,
         atrophied_still_fetchable_by_hash: true,
@@ -9864,7 +9902,10 @@ tie-break enters it and no clock is consulted (§5.22). It CANNOT tell a claim n
 with from one nobody has YET engaged with — check own_depth_used before calling anything \
 abandoned. Observer-relative: the examined set is what this observer can read, out to \
 horizon_levels of critique — and when horizon_exhausted is FALSE the distances are LOWER \
-BOUNDS, because the horizon cut the graph short."
+BOUNDS, because the horizon cut the graph short. AND atrophied: 0 is a finding about the \
+DOMAIN only when threshold_could_bind is TRUE: a threshold at or above the deepest engagement \
+distance leaves every claim standing BY CONSTRUCTION, so the zero would be a property of the \
+policy rather than of the claims."
             .to_string(),
     })
 }

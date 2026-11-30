@@ -274,6 +274,25 @@ export interface StandingReport {
   max_height: number;
   /** Levels of critique-of-critique actually walked. */
   horizon_levels: number;
+  /** TRUE when the walk ran out of new critiques before hitting the cap, so
+   * every distance is final. FALSE means the horizon cut the graph short and
+   * the distances are LOWER BOUNDS.
+   *
+   * MIRRORED LATE, 2026-12-01: this field shipped on the zome's report from
+   * the start and was absent here, which left an SDK caller unable to tell a
+   * final distance from a truncated one. It is required reading beside
+   * `threshold_could_bind`. */
+  horizon_exhausted: boolean;
+  /** TRUE when the promised threshold is below the deepest
+   * `engagement_distance` in `claims`, so at least one claim could have
+   * atrophied under it. FALSE means `atrophied: 0` is a property of the
+   * POLICY rather than a finding about the domain — the threshold outran the
+   * graph. FALSE whenever no threshold was promised.
+   *
+   * Read it beside `horizon_exhausted`: when that is FALSE the distances are
+   * lower bounds, so FALSE here means *could not bind within the examined
+   * horizon*, not *cannot bind*. */
+  threshold_could_bind: boolean;
 }
 
 export interface CrossDomainCritique {
