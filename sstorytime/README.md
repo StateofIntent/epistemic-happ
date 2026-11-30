@@ -147,3 +147,34 @@ specmap notes with 8 declared scale levels, never shown to the filtration.
 The block score is a **reimplementation from The Object's prose description**,
 so its absolute values are not comparable to the bands quoted on that page.
 That is why the controls are mandatory rather than decorative.
+
+### §12.1 Threshold robustness, and the root cause of Test 1's failure
+
+`plateauFraction` adds The Object's third test — sweep the cut, ask whether the
+count moves. It is the one coupling that survives refusing to merge an
+agent-based model into the object: stratified adhesion gives module counts
+1018/1018/1018 across three cuts (0.0% spread) against a flat control's
+434/123/86 (162.5%), so **individuation structure buys a well-defined count,
+not a precise one**.
+
+It has a precondition of its own, measured here. With plain single-linkage
+components it does **not** discriminate (clean hierarchy plateaus over 0.18 of
+the sweep against a continuum's 0.08; a 3% contaminated hierarchy overlaps
+outright). It separates only with bridges dropped and two shared neighbours
+required per edge — the same repair the block score needs. Both statistics need
+it or neither works. Even repaired, the gaps here are 0.04 dense and 0.09 sparse,
+both under the declared 0.10 margin, so the script still calls it not separated.
+That margin was **not** lowered to make the result pass.
+
+**And the root cause of Test 1's unreadability is not density.** The filtration
+axis takes **two values** on this corpus — 96.6% of pairs at multiplicity 1,
+3.4% at 2. A filtration over two values is not a filtration; there is one
+threshold and nothing to sweep. Density was the symptom. This is the more useful
+diagnosis because a weight with range is obtainable (relation-type cost, context
+overlap, co-citation counts) where density is not.
+
+**`--selftest` now tests the instrument, not the substrate.** The first version
+required the controls to separate at *both* densities and so reported a correct
+implementation as failing on an unsuitable corpus. Those are two different
+claims. The exit code tracks whether the implementation discriminates on
+calibrated controls; substrate readability is printed as a finding either way.

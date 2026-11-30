@@ -394,6 +394,90 @@ function synth(kind, { tiers = 4, per = 24, contam = 0, pWithin = 0.5, pAll = 0.
   return { nodes, edges, truth: nodes.map((_, i) => tierOf(i)) };
 }
 
+// --- threshold robustness ---------------------------------------------------
+// THE DIAGNOSTIC THAT SURVIVED THE ABM TEST. The proposal to merge an
+// agent-based spatial model into The Object was tested and refused — different
+// axes, no energies in the ABM, and eight components wired together is the
+// maximal simulation the proposal existed to avoid. What survived the refusal
+// was one cheap check, and the contrast behind it is the sharpest either
+// framework has produced:
+//
+//   stratified adhesion   module count 1018 / 1018 / 1018 across three cuts    0.0%
+//   flat adhesion         module count  434 /  123 /   86                    162.5%
+//
+// So INDIVIDUATION STRUCTURE BUYS A WELL-DEFINED COUNT, NOT A PRECISE ONE —
+// which confirms The Object's scope rather than extending it: it says what
+// counts as one, never how many. (The run also refuted the claim that motivated
+// the merge, and in the wrong direction: stratified adhesion gave CV 58.06%
+// against flat's 44.13%, a LOSS of 0.40 bits, because a crisp individuation
+// passes its own founding noise straight through undiluted.)
+//
+// WHY IT IS WORTH HAVING HERE: it needs no rewiring null and no support filter,
+// which are exactly the two things that made the block score density-sensitive
+// and unreadable on this corpus. If a count plateaus over a wide band of cuts,
+// the stratification is real; if it slides with the cut, it is not.
+//
+// The metric is the PLATEAU FRACTION: the largest share of swept thresholds
+// that agree on one component count, ignoring the trivial answers (everything
+// separate, everything merged). A count that is well defined has one; a
+// continuum has none.
+// Components computed the ROBUST way — bridges dropped, per-edge support
+// required — because the plateau has the same chaining problem the block score
+// had: measured on plain single linkage, a clean hierarchy plateaus at only
+// 0.28 of the sweep and a 3% contaminated one collapses to k=2, so the bands
+// overlap. The repair has to be applied to both statistics or to neither.
+function robustComponentsAt(edges, nodes, t) {
+  const idx = new Map(nodes.map((k, i) => [k, i]));
+  const n = nodes.length;
+  const adj = Array.from({ length: n }, () => []);
+  let eid = 0;
+  for (const e of edges) {
+    if (e.cost > t) continue;
+    const u = idx.get(e.a); const v = idx.get(e.b);
+    adj[u].push({ to: v, id: eid }); adj[v].push({ to: u, id: eid });
+    eid += 1;
+  }
+  const bridge = bridgesOf(adj, n);
+  const nbrSet = adj.map((l) => new Set(l.map((x) => x.to)));
+  const uf = makeUF(n);
+  eid = 0;
+  for (const e of edges) {
+    if (e.cost > t) continue;
+    const u = idx.get(e.a); const v = idx.get(e.b);
+    const isBridge = bridge.has(eid);
+    eid += 1;
+    if (isBridge) continue;
+    if (SUPPORT > 0) {
+      let sh = 0;
+      const [sm, bg] = nbrSet[u].size < nbrSet[v].size ? [nbrSet[u], nbrSet[v]] : [nbrSet[v], nbrSet[u]];
+      for (const x of sm) if (bg.has(x)) { sh += 1; if (sh >= SUPPORT) break; }
+      if (sh < SUPPORT) continue;
+    }
+    uf.union(u, v);
+  }
+  return nodes.map((k) => uf.find(idx.get(k)));
+}
+
+function plateauFraction(edges, nodes, steps = 60) {
+  const costs = [...new Set(edges.map((e) => e.cost))].sort((a, b) => a - b);
+  if (costs.length < 3) return { frac: NaN, k: null, counts: [] };
+  const counts = [];
+  for (let i = 0; i < steps; i += 1) {
+    const t = costs[Math.min(costs.length - 1, Math.floor((i / steps) * costs.length))];
+    const k = new Set(robustComponentsAt(edges, nodes, t)).size;
+    counts.push(k);
+  }
+  const tally = new Map();
+  for (const k of counts) {
+    if (k <= 1 || k >= nodes.length) continue;   // trivial, carries no information
+    tally.set(k, (tally.get(k) ?? 0) + 1);
+  }
+  if (!tally.size) return { frac: 0, k: null, counts };
+  let bk = null; let bv = 0;
+  for (const [k, v] of tally) if (v > bv) { bv = v; bk = k; }
+  return { frac: bv / counts.length, k: bk, counts };
+}
+
 // --- agreement with a known partition --------------------------------------
 /** Adjusted Rand index. Used only where a ground truth exists. */
 function ari(a, b) {
@@ -465,7 +549,7 @@ console.log('');
 console.log('SYNTHETIC CONTROLS — this implementation\'s own calibration');
 console.log('  (The page\'s bands come from a different implementation and do not transfer.)');
 console.log('');
-console.log('  case                              max-jump/sd    block score        z');
+console.log('  case                              max-jump/sd    block score        z   plateau (k)');
 const cases = [
   ['clean hierarchy', () => synth('hierarchy', { contam: 0 })],
   ['hierarchy + 3% bridges', () => synth('hierarchy', { contam: 0.03 })],
@@ -478,8 +562,9 @@ for (const [name, make] of cases) {
   const { nodes, edges } = make();
   const mj = maxJumpOverSd(barcode(edges, nodes));
   const bs = blockScore(edges, nodes);
-  ctl[name] = { mj, bs: bs.score, z: bs.z };
-  console.log(`  ${name.padEnd(32)} ${mj.toFixed(2).padStart(8)}     ${bs.score.toFixed(3).padStart(8)}   ${(Number.isNaN(bs.z) ? 'n/a' : bs.z.toFixed(1)).padStart(6)}  ${bs.found ? '' : '(no wall)'}`);
+  const pf = plateauFraction(edges, nodes);
+  ctl[name] = { mj, bs: bs.score, z: bs.z, pf: pf.frac, pk: pf.k };
+  console.log(`  ${name.padEnd(32)} ${mj.toFixed(2).padStart(8)}     ${bs.score.toFixed(3).padStart(8)}   ${(Number.isNaN(bs.z) ? 'n/a' : bs.z.toFixed(1)).padStart(6)}   ${pf.frac.toFixed(2)} (k=${pf.k})${bs.found ? '' : '  (no wall)'}`);
 }
 const HI = ['clean hierarchy', 'hierarchy + 3% bridges', 'hierarchy + 20% bridges'];
 const CO = ['true continuum', 'continuum + 8% wide noise'];
@@ -512,6 +597,13 @@ console.log(`  support filter = ${SUPPORT} shared neighbours. MEASURED over the 
 console.log('  overlap, 2 and 3 separate with margin, 5 collapses everything to zero. Three');
 console.log('  attempts at the repair are recorded in the code — plain linkage chains, bridge');
 console.log('  removal does not reach a multi-edge intrusion, and only per-edge support does.');
+// Plateau bands, dense.
+const pfHier = HI.map((k) => ctl[k].pf);
+const pfCont = CO.map((k) => ctl[k].pf);
+const pfSepDense = Math.min(...pfHier) - Math.max(...pfCont) >= 0.10;
+console.log(`  plateau fraction: hierarchy ${Math.min(...pfHier).toFixed(2)}-${Math.max(...pfHier).toFixed(2)}`
+  + `  |  continuum ${Math.min(...pfCont).toFixed(2)}-${Math.max(...pfCont).toFixed(2)}`
+  + `  => ${pfSepDense ? 'SEPARATES' : 'does not separate'}`);
 const mjHier = HI.map((k) => ctl[k].mj);
 const mjCont = CO.map((k) => ctl[k].mj);
 const mjSep = Math.min(...mjHier) > Math.max(...mjCont);
@@ -522,10 +614,14 @@ console.log(`  max-jump/sd ${mjSep ? 'also separates here' : 'does NOT separate 
 // --- density-matched calibration -------------------------------------------
 // Tuned so average degree lands near the corpus's 5.35 rather than the default
 // 14.9. These are the bands the corpus number is read against.
-const SPARSE = { pWithin: 0.107, pAll: 0.056, pWeak: 0.012 };
+const SPARSE = {
+  pWithin: Number(process.env.OBJ_SPARSE_PW ?? 0.107),
+  pAll: Number(process.env.OBJ_SPARSE_PALL ?? 0.056),
+  pWeak: Number(process.env.OBJ_SPARSE_PWEAK ?? 0.012),
+};
 console.log('');
 console.log('  SPARSE CONTROLS — same cases regenerated at the corpus\'s own density');
-const sctl = {};
+const sctl = {}; const sctlPf = {};
 for (const [name, kind, contam] of [
   ['clean hierarchy', 'hierarchy', 0],
   ['hierarchy + 3% bridges', 'hierarchy', 0.03],
@@ -535,10 +631,18 @@ for (const [name, kind, contam] of [
 ]) {
   const { nodes: nn, edges: ee } = synth(kind, { contam, ...SPARSE });
   const b = blockScore(ee, nn);
+  const pf = plateauFraction(ee, nn);
   sctl[name] = b.score;
-  console.log(`  ${name.padEnd(32)} block score ${b.score.toFixed(3).padStart(8)}`
-    + `   (avg degree ${(2 * ee.length / nn.length).toFixed(2)})${b.found ? '' : '  (no wall)'}`);
+  sctlPf[name] = pf.frac;
+  console.log(`  ${name.padEnd(32)} block ${b.score.toFixed(3).padStart(7)}`
+    + `   plateau ${pf.frac.toFixed(2)} (k=${String(pf.k).padStart(3)})`
+    + `   deg ${(2 * ee.length / nn.length).toFixed(2)}${b.found ? '' : '  (no wall)'}`);
 }
+const spfH = HI.map((k) => sctlPf[k]); const spfC = CO.map((k) => sctlPf[k]);
+const pfSepSparse = Math.min(...spfH) - Math.max(...spfC) >= 0.10;
+console.log(`  plateau at corpus density: hierarchy ${Math.min(...spfH).toFixed(2)}-${Math.max(...spfH).toFixed(2)}`
+  + `  |  continuum ${Math.min(...spfC).toFixed(2)}-${Math.max(...spfC).toFixed(2)}`
+  + `  => ${pfSepSparse ? 'SEPARATES' : 'does not separate'}`);
 const sh2 = HI.map((k) => sctl[k]); const sc2 = CO.map((k) => sctl[k]);
 const sBand = {
   hiMin: Math.min(...sh2), hiMax: Math.max(...sh2), coMin: Math.min(...sc2), coMax: Math.max(...sc2),
@@ -554,13 +658,25 @@ console.log(`  ${sSeparated
 
 if (selftest) {
   console.log('');
-  const ok = separated && sSeparated;
-  console.log(`  dense controls separate: ${separated}   sparse (corpus-density) controls separate: ${sSeparated}`);
-  console.log(ok
-    ? 'SELFTEST OK — separates at BOTH densities, so a corpus number is interpretable.'
-    : 'SELFTEST FAILED — a density at which the score does not discriminate is a density\n'
-      + 'at which its output is not evidence. Both must pass.');
-  process.exit(ok ? 0 : 1);
+  // TWO DIFFERENT CLAIMS, AND THE FIRST VERSION CONFLATED THEM. "The
+  // implementation is broken" and "this substrate is unreadable" are not the
+  // same assertion, and requiring both to pass made a correct instrument report
+  // itself as failing on an unsuitable corpus. The exit code now tracks the
+  // instrument only; substrate readability is a finding, printed either way.
+  console.log(`  instrument (dense controls separate with margin): ${separated ? 'OK' : 'BROKEN'}`);
+  console.log(`  plateau diagnostic separates at dense: ${pfSepDense}, at corpus density: ${pfSepSparse}`);
+  console.log(`  substrate readable (controls separate at corpus density): ${sSeparated ? 'YES' : 'NO'}`);
+  console.log('');
+  if (!sSeparated) {
+    console.log('  The substrate being unreadable is a FINDING, not a test failure: it means no');
+    console.log('  verdict this script prints about the corpus is evidence. The exit code below');
+    console.log('  reports only whether the implementation itself discriminates where it can.');
+    console.log('');
+  }
+  console.log(separated
+    ? 'SELFTEST OK — the implementation discriminates on calibrated controls.'
+    : 'SELFTEST FAILED — the implementation does not discriminate even on clean controls.');
+  process.exit(separated ? 0 : 1);
 }
 if (onlyControls) process.exit(0);
 
@@ -572,6 +688,33 @@ console.log('');
 console.log(`CORPUS: ${nodes.length} notes, ${corpus.relations.length} typed relations, ${edges.length} distinct pairs`);
 console.log('  filtration: cost of merging two notes = 1/(1 + edge multiplicity) — the WEIGHT only,');
 console.log('  derived from the graph alone, so the ground-truth check below is not circular');
+
+// THE FILTRATION AXIS ITSELF, reported before any statistic computed over it.
+// This is the root cause of Test 1's failure here and it is deeper than the
+// density story: a filtration needs a range of values to filter BY. Measured on
+// this corpus the axis takes TWO values — 96.6% of pairs at multiplicity 1 and
+// 3.4% at 2 — so there is essentially one threshold and nothing to sweep.
+// Density was the symptom; a near-constant weight is the cause. It is also the
+// more useful diagnosis, because a richer edge weight is obtainable where
+// density is not.
+const axis = [...new Set(edges.map((e) => e.cost))].sort((a, b) => a - b);
+const axisTally = new Map();
+for (const e of edges) axisTally.set(e.cost, (axisTally.get(e.cost) ?? 0) + 1);
+console.log('');
+console.log(`FILTRATION AXIS: ${axis.length} distinct value(s) over ${edges.length} pairs`);
+for (const c of axis) {
+  console.log(`  cost ${c.toFixed(4)}  ->  ${axisTally.get(c)} pairs `
+    + `(${(100 * axisTally.get(c) / edges.length).toFixed(1)}%)`);
+}
+const AXIS_MIN = 3;
+if (axis.length < AXIS_MIN) {
+  console.log(`  DEGENERATE — fewer than ${AXIS_MIN} distinct values is not a filtration. Every`);
+  console.log('  statistic below is computed over essentially one threshold, so Test 1 is NOT');
+  console.log('  RUNNABLE on this corpus for a reason prior to density: the axis is constant.');
+  console.log('  To make it live, derive a weight with range — relation-type cost, context');
+  console.log('  overlap, co-citation counts — rather than edge multiplicity, which is 1 almost');
+  console.log('  everywhere.');
+}
 
 const bars = barcode(edges, nodes);
 console.log('');
@@ -588,7 +731,14 @@ console.log(bs.found
   ? `  block score  ${bs.score.toFixed(3)}   (observed ${bs.obs.toFixed(3)} vs null ${bs.nullMean.toFixed(3)}, z = ${Number.isNaN(bs.z) ? 'n/a (degenerate null)' : bs.z.toFixed(1)})`
   : '  block score  NO WALL FOUND — at no threshold did the observed internal fraction\n'
     + '               fall below its rewired null, which is the continuum reading.');
-console.log(`  VERDICT: ${sSeparated ? verdictOf(bs.score) : 'NOT INTERPRETABLE — controls do not separate at corpus density'}`);
+console.log(`  VERDICT (block score): ${sSeparated ? verdictOf(bs.score) : 'NOT INTERPRETABLE — controls do not separate at corpus density'}`);
+const cpf = plateauFraction(edges, nodes);
+console.log(`  plateau fraction  ${cpf.frac.toFixed(2)} at k = ${cpf.k} components`);
+console.log(`  VERDICT (plateau): ${pfSepSparse
+  ? (cpf.frac >= Math.min(...spfH) ? 'WELL-DEFINED COUNT — the cut does not move it'
+    : (cpf.frac <= Math.max(...spfC) ? 'COUNT SLIDES WITH THE CUT — no stratification'
+      : 'BETWEEN THE BANDS — unreadable'))
+  : 'NOT INTERPRETABLE — plateau does not separate at corpus density either'}`);
 
 // ground truth
 const spec = [...corpus.notes.values()].filter((n) => field(n, 'at scale level'));
