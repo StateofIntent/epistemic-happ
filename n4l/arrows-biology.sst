@@ -101,4 +101,18 @@
     + at section (atsec)         - is section of (secof)
     + concludes (concl)          - is conclusion of (conclof)
     + holds because (holdsbc)    - is reason for (reasonof)
+    # A DISTINCT FIELD FROM `at scale level`, and separating them was a fix.
+    # n4l-decay.mjs's distillation wrote its (narrows to) refinement depth into
+    # `at scale level`, which is the BIOLOGY ladder — measured, 167 uses split
+    # 116 real levels to 51 refinement depths, so any query over scale returned
+    # both. Two quantities in one field is not a shorthand, it is a collision.
+    + at refinement depth (atdepth) - is refinement depth of (depthof)
+    # THE OBJECT's own axes, applied to these findings rather than described
+    # beside them. A rung is a stratum of the boundary-cost axis; a mechanism is
+    # what enforces it; a band is a stretch of the axis with no rung at all.
+    + on rung (onrung)           - is rung of (rungof)
+    + gap costs (gapcost)        - is gap cost of (gapcostof)
+    + individuated by (indby)    - individuates (individuates)
+    + supplies length (suplen)   - length supplied by (lensupby)
+    + in band (inband)           - is band of (bandof)
     + fails because (failsbc)    - is failure reason for (failreasonof)
