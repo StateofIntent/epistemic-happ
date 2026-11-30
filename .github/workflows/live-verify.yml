@@ -104,6 +104,20 @@ jobs:
       - name: dispositions — the swarm's variation comes from declared thresholds, not from a model
         run: node scripts/swarm/check-dispositions-mechanical.mjs
 
+      # Row 8.64's measurement, with its ARITHMETIC watched rather than its
+      # output. The measurement itself is a report and belongs in a commit
+      # message, not a gate — but the formula behind it has a failure mode that
+      # would be invisible: `N/(1+(N-1)rho_bar)` assumes exchangeable observers,
+      # and this swarm is not exchangeable, so the scalar reads 2.886 where the
+      # eigenvalue measure reads 2.209. The selftest asserts the two measures
+      # AGREE on the identical and orthogonal cases and DIVERGE on a mixed-sign
+      # one, which is what makes the breakdown detectable. So if someone later
+      # simplifies n-eff.mjs down to the mean-rho line alone, this goes red
+      # instead of quietly reporting the misleading figure. Milliseconds, no
+      # conductor, and it shares the enumeration the step above checks.
+      - name: N_eff — the arithmetic is right, and can be seen to fail where the scalar does
+        run: node scripts/swarm/n-eff.mjs --selftest
+
       # The fourth in this family, and the only one guarding something this
       # repository did to ITSELF rather than something that drifted. Splitting
       # `partition-rejoin` out of `network` (see network.yml's own header) made
