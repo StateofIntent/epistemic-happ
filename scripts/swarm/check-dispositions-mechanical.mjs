@@ -38,10 +38,15 @@ import { readFileSync } from 'node:fs';
 // `confidenceRank` is the exported surface; the raw CONFIDENCE_RANK map is
 // module-private and widening its exports for a checker would be the wrong way
 // round — a gate should read what callers read.
-import { DISPOSITIONS, assess, statesMethod, confidenceRank } from './dispositions.mjs';
+import { DISPOSITIONS, confidenceRank } from './dispositions.mjs';
+// THE ENUMERATION MOVED OUT, UNCHANGED, and the reason is row 8.64. It asked
+// for N_eff over these same 60 states, and two scripts enumerating one space
+// separately would be two chances to enumerate it differently — a second copy
+// that drifted by a dimension would silently stop being the whole space while
+// still reporting a number. Verified byte-identical output across the move.
+import { enumerate, CONFIDENCES } from './enumerate-states.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
-const CONFIDENCES = ['Hypothetical', 'Tentative', 'Moderate', 'High', 'Certain'];
 let failures = 0;
 const check = (label, ok, detail) => {
   console.log(`  ${ok ? 'PASS' : 'FAIL'}: ${label}`);
@@ -70,28 +75,8 @@ for (const [what, re] of [
 
 // --- 3. the complete decision table, every state twice ----------------------
 console.log('\n--- 3. the ENTIRE behaviour space, each state evaluated twice ---');
-const table = [];
-let nondeterministic = 0;
-for (const name of Object.keys(DISPOSITIONS)) {
-  for (const confidence of CONFIDENCES) {
-    for (const ev of [0, 1]) {
-      for (const m of [false, true]) {
-        // The no-method fixture must contain NONE of statesMethod's words. A
-        // first version read "an assertion with no method words", which
-        // contains "method" — a fixture that fails its own predicate proves
-        // nothing, so the assertion below is load-bearing rather than tidy.
-        const content = m ? 'measured by a stated protocol'
-                          : 'an assertion offered plainly, with nothing about how';
-        if (statesMethod(content) !== m) { check('the method fixture matches statesMethod', false); break; }
-        const claim = { confidence, evidence_hashes: Array.from({ length: ev }, (_, i) => `e${i}`), content };
-        const a = assess(name, claim), b = assess(name, claim);
-        if (JSON.stringify(a) !== JSON.stringify(b)) nondeterministic++;
-        table.push({ name, confidence, ev, m, act: !!a.act });
-      }
-    }
-  }
-}
-const expected = Object.keys(DISPOSITIONS).length * CONFIDENCES.length * 2 * 2;
+const { rows: table, nondeterministic, fixtureOk, expected } = enumerate();
+check('the method fixture matches statesMethod', fixtureOk);
 check(`the space is finite and fully enumerated (${table.length} states)`, table.length === expected,
   `expected ${expected}`);
 check('every state is deterministic across two identical calls', nondeterministic === 0,
