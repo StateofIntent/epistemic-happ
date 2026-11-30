@@ -94,3 +94,56 @@ tuned to make the output a pleasing length.
 The after-image is the git diff: the findings files are generated, so the
 history carries what each revision changed. The hand-written `@e_s_story` in
 `n4l/ecm-synthesis.n4l` is marked superseded rather than removed.
+
+## §12 The Object, as a runnable model
+
+`scripts/the-object-model.mjs` implements the formalism from
+`the-object.html` — a constructible sheaf of ℝ⁺-torsors over a stratified
+boundary-cost axis — and runs its two stated tests against the N4L corpus.
+
+    node scripts/the-object-model.mjs              everything
+    node scripts/the-object-model.mjs --controls    synthetic calibration only
+    node scripts/the-object-model.mjs --selftest    assert the score discriminates
+
+**Read the header before reading a number.** The Object's tests are for
+*biological* networks weighted by measured affinity. This repository holds a
+*citation* graph. Running them here tests the instrument, not biology, and
+nothing it prints is evidence about individuation in tissue. What the corpus
+uniquely supplies is a **ground truth** the biological substrates do not: 116
+specmap notes with 8 declared scale levels, never shown to the filtration.
+
+### What running it established
+
+| | outcome |
+| --- | --- |
+| Test 1, walls | **Not readable.** The score separates hierarchy from continuum at the controls' default density, and does **not** separate at the corpus's own density (avg degree 5.35 vs 14.85). Reported as unreadable rather than as the `CONTINUUM` it would otherwise print. |
+| Ground truth | **ARI = −0.001.** The citation graph does not recover the declared scale ladder. Expected: notes cite by argument, not by scale. |
+| Test 2, section | **Not runnable.** 7 of 841 notes carry both a unit-bearing length and a verdict; every stratum has n ≤ 3 against the ~300 pairs The Object's own power calculation requires. |
+| The flow | Runs. 841 → 442 → 64 nodes in 2 coarse-grainings, long bars 378 → 271. |
+
+### Six defects the data found, each fixed in place
+
+1. **The weight was a function of the topology.** Cost was
+   `1/(1+multiplicity+shared neighbours)`, so the block score — whose whole job
+   is to check weights *against* topology — had no independent signal and
+   collapsed under 3% contamination exactly like the statistic it replaces.
+   Cost is now multiplicity only.
+2. **Plain single linkage chains.** A handful of spurious strong edges fuses
+   every tier, after which every weak edge is trivially "inside".
+3. **Bridge removal does not reach a multi-edge intrusion.** 3% of 552 edges is
+   ~17 edges over four tier-pairs, so two or three join each pair and none is a
+   bridge. Only a **per-edge support filter** (≥ 2 shared neighbours) works.
+4. **A degenerate null is not a huge z.** The first run printed
+   `z = −905882352941.2` — a division by a zero sd, reported as overwhelming
+   significance.
+5. **"3% contamination" was implemented as 3% of cross *pairs***, which on 4×24
+   nodes means 104 spurious edges against 552 real ones — a different graph, not
+   a contaminated one.
+6. **The separation test could pass vacuously.** At `SUPPORT=5` it reported
+   SEPARATED on bands of −0.004…−0.001 against 0.000…0.000. It now requires a
+   real gap *and* hierarchies actually scoring negative, and checks both
+   densities.
+
+The block score is a **reimplementation from The Object's prose description**,
+so its absolute values are not comparable to the bands quoted on that page.
+That is why the controls are mandatory rather than decorative.
