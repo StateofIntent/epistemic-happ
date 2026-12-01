@@ -3,12 +3,36 @@
 // scripts/the-object-model.mjs — a runnable model of The Object, tested on the
 // one network this repository actually holds.
 //
-// THE OBJECT (site/the-object.html in the specification-map repo) is: a
+// THE OBJECT is: a
 // constructible sheaf of R+-torsors over a stratified boundary-cost axis,
 // carrying a renormalisation semigroup action. The stratification is the
 // individuation and is canonical; the stalks are the units and have no
 // canonical section. Its negative: THE STRATIFICATION DOES NOT TRIVIALISE THE
 // BUNDLE. It proposes two tests, one per half:
+//
+// WHERE THAT STATEMENT LIVES, AND THE POINTER USED TO BE WRONG BY A REVISION.
+// This header named `site/the-object.html` in the specification-map repo as
+// though it were the authority. MEASURED 2026-12-01, and there are THREE copies
+// at three revisions:
+//
+//   the-object-revised.html        2026-12-01 22:04   56.6 KB   AUTHORITATIVE
+//   this file's CLAUSES array      2026-12-01 21:26   83.4 KB   clause STATUS
+//   site/the-object.html           2026-11-30 15:10   44.1 KB   PUBLISHED
+//   the-object.html (loose copy)   2026-11-30 13:47   29.1 KB   oldest
+//
+// The PUBLISHED page is two revisions behind and carries `clause 4` eight times
+// with ZERO occurrences of `diam(G` — so it states clause 4 WITHOUT the orbit
+// repair. The revised page has `diam(G` three times and `orbit` fifteen. So the
+// published URL is not a citable statement of the current Object, and this file
+// no longer points at it as if it were.
+//
+// AND NEITHER THE SCRIPT NOR ANY PAGE HAS THE 2026-12-01 PART II CANDIDATES.
+// `curvature radius` and `86,400` return ZERO in all three HTML copies. The
+// curvature radius passes clauses 1, 3 and 4 and fails 5 by SIGNAL rather than
+// control; the day passes 1, 3, 4 and 5 and fails only 2. Both are recorded in
+// docs/open-work.md rows 8.77 and 8.82 and in n4l/ecm-synthesis.n4l as
+// `e_s_curvature` and `e_s_time`, and NOT here — so the CLAUSES array below is
+// current on clause 4's GROUP and silent on the two newest candidates.
 //
 //   TEST 1  Does the stratification have walls?  block-structure score on an
 //           energy-weighted network, against a degree-preserving-rewiring null.
