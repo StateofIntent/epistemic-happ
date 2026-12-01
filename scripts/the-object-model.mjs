@@ -1188,22 +1188,47 @@ const TESTS = [
     // MAPS, so "does the bundle admit a section" is no longer the question;
     // "are the transfer maps constrained" is. Re-deriving it changes what this
     // test measures, not how it computes, so it is left as written and labelled.
-    // AND IT IS NOT AN OPEN TEST — IT WAS RUN IN THE SOURCE AND ITS PRE-REGISTERED
-    // PREDICTION FAILED, which this file reported as "NOT RUNNABLE ON THIS CORPUS"
-    // and thereby mis-stated. Ledger.7 defines this test as *D_e against r_e
-    // WITHIN a stratum*, and that is exactly the test the source pre-registered
-    // ("prediction: weak or absent") and ran on diatomic spectroscopic constants:
-    // -0.794 hydrides (n = 10, p = 0.006), -0.974 heavier main group, -0.972
-    // halogens once F2's lone-pair anomaly is dropped. Badger holds at -0.85 to
-    // -0.997 throughout. FALSIFIED.
+    // THREE STATES, AND I COLLAPSED THEM TWICE IN OPPOSITE DIRECTIONS. This entry
+    // first said "NOT RUNNABLE ON THIS CORPUS" and was then relabelled "ANSWERED
+    // IN THE SOURCE, prediction falsified". Both are wrong, and the second was
+    // worse because it renamed the test into one of its own applications.
     //
-    // SO THE TEST HAS AN ANSWER AND THIS CORPUS CANNOT REPRODUCE IT — a different
-    // statement from "not runnable", and the distinction is the same three-state
-    // one Test 4 needed: no test / a test with no result here / a test with a
-    // result elsewhere. The force of the conclusion survives only because the
-    // coupling runs through Badger's tabulated d_ij and so TRANSMITS a length
-    // rather than SUPPLYING one — see docs/open-work.md row 8.65, amended.
-    name: 'Test 2 — section (depth vs position) — ANSWERED IN THE SOURCE, prediction falsified',
+    //   DEFINED AS   the positions/sections test — §11.191: "Test 2 handles
+    //                positions and contains every metre in the file, in the
+    //                UNIT/LEN parser. Walls are dimensionless; sections carry
+    //                the units." That is what the code below implements.
+    //   APPLIED TO   the diatomic D_e/r_e tables, as ITEM 498. Run 1 Dec 2026
+    //                and it went against us: -0.794 hydrides (n = 10,
+    //                p = 0.006), -0.974 heavier main group, -0.972 halogens once
+    //                F2's lone-pair anomaly is dropped, Badger at -0.85 to
+    //                -0.997, against a pre-registered prediction of "weak or
+    //                absent". That falsified ITEM 477's prediction, not Test 2.
+    //   DOES NOT     close clause 4. Ledger.7: "Test 2 does not bear on clause 4
+    //                ... whether that is exogenous still turns on whether depth
+    //                is genetically accessible. NECESSARY, NOT SUFFICIENT."
+    //
+    // SO "not runnable here" is wrong because this corpus cannot REPRODUCE a run
+    // that happened elsewhere on a different dataset — not because Test 2 is
+    // that run.
+    //
+    // AND THE MIS-DEFINITION MANUFACTURED SUPPORT FOR A SECOND CLAIM, WHICH IS
+    // THE PART WORTH RECORDING. The clause-to-test map is `1·2 → Test 2 · 3 →
+    // Tests 1,3 · 4 → Test 2 (carries the ∄) · 5 → Test 1 · 6·7 → none`, so
+    // TEST 2 IS THE ONLY TEST COVERING CLAUSES 1 AND 2. Relabelling it as the
+    // diatomic test left {1,2} with no test, which then read as confirming the
+    // claim that the unit half is unreachable. The test that would contradict
+    // that claim had been renamed out of the way — and the two edits were
+    // committed together, each looking sound in the other's light.
+    //
+    // AND THE SOURCE'S MAP ASSIGNS IT TO CLAUSE 4 TOO — `4 → Test 2 (carries the
+    // ∄)` — while Ledger.7 says in the same breath that it "does not bear on
+    // clause 4 ... NECESSARY, NOT SUFFICIENT". Both are right under different
+    // readings: the map records which test is AIMED at the clause, `bears` here
+    // means a result could CHANGE that clause's status, and a
+    // necessary-but-not-sufficient result cannot. So `bears` stays [1, 2] and the
+    // divergence is stated rather than silently resolved — Test 2 reaches toward
+    // clause 4 and can falsify it, never confirm it.
+    name: 'Test 2 — positions and sections (the UNIT/LEN parser)',
     bears: [1, 2],
     why: 'tests whether the labelling map\'s form is constrained by the depth; it cannot '
       + 'settle provenance, because genetic accessibility is not a property of the map',
@@ -2480,10 +2505,11 @@ console.log('');
 // Runnability is taken from what this run actually established, not declared.
 const runnable = {
   'Test 1 — walls (block score)': axis.length >= AXIS_MIN && sSeparated,
-  // Keyed to the renamed test. `anyRunnable` reports whether THIS CORPUS can
-  // reproduce it, which is not whether the test has an answer — it has one, in
-  // the source, and the prediction failed.
-  'Test 2 — section (depth vs position) — ANSWERED IN THE SOURCE, prediction falsified': anyRunnable,
+  // `anyRunnable` reports whether THIS CORPUS can run the positions/sections
+  // parser — which is a separate question from whether the test has ever been
+  // applied elsewhere (item 498 applied it to diatomic tables and the result went
+  // against us). Three states, kept apart in the test's own entry.
+  'Test 2 — positions and sections (the UNIT/LEN parser)': anyRunnable,
   'Test 3 — threshold robustness (plateau)': axis.length >= AXIS_MIN && pfSepSparse,
   // Hard false, and hard-coded rather than computed, because there is nothing
   // here to compute it from: the input is an accessible-variation distribution
@@ -2579,34 +2605,34 @@ console.log('  FOR FREE. One question — does a gap supply a section here? — 
 console.log('  YES for the coarse-graining map and NEVER for the torsor. The ASYMMETRY is the');
 console.log('  result, and it is why the halves look separable while being one question.');
 console.log('');
-console.log('  AND CLAUSE 1\'S COVERAGE IS ZERO BY THEOREM, NOT BY CIRCUMSTANCE — a stronger');
-console.log('  statement than the one this block made until 2026-12-01, when it said the');
-console.log('  collapse had COST clause 1 its cover. It cost nothing: the cover was never real,');
-console.log('  and the collapse only exposed it.');
+console.log('  AND THE MODEL IS SUBJECT TO ITS OWN CENTRAL RESULT — BUT NOT AS BROADLY AS THIS');
+console.log('  BLOCK CLAIMED UNTIL 2026-12-02, WHEN IT CONTRADICTED THE TABLE ABOVE IT.');
+console.log('  It read "NO GRAPH-BASED INSTRUMENT CAN EVER BEAR ON CLAUSE 1" while the table');
+console.log('  printed clause 1 covered by Test 2, four lines up. Both in one output.');
 console.log('');
-console.log('  THE MODEL IS SUBJECT TO ITS OWN CENTRAL RESULT, which is the sharpest thing in');
-console.log('  this file. §11.186 makes the obstruction linear algebra: a count\'s exponent');
-console.log('  vector is the ZERO VECTOR, so span(counts) = {0} and L ∉ {0}. Applied');
-console.log('  reflexively — EVERY statistic computable over a citation graph is a count or a');
-console.log('  ratio of counts, hence dimensionless — it gives:');
+console.log('  §11.186 makes the obstruction linear algebra: a count\'s exponent vector is the');
+console.log('  ZERO VECTOR, so span(counts) = {0} and L ∉ {0}. The sharpened reflexive form:');
 console.log('');
-console.log('    NO GRAPH-BASED INSTRUMENT CAN EVER BEAR ON CLAUSE 1, by the same theorem');
-console.log('    that stops the genome carrying a length.');
+console.log('    NO STATISTIC COMPUTED FROM THE GRAPH\'S STRUCTURE can bear on clause 1 — but');
+console.log('    a PARSER that reads dimensional values out of the text can, and then the');
+console.log('    dimension comes from the CORPUS and not from the instrument.');
 console.log('');
-console.log('  So clause 1\'s coverage is permanently zero for this instrument CLASS, not zero');
-console.log('  pending a better substrate — and crediting Test 2 with it was an error the');
-console.log('  collapse revealed rather than created. The live conjunction therefore reads:');
+console.log('  WHICH IS THE TIGHTER PARALLEL, NOT THE LOOSER ONE: the instrument can only have');
+console.log('  a dimension if something outside hands it one — exactly a₀\'s situation. And the');
+console.log('  source already had the sentence, in Test 2\'s own definition: "Walls are');
+console.log('  dimensionless; SECTIONS CARRY THE UNITS."');
 console.log('');
-console.log('    clause 1  live   coverage ZERO, NECESSARILY — the theorem applied to the');
-console.log('                     instrument that states it');
-console.log('    clause 4  live   coverage ZERO, CONTINGENTLY — needs an external corpus,');
-console.log('                     and item 522 is unassembled');
+console.log('  So the live conjunction reads:');
 console.log('');
-console.log('  HALF THE LIVE CONJUNCTION IS UNCOVERABLE IN PRINCIPLE BY ANYTHING OF THIS KIND,');
-console.log('  and the other half until that corpus exists. That is the honest ceiling on this');
-console.log('  file and not a defect to be fixed: a dimensionless instrument cannot reach a');
-console.log('  dimensional clause, and this one is dimensionless by construction because its');
-console.log('  substrate is a graph.');
+console.log('    clause 1  live   covered by Test 2 ALONE, and only because that test parses a');
+console.log('                     dimension IN from the corpus. Zero for every structural');
+console.log('                     statistic, which is most of this file');
+console.log('    clause 4  live   coverage zero CONTINGENTLY — necessary-but-not-sufficient');
+console.log('                     from Test 2, and Test 4 needs an external corpus (item 522)');
+console.log('');
+console.log('  SO "HALF THE LIVE CONJUNCTION IS UNCOVERABLE IN PRINCIPLE" IS WITHDRAWN. It was');
+console.log('  true only while Test 2 was mislabelled as the diatomic correlation run, which');
+console.log('  left {1,2} with no test and made the claim look self-evident.');
 console.log('');
 console.log('  THE RULE, STATED SO IT TRANSFERS: A UNIFIED TEST INHERITS THE DIMENSIONS OF');
 console.log('  WHAT IT MEASURES, NOT THE UNION OF WHAT IT REPLACED. That is row 8.69\'s');
