@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 556 of 841 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 599 of 881 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -284,6 +284,9 @@
 @dist_ecm_11_13c "11.13c 'The nucleus acts as a ruler' — the title's claim is the opposite of its mechanism, and the mechanism is this review's" (measured as) "cited 8x over 2 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_158 "What a unit IS: lengths are a torsor, and a unit is a trivialisation of it" (measured as) "cited 8x over 2 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_23a "Coiled coils are semiflexible, and every coiled-coil ruler in biology stops at 100 nm" (measured as) "cited 8x over 2 revisions"
      "                (at locus) "section 11"
 
@@ -312,6 +315,15 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_10a "Load-bearing versus non-load-bearing terminators — and §11.6y was scoped to one architecture without saying so" (measured as) "cited 7x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_157 "Four domains checked for an alternative protection mechanism — modular forms, toroidal vortices, Platonic rigidity, and a clean test of the capsid exponent" (measured as) "cited 7x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_166 "Multiplexing cannot supply a unit — and it DERIVES the bracket's floor" (measured as) "cited 7x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_195 "THE SAFETY-MARGIN REFRAME: a two-sided margin gives a POINT, clause 2 goes free, and the environmental route reopens because its closure measured the wrong channel" (measured as) "cited 7x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_1c "Capacity versus occupancy — an axis orthogonal to the grid" (measured as) "cited 7x over 2 revisions"
@@ -359,10 +371,7 @@
 @dist_ecm_11_129 "Item 406 closed three ways — and closing it restates clause 4 and prunes the point-standard list to one member" (measured as) "cited 6x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_157 "Four domains checked for an alternative protection mechanism — modular forms, toroidal vortices, Platonic rigidity, and a clean test of the capsid exponent" (measured as) "cited 6x over 2 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_158 "What a unit IS: lengths are a torsor, and a unit is a trivialisation of it" (measured as) "cited 6x over 2 revisions"
+@dist_ecm_11_156 "The protection theorem's premise is false and its conclusion survives — protection protects against drift, it does not select a magnitude" (measured as) "cited 6x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_20c "Thirteen protofilaments: a specified count, held at the one value that cannot close symmetrically" (measured as) "cited 6x over 2 revisions"
@@ -428,16 +437,25 @@
 @dist_ecm_11_109b "Item 383 run: a second exogenous gradient exists, is stronger than the first, and fails on constancy" (measured as) "cited 5x over 2 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_110 "The knowability condition collapses into the motility condition — and names the organism that should use light" (measured as) "cited 5x over 2 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_115 "Remedy 124 run for the first time: it finds real drift, it is insufficient as prescribed, and it retracts §11.114's fifth convergence" (measured as) "cited 5x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_121 "The check run on my own summary: item 393 dissolves into clause 4, and the misattribution was a one-column slip" (measured as) "cited 5x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_156 "The protection theorem's premise is false and its conclusion survives — protection protects against drift, it does not select a magnitude" (measured as) "cited 5x over 2 revisions"
+@dist_ecm_11_159 "Compactness is the source of every exact count; ∂∂ = 0 is the source of every conservation law; both are metric-free — which is the PROOF of the corrected theorem" (measured as) "cited 5x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_161 "Dimensionality: the negative does not depend on the dimension of space, and T-duality makes the coincidence of opposites a theorem" (measured as) "cited 5x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_162 "Spin, charge and chirality: both of nature's exactly quantised matter properties pass clause 4 and fail clause 1" (measured as) "cited 5x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_196 "CLAUSE 4 IS THE INVARIANT OF THE QUESTION UNDER REFRAMING — with a clause-count test, an honest audit, and a terminus" (measured as) "cited 5x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_19a "The review's own arithmetic appears in a 2013 paper with D measured, and it is lower than assumed" (measured as) "cited 5x over 2 revisions"
@@ -512,9 +530,6 @@
 @dist_ecm_11_108b "Item 381 run: the exogenous constants by dimension, and the twelve orders of magnitude" (measured as) "cited 4x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_110 "The knowability condition collapses into the motility condition — and names the organism that should use light" (measured as) "cited 4x over 2 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_111 "The geomagnetic gradient fails on both criteria, and the gradient class closes with one survivor and a new structural requirement" (measured as) "cited 4x over 2 revisions"
      "                (at locus) "section 11"
 
@@ -545,10 +560,13 @@
 @dist_ecm_11_155 "The missing instances entered — and the flux quantum sharpens the theorem rather than refuting it" (measured as) "cited 4x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_159 "Compactness is the source of every exact count; ∂∂ = 0 is the source of every conservation law; both are metric-free — which is the PROOF of the corrected theorem" (measured as) "cited 4x over 2 revisions"
+@dist_ecm_11_175 "INDIVIDUATION: units and dimensions are bounded gap-enforced individuations, ordered by scale — and this is the frame the whole document has been missing" (measured as) "cited 4x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_161 "Dimensionality: the negative does not depend on the dimension of space, and T-duality makes the coincidence of opposites a theorem" (measured as) "cited 4x over 2 revisions"
+@dist_ecm_11_193 "ITEM 477 RUN, AND ITS PRE-REGISTERED PREDICTION IS FALSIFIED — depth and position are strongly coupled in chemistry" (measured as) "cited 4x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_201 "THE SECOND ROUTE OF ACCESS: a factor unreachable by sequence may be reachable by ENVIRONMENT — so a₀ is pinned and ℓmol is not" (measured as) "cited 4x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_21c "The span cap is not a stiffness limit — and the real reason is a trade between sequence and diameter" (measured as) "cited 4x over 2 revisions"
@@ -689,19 +707,34 @@
 @dist_ecm_11_149 "Strange loops: clause 7's first candidate explanation since inferiority was refuted" (measured as) "cited 3x over 2 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_152 "Item 433 run: the failure-shape prediction is falsified by the case flagged as its risk, and the corrected account explains why the plant ceiling is unique" (measured as) "cited 3x over 2 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_15c "The plant lamina looked like a counterexample and is the qualifier the claim was missing" (measured as) "cited 3x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_166 "Multiplexing cannot supply a unit — and it DERIVES the bracket's floor" (measured as) "cited 3x over 2 revisions"
+@dist_ecm_11_17a "A length phenotype set by where a gene is" (measured as) "cited 3x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_17a "A length phenotype set by where a gene is" (measured as) "cited 3x over 2 revisions"
+@dist_ecm_11_181 "The clause-to-test mapping, the four-way regrouping, and the NESTED ∄ — why no test internal to the formalism can reach the clause that carries the negative" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_189 "CLAUSE 4 MADE QUANTITATIVE: the orbit-diameter form, the derived cutoff, and an ordering that inverts" (measured as) "cited 3x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_18a "Spindle scaling is a partition, not a rate ratio — and the rates were measured and did not move" (measured as) "cited 3x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_18d "Severing is the one native subtraction, because microtubules renew — and a count violated by breakage" (measured as) "cited 3x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_191 "THE INSTRUMENT: zero of three, what the representation can and cannot be asked, and what would make it predictive" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_194 "THE VIABILITY REFRAME: ask what size an organism must be to exist rather than how it gets one — it removes clause 3, exposes a real hole in the search, and does 25.8 of 34.5 bits" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_197 "THE CLAUSE-5 REFRAME: the bracket measures COUNT-REALISATION FIDELITY, so clause 5 cannot discriminate between candidate carriers" (measured as) "cited 3x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_1b "The objection that would dissolve the distinction — and it is testable" (measured as) "cited 3x over 2 revisions"
@@ -940,10 +973,10 @@
 @dist_ecm_11_15 "The nuclear lamina: the calibration of the material reference, measured and relinquishable" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_151 "Asymmetric loss: the safety-factor gap is about the shape of the failure, not the taxon" (measured as) "cited 2x over 2 revisions"
+@dist_ecm_11_150 "Clause interference: clause 4 destructively interferes with clause 7, and the coupling is one link counted twice" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_152 "Item 433 run: the failure-shape prediction is falsified by the case flagged as its risk, and the corrected account explains why the plant ceiling is unique" (measured as) "cited 2x over 2 revisions"
+@dist_ecm_11_151 "Asymmetric loss: the safety-factor gap is about the shape of the failure, not the taxon" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_154 "V1's hallucination geometry is R = {n·ℓunit} with both halves measured — the protection theorem instantiated where the wiring is known" (measured as) "cited 2x over 2 revisions"
@@ -953,6 +986,9 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_160 "The classical impossibilities, checked: squaring the circle, cubing the sphere, turning a sphere inside out, and the Mandelbrot set" (measured as) "cited 2x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_163 "Symmetry breaking: Goldstone's theorem explains why a unit cannot be chosen spontaneously" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_165 "THE RULE: generation gain = readout loss, exactly" (measured as) "cited 2x over 2 revisions"
@@ -968,6 +1004,27 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_171 "Graphs and relational space, combined: R = {n·ℓmol} is the only form a relational space permits — and the bracket's floor is the hierarchy's conversion cost, not a molecular constant" (measured as) "cited 2x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_183 "The gap ladder assembled: the 20 kBT plateau is ONE mechanism counted three times, and the gap junction inverts the word" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_184 "The DEBYE IDENTITY: the one quantity that spans the void is the quantity that ends the ladder — and it decomposes 3/2 endogenous, −1/2 exogenous" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_185 "Gravity resumes the ladder at the potato radius — the gap-free band, its midpoint, and a free test that passes" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_188 "THE SINGLE-CARRIER FORM — the synthesis, and it reproduces a recorded figure by an independent route" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_192 "THE METHOD DEFECT: every failure of the last three days was a missing denominator" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_198 "ITEMS 512 AND 513 RUN: clause 5 conditionally available, L\ fails clause 4 at thirty times tolerance, and the invariance claim gets its first PROSPECTIVE confirmation" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_199 "THE BASE IS A CHAIN, NOT A STRATIFIED CONTINUUM — and the Markov walk is a NULL MODEL that fails the bracket" (measured as) "cited 2x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_21 "Polymer physics: the two precision regimes derived, and the span cap explained" (measured as) "cited 2x over 2 revisions"
@@ -1207,6 +1264,9 @@
 @dist_ecm_4 "Growth and development: windows, and what closes them" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 4"
 
+@dist_ecm_5 "Cancer as the structural failure mode" (measured as) "cited 2x over 2 revisions"
+     "                (at locus) "section 5"
+
 @dist_ecm_6 "Mechanical stimulation: the one lever that works, and why" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 6"
 
@@ -1306,9 +1366,6 @@
 @dist_ecm_11_14c "A candidate twelfth anchor, a measurement-bottleneck correction, and an agreement that is not one" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_150 "Clause interference: clause 4 destructively interferes with clause 7, and the coupling is one link counted twice" (measured as) "cited 1x over 2 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_158a "The clause-4-against-everything hypothesis: generated three times, tested once, NOT CONFIRMED" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
@@ -1319,9 +1376,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_16 "The nuclear sensor reconsidered: a gated buffer, a measured reach, and an instrument that scales with its load" (measured as) "cited 1x over 2 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_163 "Symmetry breaking: Goldstone's theorem explains why a unit cannot be chosen spontaneously" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_164 "Entropy, negentropy and von Neumann entropy: absolute BECAUSE dimensionless — and a correction to the Landauer dismissal" (measured as) "cited 1x over 2 revisions"
@@ -1336,13 +1390,31 @@
 @dist_ecm_11_172 "THE NARROWING: exactness, not dimensionlessness, is what buys precision — and §11.159's proof predicted the counter-instances" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_175 "INDIVIDUATION: units and dimensions are bounded gap-enforced individuations, ordered by scale — and this is the frame the whole document has been missing" (measured as) "cited 1x over 2 revisions"
+@dist_ecm_11_176 "The representation: a persistence module over an ENERGY filtration, on a stratified scale axis — and a label-free statistic that decides step versus gradient" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_177 "THREE individuation mechanisms — gap, blanket, topology — and the depth/position split that explains why none of them supplies a unit" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_178 "The two representations combined: one filtration axis, a LABELLED barcode rather than a bifiltration, and a sheaf of torsors over a stratified axis" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_179 "The step/gradient protocol does not survive contact with noisy data — four discriminators tested, three failed, and the repair is to use the graph rather than the histogram" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_17b "A chain joining the two plant papers that neither makes" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_17c "Membranes: composition selects again, and the elastic constant behind every quantised vesicle size is absent" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_182 "The invariance correction: the bundle IS trivialisable, and the headline overstated two correct claims" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_186 "DIMENSION SPACE: the four atomic constants are a unimodular basis, and a count is the ZERO VECTOR" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_187 "THE RECURSION: lengths live at bounds all the way down, and the chain terminates at the only exponent crossover" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_18b "The lattice is the stock, and it stores the subunit the spindle mechanism runs on" (measured as) "cited 1x over 2 revisions"
@@ -1352,6 +1424,9 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_19 "The coordination cap's constant, measured — and a fourth anchor" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_190 "THE EXHAUSTION REPAIRED: three routes, a band-width filter, and the environmental route closed on arithmetic" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_19b "The perturbation ledger, and a decoupling the review needs" (measured as) "cited 1x over 2 revisions"
@@ -1364,6 +1439,33 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_20 "Microtubules researched directly: subtraction buys precision, and a count held at the disfavoured number" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_200 "CLAUSE 4 IS TESTABLE: the channel question is MONOTONE, so the test is one-sided — and it already decides both standing candidates" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_200b "THE HARNESS, RUN — and it corrects item 518" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202 "THE CURVATURE RADIUS: the first candidate that is a length, not a count, and locally readable — and it fails clause 5 by scale separation rather than by imprecision" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202c "The readability relation, and the ceiling it imposes" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202e "The leaf: an independent instance of L = a₀ × ∏ᵢ mᵢ" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202f "And the buckling length has the form of L\" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203 "THE EXOGENOUS-TIME GAP: the search covered L and never covered T — and biology turns out to have in time the traceability chain it lacks in length" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203a "The claim, dispatched" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203e "And the factorisation still fails — but in the velocity" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_20b "Microtubules operate at 88% of the way to a divergence, and are the loosest structure in the ladder" (measured as) "cited 1x over 2 revisions"
@@ -1708,11 +1810,11 @@
 @dist_ecm_2_3 "The decoupling insight" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 2"
 
+@dist_ecm_3 "Undifferentiated cells: potency without coordinates" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 3"
+
 @dist_ecm_4_2 "The window closes by being used, not by age" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 4"
-
-@dist_ecm_5 "Cancer as the structural failure mode" (measured as) "cited 1x over 2 revisions"
-     "                (at locus) "section 5"
 
 @dist_ecm_5_2 "Epigenetic dysplasia" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 5"
@@ -1743,6 +1845,33 @@
 
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 2 organ · limb segment"
+
+@dist_ecm_11_180 "The dynamics, folded in: scale is a FLOW on the sheaf rather than a second axis — and individuation fails at criticality" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202a "The candidate" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202b "The clause-5 failure is a new kind" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202d "The σ defect, declared" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_202g "What was declined" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203b "What a velocity is, dimensionally" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203c "Tday passes four clauses and fails one" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203d "The clause-5 caveat, and where the precision actually lives" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_203f "What is now owed" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
 
 :: the story that survived ::
 

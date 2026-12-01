@@ -231,16 +231,34 @@ if (process.argv.includes('--selftest')) {
   const at = (c) => rows.filter((r) => (persistence.get(r.alias) ?? 1) >= MIN_REVISIONS
     && (liveDeg.get(r.alias) ?? 0) < c).length;
   const zero = at(0); const one = at(1); const high = at(9999);
-  console.log(`citation arm: dormant at 0 = ${zero}, at 1 = ${one}, at 9999 = ${high} (of ${rows.length} notes)`);
+  // SATURATION IS A PROPERTY OF THE CITATION THRESHOLD AND MUST BE COMPARED
+  // AGAINST THE POPULATION THE THRESHOLD CAN REACH, which is the notes that
+  // clear MIN_REVISIONS and not every note in the corpus. `at()` applies BOTH
+  // arms' filters, so comparing its value to `rows.length` asserted something
+  // arm 1 does not test — that no note is exempt — and that held only while
+  // the corpus was static. The first refresh that added sections broke it:
+  // 881 notes, 841 reachable, the 40 new ones one revision old. Per-measure,
+  // the same repair `the-object-model.mjs` needed when one readability verdict
+  // was keyed on one of two complementary measures.
+  const reachable = rows.filter((r) => (persistence.get(r.alias) ?? 1) >= MIN_REVISIONS).length;
+  console.log(`citation arm: dormant at 0 = ${zero}, at 1 = ${one}, at 9999 = ${high} `
+    + `(of ${reachable} reachable, ${rows.length} total — ${rows.length - reachable} exempt on revisions)`);
   say(zero === 0, 'threshold 0 clears nothing — no note is dormant for being cited fewer than zero times');
   say(one > 0, `threshold 1 fires on ${one} notes — the report is not vacuously empty`);
-  say(high === rows.length, 'an unreachable threshold clears everything — the arm saturates');
+  // `reachable > 0` is not decoration: `high === reachable` is 0 === 0 on an
+  // empty population, so without it the saturation arm passes on a corpus the
+  // revisions filter has emptied. Watched both ways at DECAY_MIN_REVISIONS=99.
+  say(reachable > 0 && high === reachable,
+    `an unreachable threshold clears every reachable note — the arm saturates (${high} of ${reachable})`);
 
-  // Arm 2: the revisions exemption. ON THIS CORPUS IT CURRENTLY FIRES ON NOTHING
-  // — all four files have exactly two commits, so every committed note clears
-  // MIN_REVISIONS=2 — and an arm that cannot be observed firing is the exact
-  // failure row 8.60 named. So exercise it directly on a synthetic note instead
-  // of waiting for the corpus to produce one.
+  // Arm 2: the revisions exemption. IT FIRED ON NOTHING UNTIL THE 2026-12-01
+  // CORPUS REFRESH — every committed note cleared MIN_REVISIONS=2 while all
+  // four files had exactly two commits — and an arm that cannot be observed
+  // firing is the exact failure row 8.60 named. It now fires on the sections a
+  // refresh adds, which is why the count is printed rather than asserted: it
+  // is a property of how recently the source was revised, not of the filter.
+  // The synthetic probe below stays, so the arm is exercised even on a corpus
+  // that happens to produce no new notes.
   const exempted = rows.filter((r) => r.state === 'awake' && r.cited < MIN_CITES).length;
   console.log(`revisions arm: ${exempted} note(s) in this corpus are awake only by exemption`);
   const probe = '__selftest_probe__';
