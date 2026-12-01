@@ -1184,12 +1184,34 @@ const CARRIES_THE_NOT_EXISTS = 4;
 // construction — which is exactly what makes it usable as a control rather than
 // a refutation.
 //
-// AND BIOLOGY'S EXCLUSION IS MEASURED, NOT ASSUMED, WHICH IS THE PART THAT
-// TIGHTENS THE NEGATIVE: gravity is 1e-14 to 1e-29 of thermal everywhere in
-// biology. The same screening that ends the gap ladder forbids a biological
-// entropy node, so the one mechanism known to anchor a count to an exogenous
-// length is unavailable in the one place the ∄ is asserted — for a stated
-// quantitative reason rather than by absence of imagination.
+// AND WHAT THE GRAVITY FIGURE ESTABLISHES IS NARROWER THAN THIS FILE FIRST
+// CLAIMED — CORRECTED 2026-12-01, AND IT IS REMEDY 167 A SECOND TIME IN ONE DAY.
+//
+// The source's sentence: gravity is 1e-14 to 1e-29 of thermal everywhere in
+// biology, "which is why NO BIOLOGICAL ENTROPY NODE EXISTS and why the same
+// screening that ends the gap ladder also forbids one." That closes the
+// entropy-node question.
+//
+// WHAT THIS FILE WROTE INSTEAD was that the figure makes "the one mechanism
+// known to anchor a count to an exogenous length unavailable where the ∄ is
+// asserted" — a WIDER route than the figure measures. The absence of an entropy
+// node does not establish that gravity cannot supply a biological-scale length
+// by some other construction, and the source treats that as OPEN: item 506 asks
+// whether any gravitationally bound structure has a size fixed by constants
+// alone, naming white dwarf and neutron star radii, and says a hit "would be
+// the first new entry on the exogenous list since the Bohr radius."
+//
+// SO THE SAME DEFECT AS THE 0.16-BIT CLOSURE, ONE DAY APART AND BOTH MINE: a
+// figure measured for one claim reused to close a wider one, which is exactly
+// what the source's remedy 167 forbids — "name the CHANNEL the figure measures;
+// a bound on one channel is not a bound on the route." Two instances in one
+// session is a property of how imports get written, not an accident.
+//
+// WHAT SURVIVES, AND IT IS STILL THE PART THAT TIGHTENS THE NEGATIVE: the
+// positive control stands — the conjunction IS satisfiable and gravity-through-G
+// is the only known mechanism — and biology demonstrably has no entropy node.
+// Whether the mechanism is available to biology at all is item 506's question
+// and is not settled here.
 //
 // WHAT THIS DOES NOT LICENSE, because importing an energy figure is how 8.65
 // says these imports go wrong: there is no k_B, no horizon and no G in a claim
@@ -1201,7 +1223,12 @@ const POSITIVE_CONTROL = {
   passes: [1, 2, 4, 5],
   mechanism: 'gravity supplies a length through G: ℓ_P = √(ħG/c³), constants-only',
   whyOutOfScope: 'clauses 6 and 7 scope the ∄ to a motile animal aimed at its own extent',
-  biologyExcludedBecause: 'gravity is 1e-14 to 1e-29 of thermal everywhere in biology',
+  // NARROWED 2026-12-01: this figure closes the ENTROPY-NODE question and not
+  // the anchoring question. Reusing it for the wider route is remedy 167's
+  // defect, and this file had done it.
+  biologyExcludedBecause: 'gravity is 1e-14 to 1e-29 of thermal everywhere in biology, which '
+    + 'establishes NO BIOLOGICAL ENTROPY NODE — not that the anchoring mechanism is '
+    + 'unavailable, which is item 506 and still open',
   openExtension: 'item 506 — does any gravitationally bound structure have a SIZE fixed by '
     + 'constants alone? White dwarf and neutron star radii are the candidates, and a hit '
     + 'would be the first new entry on the exogenous list since the Bohr radius',
@@ -2456,10 +2483,16 @@ if (!c4runnable) {
   console.log(`  counterexample — ${POSITIVE_CONTROL.whyOutOfScope},`);
   console.log('  and a black hole is neither, so it sits outside the quantifier by construction.');
   console.log('');
-  console.log(`  AND BIOLOGY'S EXCLUSION IS MEASURED: ${POSITIVE_CONTROL.biologyExcludedBecause}.`);
-  console.log('  So the one mechanism known to anchor a count to an exogenous length is');
-  console.log('  unavailable where the ∄ is asserted, for a stated quantitative reason rather');
-  console.log('  than by absence of imagination — which is what the negative gains here.');
+  console.log('  AND WHAT THE GRAVITY FIGURE ESTABLISHES IS NARROWER THAN THIS BLOCK FIRST');
+  console.log('  CLAIMED — corrected 2026-12-01, and it is remedy 167 a second time in one day:');
+  for (const chunk of (POSITIVE_CONTROL.biologyExcludedBecause.match(/.{1,74}(\s|$)/g) ?? [])) {
+    console.log(`    ${chunk.trim()}`);
+  }
+  console.log('  A figure measured for one claim was reused to close a wider one, exactly as the');
+  console.log('  0.16-bit closure was. Two instances in one session is a property of how imports');
+  console.log('  get written, not an accident. The positive control STANDS — the conjunction is');
+  console.log('  satisfiable and gravity-through-G is the only known mechanism — and whether it');
+  console.log('  is available to biology at all is item 506\'s question, not settled here.');
   console.log(`  Open extension: ${POSITIVE_CONTROL.openExtension}.`);
   console.log('');
   console.log('  AND CLAUSE 4 IS ITSELF A ∄ IN ITS STRICT FORM — universally quantified over');
