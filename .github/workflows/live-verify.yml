@@ -277,6 +277,15 @@ jobs:
       # `check-outbound-claims.mjs` set for the same situation), so a transient
       # API outage does not red an unrelated pull request, while a wrong figure
       # and a renamed label still do.
+      # AND ITS SELFTEST RUNS FIRST, because the gate below checks CLAIMS and the
+      # selftest checks the PRODUCERS those claims share. Four helpers each back
+      # two or three claims, so agreement between the claims cannot test the
+      # helper — which is how `enforcedGates()` stayed wrong on 2026-12-02 while
+      # every claim resting on it passed, and the public page was edited to match
+      # the wrong figure. Ordered first so a broken producer reds the job before
+      # the claims are compared against it.
+      - name: site-claims selftest — the producers the claims share
+        run: node scripts/check-site-claims.mjs --selftest
       - name: site-claims — every counted claim on the public page, re-measured
         run: node scripts/check-site-claims.mjs
         env:

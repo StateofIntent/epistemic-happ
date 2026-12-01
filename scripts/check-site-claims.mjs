@@ -165,16 +165,23 @@ const enumBody = (src, name) => {
   if (!m) throw new Error(`dna/integrity/src/lib.rs has no \`pub enum ${name}\``);
   return m[1];
 };
-const variantsOf = (name) =>
-  (enumBody(integrity(), name).match(/^\s+[A-Z][A-Za-z]*\s*,/gm) || []).length;
+// TEXT-TAKING FORMS, SO THE SHARED PRODUCERS CAN BE TESTED ON FIXTURES RATHER
+// THAN ON THE LIVE FILE. `variantsOf` backs three adjudicated claims and
+// `constInt` two, and agreement between a helper's dependents cannot test the
+// helper — which is how `enforcedGates` stayed wrong while every claim resting
+// on it passed. A fixture is the only thing that tests a parser.
+const variantsOfIn = (src, name) =>
+  (enumBody(src, name).match(/^\s+[A-Z][A-Za-z]*\s*,/gm) || []).length;
+const variantsOf = (name) => variantsOfIn(integrity(), name);
 
 /** A named `const NAME: ty = <int>;` in the integrity zome. */
-const constInt = (name) => {
-  const m = integrity().match(new RegExp(`${name}[^=\\n]*=\\s*([0-9*\\s]+);`));
+const constIntIn = (src, name) => {
+  const m = src.match(new RegExp(`${name}[^=\\n]*=\\s*([0-9*\\s]+);`));
   if (!m) throw new Error(`dna/integrity/src/lib.rs declares no ${name}`);
   // the tenure constant is written `30 * 24 * 3600`, so evaluate the product
   return m[1].split('*').map((x) => Number(x.trim())).reduce((a, b) => a * b, 1);
 };
+const constInt = (name) => constIntIn(integrity(), name);
 
 const entryTypes = () => (enumBody(integrity(), 'EntryTypes').match(/^\s+[A-Z][A-Za-z]*\(/gm) || []).length;
 const linkTypes = () => (enumBody(integrity(), 'LinkTypes').match(/^\s+[A-Z][A-Za-z]*,/gm) || []).length;
@@ -424,6 +431,90 @@ const UNCOVERED = [
   ['two pilot operators',
    'a fact about the world, not about the tree. It is the one figure on the page that no script can ever check, and it is the one most likely to change'],
 ];
+
+// ============================================================================
+// SELFTEST — THE SHARED PRODUCERS, TESTED DIRECTLY. Added 2026-12-02, and this
+// file had NONE until then while four of its helpers each backed two or three
+// adjudicated claims.
+//
+// WHY IT HAD TO EXIST, stated as the failure it would have caught. On
+// 2026-12-02 `enforcedGates()` was wrong: it required the literal string
+// `scripts/check-x.mjs` in a workflow, I judged that wrong because three gates
+// appear without the prefix, and "fixed" it to a bare basename match. Those
+// three appear ONLY IN COMMENTS — live-verify.yml:74, :242-277, pages.yml:12
+// discuss them and nothing runs them — so the basename rule counted a MENTION
+// as an INVOCATION, enforcement went 14 -> 17, and I edited the public page to
+// match. A differential derivation caught it; nothing in this file did.
+//
+// THE STRUCTURAL REASON IT SURVIVED: `gates` and `gates-by-hand` BOTH call
+// `enforcedGates()`, so they could not disagree about it. Agreement between a
+// helper's dependents cannot test the helper, and every claim resting on it
+// passed while it was wrong. Four helpers are shared this way — `variantsOf` by
+// three claims, `lines`, `enforcedGates` and `constInt` by two each — and none
+// had a direct test.
+//
+// SO THE ASSERTIONS BELOW TEST PRODUCERS, NOT CLAIMS, and the first is the one
+// that would have fired: A GATE APPEARING ONLY IN A COMMENT MUST NOT COUNT AS
+// ENFORCED.
+if (process.argv.includes('--selftest')) {
+  let ok = true;
+  const say = (pass, msg) => { ok = ok && pass; console.log(`  ${pass ? 'ok  ' : 'FAIL'}  ${msg}`); };
+
+  // --- enforcedGates: the negative control, which is the definitional test ---
+  // These three are discussed in workflow COMMENTS and invoked nowhere. If any
+  // appears in enforcedGates(), the counter is matching mentions again.
+  const COMMENT_ONLY = ['check-load-bearing.mjs', 'check-outbound-claims.mjs', 'check-prose-claims.mjs'];
+  const enforced = new Set(enforcedGates());
+  const wrongly = COMMENT_ONLY.filter((f) => enforced.has(f));
+  say(wrongly.length === 0,
+    `a gate named only in a comment is NOT counted as enforced (${COMMENT_ONLY.length} such gates`
+    + `${wrongly.length ? `, WRONGLY COUNTED: ${wrongly.join(', ')}` : ', none counted'})`);
+
+  // And the positive control, so the assertion above cannot pass by counting
+  // nothing at all — a negative control alone is satisfied by a broken helper
+  // that returns the empty set.
+  say(enforced.size > 0 && enforced.has('check-site-claims.mjs'),
+    `enforcedGates() is non-empty and contains this file, which IS invoked (${enforced.size} enforced)`);
+
+  // --- enforcedGates: a differential, derived by a different code path -------
+  // Honest about what this does and does not test: it shares the DEFINITION
+  // (an invocation) and differs in the CODE, so it tests the implementation and
+  // not the rule. The negative control above is what tests the rule.
+  const invoked = new Set(
+    (workflowText().match(/node\s+scripts\/(check-[a-z0-9-]+\.mjs)/g) || [])
+      .map((m) => m.replace(/.*\//, '')),
+  );
+  const onlyA = [...enforced].filter((f) => !invoked.has(f));
+  const onlyB = [...invoked].filter((f) => !enforced.has(f));
+  say(onlyA.length === 0 && onlyB.length === 0,
+    `two derivations of enforcement agree (${enforced.size} vs ${invoked.size})`
+    + `${onlyA.length || onlyB.length ? ` — DISAGREE on ${[...onlyA, ...onlyB].join(', ')}` : ''}`);
+
+  // --- the parsers, against fixtures with known answers ---------------------
+  const ENUM_FIX = ['pub enum Colour {', '    Red,', '    Green,', '    Blue,', '}'].join('\n');
+  say(variantsOfIn(ENUM_FIX, 'Colour') === 3, 'variantsOf counts 3 variants in a 3-variant fixture');
+
+  const ENUM_TRAP = ['pub enum Colour {', '    Red,', '    // Green,', '    Blue,', '}'].join('\n');
+  say(variantsOfIn(ENUM_TRAP, 'Colour') === 2,
+    'variantsOf does not count a COMMENTED-OUT variant — the same mention-versus-use'
+    + ' distinction that broke enforcedGates, in a different helper');
+
+  say(constIntIn('const N: u32 = 7;', 'N') === 7, 'constInt reads a plain integer');
+  say(constIntIn('const T: u64 = 30 * 24 * 3600;', 'T') === 2592000,
+    'constInt evaluates a product, which is how the tenure constant is written');
+
+  say(lines('a\nb\nc\n') === 3, 'lines counts 3 for three newline-terminated lines');
+  say(lines('') === 0, 'lines counts 0 for empty input rather than 1');
+
+  console.log('');
+  console.log(ok
+    ? 'SELFTEST OK — every helper shared by two or more adjudicated claims is tested\n'
+      + '  directly, because agreement between its dependents cannot test it.'
+    : 'SELFTEST FAILED — a shared producer is wrong, so every claim resting on it is\n'
+      + '  unverified regardless of whether the page matches.');
+  process.exit(ok ? 0 : 1);
+}
+
 
 // --------------------------------------------------------------------- output
 let hard = 0;
