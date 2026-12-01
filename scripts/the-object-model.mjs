@@ -970,9 +970,48 @@ const power = (rho, n, alpha = 0.05) => {
 //                                   PREDICATE, three-valued, which carries all
 //                                   the content
 //
-// Ledger.3's clause 3 is the predicate and is three-valued — BOTH exogenous
-// gives a fixed length (a₀), ONE gives a CAP, NEITHER gives nothing — and that
-// is a different object from this table's clause 3.
+// Ledger.3's clause 3 is the predicate and is three-valued — and that is a
+// different object from this table's clause 3. The three values, with the middle
+// one stated in full:
+//
+//   both exogenous   a fixed length                      a₀ = 0.053 nm
+//   ONE exogenous    a CAP — *and a measurement where     Δψ/(ρg) → 122-130 m,
+//                    the endogenous half is TRANSIENTLY   read as height PRE-DAWN
+//                    NEGLIGIBLE* (§11.66e for the claim,
+//                    §11.70d for its retraction)
+//   neither          nothing                             every construction in
+//                                                        the biological window
+//
+// THE MIDDLE ROW'S QUALIFIER WAS DROPPED HERE AND THE LEDGER NEVER DROPPED IT —
+// corrected 2026-12-02, and whose error this is matters. The first version of
+// this comment read "ONE gives a CAP" flat. Ledger.3's own row carries the
+// qualifier in italics, right there in the cell. So this is NOT a Ledger form
+// imported without its downstream correction, which is the failure that hit the
+// 0.16-bit closure and the mis-scaling claim: it is a correction that was ON THE
+// PAGE IN FRONT OF ME and was lost in summarising. A worse failure, and a
+// different one — the fix for the first is "check the body", and the fix for this
+// is "do not compress a cell that has an exception in it".
+//
+// CITE BOTH HALVES, because a one-sided citation is how the flat reading
+// survives a later read: the predicate is §11.66e's — "the second fixed length
+// is external, and it is the only one above a nanometre", which filed ρg as "a
+// cap, never a target" — and §11.70d is the retraction, whose heading is "the
+// quasi-static loophole, instantiated — and §11.66e's predicate is wrong as
+// written". Ledger.3 SURFACES the predicate rather than originating it, so
+// citing Ledger.3 alone loses the trail in both directions.
+//
+// AND THE EXCEPTION IS NOT A TECHNICALITY — IT IS THE SAME SYSTEM CLAUSE 6
+// EXCLUDES. Δψ = ρgh + friction, and pre-dawn the frictional term vanishes, so
+// the quantity becomes FULLY exogenous and serves as a MEASUREMENT rather than a
+// bound. The plant route is therefore both the thing clause 6 excludes and the
+// counterexample to the middle row read as "cap, never a target". Encoding the
+// flat version alongside the corrected clause 6 put two incompatible readings of
+// one mechanism in this file at once, which is what the correction removes.
+//
+// SO "ONE EXOGENOUS → A CAP" IS TRUE ONLY WHERE THE ENDOGENOUS HALF STAYS
+// NON-NEGLIGIBLE. Where it transiently vanishes the pair is momentarily both-
+// exogenous, which is why the row reads as a cap AND a measurement rather than
+// as one or the other.
 //
 // THE STRUCTURE OF THE NEGATIVE IS AN IRREDUCIBLE CONJUNCTION OF SIX, NOT FIVE:
 // {1,2,4,5,6,7}, and the Ledger states what makes it irreducible — it is THE
@@ -1057,7 +1096,11 @@ const CLAUSES = [
     coFailsWith: 'nothing — clauses 1, 3 and 6 co-fail with nothing at all',
     note: 'AND IT IS NEVER REFERRED TO BY NUMBER IN 470,000 WORDS — the source greps clauses 1-7 and '
       + 'gets 3, 9, 6, 57, 7, ZERO, 17. The one clause excluding the one mechanism that otherwise '
-      + 'passes is the one nobody ever cites, which is why this file had it as a contentless marker',
+      + 'passes is the one nobody ever cites, which is why this file had it as a contentless marker. '
+      + 'AND THE SAME SYSTEM IS THE PREDICATE MIDDLE ROW\'S EXCEPTION: pre-dawn the frictional term '
+      + 'in Δψ = ρgh + friction vanishes, so the pair is momentarily fully exogenous and the '
+      + 'quantity is a MEASUREMENT rather than a cap (§11.70d). Clause 6 excludes the one route '
+      + 'that also refutes *one exogenous gives only caps*',
   },
   {
     n: 7, home: 'scope', geometric: false, status: 'required', irreducible: true,
@@ -1159,6 +1202,7 @@ const TESTS = [
     // being one question. Gibbs then maps in the conventional direction with no
     // strain: the phase-space cell is ONE object supplying BOTH sections — h³ the
     // unit's and N! the individuation's.
+    dimensional: false, // transfer-map count RATIOS
     name: 'Test 1′ — gap-supplied sections, two moments of the sheaf half',
     bears: [3, 5],
     why: 'location (is |log m| away from unity?) is the walls question and scale (is '
@@ -1171,6 +1215,7 @@ const TESTS = [
     // measure that was replaced as the comparison showing why. It is also the
     // collapse's consistency check — the block score and the location moment
     // are unrelated routes over the same graph and must agree.
+    dimensional: false, // a block-structure score on a weighted graph
     name: 'Test 1 — walls (block score)',
     bears: [3, 5],
     why: 'a continuum reading would soften the void\'s lower boundary and remove the '
@@ -1228,12 +1273,14 @@ const TESTS = [
     // necessary-but-not-sufficient result cannot. So `bears` stays [1, 2] and the
     // divergence is stated rather than silently resolved — Test 2 reaches toward
     // clause 4 and can falsify it, never confirm it.
+    dimensional: true,  // THE ONLY ONE — parses metres out of the corpus
     name: 'Test 2 — positions and sections (the UNIT/LEN parser)',
     bears: [1, 2],
     why: 'tests whether the labelling map\'s form is constrained by the depth; it cannot '
       + 'settle provenance, because genetic accessibility is not a property of the map',
   },
   {
+    dimensional: false, // a component-count plateau
     name: 'Test 3 — threshold robustness (plateau)',
     bears: [3],
     why: 'it establishes that a COUNT is well defined, never how large; measured, '
@@ -1283,6 +1330,7 @@ const TESTS = [
       + 'the source too',
   },
   {
+    dimensional: false, // a ratio of two displacements in one fibre
     name: 'Test 4 — orbit diameter (clause 4)',
     bears: [4],
     why: 'measures diam(G·q)/Δq_req against the cutoff DERIVED from clause 5\'s bracket '
@@ -1864,6 +1912,30 @@ console.log('  nothing about the target; small multiplier errors compound into i
 
 if (selftest) {
   console.log('');
+  // THE DIMENSION-INHERITANCE RULE, MECHANISED — docs/open-work.md row 8.86's
+  // rule turned into an assertion rather than left as prose, because the source's
+  // own discipline is to run an error against every instance of its SHAPE and not
+  // only the instance that prompted it. The prompting instance was Test 1′; this
+  // checks all of them.
+  //
+  // A TEST INHERITS THE DIMENSIONS OF WHAT IT MEASURES, not of the clause it is
+  // aimed at. Clause 1 is `[ℓ] = L`, so only a DIMENSIONAL test can bear on it —
+  // and exactly one in this battery is, the UNIT/LEN parser, which gets its
+  // dimension handed IN from the corpus rather than computing one. That is the
+  // reflexive parallel to a₀ and it is now checked rather than asserted.
+  const dimTests = TESTS.filter((x) => x.dimensional);
+  const dimOffenders = TESTS.filter((x) => x.bears.includes(1) && x.dimensional === false);
+  console.log(`  dimension inheritance: ${dimTests.length} of ${TESTS.length} tests are dimensional`
+    + ` (${dimTests.map((x) => x.name.split(' — ')[0]).join(', ') || 'none'});`
+    + ` non-dimensional tests claiming clause 1: ${dimOffenders.length}`);
+  if (dimOffenders.length) {
+    console.log(`  RULE VIOLATED by ${dimOffenders.map((x) => x.name.split(' — ')[0]).join(', ')}`);
+  } else {
+    console.log('  ok    only a dimensional test bears on clause 1 — the rule holds across all');
+    console.log('        tests, not just the one that prompted it. A sweep that returns clean is');
+    console.log('        still a sweep, and this one was run because the rule said to.');
+  }
+  console.log('');
   // TWO DIFFERENT CLAIMS, AND THE FIRST VERSION CONFLATED THEM. "The
   // implementation is broken" and "this substrate is unreadable" are not the
   // same assertion, and requiring both to pass made a correct instrument report
@@ -1891,7 +1963,17 @@ if (selftest) {
   console.log(separated
     ? 'SELFTEST OK — the implementation discriminates on calibrated controls.'
     : 'SELFTEST FAILED — the implementation does not discriminate even on clean controls.');
-  process.exit(separated ? 0 : 1);
+  // THE DIMENSION RULE GATES THE EXIT TOO, because a check that cannot fail the
+  // run is a report and not a check — this repository's standing objection to
+  // vacuous greens. A violation means the coverage table is claiming a
+  // dimensional clause for an instrument that computes no dimension, which is a
+  // lie about what was measured and not a cosmetic slip.
+  const ok = separated && dimOffenders.length === 0;
+  if (separated && dimOffenders.length) {
+    console.log('  EXIT 1 ON THE DIMENSION RULE, not on the instrument: the controls separate');
+    console.log('  and the coverage claim is wrong, which are different failures.');
+  }
+  process.exit(ok ? 0 : 1);
 }
 if (onlyControls) process.exit(0);
 
@@ -2640,7 +2722,10 @@ console.log('  per-factor discipline applied to a test\'s own coverage claim, an
 console.log('  stops a collapse inheriting coverage neither parent could support.');
 for (const c of CLAUSES.filter((x) => x.note)) {
   console.log('');
-  console.log(`  clause ${c.n} — ${c.status}, by ${c.movedBy}:`);
+  // `movedBy` exists only on clauses whose status CHANGED; a required clause was
+  // never moved, so printing "by undefined" there was a small lie about
+  // provenance in a file whose subject is provenance.
+  console.log(`  clause ${c.n} — ${c.status}${c.movedBy ? `, by ${c.movedBy}` : ''}:`);
   for (const chunk of (c.note.match(/.{1,74}(\s|$)/g) ?? [])) console.log(`    ${chunk.trim()}`);
 }
 console.log('');
