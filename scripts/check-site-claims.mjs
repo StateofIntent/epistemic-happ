@@ -211,9 +211,36 @@ const workflowText = () =>
     .filter((f) => f.endsWith('.yml'))
     .map((f) => read(`.github/workflows/${f}`))
     .join('\n');
+// MATCHED AS AN INVOCATION — `node scripts/<name>` — AND THIS LINE HAS NOW BEEN
+// WRONG IN BOTH DIRECTIONS IN ONE SESSION. The history is the point.
+//
+// IT STARTED AS `wf.includes(\`scripts/${f}\`)`. I judged that wrong because
+// three gates — check-load-bearing, check-outbound-claims, check-prose-claims —
+// appear in the workflows without that prefix, and "fixed" it to a bare basename
+// match. That raised enforcement from 14 to 17 and I edited the PUBLIC PAGE to
+// match.
+//
+// THE FIX WAS THE ERROR. Those three appear ONLY IN COMMENTS — live-verify.yml
+// lines 74, 242-277 and pages.yml line 12 discuss them; nothing runs them. A
+// basename match counts a mention as an invocation, which is the same defect as
+// the grep-over-prose sweeps row 8.88 records: matching where a thing is NAMED
+// rather than where it is USED.
+//
+// AND IT WAS CAUGHT BY THE DIFFERENTIAL TEST BUILT ONE STEP LATER, not by
+// review: deriving enforcement a second way — extracting `node scripts/X.mjs`
+// invocations from the YAML — gave 14 against the basename rule's 17, and two
+// derivations that disagree mean one is wrong. The original gate's own
+// instruction said "fix the page, not this gate, UNLESS the counter is wrong",
+// and I concluded it was wrong on the weaker of two available tests.
+//
+// SO THE FORM BELOW IS THE STRONGEST OF THE THREE: an invocation, not a path
+// mention, not a basename. It is what the independent derivation used, and the
+// two now agree BY CONSTRUCTION rather than by coincidence — which means this
+// agreement carries no information either, and the selftest below is what
+// actually tests it.
 const enforcedGates = () => {
   const wf = workflowText();
-  return gateFiles().filter((f) => wf.includes(`scripts/${f}`));
+  return gateFiles().filter((f) => wf.includes(`node scripts/${f}`));
 };
 const handRunGates = () => {
   const run = new Set(enforcedGates());
@@ -325,7 +352,8 @@ const CLAIMS = [
     grid: null,
     sweep: [/(\d+)\s+more by hand/i],
     measure: () => gateFiles().length - enforcedGates().length,
-    authority: 'scripts/check-*.mjs NOT referenced by any file in .github/workflows/',
+    authority: 'scripts/check-*.mjs never INVOKED as `node scripts/<name>` in any \n'
+      + 'workflow — a basename match counted comment mentions as invocations, 2026-12-02',
   },
   {
     id: 'critique-modes',
