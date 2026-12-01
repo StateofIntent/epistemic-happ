@@ -976,6 +976,44 @@ const CLAUSES = [
   // new clothes". Now the orbit-diameter form, read off the document rather
   // than reconstructed: both terms are displacements in the same fibre, so the
   // ratio is dimensionless and licenses no magnitude (rows 8.61, 8.65).
+  //
+  // AND "DIMENSIONLESS" IS NOT THE REASON THE RATIO IS WELL-POSED, WHICH THIS
+  // FILE HAD BEEN LEANING ON AND WHICH THE THRESHOLD-VERSUS-MARGIN EXCHANGE
+  // SETTLES. Merged 2026-12-01 from the transcript's §I.5, which this tree had
+  // used only for L*:
+  //
+  //   thresholds are LENGTHS and are the carriers; margins are DIMENSIONLESS
+  //   and carry nothing; L* is a length AND a point.
+  //
+  // WITH A SELF-CORRECTION ATTACHED THAT MATTERS MORE THAN THE DISTINCTION:
+  // asking whether a margin is exogenous is NOT malformed, which had been
+  // claimed there and was overstated. ALPHA IS DIMENSIONLESS AND EXOGENOUS. So
+  // "dimensionless" settles nothing about exogeneity, and any argument of the
+  // form *the ratio is dimensionless, therefore it is safe from clause 4* is
+  // invalid. The correct statement about a margin is that it is TRIVIALLY
+  // FALSE: m = L/L_lo contains L, so the organism moves it BY GROWING.
+  //
+  // WHICH RAISES THE OBVIOUS WORRY ABOUT THE FORM BELOW — Δq_req is defined as
+  // "the displacement needed to move L_global", so the denominator references
+  // the very quantity growing changes. If the orbit ratio were a margin it would
+  // fail clause 4 trivially, for the same reason m does.
+  //
+  // IT IS NOT A MARGIN, AND THE TORSOR STRUCTURE IS WHAT SEPARATES THEM — §11.158
+  // doing work rather than decorating. In a torsor there is no canonical element,
+  // so POSITIONS are meaningless without a trivialisation while DIFFERENCES live
+  // in the group and are well defined:
+  //
+  //   m = L/L_lo          a ratio of two POSITIONS. Needs a trivialisation,
+  //                       contains L, growing moves it. Trivially false.
+  //   diam / Δq_req       a ratio of two DISPLACEMENTS IN ONE FIBRE, which is
+  //                       what the page says it is. Invariant under the fibrewise
+  //                       action, so it does NOT contain L and growing does not
+  //                       move it.
+  //
+  // SO THE REPAIR SURVIVES AND ITS JUSTIFICATION CHANGES: it is well-posed
+  // because it is a ratio of displacements in a single fibre, NOT because it is
+  // dimensionless. Rows 8.61 and 8.65 license "carries no magnitude", which is
+  // true and is NOT the same claim as "cannot be moved by the organism".
   {
     n: 4, group: 'stabiliser', geometric: true, status: 'required',
     text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global',
@@ -2451,6 +2489,21 @@ if (!c4runnable) {
   console.log('  two incompatible jobs, which makes the 2-versus-4 conflict geometric rather');
   console.log('  than verbal. Both terms of the ratio are displacements in the same fibre, so');
   console.log('  it is dimensionless and licenses no magnitude (open-work row 8.61, 8.65).');
+  console.log('');
+  console.log('  AND DIMENSIONLESSNESS IS NOT WHY IT IS WELL-POSED, which this block asserted');
+  console.log('  until 2026-12-01. ALPHA IS DIMENSIONLESS AND EXOGENOUS, so "dimensionless"');
+  console.log('  settles nothing about clause 4 — the inference *dimensionless, therefore safe');
+  console.log('  from clause 4* is invalid. A safety MARGIN shows why: m = L/L_lo is');
+  console.log('  dimensionless and fails clause 4 TRIVIALLY, because it contains L and the');
+  console.log('  organism moves it by growing. Thresholds are LENGTHS and are the carriers;');
+  console.log('  margins are dimensionless and carry nothing.');
+  console.log('');
+  console.log('  THE ORBIT RATIO IS NOT A MARGIN, AND THE TORSOR STRUCTURE SEPARATES THEM:');
+  console.log('  m is a ratio of two POSITIONS, which in a torsor needs a trivialisation and');
+  console.log('  carries L; diam(G·q)/Δq_req is a ratio of two DISPLACEMENTS IN ONE FIBRE,');
+  console.log('  which lives in the group and is invariant under the fibrewise action — so it');
+  console.log('  does not contain L and growing does not move it. The repair survives and its');
+  console.log('  JUSTIFICATION CHANGES: displacements in one fibre, not dimensionlessness.');
   console.log('');
   console.log(`  AND THE ESCAPE IS NAMED: ${THE_NEGATIVE.escape},`);
   console.log('  so the intersection would be non-empty. That is the only route that ever passed');
