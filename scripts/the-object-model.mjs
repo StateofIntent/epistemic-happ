@@ -988,6 +988,33 @@ const CLAUSE_4_IS_INVARIANT = true;
  *  a result could change that clause's status. */
 const TESTS = [
   {
+    // COLLAPSED FROM TESTS 1 AND 2, 2026-12-01, on the Gibbs precedent and
+    // forced by the chain base: walls ARE the transfer maps and the unit's
+    // arbitrariness IS the transfer maps, so both halves are moments of one
+    // distribution — location for individuation, scale for the unit.
+    //
+    // IT BEARS ON THREE CLAUSES AND NOT ONE OF THEM IS LIVE, which is the
+    // result rather than a disappointment: clause 2 is TRIVIAL, clause 3
+    // RETIRED, clause 5 WITHDRAWN as a filter. So the collapse tidies the
+    // architecture and does not move the negative, and the live conjunction
+    // (1 and 4) is still touched only by Test 4, which cannot run.
+    //
+    // RUNNABLE IS FALSE FOR THE TEST AS A WHOLE AND ONE MOMENT OF TWO DID RUN —
+    // a distinction this boolean cannot carry, so the printed block says which.
+    // The location moment returned a verdict against a degree-preserving null;
+    // the scale moment needs replicate chains. Crediting the whole test to a
+    // half-measurement is the vacuous green this repository refuses.
+    name: 'Test 1′ — walls+unit as one distribution',
+    bears: [2, 3, 5],
+    why: 'location (is |log m| away from unity?) is the individuation half and scale '
+      + '(is var(log m) ~ 0 across replicates?) is the unit half; the Gibbs paradox is the '
+      + 'one precedent where both halves were missing and a single object supplied both',
+  },
+  {
+    // SUPERSEDED BY TEST 1′ AND KEPT, not deleted: this repository retains the
+    // measure that was replaced as the comparison showing why. It is also the
+    // collapse's consistency check — the block score and the location moment
+    // are unrelated routes over the same graph and must agree.
     name: 'Test 1 — walls (block score)',
     bears: [3, 5],
     why: 'a continuum reading would soften the void\'s lower boundary and remove the '
@@ -1984,6 +2011,105 @@ if (transfers.length < TRANSFER_MIN) {
   console.log('  Enough transfer maps to regress — read log mₜ against the level index.');
 }
 
+// ============================================================================
+// TEST 1′ — TESTS 1 AND 2 COLLAPSED INTO ONE, 2026-12-01, on the Gibbs
+// precedent. This is a design change and not a merge, so the derivation is
+// written out rather than asserted.
+//
+// WHY COLLAPSE AT ALL. The Object proposes two tests, one per half: walls for
+// the individuation, section for the unit. That assumes the halves are
+// SEPARABLE. The only historical case where a formalism was missing both is the
+// Gibbs paradox, where Sackur-Tetrode lacked h³ for the unit and N! for the
+// individuation and quantum mechanics supplied BOTH IN ONE STROKE — via a
+// single object, the phase-space cell, whose existence quantises the measure
+// (the unit) and makes identical particles non-individuated (the
+// individuation). One object, two readings.
+//
+// AND THE CHAIN BASE ALREADY NAMES THIS MODEL'S EQUIVALENT OBJECT, so the
+// collapse is forced by §1 rather than invented to match an analogy. Two
+// sentences from it, which have to be read together:
+//
+//   "strata become nodes and WALLS BECOME TRANSFER MAPS"
+//   "NON-CANONICITY ENTERS ENTIRELY THROUGH THE TRANSFER MAPS"
+//
+// The first says the walls ARE the transfers. The second says the unit's
+// arbitrariness IS the transfers. So both halves are properties of ONE object —
+// the distribution of transfer magnitudes — and they are two different moments
+// of it:
+//
+//   LOCATION  is |log m| bounded away from zero?   a wall is a real STEP, so
+//             walls exist iff the transfers are separated from unity
+//             => THE INDIVIDUATION HALF, Test 1's question
+//   SCALE     is var(log m) ~ 0 across replicates?  the section is canonical
+//             iff the transfers are DETERMINED
+//             => THE UNIT HALF, Test 2's question
+//
+// That is the collapse: one distribution, two moments, and the Gibbs mapping is
+// exact rather than loose — h³ fixes the cell's SIZE (a location on a scale of
+// volumes) and indistinguishability is a statement about cells being identical
+// (no spread). Location and scale.
+//
+// WHAT THE COLLAPSE PREDICTS RETROSPECTIVELY, which is how it can be wrong:
+// if the two halves are one object, Test 1's block-score verdict and the
+// location moment MUST AGREE. They are computed from the same graph by
+// unrelated routes — a block-structure score against a rewiring null, versus
+// component-count ratios along the filtration — so agreement is a real check
+// and disagreement would refute the collapse on this substrate.
+console.log('');
+console.log('TEST 1′ — WALLS AND UNIT AS ONE DISTRIBUTION (Tests 1 and 2 collapsed)');
+console.log('  Walls ARE the transfer maps and the unit\'s arbitrariness IS the transfer maps,');
+console.log('  so both halves are moments of one distribution: location for individuation,');
+console.log('  scale for the unit. The Gibbs precedent is one object supplying both.');
+const absLog = transfers.map((x) => Math.abs(x.logm));
+const meanAbsLog = absLog.reduce((a, b) => a + b, 0) / (absLog.length || 1);
+// The null reuses Test 1's own degree-preserving rewiring AND its own
+// repetition count, `NULL_REPS` (env-overridable via OBJ_NULL_REPS), so the two
+// halves are compared against the same null model at the same strength rather
+// than against two differently-tuned ones. Declaring a second count here would
+// have been a free parameter of exactly the kind 8.80 forbids.
+const nullLoc = [];
+for (let r = 0; r < NULL_REPS; r += 1) {
+  const re = rewire(edges);
+  const lc = axis.map((t) => new Set(componentsAt(re, nodes, t)).size);
+  const ls = [];
+  for (let i = 0; i + 1 < lc.length; i += 1) if (lc[i + 1] > 0) ls.push(Math.abs(Math.log10(lc[i] / lc[i + 1])));
+  if (ls.length) nullLoc.push(ls.reduce((a, b) => a + b, 0) / ls.length);
+}
+const nullMean = nullLoc.length ? nullLoc.reduce((a, b) => a + b, 0) / nullLoc.length : NaN;
+const nullSd = nullLoc.length > 1
+  ? Math.sqrt(nullLoc.reduce((a, b) => a + (b - nullMean) ** 2, 0) / (nullLoc.length - 1))
+  : NaN;
+const locZ = Number.isFinite(nullSd) && nullSd > 0 ? (meanAbsLog - nullMean) / nullSd : NaN;
+console.log('');
+console.log(`  LOCATION (individuation half): mean |log10 m| = ${meanAbsLog.toFixed(4)}`);
+console.log(`    degree-preserving null over ${nullLoc.length} rewirings: ${nullMean.toFixed(4)} ± ${nullSd.toFixed(4)}`
+  + `   z = ${Number.isFinite(locZ) ? locZ.toFixed(2) : 'n/a'}`);
+const locWalls = Number.isFinite(locZ) && Math.abs(locZ) >= 2;
+console.log(`    walls by this moment: ${locWalls ? 'YES' : 'NO'} — the transfers are`
+  + ` ${locWalls ? 'separated from' : 'not separated from'} what rewiring produces`);
+console.log('');
+console.log('  SCALE (unit half): NOT COMPUTABLE HERE — var(log m) across replicates needs');
+console.log('    replicate chains, and this substrate has one chain. Same requirement Test 2′');
+console.log('    reports, which is expected: it is the same moment of the same distribution.');
+console.log('');
+// THE CONSISTENCY CHECK IS THE POINT, because it is where the collapse could die.
+const blockWalls = sSeparated && verdictOf(bs.score) === 'hierarchy';
+console.log('  CONSISTENCY — the collapse predicts these agree, by unrelated routes:');
+console.log(`    Test 1  block score vs rewiring null: ${sSeparated ? verdictOf(bs.score) : 'NOT INTERPRETABLE at this density'}`);
+console.log(`    Test 1′ location moment:              ${locWalls ? 'walls' : 'no walls'}`);
+if (!sSeparated) {
+  console.log('    AGREEMENT UNTESTABLE HERE, and that is the honest reading: Test 1\'s controls do');
+  console.log('    not separate at corpus density, so it returns no verdict to agree WITH. The');
+  console.log('    collapse is therefore unfalsified rather than confirmed on this substrate —');
+  console.log('    and a collapse that cannot be checked is a design choice, not a result.');
+} else if (locWalls === blockWalls) {
+  console.log('    AGREE — two unrelated routes over the same graph give the same verdict, which');
+  console.log('    is the collapse surviving a check it could have failed.');
+} else {
+  console.log('    DISAGREE — which REFUTES the collapse on this substrate rather than merely');
+  console.log('    being noise: the two moments are supposed to be one object.');
+}
+
 // --- the flow ---------------------------------------------------------------
 console.log('');
 console.log('THE FLOW — which bars survive coarse-graining?');
@@ -2041,6 +2167,10 @@ const runnable = {
   // computed four transfer maps against a floor of eight, so crediting clause 2
   // with coverage it has not earned would be the vacuous green this repository
   // refuses. The printed block says "ran, did not decide" in full.
+  // One moment of two ran — the location returned a verdict against the
+  // degree-preserving null, the scale needs replicate chains — so the test as a
+  // whole is not runnable and the printed block says which half did.
+  'Test 1′ — walls+unit as one distribution': false,
   'Test 2′ — transfer maps determined? (chain base)': false,
   'Test 4 — orbit diameter (clause 4)': false,
 };
@@ -2065,8 +2195,20 @@ console.log('');
 console.log(`  LIVE CLAUSES: ${live.map((c) => c.n).join(', ')} of the five substantive ones. The audit the source`);
 console.log('  states for the whole reframing exercise is THREE CLAUSES REDUCED, ZERO CARRIERS');
 console.log('  FOUND, THE NEGATIVE UNCHANGED — the reframes reduce the conjunction without');
-console.log('  satisfying it, so coverage of a retired or trivial clause buys nothing and the');
-console.log('  battery\'s honest coverage of the LIVE conjunction is Test 4 alone, unrunnable.');
+console.log('  satisfying it, so coverage of a retired or trivial clause buys nothing.');
+console.log('');
+console.log('  WHICH LEAVES THE LIVE CONJUNCTION COVERED BY ONE SUPERSEDED TEST AND ONE THAT');
+console.log('  CANNOT RUN: clause 1 by Test 2 only, and Test 2 is superseded by Test 1′;');
+console.log('  clause 4 by Test 4 only, which needs a substrate this tree does not hold.');
+console.log('');
+console.log('  AND THE COLLAPSE COST CLAUSE 1 ITS COVER, which is stated because it would');
+console.log('  otherwise just vanish from the table. Test 2 bore on clause 1; Test 1′ does NOT,');
+console.log('  because the transfer maps are count RATIOS and therefore dimensionless, so');
+console.log('  nothing it returns can bear on [ℓ] = L. That is 8.69\'s per-factor discipline');
+console.log('  applied to the collapse\'s own bookkeeping: a unified test inherits the');
+console.log('  dimensions of what it measures, not the union of what it replaced. The fix is');
+console.log('  not to re-credit Test 1′ — it is to notice that clause 1 never had a test that');
+console.log('  could run here either, since Test 2 has never been runnable on this corpus.');
 for (const c of CLAUSES.filter((x) => x.note)) {
   console.log('');
   console.log(`  clause ${c.n} — ${c.status}, by ${c.movedBy}:`);
