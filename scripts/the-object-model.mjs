@@ -944,98 +944,158 @@ const power = (rho, n, alpha = 0.05) => {
 // one that was never in question. Nothing here is deleted: a retired clause
 // stays in the array with its text, because the ∄ as historically stated
 // included it and the coverage table has to keep being readable against both.
-const CLAUSES = [
-  { n: 1, group: 'form', geometric: true, status: 'required', text: '[ℓ] = L — ℓ has the dimension of length' },
-  {
-    n: 2, group: 'form', geometric: true, status: 'TRIVIAL', movedBy: 'the safety-margin reframe',
-    text: 'ℓ ∝ L_global — tracks the organism\'s global extent',
-    note: 'the safety-margin optimum L* = √(L_lo·L_hi) does not COVARY with the extent, it IS '
-      + 'the extent, so the clause is satisfied by construction and stops constraining',
-  },
-  {
-    n: 3, group: 'sheaf', geometric: true, status: 'RETIRED', movedBy: 'the viability reframe',
-    text: 'ℓ locally readable — determinable from local state',
-    note: 'locally-readable is a requirement on a RULER, and a viability limit is not one — a '
-      + 'diffusion limit acts whether or not anything reads it. Retiring it HOLED the void, '
-      + 'which had been a void of lengths only: gravity, kinematic viscosity and surface '
-      + 'tension were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band',
-  },
-  {
-    n: 5, group: 'sheaf', geometric: true, status: 'WITHDRAWN AS A FILTER', movedBy: 'the clause-5 reframe',
-    text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket',
-    note: 'in L = a₀ × ∏mᵢ the constant contributes exactly zero relative error and the counts '
-      + 'are exact, so the whole spread comes from REALISING the counts. The clause measures '
-      + 'count-realisation fidelity, whose value cannot depend on which carrier is proposed — '
-      + 'so it cannot discriminate between candidates. A filter withdrawn, not a constraint '
-      + 'weakened, and it could never have closed the environmental route whatever statistic '
-      + 'was used. It still supplies the DERIVED CUTOFF clause 4 uses',
-  },
-  // MERGED FROM THE REVISED PAGE'S §2, 2026-12-01. The flip to `stabiliser` had
-  // landed on the GROUP and left this `text` as the strict zero — the form
-  // open-work row 8.70 forbids and which that page itself calls "a strict zero in
-  // new clothes". Now the orbit-diameter form, read off the document rather
-  // than reconstructed: both terms are displacements in the same fibre, so the
-  // ratio is dimensionless and licenses no magnitude (rows 8.61, 8.65).
-  //
-  // AND "DIMENSIONLESS" IS NOT THE REASON THE RATIO IS WELL-POSED, WHICH THIS
-  // FILE HAD BEEN LEANING ON AND WHICH THE THRESHOLD-VERSUS-MARGIN EXCHANGE
-  // SETTLES. Merged 2026-12-01 from the transcript's §I.5, which this tree had
-  // used only for L*:
-  //
-  //   thresholds are LENGTHS and are the carriers; margins are DIMENSIONLESS
-  //   and carry nothing; L* is a length AND a point.
-  //
-  // WITH A SELF-CORRECTION ATTACHED THAT MATTERS MORE THAN THE DISTINCTION:
-  // asking whether a margin is exogenous is NOT malformed, which had been
-  // claimed there and was overstated. ALPHA IS DIMENSIONLESS AND EXOGENOUS. So
-  // "dimensionless" settles nothing about exogeneity, and any argument of the
-  // form *the ratio is dimensionless, therefore it is safe from clause 4* is
-  // invalid. The correct statement about a margin is that it is TRIVIALLY
-  // FALSE: m = L/L_lo contains L, so the organism moves it BY GROWING.
-  //
-  // WHICH RAISES THE OBVIOUS WORRY ABOUT THE FORM BELOW — Δq_req is defined as
-  // "the displacement needed to move L_global", so the denominator references
-  // the very quantity growing changes. If the orbit ratio were a margin it would
-  // fail clause 4 trivially, for the same reason m does.
-  //
-  // IT IS NOT A MARGIN, AND THE TORSOR STRUCTURE IS WHAT SEPARATES THEM — §11.158
-  // doing work rather than decorating. In a torsor there is no canonical element,
-  // so POSITIONS are meaningless without a trivialisation while DIFFERENCES live
-  // in the group and are well defined:
-  //
-  //   m = L/L_lo          a ratio of two POSITIONS. Needs a trivialisation,
-  //                       contains L, growing moves it. Trivially false.
-  //   diam / Δq_req       a ratio of two DISPLACEMENTS IN ONE FIBRE, which is
-  //                       what the page says it is. Invariant under the fibrewise
-  //                       action, so it does NOT contain L and growing does not
-  //                       move it.
-  //
-  // SO THE REPAIR SURVIVES AND ITS JUSTIFICATION CHANGES: it is well-posed
-  // because it is a ratio of displacements in a single fibre, NOT because it is
-  // dimensionless. Rows 8.61 and 8.65 license "carries no magnitude", which is
-  // true and is NOT the same claim as "cannot be moved by the organism".
-  {
-    n: 4, group: 'stabiliser', geometric: true, status: 'required',
-    text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global',
-    note: 'required under EVERY reframing — the invariant of the question, and the only clause '
-      + 'that is. Its DOMAIN moves (constants, then thresholds, then transfer maps) while the '
-      + 'requirement does not, so what is invariant is that some object must be exogenous and '
-      + 'none is',
-  },
-  { n: 6, group: 'scope', geometric: false, status: 'scope', text: 'in any motile animal' },
-  { n: 7, group: 'scope', geometric: false, status: 'scope', text: 'aimed at the organism\'s own extent' },
-];
-// CLAUSE 4 IS THE INVARIANT OF THE QUESTION UNDER REFRAMING, and that is the
-// structural result rather than an observation about this array. Across four
-// framings clause 3 went required -> retired, clause 2 substantive -> trivial,
-// clause 5 open -> withdrawn, and clause 4 is required under ALL of them. So
-// what is invariant is that SOME object must be exogenous and none is.
+// ============================================================================
+// THE CLAUSE TABLE, REBUILT AGAINST THE LEDGER — 2026-12-01.
 //
-// AND ITS DOMAIN IS FRAMING-DEPENDENT EVEN THOUGH THE REQUIREMENT IS NOT:
-// constants, then thresholds, then transfer maps. A requirement that survives
-// every reframing while its SITE moves is a different kind of claim from one
-// pinned to a particular object, and reading the invariance as pinning the site
-// is the error available here.
+// WHAT WAS WRONG WITH THE OLD TABLE. It implemented the ∄ expression's seven
+// clauses and nothing else: no record of which clauses are IRREDUCIBLE, no
+// record of what each one actually EXCLUDED, clauses 6 and 7 carried as
+// contentless scope markers, and a live set asserted as {1, 4}. Every one of
+// those is answerable from the source's maintained Ledger, which this file had
+// never been read against.
+//
+// THREE CLAUSE NUMBERINGS EXIST AND CONFLATING THEM IS THE FIRST HAZARD. A
+// reader meeting "clause 3" in one place and "clause 3" in another is not
+// meeting the same clause:
+//
+//   THIS TABLE / the ∄ expression   1 dimension · 2 covariance · 3 locally
+//                                   readable · 4 exogeneity · 5 precision ·
+//                                   6 motile scope · 7 aimed at own extent
+//   Ledger.2's THREE clauses        A global readout · B exogenous unit ·
+//                                   dimension — what the 18 mechanisms are
+//                                   scored against
+//   Ledger.3's clauses 0-3          0 why a weight-1 generator is needed ·
+//                                   1 the family ℓ = (A/B)^(1/n) · 2 the law
+//                                   (the noise-divider bracket) · 3 THE
+//                                   PREDICATE, three-valued, which carries all
+//                                   the content
+//
+// Ledger.3's clause 3 is the predicate and is three-valued — BOTH exogenous
+// gives a fixed length (a₀), ONE gives a CAP, NEITHER gives nothing — and that
+// is a different object from this table's clause 3.
+//
+// THE STRUCTURE OF THE NEGATIVE IS AN IRREDUCIBLE CONJUNCTION OF SIX, NOT FIVE:
+// {1,2,4,5,6,7}, and the Ledger states what makes it irreducible — it is THE
+// UNIQUE MINIMUM HITTING SET OVER 18 CANDIDATES, with every clause independently
+// necessary because each has a candidate failing ONLY it. "Not one law."
+//
+// AND THE ∄ IS NESTED, which is a property of the claim's logical FORM and not
+// of how hard anyone looked: the expression's negative existential is carried by
+// clause 4, which is ITSELF a universally quantified negative — falsifiable by
+// one allele and confirmable by nothing. That is why items accumulate failed
+// searches rather than converging on a proof, and why the ceiling is always
+// *not yet falsified across an enumerated candidate set*.
+//
+// THE FOUR HOMES, which this file had as `group` and had one of them wrong:
+//   form of the section    1, 2   — condition the labelling map's FORM
+//   properties of the sheaf 3, 5
+//   PROVENANCE             4, ALONE — conditions where the map COMES FROM,
+//                          which is a different KIND of condition
+//   scope                  6, 7
+const CLAUSES = [
+  {
+    n: 1, home: 'form', geometric: true, status: 'required', irreducible: true,
+    text: '[ℓ] = L — ℓ has the dimension of length',
+    excludes: 'the budget/bounded-pool mechanism, which solves A and B and returns a NUMBER',
+    coFailsWith: 'nothing — clauses 1, 3 and 6 co-fail with nothing at all',
+    note: 'and it is a THEOREM rather than an observation (Ledger.3 clause 0): scaling weight is '
+      + 'additive under multiplication, so weight-0 generators generate only weight-0 elements and '
+      + 'no composition of dimensionless local rules yields a dimensional quantity at any depth',
+  },
+  {
+    n: 2, home: 'form', geometric: true, status: 'TRIVIAL', irreducible: true,
+    movedBy: 'the safety-margin reframe',
+    text: 'ℓ ∝ L_global — tracks the organism\'s global extent',
+    excludes: 'a₀ itself, and the Bicoid gradient length λ ≈ 103 µm — a₀\'s slot five orders up, in '
+      + 'a working patterning system, DISCARDED one regulatory step downstream for a 3.7% → 1% gain',
+    coFailsWith: '{2,4,5} twice · 2-5 three times · 2-4 twice — the 2-5 trade is precision-or-geometry',
+    note: 'the safety-margin optimum L* = √(L_lo·L_hi) does not COVARY with the extent, it IS the '
+      + 'extent, so the clause is satisfied by construction and stops constraining',
+  },
+  {
+    n: 3, home: 'sheaf', geometric: true, status: 'DEFINITIONAL', irreducible: false,
+    movedBy: 'ZERO failures in 18 applicable candidates',
+    text: 'ℓ locally readable — determinable from local state',
+    excludes: 'NOTHING — zero failures in 18 applicable candidates, so it was demoted from '
+      + 'exclusionary to DEFINITIONAL, and it is the one clause outside the irreducible six',
+    coFailsWith: 'nothing',
+    note: 'the viability reframe RETIRES it for a second and independent reason — locally-readable '
+      + 'is a requirement on a RULER and a viability limit is not one. Retiring it HOLED the void, '
+      + 'which had been a void of lengths only: gravity, kinematic viscosity and surface tension '
+      + 'were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band',
+  },
+  {
+    n: 5, home: 'sheaf', geometric: true, status: 'WITHDRAWN AS A FILTER', irreducible: true,
+    movedBy: 'the clause-5 reframe',
+    text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket',
+    excludes: 'the resonance route — VTL = c/(2·dF) satisfies every other clause in a motile animal '
+      + 'and fails here at ~30%, ~1.7 bits against ~7.25 needed',
+    coFailsWith: '{2,4,5} twice · 2-5 three times',
+    note: 'in L = a₀ × ∏mᵢ the constant contributes exactly zero relative error and the counts are '
+      + 'exact, so the whole spread comes from REALISING the counts. The clause measures '
+      + 'count-realisation fidelity, whose value cannot depend on which carrier is proposed — so it '
+      + 'cannot discriminate between candidates. It still supplies clause 4\'s DERIVED CUTOFF',
+  },
+  {
+    n: 4, home: 'PROVENANCE (alone)', geometric: true, status: 'required', irreducible: true,
+    text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global',
+    excludes: 'every realised length — and the criterion is *exogenous iff NO GENETICALLY ACCESSIBLE '
+      + 'VARIATION CHANGES ITS VALUE*, widened 2026-12-01 to reach = sequence ∪ environment',
+    coFailsWith: '{2,4,5} twice · 2-4 twice',
+    carriesTheNotExists: true,
+    note: 'required under EVERY reframing — the invariant of the question, and the only clause that '
+      + 'is. Its DOMAIN moves (constants, then thresholds, then transfer maps) while the requirement '
+      + 'does not, so what is invariant is that some object must be exogenous and none is',
+  },
+  {
+    n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,
+    text: 'in any motile animal',
+    excludes: 'ρg — THE SOLE CLAUSE EXCLUDING THE GRAVITATIONAL HEAD, WHICH PASSES ALL SIX OTHERS. '
+      + 'That route is OCCUPIED, by vascular land plants: Δψ/(ρg) = 122-130 m against a tallest '
+      + 'measured Sequoia of 112.7 m. Motility kills it because the route needs fixed orientation '
+      + 'relative to g and a density contrast with the surroundings',
+    coFailsWith: 'nothing — clauses 1, 3 and 6 co-fail with nothing at all',
+    note: 'AND IT IS NEVER REFERRED TO BY NUMBER IN 470,000 WORDS — the source greps clauses 1-7 and '
+      + 'gets 3, 9, 6, 57, 7, ZERO, 17. The one clause excluding the one mechanism that otherwise '
+      + 'passes is the one nobody ever cites, which is why this file had it as a contentless marker',
+  },
+  {
+    n: 7, home: 'scope', geometric: false, status: 'required', irreducible: true,
+    text: 'aimed at the organism\'s own extent',
+    excludes: 'FIVE instances, the strongest being echolocation: Δr = c/(2B) = 3.85 mm at 200 kHz is '
+      + '11.34 BITS IN AN EXOGENOUS UNIT, four to five bits above anything any organism achieves on '
+      + 'its own dimensions — AND NEVER AIMED INWARD. With formant dispersion, the swim bladder, '
+      + 'structural colour and the radical pair',
+    coFailsWith: 'fails only 2 of 18, so no signal',
+    note: 'so the two scope clauses are not bookkeeping: between them they exclude the only '
+      + 'mechanisms that pass everything else. Biology HAS exogenous-unit metrology at 11.34 bits '
+      + 'and points it at other organisms',
+  },
+];
+
+// THE LIVE SET IS DERIVED AND NOT ASSERTED, because asserting it is how this
+// file got it wrong: it said {1, 4}. Of the irreducible six, clause 2 is now
+// trivial and clause 5 is withdrawn as a filter, which leaves the clauses still
+// doing exclusionary work — and two of them are the scope clauses this file had
+// been treating as empty.
+const IRREDUCIBLE = CLAUSES.filter((c) => c.irreducible).map((c) => c.n).sort((a, b) => a - b);
+const LIVE = CLAUSES.filter((c) => c.irreducible && c.status === 'required').map((c) => c.n).sort((a, b) => a - b);
+
+// CLAUSE 4 IS THE INVARIANT OF THE QUESTION UNDER REFRAMING. Across four
+// framings clause 3 went required → retired, clause 2 substantive → trivial,
+// clause 5 open → withdrawn, and clause 4 is required under ALL of them. What is
+// invariant is that SOME object must be exogenous and none is.
+//
+// AND THIS TABLE DIVERGES FROM LEDGER.7 ON CLAUSE 4's HOME, DELIBERATELY AND
+// WITH A ROW BEHIND IT. Ledger.7 files clause 4 under PROVENANCE and calls it
+// "the only one with no geometric content that is nonetheless a condition on the
+// object". Row 8.73 flips it to a STABILISER condition with geometric content,
+// contingent on the revised page's §2 supplying a second group acting on
+// sections — which that page does. So `home` keeps the Ledger's name and
+// `geometric` carries this tree's position, and the divergence is recorded
+// rather than silently resolved: the Ledger predates the page's §2, and by
+// row 8.85's rule the SYNTHESIS wins where the two disagree. This is the one
+// place this file knowingly runs ahead of it.
 const CLAUSE_4_IS_INVARIANT = true;
 /** Which clauses each test can bear on, and why. A test "bears on" a clause if
  *  a result could change that clause's status. */
@@ -2375,16 +2435,51 @@ const runnable = {
   'Test 4 — orbit diameter (clause 4)': false,
 };
 const { cover } = clauseCoverage(runnable);
-console.log('  clause  group        geom   status                tests bearing on it      runnable');
+console.log('  cl  home                irr  status                 tests                runnable');
 for (const c of CLAUSES) {
   const ts = cover.get(c.n);
   const names = ts.length ? ts.map((t) => t.name.split(' — ')[0]).join(', ') : '(none)';
   const run = ts.length ? ts.some((t) => runnable[t.name]) : false;
   const mark = c.n === CARRIES_THE_NOT_EXISTS ? ' <= carries the ∄' : '';
-  console.log(`  ${String(c.n).padStart(6)}  ${c.group.padEnd(12)} ${(c.geometric ? 'yes' : 'NO ').padEnd(6)} `
-    + `${(c.status ?? '?').padEnd(21)} ${names.padEnd(24)} `
+  console.log(`  ${String(c.n).padStart(2)}  ${c.home.padEnd(19)} ${(c.irreducible ? 'yes' : 'NO ')}  `
+    + `${(c.status ?? '?').padEnd(22)} ${names.padEnd(20)} `
     + `${ts.length === 0 ? 'n/a' : (run ? 'yes' : 'NO')}${mark}`);
 }
+console.log('');
+console.log(`  IRREDUCIBLE CONJUNCTION: {${IRREDUCIBLE.join(',')}} — SIX clauses, and the Ledger states`);
+console.log('  what makes it irreducible: it is the UNIQUE MINIMUM HITTING SET over 18 candidates,');
+console.log('  every clause independently necessary because each has a candidate failing ONLY it.');
+console.log('  "Not one law." Clause 3 is the one outside it — ZERO failures in 18 applicable');
+console.log('  candidates, so it was demoted from exclusionary to DEFINITIONAL.');
+console.log('');
+console.log(`  LIVE — still doing exclusionary work: {${LIVE.join(',')}}, DERIVED and not asserted,`);
+console.log('  because asserting it is how this file got it wrong: it said {1,4}. Of the');
+console.log('  irreducible six, clause 2 is now trivial and clause 5 withdrawn as a filter.');
+console.log('');
+console.log('  AND THE TWO IT HAD DROPPED ARE THE TWO THAT CARRY THE SCOPE — which this file had');
+console.log('  as contentless markers and which between them exclude the only mechanisms that');
+console.log('  pass everything else:');
+for (const c of CLAUSES.filter((x) => x.home === 'scope')) {
+  console.log('');
+  console.log(`    clause ${c.n} excludes:`);
+  for (const chunk of (c.excludes.match(/.{1,70}(\s|$)/g) ?? [])) console.log(`      ${chunk.trim()}`);
+}
+console.log('');
+console.log('  SO BIOLOGY HAS EXOGENOUS-UNIT METROLOGY AT 11.34 BITS AND POINTS IT OUTWARD, and');
+console.log('  has an exogenous length-carrier that works and is OCCUPIED — by plants. The ∄ is');
+console.log('  scoped to motile animals because the mechanism is taken outside that scope, which');
+console.log('  is a far stronger statement than a bare scope marker and was absent here.');
+console.log('');
+console.log('  THE ∄ IS NESTED, and that is a property of the claim\'s LOGICAL FORM rather than of');
+console.log('  how hard anyone looked: the negative existential is carried by clause 4, which is');
+console.log('  ITSELF a universally quantified negative — falsifiable by one allele and');
+console.log('  confirmable by nothing. Hence items accumulate failed searches instead of');
+console.log('  converging on a proof, and the ceiling is always *not yet falsified across an');
+console.log('  enumerated candidate set*.');
+console.log('');
+console.log('  CO-FAILURES, over the same 18: clauses 1, 3 and 6 co-fail with NOTHING; clause 7');
+console.log('  fails only 2 of 18 so carries no signal; the recurring pairs are {2,4,5} twice,');
+console.log('  2-5 three times and 2-4 twice, where the 2-5 trade is precision-or-geometry.');
 // THE STATUS COLUMN CHANGES WHAT THE RUNNABLE COLUMN MEANS, so it is said out
 // loud rather than left to a reader to notice: coverage of a RETIRED or
 // TRIVIAL clause buys nothing. Of the five substantive clauses only 1 and 4 are
