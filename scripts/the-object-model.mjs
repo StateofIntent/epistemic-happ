@@ -3,6 +3,21 @@
 // scripts/the-object-model.mjs — a runnable model of The Object, tested on the
 // one network this repository actually holds.
 //
+// NOTATION, FIRST, BECAUSE IT HAS ALREADY CAUSED ONE FALSE ALARM. A token like
+// `8.70` in this file is always a ROW ID in docs/open-work.md and never a
+// quantity. It is written `row 8.70` throughout for that reason, after a reader
+// in a document full of bit figures read `8.70` as one and traced a chain of
+// consequences from a cutoff of 2^-8.70 that does not exist anywhere here.
+//
+// THE READING WAS REASONABLE AND THE HAZARD IS REAL: 6.47 and 8.7 are both live
+// bit figures in this inquiry — 6.47 is the precision bracket's floor and 8.7 is
+// the mammal-range count from the viability reframe — so a bare `8.70` beside a
+// cutoff invites exactly that inference. There is no cutoff CONSTANT in this
+// file at all: `0.0113` and `2^-6.47` appear only inside Test 4's `why:` string,
+// Test 4 is declared with `runnable: false` hard-coded, and it computes nothing
+// and compares nothing. The candidate verdicts it discusses (0.525, 0.381,
+// 0.025) are the SOURCE's, recorded in docs/open-work.md, not produced here.
+//
 // THE OBJECT is: a
 // constructible sheaf of R+-torsors over a stratified boundary-cost axis,
 // carrying a renormalisation semigroup action. The stratification is the
@@ -160,7 +175,7 @@
 // `CV = k·√(ln D)` has an unconstrained k, so one (D, CV) pair determines k
 // exactly, leaves zero residual, and is unfalsifiable — it FITS k and reports a
 // success. The ratio `CV_a/CV_b = √(ln D_a)/√(ln D_b)` eliminates k, is
-// dimensionless, and licenses no magnitude (8.61, 8.65). Two substrates
+// dimensionless, and licenses no magnitude (rows 8.61, 8.65). Two substrates
 // minimum, and their diameters must differ severalfold: D 4 against 7 predicts
 // a 16% CV difference, which 1–2% CVs will not resolve, while D 4 against 24
 // predicts 34%, which they will.
@@ -200,7 +215,7 @@ const SEED = Number(process.env.OBJ_SEED ?? 20261130);
  *                 whether sectioning aligns with the scale ladder.
  *
  * ALL THREE ARE COUNTS, which is the constraint that matters: a count is
- * comparable between readers and a tuned weight is not (open-work 8.61), and
+ * comparable between readers and a tuned weight is not (open-work row 8.61), and
  * nothing here licenses a magnitude (8.65). AND ALL THREE COME FROM NODE
  * ATTRIBUTES, NOT FROM ADJACENCY — without that the block score has no
  * independent signal to check the weights against, which is exactly how the
@@ -910,10 +925,10 @@ const power = (rho, n, alpha = 0.05) => {
 // question the reclassification does NOT settle. A STRICT stabiliser condition
 // — for every g in G, g fixes the quantity — is a strict zero in new clothes:
 // binary, decidable once G's action is specified, and empty for exactly the
-// reason open-work 8.70 gives. What survives is the ORBIT-DIAMETER form: the
+// reason open-work row 8.70 gives. What survives is the ORBIT-DIAMETER form: the
 // G-orbit of the quantity is narrow relative to the variation needed to move
 // L_global, which is a dimensionless ratio and therefore licenses no magnitude
-// (8.61, 8.65). Invariance is a predicate and has no slot a measurement could
+// (rows 8.61, 8.65). Invariance is a predicate and has no slot a measurement could
 // fill; orbit diameter is a measurement and does. Only the second form gives
 // this script anything it could ever test.
 // AND EACH CLAUSE NOW CARRIES ITS STATUS, MERGED 2026-12-01, BECAUSE THE
@@ -957,10 +972,10 @@ const CLAUSES = [
   },
   // MERGED FROM THE REVISED PAGE'S §2, 2026-12-01. The flip to `stabiliser` had
   // landed on the GROUP and left this `text` as the strict zero — the form
-  // open-work 8.70 forbids and which that page itself calls "a strict zero in
+  // open-work row 8.70 forbids and which that page itself calls "a strict zero in
   // new clothes". Now the orbit-diameter form, read off the document rather
   // than reconstructed: both terms are displacements in the same fibre, so the
-  // ratio is dimensionless and licenses no magnitude (8.61, 8.65).
+  // ratio is dimensionless and licenses no magnitude (rows 8.61, 8.65).
   {
     n: 4, group: 'stabiliser', geometric: true, status: 'required',
     text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global',
@@ -1059,7 +1074,7 @@ const TESTS = [
     // mutational scanning "the clause-4 instrument", because DMS measures the
     // phenotypic effect of EVERY accessible substitution, "which is exactly the
     // per-factor δ the orbit-diameter form requires". MaveDB aggregates it,
-    // which is open-work 8.75's substrate decision.
+    // which is open-work row row 8.75's substrate decision.
     //
     // AND IT CLOSES THE CHANNEL-BOUNDARY HOLE BY ASSAY RATHER THAN BY ARGUMENT:
     // point-substitution DMS defines the channel as point substitutions and an
@@ -1070,13 +1085,13 @@ const TESTS = [
     // DECLARING IT UNRUNNABLE IS THE WHOLE VALUE. Before this the coverage
     // table printed `(none)` against clause 4, which reads as *the formalism
     // cannot reach it*. It now prints a named test that cannot run, which is a
-    // different and smaller claim — and the one open-work 8.73 insisted on when
+    // different and smaller claim — and the one open-work row 8.73 insisted on when
     // it withdrew *nothing expressible in this formalism could*.
     // TEST 2 RE-DERIVED AGAINST THE CHAIN BASE, 2026-12-01. It bears on clause 2
     // ONLY, which is NARROWER than Test 2's [1, 2], and the narrowing is the
     // point rather than an oversight: the transfer maps are count RATIOS and
     // therefore dimensionless, so nothing this test returns can bear on
-    // `[ℓ] = L`. That is 8.69's per-factor discipline applied to a test's own
+    // `[ℓ] = L`. That is row 8.69's per-factor discipline applied to a test's own
     // coverage claim — a test inherits the dimensions of what it measures, not
     // of the clause it was derived from.
     name: 'Test 2′ — transfer maps determined? (chain base)',
@@ -1198,8 +1213,53 @@ const THE_NEGATIVE = {
   s2: '{ q : ℓ ∝ L_global }',
   iff: 'holds iff the channel that moves L_global is the channel clause 4 quantifies over',
   escape: 'a second channel G′ outside the genome puts S₂′ inside S₄ — the environmental route',
-  escapeFailsOn: 5,
-  escapeShortfall: '0.16 bits against 6.47 required — 40x',
+  // CORRECTED 2026-12-01, SAME DAY AS IT WAS IMPORTED, AND THE CORRECTION
+  // MATTERS MORE THAN THE FIX: the escape does NOT close on clause 5.
+  //
+  // WHAT I IMPORTED, FROM THE REVISED PAGE'S §2: "environmental R² ≈ 0.2 →
+  // 0.16 bits, against 6.47 required — a 40× shortfall". The arithmetic is
+  // right (6.47/0.16 = 40.4) and the PREMISE is the error the source has
+  // already retracted.
+  //
+  // THE 0.16 BITS MEASURED HOW WELL AN INDIVIDUAL CAN READ ITS ENVIRONMENT,
+  // WHICH IS CLAUSE 3, NOT CLAUSE 5. The synthesis says so in those terms and
+  // files it against its own remedy 167 — "before closing a route on a
+  // precision figure, name the CHANNEL the figure measures; a bound on one
+  // channel is not a bound on the route." §11.195 then puts stabilising
+  // selection at CV 1% at 6.64 bits, which CLEARS the 6.47 bracket. The source's
+  // own verdict: "wrong channel (remedy 167) — reopened, not resolved."
+  //
+  // AND THE ESCAPE'S ACTUAL STATUS IS OPEN AND CONDITIONAL ON MUTATIONAL CV.
+  // Item 512 ran 2026-12-01 (§11.198): w/σ = 22.6, 11.3, 5.6 at mutational CV
+  // 0.05%, 0.10%, 0.20%, all inside the observed 3-30 band; 2.3 and 1.1 at
+  // 0.50% and 1.00%, not credible. So it holds below ~0.2% and fails above
+  // ~0.5% — with the caveat that the maximin optimum is a KINK with zero
+  // curvature while Lande assumes a quadratic, which is the wrong functional
+  // form (item 517).
+  //
+  // THE ESCAPE CLOSES FROM THE OTHER SIDE, AND THIS IS CLEANER THAN EITHER
+  // VERSION: by clause 4's DOMAIN rather than clause 5's bound. §11.201 widened
+  // clause 4 to quantify over the organism's REACH — sequence UNION environment
+  // — not over its genome. An environmental channel moving L_global is
+  // therefore INSIDE clause 4's channel, so the channels COINCIDE, the iff's
+  // precondition is met, and S₂ ∩ S₄ = ∅ follows. The iff does the work instead
+  // of deferring to a disputed number.
+  //
+  // AND THE CROSS-ARTEFACT LESSON IS THE DURABLE PART: THE PAGE AND THE
+  // SYNTHESIS DISAGREE, AND NEWEST IS NOT MOST CORRECT. Measured — the revised
+  // page carries "0.16 bits" twice and ZERO occurrences of remedy 167, 6.64,
+  // "wrong channel" or "reopened"; the synthesis carries all of them. So the
+  // newest artefact (the page, 22:04) holds a claim the larger one has
+  // retracted. When they disagree the SYNTHESIS wins, which is the source's own
+  // Ledger instruction that the body beats the pointer.
+  escapeFailsOn: 4,
+  escapeShortfall: 'by clause 4\'s DOMAIN: §11.201 quantifies clause 4 over reach = sequence ∪ '
+    + 'environment, so an environmental channel is INSIDE G and the channels coincide',
+  escapeNotClosedBy: 'clause 5 at 0.16 bits — that figure measures CLAUSE 3 (how well an '
+    + 'individual reads its environment) and reusing it as a clause-5 bound is the error the '
+    + 'source\'s remedy 167 exists against. §11.195 puts selection at CV 1% at 6.64 bits, '
+    + 'which CLEARS 6.47. Status: open and conditional on mutational CV (item 512 — holds '
+    + 'below ~0.2%, fails above ~0.5%, caveat item 517)',
 };
 
 function clauseCoverage(runnable) {
@@ -1492,10 +1552,10 @@ if (ties.length) {
 // homeostatic flow had only the titin deletion behind it; it now has this.
 //
 // NOT MEASURED HERE AND SAID SO: the 0.50-0.62% spread, the 26 and 176 depths
-// and the 6.47-bit bracket are all the source's, and open-work 8.72 records
+// and the 6.47-bit bracket are all the source's, and open-work row row 8.72 records
 // that the two hop counts are ONE contested measurement with two readings. The
 // ratio below is arithmetic on the page's own figures, which is why it is
-// printed as a RATIO — dimensionless, licensing no magnitude (8.61, 8.65).
+// printed as a RATIO — dimensionless, licensing no magnitude (rows 8.61, 8.65).
 const MARKOV = { depths: [26, 176], observedPenalty: (D) => Math.sqrt(Math.log(D)), nullPenalty: (D) => Math.sqrt(D) };
 console.log('');
 console.log('  THE MARKOV NULL for the penalty — merged from the revised page\'s §3, because');
@@ -1508,12 +1568,41 @@ for (const D of MARKOV.depths) {
     + `   observed sqrt(lnD) ${obs.toFixed(2).padStart(5)}`
     + `   observed beats null by ${(nul / obs).toFixed(1)}x`);
 }
+// THE 3.60-5.29 RANGE, DECOMPOSED — because quoting it without its inputs is
+// exactly the remedy-173 violation this file records elsewhere, and the source
+// quotes it without the construction. Reconstructed and it closes:
+//
+//   bits lost to the null     D=26: log2(2.825) = 1.498   D=176: log2(5.834) = 2.545
+//   simple subtraction        6.47 - 2.545 = 3.93   to   6.47 - 1.498 = 4.97
+//   plus per-level δm spread  0.50-0.62% contributes 0.310 bits
+//   widened                   3.62  to  5.28
+//   recorded                  3.60  to  5.29          <= closes
+//
+// So the range is the SUBTRACTION PLUS THE PER-LEVEL δm SPREAD, not the
+// subtraction alone. Printed below so the figure carries its inputs.
+const BITS_LOST = MARKOV.depths.map((D) => Math.log2(MARKOV.nullPenalty(D) / MARKOV.observedPenalty(D)));
+const DELTA_M_BITS = 0.310;
+const bracketReq = 6.47;
+const subLo = bracketReq - Math.max(...BITS_LOST);
+const subHi = bracketReq - Math.min(...BITS_LOST);
 console.log('  The gain RISES with depth, so the deviation from Markov is the multiplexing');
 console.log('  gain rather than a constant offset — and the null does not reach the bracket at');
-console.log('  all (3.60-5.29 bits against 6.47 required), which is what makes the feedback');
+console.log(`  all (${(subLo - DELTA_M_BITS).toFixed(2)}-${(subHi + DELTA_M_BITS).toFixed(2)} bits against ${bracketReq} required), which is what makes the feedback`);
 console.log('  arithmetically necessary and not merely observed. Depths and spreads are the');
-console.log('  source\'s, not measured here; 8.72 records the two depths as one contested');
-console.log('  measurement with two readings, so treat the range as robustness, not corroboration.');
+console.log('  source\'s, not measured here; row 8.72 of docs/open-work.md records the two');
+console.log('  depths as one contested measurement with two readings, so treat the range as');
+console.log('  robustness, not corroboration.');
+console.log('');
+console.log('  AND THE RANGE IS DECOMPOSED HERE BECAUSE THE SOURCE QUOTES IT WITHOUT ITS');
+console.log('  INPUTS, which is the remedy-173 defect this file records against others:');
+for (let i = 0; i < MARKOV.depths.length; i += 1) {
+  console.log(`    D ${String(MARKOV.depths[i]).padStart(3)}   bits lost to the null = log2(gain) = ${BITS_LOST[i].toFixed(3)}`);
+}
+console.log(`    simple subtraction from ${bracketReq}:        ${subLo.toFixed(2)} to ${subHi.toFixed(2)}`);
+console.log(`    plus per-level δm spread 0.50-0.62%:  ±${DELTA_M_BITS.toFixed(3)} bits`);
+console.log(`    widened:                             ${(subLo - DELTA_M_BITS).toFixed(2)} to ${(subHi + DELTA_M_BITS).toFixed(2)}`);
+console.log('    recorded by the source:              3.60 to 5.29   <= closes');
+console.log('  So the range is the subtraction PLUS the δm spread, not the subtraction alone.');
 
 // ---------------------------------------------------------------------------
 // THE EXPONENTIAL-VERSUS-LINEAR ASYMMETRY — merged 2026-12-01 from the
@@ -1918,7 +2007,7 @@ if (anyRunnable) {
 // exactly where nature does not pick — "what a vote fixes is a labelling, what
 // no vote touches is a ratio." A stipulated section is not a canonical one, and
 // the distinction matters to this protocol for its own reasons (a convention is
-// not a measurement, which is open-work 8.58's ground).
+// not a measurement, which is open-work row 8.58's ground).
 //
 // So the re-derived test does not need a position per note at all, which is why
 // it RUNS where Test 2 does not: the transfer maps are visible in the
@@ -1932,7 +2021,7 @@ if (anyRunnable) {
 // 4 transfer maps. The BIOLOGICAL chain has 7 levels and 6 transfers. You
 // cannot regress log mₜ on t with four points, or six, and a short chain is a
 // property of the object and not of this corpus — so no amount of extra notes
-// fixes it. That is 8.77's signal failure arriving in a second place: the
+// fixes it. That is row 8.77's signal failure arriving in a second place: the
 // binding constraint is the number of LEVELS, not the number of notes.
 //
 // WHICH TELLS YOU WHAT THE TEST ACTUALLY NEEDS, AND IT IS NOT A BIGGER GRAPH:
@@ -1941,7 +2030,7 @@ if (anyRunnable) {
 // a distribution per transfer, and THEN "is this transfer determined" becomes a
 // variance question with a sample behind it. A substrate with a continuous
 // filtration (Hi-C contact frequency, PPI K_d) buys levels; a substrate with
-// many comparable chains buys replicates; 8.75's substrate decision needs both
+// many comparable chains buys replicates; row 8.75's substrate decision needs both
 // and the row only asked for levels.
 console.log('');
 console.log('TEST 2′ — ARE THE TRANSFER MAPS DETERMINED? (Test 2 re-derived against the chain)');
@@ -1970,7 +2059,7 @@ if (transfers.length < TRANSFER_MIN) {
   console.log(`  NOT DECIDABLE HERE, AND NOT FOR WANT OF NOTES: ${transfers.length} transfer maps against a floor`);
   console.log(`  of ${TRANSFER_MIN}. Regressing log mₜ on the level index needs a sequence, and four points`);
   console.log('  admit a straight line through any of them. No r is computed above deliberately —');
-  console.log('  printing one at n = 4 is the defect open-work 8.81 catches, a figure quoted to a');
+  console.log('  printing one at n = 4 is the defect open-work row 8.81 catches, a figure quoted to a');
   console.log('  precision its inputs cannot carry.');
   console.log('');
   console.log('  AND THE SHORT CHAIN IS THE OBJECT\'S PROPERTY, NOT THIS CORPUS\'S. Biology\'s own');
@@ -1984,7 +2073,7 @@ if (transfers.length < TRANSFER_MIN) {
   console.log('  Many instances of the same chain give a distribution per transfer, and only');
   console.log('  then is "is this transfer determined" a variance question with a sample behind');
   console.log('  it. A continuous filtration (Hi-C contact frequency, PPI K_d) buys LEVELS;');
-  console.log('  many comparable chains buy REPLICATES; 8.75 asked for levels and needs both.');
+  console.log('  many comparable chains buy REPLICATES; row 8.75 asked for levels and needs both.');
   // AND A SECOND DISANALOGY, SHARPER THAN THE POWER PROBLEM AND FOUND BY
   // RUNNING THIS RATHER THAN BY ARGUING IT: the transfers here are near unity.
   const ms = transfers.map((x) => x.m);
@@ -2251,7 +2340,7 @@ if (!c4runnable) {
   console.log('');
   console.log('  AND WHICH FORM IT TAKES IS NOW SETTLED, READ OFF THE DOCUMENT RATHER THAN');
   console.log('  RECONSTRUCTED. As STRICT invariance the condition is a predicate: binary,');
-  console.log('  a priori decidable once G is specified, and empty for the reason open-work 8.70');
+  console.log('  a priori decidable once G is specified, and empty for the reason open-work row 8.70');
   console.log('  gives — the revised page calls that "a strict zero in new clothes" and records');
   console.log('  writing it that way as its own regression. The surviving form is the ORBIT');
   console.log('  DIAMETER, and it is what clause 4 above now states:');
@@ -2263,11 +2352,23 @@ if (!c4runnable) {
   console.log('  So the negative is not a brute absence — it is ONE CHANNEL being asked to do');
   console.log('  two incompatible jobs, which makes the 2-versus-4 conflict geometric rather');
   console.log('  than verbal. Both terms of the ratio are displacements in the same fibre, so');
-  console.log('  it is dimensionless and licenses no magnitude (open-work 8.61, 8.65).');
+  console.log('  it is dimensionless and licenses no magnitude (open-work row 8.61, 8.65).');
   console.log('');
-  console.log(`  AND THE ESCAPE IS NAMED AND PRICED: ${THE_NEGATIVE.escape},`);
-  console.log(`  so the intersection is non-empty — and it dies on clause ${THE_NEGATIVE.escapeFailsOn} instead, at`);
-  console.log(`  ${THE_NEGATIVE.escapeShortfall}. That is the only route that ever passed both 2 and 4.`);
+  console.log(`  AND THE ESCAPE IS NAMED: ${THE_NEGATIVE.escape},`);
+  console.log('  so the intersection would be non-empty. That is the only route that ever passed');
+  console.log(`  both 2 and 4, and it closes on clause ${THE_NEGATIVE.escapeFailsOn}:`);
+  for (const chunk of (THE_NEGATIVE.escapeShortfall.match(/.{1,74}(\s|$)/g) ?? [])) console.log(`    ${chunk.trim()}`);
+  console.log('');
+  console.log('  AND IT DOES *NOT* CLOSE ON CLAUSE 5, WHICH IS A CORRECTION TO WHAT THIS FILE');
+  console.log('  IMPORTED ON 2026-12-01 AND NOT A HEDGE — the first version said a 40x shortfall:');
+  for (const chunk of (THE_NEGATIVE.escapeNotClosedBy.match(/.{1,74}(\s|$)/g) ?? [])) console.log(`    ${chunk.trim()}`);
+  console.log('');
+  console.log('  THE PAGE AND THE SYNTHESIS DISAGREE HERE, AND NEWEST IS NOT MOST CORRECT.');
+  console.log('  Measured: the revised page carries "0.16 bits" twice and ZERO occurrences of');
+  console.log('  remedy 167, 6.64, "wrong channel" or "reopened"; the synthesis carries all of');
+  console.log('  them. So the newest artefact holds a claim the larger one has retracted, and');
+  console.log('  when they disagree the SYNTHESIS wins — the source\'s own Ledger instruction');
+  console.log('  that the body beats the pointer.');
   console.log('');
   console.log('  AND THE CONJUNCTION HAS A POSITIVE CONTROL, WHICH THIS BATTERY LACKED ENTIRELY');
   console.log('  UNTIL 2026-12-01. Every candidate ever scored here failed, and a battery that');
