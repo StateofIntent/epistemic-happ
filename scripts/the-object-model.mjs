@@ -970,9 +970,48 @@ const power = (rho, n, alpha = 0.05) => {
 //                                   PREDICATE, three-valued, which carries all
 //                                   the content
 //
-// Ledger.3's clause 3 is the predicate and is three-valued — BOTH exogenous
-// gives a fixed length (a₀), ONE gives a CAP, NEITHER gives nothing — and that
-// is a different object from this table's clause 3.
+// Ledger.3's clause 3 is the predicate and is three-valued — and that is a
+// different object from this table's clause 3. The three values, with the middle
+// one stated in full:
+//
+//   both exogenous   a fixed length                      a₀ = 0.053 nm
+//   ONE exogenous    a CAP — *and a measurement where     Δψ/(ρg) → 122-130 m,
+//                    the endogenous half is TRANSIENTLY   read as height PRE-DAWN
+//                    NEGLIGIBLE* (§11.66e for the claim,
+//                    §11.70d for its retraction)
+//   neither          nothing                             every construction in
+//                                                        the biological window
+//
+// THE MIDDLE ROW'S QUALIFIER WAS DROPPED HERE AND THE LEDGER NEVER DROPPED IT —
+// corrected 2026-12-02, and whose error this is matters. The first version of
+// this comment read "ONE gives a CAP" flat. Ledger.3's own row carries the
+// qualifier in italics, right there in the cell. So this is NOT a Ledger form
+// imported without its downstream correction, which is the failure that hit the
+// 0.16-bit closure and the mis-scaling claim: it is a correction that was ON THE
+// PAGE IN FRONT OF ME and was lost in summarising. A worse failure, and a
+// different one — the fix for the first is "check the body", and the fix for this
+// is "do not compress a cell that has an exception in it".
+//
+// CITE BOTH HALVES, because a one-sided citation is how the flat reading
+// survives a later read: the predicate is §11.66e's — "the second fixed length
+// is external, and it is the only one above a nanometre", which filed ρg as "a
+// cap, never a target" — and §11.70d is the retraction, whose heading is "the
+// quasi-static loophole, instantiated — and §11.66e's predicate is wrong as
+// written". Ledger.3 SURFACES the predicate rather than originating it, so
+// citing Ledger.3 alone loses the trail in both directions.
+//
+// AND THE EXCEPTION IS NOT A TECHNICALITY — IT IS THE SAME SYSTEM CLAUSE 6
+// EXCLUDES. Δψ = ρgh + friction, and pre-dawn the frictional term vanishes, so
+// the quantity becomes FULLY exogenous and serves as a MEASUREMENT rather than a
+// bound. The plant route is therefore both the thing clause 6 excludes and the
+// counterexample to the middle row read as "cap, never a target". Encoding the
+// flat version alongside the corrected clause 6 put two incompatible readings of
+// one mechanism in this file at once, which is what the correction removes.
+//
+// SO "ONE EXOGENOUS → A CAP" IS TRUE ONLY WHERE THE ENDOGENOUS HALF STAYS
+// NON-NEGLIGIBLE. Where it transiently vanishes the pair is momentarily both-
+// exogenous, which is why the row reads as a cap AND a measurement rather than
+// as one or the other.
 //
 // THE STRUCTURE OF THE NEGATIVE IS AN IRREDUCIBLE CONJUNCTION OF SIX, NOT FIVE:
 // {1,2,4,5,6,7}, and the Ledger states what makes it irreducible — it is THE
@@ -1057,7 +1096,11 @@ const CLAUSES = [
     coFailsWith: 'nothing — clauses 1, 3 and 6 co-fail with nothing at all',
     note: 'AND IT IS NEVER REFERRED TO BY NUMBER IN 470,000 WORDS — the source greps clauses 1-7 and '
       + 'gets 3, 9, 6, 57, 7, ZERO, 17. The one clause excluding the one mechanism that otherwise '
-      + 'passes is the one nobody ever cites, which is why this file had it as a contentless marker',
+      + 'passes is the one nobody ever cites, which is why this file had it as a contentless marker. '
+      + 'AND THE SAME SYSTEM IS THE PREDICATE MIDDLE ROW\'S EXCEPTION: pre-dawn the frictional term '
+      + 'in Δψ = ρgh + friction vanishes, so the pair is momentarily fully exogenous and the '
+      + 'quantity is a MEASUREMENT rather than a cap (§11.70d). Clause 6 excludes the one route '
+      + 'that also refutes *one exogenous gives only caps*',
   },
   {
     n: 7, home: 'scope', geometric: false, status: 'required', irreducible: true,
@@ -1117,17 +1160,62 @@ const TESTS = [
     // The location moment returned a verdict against a degree-preserving null;
     // the scale moment needs replicate chains. Crediting the whole test to a
     // half-measurement is the vacuous green this repository refuses.
-    name: 'Test 1′ — walls+unit as one distribution',
-    bears: [2, 3, 5],
-    why: 'location (is |log m| away from unity?) is the individuation half and scale '
-      + '(is var(log m) ~ 0 across replicates?) is the unit half; the Gibbs paradox is the '
-      + 'one precedent where both halves were missing and a single object supplied both',
+    // RESOLVED AGAINST LEDGER.5, 2026-12-02. This entry read `bears: [2, 3, 5]` with
+    // scale assigned to the UNIT half, and that assignment was wrong.
+    //
+    // THE CONFLICT. Ledger.5 already decomposes this problem into moments, for
+    // ℓ = n · ℓ_mol: PRECISION is a statement about Var(n), supplied by √N over
+    // the accumulation period, buying reproducibility; ACCURACY is a statement
+    // about E[n] being fixed from OUTSIDE the organism, supplied by nothing,
+    // buying correctness against an external standard. So the Ledger's first
+    // moment is accuracy and its second is precision — the same two moments this
+    // test uses, assigned to a different pair of questions.
+    //
+    // IT IS NOT A FORMAL CONTRADICTION, BECAUSE THE INDEX SETS DIFFER: Ledger.5's
+    // moments are over INSTANCES of one count (two arms, replicate organisms);
+    // these are over LEVELS of one chain. But with the Gibbs mapping withdrawn
+    // and Ledger.5 not supporting it either, location→individuation and
+    // scale→unit had no warrant at all.
+    //
+    // BOTH MOMENTS ARE SHEAF PROPERTIES, which the four-homes split settles:
+    // location is the walls question (clause 3) and scale is precision
+    // (clause 5), and {3, 5} IS the sheaf home. So this test bears on {3, 5} and
+    // CANNOT REACH THE UNIT HALF AT ALL — the unit lives in form {1, 2} and
+    // provenance {4}, and no moment of an internal distribution reaches a claim
+    // about a mean being fixed from outside. That is clause 1's necessary zero
+    // again, one clause over: averaging shrinks a variance and has no mechanism
+    // for moving a mean onto a target.
+    //
+    // AND THE COLLAPSE'S PREMISE SURVIVES — THE HALVES ARE ONE OBJECT — BUT VIA
+    // SECTIONS OF QUOTIENT MAPS, NOT MOMENTS OF A DISTRIBUTION. The Ledger says
+    // it outright: "a UNIT is a section of the ℝ⁺-scaling torsor; an
+    // INDIVIDUATION is a section of the coarse-graining map; ... and A GAP IS THE
+    // ONLY THING THAT EVER SUPPLIES A SECTION FOR FREE — which is why the torsor
+    // language and the individuation language were always the same object."
+    //
+    //   ONE QUESTION, TWO TARGETS: does a gap supply a section here?
+    //     the coarse-graining map  → individuation → YES, a gap supplies it free
+    //     the ℝ⁺-scaling torsor    → the unit      → NEVER free; a unit is a
+    //                                                CHOSEN trivialisation
+    //
+    // THE ASYMMETRY IS THE RESULT, and it is why the halves look separable while
+    // being one question. Gibbs then maps in the conventional direction with no
+    // strain: the phase-space cell is ONE object supplying BOTH sections — h³ the
+    // unit's and N! the individuation's.
+    dimensional: false, // transfer-map count RATIOS
+    name: 'Test 1′ — gap-supplied sections, two moments of the sheaf half',
+    bears: [3, 5],
+    why: 'location (is |log m| away from unity?) is the walls question and scale (is '
+      + 'var(log m) ~ 0 across replicates?) is precision — BOTH sheaf properties, so this '
+      + 'test cannot reach the unit half, which asks whether a mean is fixed from outside '
+      + 'and is answerable by no moment of an internal distribution',
   },
   {
     // SUPERSEDED BY TEST 1′ AND KEPT, not deleted: this repository retains the
     // measure that was replaced as the comparison showing why. It is also the
     // collapse's consistency check — the block score and the location moment
     // are unrelated routes over the same graph and must agree.
+    dimensional: false, // a block-structure score on a weighted graph
     name: 'Test 1 — walls (block score)',
     bears: [3, 5],
     why: 'a continuum reading would soften the void\'s lower boundary and remove the '
@@ -1145,12 +1233,54 @@ const TESTS = [
     // MAPS, so "does the bundle admit a section" is no longer the question;
     // "are the transfer maps constrained" is. Re-deriving it changes what this
     // test measures, not how it computes, so it is left as written and labelled.
-    name: 'Test 2 — section (depth vs position)',
+    // THREE STATES, AND I COLLAPSED THEM TWICE IN OPPOSITE DIRECTIONS. This entry
+    // first said "NOT RUNNABLE ON THIS CORPUS" and was then relabelled "ANSWERED
+    // IN THE SOURCE, prediction falsified". Both are wrong, and the second was
+    // worse because it renamed the test into one of its own applications.
+    //
+    //   DEFINED AS   the positions/sections test — §11.191: "Test 2 handles
+    //                positions and contains every metre in the file, in the
+    //                UNIT/LEN parser. Walls are dimensionless; sections carry
+    //                the units." That is what the code below implements.
+    //   APPLIED TO   the diatomic D_e/r_e tables, as ITEM 498. Run 1 Dec 2026
+    //                and it went against us: -0.794 hydrides (n = 10,
+    //                p = 0.006), -0.974 heavier main group, -0.972 halogens once
+    //                F2's lone-pair anomaly is dropped, Badger at -0.85 to
+    //                -0.997, against a pre-registered prediction of "weak or
+    //                absent". That falsified ITEM 477's prediction, not Test 2.
+    //   DOES NOT     close clause 4. Ledger.7: "Test 2 does not bear on clause 4
+    //                ... whether that is exogenous still turns on whether depth
+    //                is genetically accessible. NECESSARY, NOT SUFFICIENT."
+    //
+    // SO "not runnable here" is wrong because this corpus cannot REPRODUCE a run
+    // that happened elsewhere on a different dataset — not because Test 2 is
+    // that run.
+    //
+    // AND THE MIS-DEFINITION MANUFACTURED SUPPORT FOR A SECOND CLAIM, WHICH IS
+    // THE PART WORTH RECORDING. The clause-to-test map is `1·2 → Test 2 · 3 →
+    // Tests 1,3 · 4 → Test 2 (carries the ∄) · 5 → Test 1 · 6·7 → none`, so
+    // TEST 2 IS THE ONLY TEST COVERING CLAUSES 1 AND 2. Relabelling it as the
+    // diatomic test left {1,2} with no test, which then read as confirming the
+    // claim that the unit half is unreachable. The test that would contradict
+    // that claim had been renamed out of the way — and the two edits were
+    // committed together, each looking sound in the other's light.
+    //
+    // AND THE SOURCE'S MAP ASSIGNS IT TO CLAUSE 4 TOO — `4 → Test 2 (carries the
+    // ∄)` — while Ledger.7 says in the same breath that it "does not bear on
+    // clause 4 ... NECESSARY, NOT SUFFICIENT". Both are right under different
+    // readings: the map records which test is AIMED at the clause, `bears` here
+    // means a result could CHANGE that clause's status, and a
+    // necessary-but-not-sufficient result cannot. So `bears` stays [1, 2] and the
+    // divergence is stated rather than silently resolved — Test 2 reaches toward
+    // clause 4 and can falsify it, never confirm it.
+    dimensional: true,  // THE ONLY ONE — parses metres out of the corpus
+    name: 'Test 2 — positions and sections (the UNIT/LEN parser)',
     bears: [1, 2],
     why: 'tests whether the labelling map\'s form is constrained by the depth; it cannot '
       + 'settle provenance, because genetic accessibility is not a property of the map',
   },
   {
+    dimensional: false, // a component-count plateau
     name: 'Test 3 — threshold robustness (plateau)',
     bears: [3],
     why: 'it establishes that a COUNT is well defined, never how large; measured, '
@@ -1200,6 +1330,7 @@ const TESTS = [
       + 'the source too',
   },
   {
+    dimensional: false, // a ratio of two displacements in one fibre
     name: 'Test 4 — orbit diameter (clause 4)',
     bears: [4],
     why: 'measures diam(G·q)/Δq_req against the cutoff DERIVED from clause 5\'s bracket '
@@ -1781,6 +1912,30 @@ console.log('  nothing about the target; small multiplier errors compound into i
 
 if (selftest) {
   console.log('');
+  // THE DIMENSION-INHERITANCE RULE, MECHANISED — docs/open-work.md row 8.86's
+  // rule turned into an assertion rather than left as prose, because the source's
+  // own discipline is to run an error against every instance of its SHAPE and not
+  // only the instance that prompted it. The prompting instance was Test 1′; this
+  // checks all of them.
+  //
+  // A TEST INHERITS THE DIMENSIONS OF WHAT IT MEASURES, not of the clause it is
+  // aimed at. Clause 1 is `[ℓ] = L`, so only a DIMENSIONAL test can bear on it —
+  // and exactly one in this battery is, the UNIT/LEN parser, which gets its
+  // dimension handed IN from the corpus rather than computing one. That is the
+  // reflexive parallel to a₀ and it is now checked rather than asserted.
+  const dimTests = TESTS.filter((x) => x.dimensional);
+  const dimOffenders = TESTS.filter((x) => x.bears.includes(1) && x.dimensional === false);
+  console.log(`  dimension inheritance: ${dimTests.length} of ${TESTS.length} tests are dimensional`
+    + ` (${dimTests.map((x) => x.name.split(' — ')[0]).join(', ') || 'none'});`
+    + ` non-dimensional tests claiming clause 1: ${dimOffenders.length}`);
+  if (dimOffenders.length) {
+    console.log(`  RULE VIOLATED by ${dimOffenders.map((x) => x.name.split(' — ')[0]).join(', ')}`);
+  } else {
+    console.log('  ok    only a dimensional test bears on clause 1 — the rule holds across all');
+    console.log('        tests, not just the one that prompted it. A sweep that returns clean is');
+    console.log('        still a sweep, and this one was run because the rule said to.');
+  }
+  console.log('');
   // TWO DIFFERENT CLAIMS, AND THE FIRST VERSION CONFLATED THEM. "The
   // implementation is broken" and "this substrate is unreadable" are not the
   // same assertion, and requiring both to pass made a correct instrument report
@@ -1808,7 +1963,17 @@ if (selftest) {
   console.log(separated
     ? 'SELFTEST OK — the implementation discriminates on calibrated controls.'
     : 'SELFTEST FAILED — the implementation does not discriminate even on clean controls.');
-  process.exit(separated ? 0 : 1);
+  // THE DIMENSION RULE GATES THE EXIT TOO, because a check that cannot fail the
+  // run is a report and not a check — this repository's standing objection to
+  // vacuous greens. A violation means the coverage table is claiming a
+  // dimensional clause for an instrument that computes no dimension, which is a
+  // lie about what was measured and not a cosmetic slip.
+  const ok = separated && dimOffenders.length === 0;
+  if (separated && dimOffenders.length) {
+    console.log('  EXIT 1 ON THE DIMENSION RULE, not on the instrument: the controls separate');
+    console.log('  and the coverage claim is wrong, which are different failures.');
+  }
+  process.exit(ok ? 0 : 1);
 }
 if (onlyControls) process.exit(0);
 
@@ -2289,10 +2454,16 @@ if (transfers.length < TRANSFER_MIN) {
 // component-count ratios along the filtration — so agreement is a real check
 // and disagreement would refute the collapse on this substrate.
 console.log('');
-console.log('TEST 1′ — WALLS AND UNIT AS ONE DISTRIBUTION (Tests 1 and 2 collapsed)');
-console.log('  Walls ARE the transfer maps and the unit\'s arbitrariness IS the transfer maps,');
-console.log('  so both halves are moments of one distribution: location for individuation,');
-console.log('  scale for the unit. The Gibbs precedent is one object supplying both.');
+console.log('TEST 1′ — TWO MOMENTS OF THE SHEAF HALF (Tests 1 and 2 collapsed, then corrected)');
+console.log('  Walls ARE the transfer maps, so LOCATION is the walls question (clause 3) and');
+console.log('  SCALE is precision (clause 5) — both SHEAF properties. This test does NOT reach');
+console.log('  the unit half, and the first version of this block claimed it did.');
+console.log('  Corrected against Ledger.5 on 2026-12-02: the Ledger already assigns these');
+console.log('  moments — E[n] fixed from outside is ACCURACY, Var(n) is PRECISION — so');
+console.log('  location→individuation and scale→UNIT had no warrant. The halves are still one');
+console.log('  object, but via SECTIONS OF QUOTIENT MAPS: a gap is the only thing that ever');
+console.log('  supplies a section free, free for the coarse-graining map and never for the');
+console.log('  ℝ⁺-torsor, and that asymmetry is the result.');
 const absLog = transfers.map((x) => Math.abs(x.logm));
 const meanAbsLog = absLog.reduce((a, b) => a + b, 0) / (absLog.length || 1);
 // The null reuses Test 1's own degree-preserving rewiring AND its own
@@ -2416,7 +2587,11 @@ console.log('');
 // Runnability is taken from what this run actually established, not declared.
 const runnable = {
   'Test 1 — walls (block score)': axis.length >= AXIS_MIN && sSeparated,
-  'Test 2 — section (depth vs position)': anyRunnable,
+  // `anyRunnable` reports whether THIS CORPUS can run the positions/sections
+  // parser — which is a separate question from whether the test has ever been
+  // applied elsewhere (item 498 applied it to diatomic tables and the result went
+  // against us). Three states, kept apart in the test's own entry.
+  'Test 2 — positions and sections (the UNIT/LEN parser)': anyRunnable,
   'Test 3 — threshold robustness (plateau)': axis.length >= AXIS_MIN && pfSepSparse,
   // Hard false, and hard-coded rather than computed, because there is nothing
   // here to compute it from: the input is an accessible-variation distribution
@@ -2430,7 +2605,7 @@ const runnable = {
   // One moment of two ran — the location returned a verdict against the
   // degree-preserving null, the scale needs replicate chains — so the test as a
   // whole is not runnable and the printed block says which half did.
-  'Test 1′ — walls+unit as one distribution': false,
+  'Test 1′ — gap-supplied sections, two moments of the sheaf half': false,
   'Test 2′ — transfer maps determined? (chain base)': false,
   'Test 4 — orbit diameter (clause 4)': false,
 };
@@ -2496,34 +2671,50 @@ console.log('  WHICH LEAVES THE LIVE CONJUNCTION COVERED BY ONE SUPERSEDED TEST 
 console.log('  CANNOT RUN: clause 1 by Test 2 only, and Test 2 is superseded by Test 1′;');
 console.log('  clause 4 by Test 4 only, which needs a substrate this tree does not hold.');
 console.log('');
-console.log('  AND CLAUSE 1\'S COVERAGE IS ZERO BY THEOREM, NOT BY CIRCUMSTANCE — a stronger');
-console.log('  statement than the one this block made until 2026-12-01, when it said the');
-console.log('  collapse had COST clause 1 its cover. It cost nothing: the cover was never real,');
-console.log('  and the collapse only exposed it.');
+console.log('  AND THE UNIT HALF IS UNREACHABLE BY ANY MOMENT OF AN INTERNAL DISTRIBUTION,');
+console.log('  which is the Ledger.5 resolution landing in the coverage table. The unit lives');
+console.log('  in form {1,2} and provenance {4}; Test 1′ bears on the SHEAF home {3,5} only.');
+console.log('  Ledger.5: accuracy is E[n] being fixed from OUTSIDE and is supplied by nothing,');
+console.log('  while precision is Var(n) and is supplied by √N. AVERAGING SHRINKS A VARIANCE');
+console.log('  AND HAS NO MECHANISM FOR MOVING A MEAN ONTO A TARGET — so no second moment of');
+console.log('  anything computed here can speak to the unit, and that is clause 1\'s necessary');
+console.log('  zero one clause over rather than a separate gap.');
 console.log('');
-console.log('  THE MODEL IS SUBJECT TO ITS OWN CENTRAL RESULT, which is the sharpest thing in');
-console.log('  this file. §11.186 makes the obstruction linear algebra: a count\'s exponent');
-console.log('  vector is the ZERO VECTOR, so span(counts) = {0} and L ∉ {0}. Applied');
-console.log('  reflexively — EVERY statistic computable over a citation graph is a count or a');
-console.log('  ratio of counts, hence dimensionless — it gives:');
+console.log('  THE HALVES ARE STILL ONE OBJECT, VIA SECTIONS RATHER THAN MOMENTS: a unit is a');
+console.log('  section of the ℝ⁺-scaling torsor, an individuation a section of the');
+console.log('  coarse-graining map, and A GAP IS THE ONLY THING THAT EVER SUPPLIES A SECTION');
+console.log('  FOR FREE. One question — does a gap supply a section here? — with two targets,');
+console.log('  YES for the coarse-graining map and NEVER for the torsor. The ASYMMETRY is the');
+console.log('  result, and it is why the halves look separable while being one question.');
 console.log('');
-console.log('    NO GRAPH-BASED INSTRUMENT CAN EVER BEAR ON CLAUSE 1, by the same theorem');
-console.log('    that stops the genome carrying a length.');
+console.log('  AND THE MODEL IS SUBJECT TO ITS OWN CENTRAL RESULT — BUT NOT AS BROADLY AS THIS');
+console.log('  BLOCK CLAIMED UNTIL 2026-12-02, WHEN IT CONTRADICTED THE TABLE ABOVE IT.');
+console.log('  It read "NO GRAPH-BASED INSTRUMENT CAN EVER BEAR ON CLAUSE 1" while the table');
+console.log('  printed clause 1 covered by Test 2, four lines up. Both in one output.');
 console.log('');
-console.log('  So clause 1\'s coverage is permanently zero for this instrument CLASS, not zero');
-console.log('  pending a better substrate — and crediting Test 2 with it was an error the');
-console.log('  collapse revealed rather than created. The live conjunction therefore reads:');
+console.log('  §11.186 makes the obstruction linear algebra: a count\'s exponent vector is the');
+console.log('  ZERO VECTOR, so span(counts) = {0} and L ∉ {0}. The sharpened reflexive form:');
 console.log('');
-console.log('    clause 1  live   coverage ZERO, NECESSARILY — the theorem applied to the');
-console.log('                     instrument that states it');
-console.log('    clause 4  live   coverage ZERO, CONTINGENTLY — needs an external corpus,');
-console.log('                     and item 522 is unassembled');
+console.log('    NO STATISTIC COMPUTED FROM THE GRAPH\'S STRUCTURE can bear on clause 1 — but');
+console.log('    a PARSER that reads dimensional values out of the text can, and then the');
+console.log('    dimension comes from the CORPUS and not from the instrument.');
 console.log('');
-console.log('  HALF THE LIVE CONJUNCTION IS UNCOVERABLE IN PRINCIPLE BY ANYTHING OF THIS KIND,');
-console.log('  and the other half until that corpus exists. That is the honest ceiling on this');
-console.log('  file and not a defect to be fixed: a dimensionless instrument cannot reach a');
-console.log('  dimensional clause, and this one is dimensionless by construction because its');
-console.log('  substrate is a graph.');
+console.log('  WHICH IS THE TIGHTER PARALLEL, NOT THE LOOSER ONE: the instrument can only have');
+console.log('  a dimension if something outside hands it one — exactly a₀\'s situation. And the');
+console.log('  source already had the sentence, in Test 2\'s own definition: "Walls are');
+console.log('  dimensionless; SECTIONS CARRY THE UNITS."');
+console.log('');
+console.log('  So the live conjunction reads:');
+console.log('');
+console.log('    clause 1  live   covered by Test 2 ALONE, and only because that test parses a');
+console.log('                     dimension IN from the corpus. Zero for every structural');
+console.log('                     statistic, which is most of this file');
+console.log('    clause 4  live   coverage zero CONTINGENTLY — necessary-but-not-sufficient');
+console.log('                     from Test 2, and Test 4 needs an external corpus (item 522)');
+console.log('');
+console.log('  SO "HALF THE LIVE CONJUNCTION IS UNCOVERABLE IN PRINCIPLE" IS WITHDRAWN. It was');
+console.log('  true only while Test 2 was mislabelled as the diatomic correlation run, which');
+console.log('  left {1,2} with no test and made the claim look self-evident.');
 console.log('');
 console.log('  THE RULE, STATED SO IT TRANSFERS: A UNIFIED TEST INHERITS THE DIMENSIONS OF');
 console.log('  WHAT IT MEASURES, NOT THE UNION OF WHAT IT REPLACED. That is row 8.69\'s');
@@ -2531,7 +2722,10 @@ console.log('  per-factor discipline applied to a test\'s own coverage claim, an
 console.log('  stops a collapse inheriting coverage neither parent could support.');
 for (const c of CLAUSES.filter((x) => x.note)) {
   console.log('');
-  console.log(`  clause ${c.n} — ${c.status}, by ${c.movedBy}:`);
+  // `movedBy` exists only on clauses whose status CHANGED; a required clause was
+  // never moved, so printing "by undefined" there was a small lie about
+  // provenance in a file whose subject is provenance.
+  console.log(`  clause ${c.n} — ${c.status}${c.movedBy ? `, by ${c.movedBy}` : ''}:`);
   for (const chunk of (c.note.match(/.{1,74}(\s|$)/g) ?? [])) console.log(`    ${chunk.trim()}`);
 }
 console.log('');
