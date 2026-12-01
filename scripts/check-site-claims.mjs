@@ -211,30 +211,36 @@ const workflowText = () =>
     .filter((f) => f.endsWith('.yml'))
     .map((f) => read(`.github/workflows/${f}`))
     .join('\n');
-// MATCHED BY BASENAME, NOT BY `scripts/<name>` — CORRECTED 2026-12-02, AND THIS
-// COUNTER HAD BEEN WRONG FOR AS LONG AS IT HAS EXISTED.
+// MATCHED AS AN INVOCATION — `node scripts/<name>` — AND THIS LINE HAS NOW BEEN
+// WRONG IN BOTH DIRECTIONS IN ONE SESSION. The history is the point.
 //
-// It required the literal string `scripts/check-x.mjs` in a workflow. Three
-// gates are invoked without that prefix — check-load-bearing.mjs,
-// check-outbound-claims.mjs and check-prose-claims.mjs — so they were counted as
-// NOT enforced, and `handRunGates()` over-reported by three.
+// IT STARTED AS `wf.includes(\`scripts/${f}\`)`. I judged that wrong because
+// three gates — check-load-bearing, check-outbound-claims, check-prose-claims —
+// appear in the workflows without that prefix, and "fixed" it to a bare basename
+// match. That raised enforcement from 14 to 17 and I edited the PUBLIC PAGE to
+// match.
 //
-// THE PUBLIC PAGE THEN MATCHED THE WRONG FIGURE, which is the part that matters:
-// site/index.html said "6 more by hand" and passed this gate, because the gate
-// was over-counting by exactly the amount the page over-stated. A page and its
-// adjudicator agreeing is worth nothing when both are measuring the same way and
-// the way is wrong — and it was found only because adding one hand-run script
-// perturbed the figure and made the two disagree.
+// THE FIX WAS THE ERROR. Those three appear ONLY IN COMMENTS — live-verify.yml
+// lines 74, 242-277 and pages.yml line 12 discuss them; nothing runs them. A
+// basename match counts a mention as an invocation, which is the same defect as
+// the grep-over-prose sweeps row 8.88 records: matching where a thing is NAMED
+// rather than where it is USED.
 //
-// A basename match is the right test because what the page claims is whether a
-// workflow RUNS the gate, and a workflow can invoke it by any path form. The
-// risk a prefix match was guarding against — a basename appearing in prose
-// rather than as an invocation — is real but these files are YAML job steps, and
-// an over-strict counter that silently under-reports enforcement is the worse
-// failure of the two.
+// AND IT WAS CAUGHT BY THE DIFFERENTIAL TEST BUILT ONE STEP LATER, not by
+// review: deriving enforcement a second way — extracting `node scripts/X.mjs`
+// invocations from the YAML — gave 14 against the basename rule's 17, and two
+// derivations that disagree mean one is wrong. The original gate's own
+// instruction said "fix the page, not this gate, UNLESS the counter is wrong",
+// and I concluded it was wrong on the weaker of two available tests.
+//
+// SO THE FORM BELOW IS THE STRONGEST OF THE THREE: an invocation, not a path
+// mention, not a basename. It is what the independent derivation used, and the
+// two now agree BY CONSTRUCTION rather than by coincidence — which means this
+// agreement carries no information either, and the selftest below is what
+// actually tests it.
 const enforcedGates = () => {
   const wf = workflowText();
-  return gateFiles().filter((f) => wf.includes(f));
+  return gateFiles().filter((f) => wf.includes(`node scripts/${f}`));
 };
 const handRunGates = () => {
   const run = new Set(enforcedGates());
@@ -346,8 +352,8 @@ const CLAIMS = [
     grid: null,
     sweep: [/(\d+)\s+more by hand/i],
     measure: () => gateFiles().length - enforcedGates().length,
-    authority: 'scripts/check-*.mjs whose BASENAME appears in no .github/workflows/*.yml — \n'
-      + 'a prefix match under-counted enforcement by three until 2026-12-02',
+    authority: 'scripts/check-*.mjs never INVOKED as `node scripts/<name>` in any \n'
+      + 'workflow — a basename match counted comment mentions as invocations, 2026-12-02',
   },
   {
     id: 'critique-modes',

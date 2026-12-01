@@ -36,10 +36,24 @@
 //
 //   NON-CANONICITY ENTERS ENTIRELY THROUGH THE TRANSFER MAPS.
 //
-// THE COMPOSITE HAS TWO VALUES AND THIS FILE QUOTED ONE — corrected 2026-12-02.
-// §1's six transfers multiply to 1.1e10; the single-carrier conclusion states
-// 3.21e10, which is 34.9 bits merely to name. **The discrepancy is OPEN as the
-// source's item 534 and is not resolved here.** Both are carried wherever the
+// THE COMPOSITE HAS TWO VALUES AND THIS FILE QUOTED ONE — corrected 2026-12-02,
+// and the DERIVATIONS matter more than the figures because a reader otherwise
+// cannot tell which to use.
+//
+//   1.1e10   the product of the page's own six stated multipliers:
+//            33 x 200 x 10 x 100 x 100 x 17 = 1.122e10, and the page prints
+//            "product = 1.1x10^10" on that line. 33.4 bits to name.
+//   3.21e10  the single-carrier conclusion's figure, from recorded level
+//            counts. 34.9 bits to name.
+//
+// SO BOTH ARE PRODUCTS OF COUNTS OVER THE CHAIN and they differ because the
+// COUNT SETS differ — not, as was suggested in review, a span midpoint against a
+// product. The span-midpoint route gives a THIRD number, sqrt(10*200)^6 =
+// 8.0e9, which is neither of these and is nobody's figure. Checked by arithmetic
+// rather than accepted, because a wrong provenance attached to a right figure is
+// harder to find later than a wrong figure.
+//
+// **The discrepancy is OPEN as the source's item 534 and is not resolved here.** Both are carried wherever the
 // figure appears, because quoting one of two live values is the same defect as
 // quoting a figure to a precision its inputs cannot carry (row 8.81) — a reader
 // cannot see that a choice was made. The ratio is 2.9x, so nothing downstream
@@ -1087,7 +1101,7 @@ const CLAUSES = [
       + 'cannot discriminate between candidates. It still supplies clause 4\'s DERIVED CUTOFF',
   },
   {
-    n: 4, home: 'PROVENANCE (alone)', geometric: true, status: 'required', irreducible: true,
+    n: 4, home: 'stabiliser (was provenance)', geometric: true, status: 'required', irreducible: true,
     text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global',
     excludes: 'every realised length — and the criterion is *exogenous iff NO GENETICALLY ACCESSIBLE '
       + 'VARIATION CHANGES ITS VALUE*, widened 2026-12-01 to reach = sequence ∪ environment',
@@ -1140,16 +1154,39 @@ const LIVE = CLAUSES.filter((c) => c.irreducible && c.status === 'required').map
 // clause 5 open → withdrawn, and clause 4 is required under ALL of them. What is
 // invariant is that SOME object must be exogenous and none is.
 //
-// AND THIS TABLE DIVERGES FROM LEDGER.7 ON CLAUSE 4's HOME, DELIBERATELY AND
-// WITH A ROW BEHIND IT. Ledger.7 files clause 4 under PROVENANCE and calls it
+// AND THE DIVERGENCE FROM LEDGER.7 ON CLAUSE 4's HOME IS COLLAPSED — 2026-12-02,
+// AFTER READING THE BODY RATHER THAN THE LEDGER ROW. It had been carried here as
+// a deliberate conflict: Ledger.7 files clause 4 under PROVENANCE and calls it
 // "the only one with no geometric content that is nonetheless a condition on the
-// object". Row 8.73 flips it to a STABILISER condition with geometric content,
-// contingent on the revised page's §2 supplying a second group acting on
-// sections — which that page does. So `home` keeps the Ledger's name and
-// `geometric` carries this tree's position, and the divergence is recorded
-// rather than silently resolved: the Ledger predates the page's §2, and by
-// row 8.85's rule the SYNTHESIS wins where the two disagree. This is the one
-// place this file knowingly runs ahead of it.
+// object" (§11.181), while row 8.73 flips it to a STABILISER condition WITH
+// geometric content.
+//
+// THE BODY ASSERTS THE NO-GEOMETRIC-CONTENT CLAIM SIX TIMES AND QUALIFIES IT
+// ONCE, AND THE QUALIFICATION IS THE LIVE ONE: "the claim that it had no
+// geometric content was A FACT ABOUT THE OBJECT AS BUILT, NOT ABOUT THE CLAUSE,
+// and in the runnable model that claim is a data structure —
+// `{ n: 4, group: 'provenance', geometric: false }` — so the repair has a
+// checkable consequence: THE FLAG FLIPS AND THE GROUP STOPS BEING PROVENANCE."
+//
+// SO THE SOURCE NAMES THIS FILE'S OWN FIELD AS THE TEST OF ITS REPAIR, and the
+// orbit form gives G a metric action on Γ — orbits have diameters, which is
+// geometric content — so §11.181 is superseded rather than contradicted. There
+// was never a divergence: this file is IN STEP with the body and ahead of a
+// stale Ledger row, which is 8.85's rule pointing the opposite way from how it
+// was applied here.
+//
+// WHICH MAKES FIVE TIMES IN ONE SESSION THAT LEDGER.0-.7 LAGGED THE BODY — the
+// 0.16-bit closure, the mis-scaling claim, the three-valued predicate's middle
+// row, Test 2's definition, and this. Five for five in one direction, which
+// stops being a caution and becomes a property: THE LEDGER IS A SNAPSHOT OF A
+// MOVING BODY. Every Ledger form this file imports gets checked against the
+// body first, and `home` below records the body's position rather than the
+// Ledger's.
+//
+// AND THE REPAIR IS NOT FULLY DECIDABLE, WHICH THE SAME PASSAGE SAYS AND THIS
+// FILE SHOULD NOT LOSE: "Decidable: NO, since deciding S₂ ∩ S₄ = ∅ requires"
+// more than the flip. The flag flipping is a checkable consequence of the
+// repair; it is not a decision of the negative.
 const CLAUSE_4_IS_INVARIANT = true;
 /** Which clauses each test can bear on, and why. A test "bears on" a clause if
  *  a result could change that clause's status. */
@@ -2351,8 +2388,10 @@ for (const tr of transfers) {
     + `   log10 m = ${tr.logm.toFixed(3).padStart(7)}`);
 }
 const composite = transfers.reduce((a, x) => a * x.m, 1);
-console.log(`    composite ∏mₜ = ${composite.toFixed(1)}  (biology's chain: 1.1e10 over §1's six`
-  + ' transfers, OR 3.21e10 from the single-carrier conclusion — two live values, open as item 534)');
+console.log(`    composite ∏mₜ = ${composite.toFixed(1)}  — biology's chain is 1.1e10 (the product of`);
+console.log('      six stated multipliers 33x200x10x100x100x17, 33.4 bits to name) OR 3.21e10');
+console.log('      (the single-carrier conclusion, from recorded level counts, 34.9 bits). Both');
+console.log('      are products of COUNTS over differing count sets, open as item 534.');
 console.log('');
 // THE POWER STATEMENT COMES BEFORE ANY VERDICT, which is this file's standing
 // discipline and the reason the figure above is not followed by a correlation.
