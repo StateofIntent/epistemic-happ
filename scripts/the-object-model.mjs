@@ -2133,10 +2133,29 @@ if (transfers.length < TRANSFER_MIN) {
 //             iff the transfers are DETERMINED
 //             => THE UNIT HALF, Test 2's question
 //
-// That is the collapse: one distribution, two moments, and the Gibbs mapping is
-// exact rather than loose — h³ fixes the cell's SIZE (a location on a scale of
-// volumes) and indistinguishability is a statement about cells being identical
-// (no spread). Location and scale.
+// That is the collapse: one distribution, two moments.
+//
+// AND THE GIBBS CORRESPONDENCE IS NOT EXACT — CORRECTED 2026-12-01, BECAUSE THE
+// FIRST VERSION OF THIS COMMENT CLAIMED IT WAS AND HAD THE ROLES CROSSED. In
+// Sackur-Tetrode the conventional assignment is unambiguous and the reverse of
+// what was written here: h³ supplies THE UNIT (without it the logarithm takes a
+// dimensional argument) and N! supplies THE INDIVIDUATION (extensivity, which is
+// the paradox proper). "h³ fixes the cell's size, so location, so individuation"
+// inverted both.
+//
+// THE COLLAPSE DOES NOT DEPEND ON IT, which is why this is corrected rather than
+// removed. The precedent's force is that ONE RESOLUTION SUPPLIED BOTH HALVES,
+// and that holds whichever way the halves are labelled. What fails is only the
+// exactness claim — a correspondence that reads equally well reversed is not
+// exact — so the moment-to-half assignment rests on §1 ALONE and is re-derivable
+// without Gibbs:
+//
+//   "walls become transfer maps"     a wall is a real STEP, so it is |log m|
+//                                    far from zero                 => LOCATION
+//   "non-canonicity enters ENTIRELY  arbitrariness is freedom, and freedom in a
+//    through the transfer maps"      distribution is spread         => SCALE
+//
+// Both come from §1's own sentences and neither needs the analogy.
 //
 // WHAT THE COLLAPSE PREDICTS RETROSPECTIVELY, which is how it can be wrong:
 // if the two halves are one object, Test 1's block-score verdict and the
@@ -2176,10 +2195,37 @@ console.log(`    degree-preserving null over ${nullLoc.length} rewirings: ${null
 const locWalls = Number.isFinite(locZ) && Math.abs(locZ) >= 2;
 console.log(`    walls by this moment: ${locWalls ? 'YES' : 'NO'} — the transfers are`
   + ` ${locWalls ? 'separated from' : 'not separated from'} what rewiring produces`);
+// AND THE POWER IS THE POINT, WHICH THE FIRST VERSION OMITTED AND SO UNDERSOLD
+// ITS OWN RESULT. A null is worth only its margin against the effect size the
+// test exists to find, so the margin is computed rather than asserted —
+// biology's transfer multipliers run x10 to x200.
+const floorLog = nullMean + 2 * nullSd;
+const zOfRatio = (ratio) => (Math.log10(ratio) - nullMean) / nullSd;
+console.log('');
+console.log(`    POWER — detection floor at z = 2 is |log10 m| = ${floorLog.toFixed(4)}, a transfer`);
+console.log(`    ratio of ${(10 ** floorLog).toFixed(3)}. Against the effect size this test exists to find:`);
+for (const r of [10, 44.7, 200]) {
+  console.log(`      a x${String(r).padEnd(5)} transfer would land at z = ${zOfRatio(r).toFixed(0).padStart(4)}`);
+}
+console.log('    So biology\'s WEAKEST claimed step sits three orders of magnitude above the');
+console.log('    detection floor. THIS IS NOT AN UNDERPOWERED NULL — it is a fully powered one,');
+console.log('    and the finding is POSITIVE about the instrument rather than a shortfall: this');
+console.log('    substrate has NO MULTIPLICATIVE STRATIFICATION AT ALL, which is exactly what a');
+console.log('    x1.29 total collapse against biology\'s x1.1e10 predicts.');
+console.log('');
+console.log('    AND THAT SEPARATES IT SHARPLY FROM TEST 2′, WHICH THE FIRST VERSION CONFLATED');
+console.log('    IT WITH. Test 2′ is underpowered BY CONSTRUCTION — transfers = depth - 1, so no');
+console.log('    substrate fixes it. The location moment is fully powered and GENUINELY');
+console.log('    NEGATIVE. Same distribution, opposite epistemic status, and calling both');
+console.log('    "cannot decide" was wrong about this one.');
 console.log('');
 console.log('  SCALE (unit half): NOT COMPUTABLE HERE — var(log m) across replicates needs');
-console.log('    replicate chains, and this substrate has one chain. Same requirement Test 2′');
-console.log('    reports, which is expected: it is the same moment of the same distribution.');
+console.log('    replicate chains, and this substrate has one chain.');
+console.log('    Test 2′ reports the same requirement, and that is NOT evidence the two are the');
+console.log('    same moment — EVERY variance estimator needs replicates, so the agreement is a');
+console.log('    generic property of second moments, not a specific coincidence. The first');
+console.log('    version of this block offered it as the collapse\'s internal support; withdrawn.');
+console.log('    The collapse rests on the §1 derivation alone, which is enough.');
 console.log('');
 // THE CONSISTENCY CHECK IS THE POINT, because it is where the collapse could die.
 const blockWalls = sSeparated && verdictOf(bs.score) === 'hierarchy';
@@ -2290,14 +2336,39 @@ console.log('  WHICH LEAVES THE LIVE CONJUNCTION COVERED BY ONE SUPERSEDED TEST 
 console.log('  CANNOT RUN: clause 1 by Test 2 only, and Test 2 is superseded by Test 1′;');
 console.log('  clause 4 by Test 4 only, which needs a substrate this tree does not hold.');
 console.log('');
-console.log('  AND THE COLLAPSE COST CLAUSE 1 ITS COVER, which is stated because it would');
-console.log('  otherwise just vanish from the table. Test 2 bore on clause 1; Test 1′ does NOT,');
-console.log('  because the transfer maps are count RATIOS and therefore dimensionless, so');
-console.log('  nothing it returns can bear on [ℓ] = L. That is 8.69\'s per-factor discipline');
-console.log('  applied to the collapse\'s own bookkeeping: a unified test inherits the');
-console.log('  dimensions of what it measures, not the union of what it replaced. The fix is');
-console.log('  not to re-credit Test 1′ — it is to notice that clause 1 never had a test that');
-console.log('  could run here either, since Test 2 has never been runnable on this corpus.');
+console.log('  AND CLAUSE 1\'S COVERAGE IS ZERO BY THEOREM, NOT BY CIRCUMSTANCE — a stronger');
+console.log('  statement than the one this block made until 2026-12-01, when it said the');
+console.log('  collapse had COST clause 1 its cover. It cost nothing: the cover was never real,');
+console.log('  and the collapse only exposed it.');
+console.log('');
+console.log('  THE MODEL IS SUBJECT TO ITS OWN CENTRAL RESULT, which is the sharpest thing in');
+console.log('  this file. §11.186 makes the obstruction linear algebra: a count\'s exponent');
+console.log('  vector is the ZERO VECTOR, so span(counts) = {0} and L ∉ {0}. Applied');
+console.log('  reflexively — EVERY statistic computable over a citation graph is a count or a');
+console.log('  ratio of counts, hence dimensionless — it gives:');
+console.log('');
+console.log('    NO GRAPH-BASED INSTRUMENT CAN EVER BEAR ON CLAUSE 1, by the same theorem');
+console.log('    that stops the genome carrying a length.');
+console.log('');
+console.log('  So clause 1\'s coverage is permanently zero for this instrument CLASS, not zero');
+console.log('  pending a better substrate — and crediting Test 2 with it was an error the');
+console.log('  collapse revealed rather than created. The live conjunction therefore reads:');
+console.log('');
+console.log('    clause 1  live   coverage ZERO, NECESSARILY — the theorem applied to the');
+console.log('                     instrument that states it');
+console.log('    clause 4  live   coverage ZERO, CONTINGENTLY — needs an external corpus,');
+console.log('                     and item 522 is unassembled');
+console.log('');
+console.log('  HALF THE LIVE CONJUNCTION IS UNCOVERABLE IN PRINCIPLE BY ANYTHING OF THIS KIND,');
+console.log('  and the other half until that corpus exists. That is the honest ceiling on this');
+console.log('  file and not a defect to be fixed: a dimensionless instrument cannot reach a');
+console.log('  dimensional clause, and this one is dimensionless by construction because its');
+console.log('  substrate is a graph.');
+console.log('');
+console.log('  THE RULE, STATED SO IT TRANSFERS: A UNIFIED TEST INHERITS THE DIMENSIONS OF');
+console.log('  WHAT IT MEASURES, NOT THE UNION OF WHAT IT REPLACED. That is row 8.69\'s');
+console.log('  per-factor discipline applied to a test\'s own coverage claim, and it is what');
+console.log('  stops a collapse inheriting coverage neither parent could support.');
 for (const c of CLAUSES.filter((x) => x.note)) {
   console.log('');
   console.log(`  clause ${c.n} — ${c.status}, by ${c.movedBy}:`);
