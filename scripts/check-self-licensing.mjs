@@ -62,15 +62,35 @@ if (sh('git rev-parse --is-shallow-repository').trim() === 'true') {
 const IDENTITY = /^[-+].*(name: '(?:Test|test) |'Test [^']*':)/;
 const CLAIM = /^[-+].*(bears:\s*\[|LIVE\b|IRREDUCIBLE\b|CARRIES_THE_NOT_EXISTS|bear on clause|coverage)/;
 
+/** THE MATCHER, SEPARATED FROM GIT SO IT CAN BE TESTED ON TEXT — and that
+ *  separation is the whole fix for a defect this file shipped with. The first
+ *  version's selftest used two real commit SHAs as fixtures. Squash-merging
+ *  destroyed both: they survived as dangling objects in the authoring clone and
+ *  are absent from `main`'s history, so the selftest passed HERE and would exit
+ *  1 on any fresh clone — passing for a reason unrelated to what it tests,
+ *  which is the vacuous green this repository refuses, in the selftest of a
+ *  check built to catch unexamined agreement.
+ *
+ *  Synthetic fixtures cannot rot. A diff is text; the matcher takes text. */
+export function matchDiff(diffText) {
+  const lines = diffText.split('\n');
+  return {
+    ident: lines.filter((l) => IDENTITY.test(l)).length,
+    claim: lines.filter((l) => CLAIM.test(l)).length,
+  };
+}
+const flags = (diffText) => {
+  const { ident, claim } = matchDiff(diffText);
+  return ident > 0 && claim > 0;
+};
+
 function scan(range) {
   const shas = sh(`git log --format=%h --no-merges ${range}`).trim().split('\n').filter(Boolean);
   const flagged = [];
   for (const sha of shas) {
     let d = '';
     try { d = sh(`git show --format= --unified=0 ${sha}`); } catch { continue; }
-    const lines = d.split('\n');
-    const ident = lines.filter((l) => IDENTITY.test(l)).length;
-    const claim = lines.filter((l) => CLAIM.test(l)).length;
+    const { ident, claim } = matchDiff(d);
     if (ident > 0 && claim > 0) {
       flagged.push({ sha, ident, claim, subject: sh(`git log -1 --format=%s ${sha}`).trim() });
     }
@@ -79,34 +99,56 @@ function scan(range) {
 }
 
 if (process.argv.includes('--selftest')) {
-  // THE DETECTOR IS WHAT GETS TESTED, since the verdict is deliberately absent.
-  // Both fixtures are real commits in this repository's history, named so a
-  // reader can check them rather than trust this output.
+  // SYNTHETIC FIXTURES, BECAUSE THE FIRST VERSION'S WERE COMMIT SHAs AND THEY
+  // ROTTED WITHIN THE HOUR. See `matchDiff` above for what that cost.
+  //
+  // Four cases, and the two negatives matter as much as the positives: a
+  // detector that fires on everything is the unread output row 1.21 warns about,
+  // and the measured false-positive rate on real history is already 2 in 3.
   let ok = true;
   const say = (pass, msg) => { ok = ok && pass; console.log(`  ${pass ? 'ok  ' : 'FAIL'}  ${msg}`); };
 
-  const FIRES_ON = '4914c06';   // renamed Test 2 and changed a coverage claim
-  const SILENT_ON = '599da19';  // filed a row; touches no test identity
+  const BOTH = [
+    "-    name: 'Test 2 — section (depth vs position)',",
+    "+    name: 'Test 2 — the diatomic run',",
+    '-    bears: [1, 2],',
+    '+    bears: [2],',
+  ].join('\n');
+  const IDENT_ONLY = [
+    "-    name: 'Test 3 — threshold robustness',",
+    "+    name: 'Test 3 — plateau robustness',",
+  ].join('\n');
+  const CLAIM_ONLY = [
+    '-  LIVE CLAUSES: 1, 4',
+    '+  LIVE CLAUSES: 1, 4, 6, 7',
+  ].join('\n');
+  const NEITHER = ['-some prose about a row', '+some other prose about a row'].join('\n');
 
-  for (const [sha, shouldFire] of [[FIRES_ON, true], [SILENT_ON, false]]) {
-    let present = true;
-    try { sh(`git cat-file -e ${sha}^{commit}`); } catch { present = false; }
-    if (!present) {
-      say(false, `fixture ${sha} is not in this history — the selftest cannot run, which is a`
-        + ' CANNOT VERIFY and not a pass');
-      continue;
-    }
-    const { flagged } = scan(`${sha}~1..${sha}`);
-    const fired = flagged.length > 0;
-    say(fired === shouldFire,
-      `${sha} ${shouldFire ? 'HAS' : 'lacks'} the shape and the detector ${fired ? 'fired' : 'stayed silent'}`
-      + `${fired === shouldFire ? '' : ' — WRONG'}`);
-  }
+  say(flags(BOTH), 'a diff touching BOTH a test identity and a coverage claim is flagged');
+  say(!flags(IDENT_ONLY), 'a rename ALONE is not flagged — renaming a test is not a defect');
+  say(!flags(CLAIM_ONLY), 'a coverage change ALONE is not flagged — changing a claim is not a defect');
+  say(!flags(NEITHER), 'a diff touching neither is not flagged');
+
+  // AND THE DETECTOR IS SHOWN TO BE BLIND TO DIRECTION, ON PURPOSE, because that
+  // blindness is the design and a reader needs to see it asserted rather than
+  // described. The same two lines in the opposite order are the SELF-CORRECTING
+  // case — the rename restores the cover the claim depends on — and the detector
+  // cannot tell them apart. That is why it prints "read these" and decides
+  // nothing.
+  const REVERSED = [
+    "-    name: 'Test 2 — the diatomic run',",
+    "+    name: 'Test 2 — section (depth vs position)',",
+    '-    bears: [2],',
+    '+    bears: [1, 2],',
+  ].join('\n');
+  say(flags(REVERSED) === flags(BOTH),
+    'the defect and its CORRECTION are indistinguishable to the detector — direction is'
+    + ' the reader\'s, asserted rather than claimed');
 
   console.log('');
   console.log(ok
-    ? 'SELFTEST OK — the detector fires on a commit with the shape and not on one without.\n'
-      + '  It still decides nothing: direction is the reader\'s, by design (row 8.88).'
+    ? 'SELFTEST OK — fires on the shape, stays silent on each half alone, and is\n'
+      + '  demonstrably blind to direction. Fixtures are synthetic and cannot rot.'
     : 'SELFTEST FAILED — the detector does not discriminate, so its silence means nothing.');
   process.exit(ok ? 0 : 1);
 }
