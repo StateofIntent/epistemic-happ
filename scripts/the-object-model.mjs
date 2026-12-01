@@ -30,10 +30,21 @@
 // base is a FINITE DIRECTED CHAIN: nodes are levels, edges are multiplicative
 // transfers, and `L = a₀ × ∏ᵢ mᵢ` — one carrier at the bottom and a product of
 // counts along the chain (six transfers, x33 x200 x10 x100 x100 x17, product
-// 1.1e10). The leftmost node is the ONLY one with a canonical basepoint:
+// 1.1e10 — SEE BELOW, THE COMPOSITE HAS TWO VALUES IN CIRCULATION). The
+// leftmost node is the ONLY one with a canonical basepoint:
 // a₀ = 5.29e-11 m, fixed by ε₀, ħ, m_e and e with no choice in it.
 //
 //   NON-CANONICITY ENTERS ENTIRELY THROUGH THE TRANSFER MAPS.
+//
+// THE COMPOSITE HAS TWO VALUES AND THIS FILE QUOTED ONE — corrected 2026-12-02.
+// §1's six transfers multiply to 1.1e10; the single-carrier conclusion states
+// 3.21e10, which is 34.9 bits merely to name. **The discrepancy is OPEN as the
+// source's item 534 and is not resolved here.** Both are carried wherever the
+// figure appears, because quoting one of two live values is the same defect as
+// quoting a figure to a precision its inputs cannot carry (row 8.81) — a reader
+// cannot see that a choice was made. The ratio is 2.9x, so nothing downstream
+// that depends on the composite's ORDER is affected and anything depending on
+// its value is.
 //
 // So *the bundle has no scale-invariant section* becomes a CONSEQUENCE rather
 // than an axiom, and that is the gain: the old statement said the bundle has no
@@ -2340,7 +2351,8 @@ for (const tr of transfers) {
     + `   log10 m = ${tr.logm.toFixed(3).padStart(7)}`);
 }
 const composite = transfers.reduce((a, x) => a * x.m, 1);
-console.log(`    composite ∏mₜ = ${composite.toFixed(1)}  (biology's chain: 1.1e10 over 6 transfers)`);
+console.log(`    composite ∏mₜ = ${composite.toFixed(1)}  (biology's chain: 1.1e10 over §1's six`
+  + ' transfers, OR 3.21e10 from the single-carrier conclusion — two live values, open as item 534)');
 console.log('');
 // THE POWER STATEMENT COMES BEFORE ANY VERDICT, which is this file's standing
 // discipline and the reason the figure above is not followed by a correlation.
@@ -2371,7 +2383,9 @@ if (transfers.length < TRANSFER_MIN) {
   console.log('');
   console.log(`  AND THE TRANSFERS HERE ARE NEAR UNITY, WHICH IS A STRUCTURAL DISANALOGY AND NOT`);
   console.log(`  A POWER PROBLEM: they span ${lo.toFixed(3)} to ${hi.toFixed(3)}, a factor of ${(hi / lo).toFixed(2)}, where biology's`);
-  console.log(`  span x10 to x200 — a factor of 20. The composite is ${composite.toFixed(1)} against 1.1e10.`);
+  console.log(`  span x10 to x200 — a factor of 20. The composite is ${composite.toFixed(1)} against`);
+  console.log('  1.1e10 or 3.21e10 — both live, open as item 534, and the 2.9x between them does');
+  console.log('  not touch this comparison, which turns on ten orders rather than on one factor.');
   console.log('  So this filtration does not merely have too few levels, it barely COLLAPSES:');
   console.log(`  ${levelCounts[0].n} components at the cheapest threshold down to ${levelCounts[levelCounts.length - 1].n} at the dearest.`);
   console.log('  A chain whose transfers are all ~1 is not a short version of one whose transfers');
@@ -2507,7 +2521,7 @@ console.log('    So biology\'s WEAKEST claimed step sits three orders of magnitu
 console.log('    detection floor. THIS IS NOT AN UNDERPOWERED NULL — it is a fully powered one,');
 console.log('    and the finding is POSITIVE about the instrument rather than a shortfall: this');
 console.log('    substrate has NO MULTIPLICATIVE STRATIFICATION AT ALL, which is exactly what a');
-console.log('    x1.29 total collapse against biology\'s x1.1e10 predicts.');
+console.log('    x1.29 total collapse against biology\'s x1.1e10-to-x3.21e10 predicts.');
 console.log('');
 console.log('    AND THAT SEPARATES IT SHARPLY FROM TEST 2′, WHICH THE FIRST VERSION CONFLATED');
 console.log('    IT WITH. Test 2′ is underpowered BY CONSTRUCTION — transfers = depth - 1, so no');
