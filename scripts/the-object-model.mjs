@@ -1117,11 +1117,54 @@ const TESTS = [
     // The location moment returned a verdict against a degree-preserving null;
     // the scale moment needs replicate chains. Crediting the whole test to a
     // half-measurement is the vacuous green this repository refuses.
-    name: 'Test 1′ — walls+unit as one distribution',
-    bears: [2, 3, 5],
-    why: 'location (is |log m| away from unity?) is the individuation half and scale '
-      + '(is var(log m) ~ 0 across replicates?) is the unit half; the Gibbs paradox is the '
-      + 'one precedent where both halves were missing and a single object supplied both',
+    // RESOLVED AGAINST LEDGER.5, 2026-12-02. This entry read `bears: [2, 3, 5]` with
+    // scale assigned to the UNIT half, and that assignment was wrong.
+    //
+    // THE CONFLICT. Ledger.5 already decomposes this problem into moments, for
+    // ℓ = n · ℓ_mol: PRECISION is a statement about Var(n), supplied by √N over
+    // the accumulation period, buying reproducibility; ACCURACY is a statement
+    // about E[n] being fixed from OUTSIDE the organism, supplied by nothing,
+    // buying correctness against an external standard. So the Ledger's first
+    // moment is accuracy and its second is precision — the same two moments this
+    // test uses, assigned to a different pair of questions.
+    //
+    // IT IS NOT A FORMAL CONTRADICTION, BECAUSE THE INDEX SETS DIFFER: Ledger.5's
+    // moments are over INSTANCES of one count (two arms, replicate organisms);
+    // these are over LEVELS of one chain. But with the Gibbs mapping withdrawn
+    // and Ledger.5 not supporting it either, location→individuation and
+    // scale→unit had no warrant at all.
+    //
+    // BOTH MOMENTS ARE SHEAF PROPERTIES, which the four-homes split settles:
+    // location is the walls question (clause 3) and scale is precision
+    // (clause 5), and {3, 5} IS the sheaf home. So this test bears on {3, 5} and
+    // CANNOT REACH THE UNIT HALF AT ALL — the unit lives in form {1, 2} and
+    // provenance {4}, and no moment of an internal distribution reaches a claim
+    // about a mean being fixed from outside. That is clause 1's necessary zero
+    // again, one clause over: averaging shrinks a variance and has no mechanism
+    // for moving a mean onto a target.
+    //
+    // AND THE COLLAPSE'S PREMISE SURVIVES — THE HALVES ARE ONE OBJECT — BUT VIA
+    // SECTIONS OF QUOTIENT MAPS, NOT MOMENTS OF A DISTRIBUTION. The Ledger says
+    // it outright: "a UNIT is a section of the ℝ⁺-scaling torsor; an
+    // INDIVIDUATION is a section of the coarse-graining map; ... and A GAP IS THE
+    // ONLY THING THAT EVER SUPPLIES A SECTION FOR FREE — which is why the torsor
+    // language and the individuation language were always the same object."
+    //
+    //   ONE QUESTION, TWO TARGETS: does a gap supply a section here?
+    //     the coarse-graining map  → individuation → YES, a gap supplies it free
+    //     the ℝ⁺-scaling torsor    → the unit      → NEVER free; a unit is a
+    //                                                CHOSEN trivialisation
+    //
+    // THE ASYMMETRY IS THE RESULT, and it is why the halves look separable while
+    // being one question. Gibbs then maps in the conventional direction with no
+    // strain: the phase-space cell is ONE object supplying BOTH sections — h³ the
+    // unit's and N! the individuation's.
+    name: 'Test 1′ — gap-supplied sections, two moments of the sheaf half',
+    bears: [3, 5],
+    why: 'location (is |log m| away from unity?) is the walls question and scale (is '
+      + 'var(log m) ~ 0 across replicates?) is precision — BOTH sheaf properties, so this '
+      + 'test cannot reach the unit half, which asks whether a mean is fixed from outside '
+      + 'and is answerable by no moment of an internal distribution',
   },
   {
     // SUPERSEDED BY TEST 1′ AND KEPT, not deleted: this repository retains the
@@ -1145,7 +1188,22 @@ const TESTS = [
     // MAPS, so "does the bundle admit a section" is no longer the question;
     // "are the transfer maps constrained" is. Re-deriving it changes what this
     // test measures, not how it computes, so it is left as written and labelled.
-    name: 'Test 2 — section (depth vs position)',
+    // AND IT IS NOT AN OPEN TEST — IT WAS RUN IN THE SOURCE AND ITS PRE-REGISTERED
+    // PREDICTION FAILED, which this file reported as "NOT RUNNABLE ON THIS CORPUS"
+    // and thereby mis-stated. Ledger.7 defines this test as *D_e against r_e
+    // WITHIN a stratum*, and that is exactly the test the source pre-registered
+    // ("prediction: weak or absent") and ran on diatomic spectroscopic constants:
+    // -0.794 hydrides (n = 10, p = 0.006), -0.974 heavier main group, -0.972
+    // halogens once F2's lone-pair anomaly is dropped. Badger holds at -0.85 to
+    // -0.997 throughout. FALSIFIED.
+    //
+    // SO THE TEST HAS AN ANSWER AND THIS CORPUS CANNOT REPRODUCE IT — a different
+    // statement from "not runnable", and the distinction is the same three-state
+    // one Test 4 needed: no test / a test with no result here / a test with a
+    // result elsewhere. The force of the conclusion survives only because the
+    // coupling runs through Badger's tabulated d_ij and so TRANSMITS a length
+    // rather than SUPPLYING one — see docs/open-work.md row 8.65, amended.
+    name: 'Test 2 — section (depth vs position) — ANSWERED IN THE SOURCE, prediction falsified',
     bears: [1, 2],
     why: 'tests whether the labelling map\'s form is constrained by the depth; it cannot '
       + 'settle provenance, because genetic accessibility is not a property of the map',
@@ -2289,10 +2347,16 @@ if (transfers.length < TRANSFER_MIN) {
 // component-count ratios along the filtration — so agreement is a real check
 // and disagreement would refute the collapse on this substrate.
 console.log('');
-console.log('TEST 1′ — WALLS AND UNIT AS ONE DISTRIBUTION (Tests 1 and 2 collapsed)');
-console.log('  Walls ARE the transfer maps and the unit\'s arbitrariness IS the transfer maps,');
-console.log('  so both halves are moments of one distribution: location for individuation,');
-console.log('  scale for the unit. The Gibbs precedent is one object supplying both.');
+console.log('TEST 1′ — TWO MOMENTS OF THE SHEAF HALF (Tests 1 and 2 collapsed, then corrected)');
+console.log('  Walls ARE the transfer maps, so LOCATION is the walls question (clause 3) and');
+console.log('  SCALE is precision (clause 5) — both SHEAF properties. This test does NOT reach');
+console.log('  the unit half, and the first version of this block claimed it did.');
+console.log('  Corrected against Ledger.5 on 2026-12-02: the Ledger already assigns these');
+console.log('  moments — E[n] fixed from outside is ACCURACY, Var(n) is PRECISION — so');
+console.log('  location→individuation and scale→UNIT had no warrant. The halves are still one');
+console.log('  object, but via SECTIONS OF QUOTIENT MAPS: a gap is the only thing that ever');
+console.log('  supplies a section free, free for the coarse-graining map and never for the');
+console.log('  ℝ⁺-torsor, and that asymmetry is the result.');
 const absLog = transfers.map((x) => Math.abs(x.logm));
 const meanAbsLog = absLog.reduce((a, b) => a + b, 0) / (absLog.length || 1);
 // The null reuses Test 1's own degree-preserving rewiring AND its own
@@ -2416,7 +2480,10 @@ console.log('');
 // Runnability is taken from what this run actually established, not declared.
 const runnable = {
   'Test 1 — walls (block score)': axis.length >= AXIS_MIN && sSeparated,
-  'Test 2 — section (depth vs position)': anyRunnable,
+  // Keyed to the renamed test. `anyRunnable` reports whether THIS CORPUS can
+  // reproduce it, which is not whether the test has an answer — it has one, in
+  // the source, and the prediction failed.
+  'Test 2 — section (depth vs position) — ANSWERED IN THE SOURCE, prediction falsified': anyRunnable,
   'Test 3 — threshold robustness (plateau)': axis.length >= AXIS_MIN && pfSepSparse,
   // Hard false, and hard-coded rather than computed, because there is nothing
   // here to compute it from: the input is an accessible-variation distribution
@@ -2430,7 +2497,7 @@ const runnable = {
   // One moment of two ran — the location returned a verdict against the
   // degree-preserving null, the scale needs replicate chains — so the test as a
   // whole is not runnable and the printed block says which half did.
-  'Test 1′ — walls+unit as one distribution': false,
+  'Test 1′ — gap-supplied sections, two moments of the sheaf half': false,
   'Test 2′ — transfer maps determined? (chain base)': false,
   'Test 4 — orbit diameter (clause 4)': false,
 };
@@ -2495,6 +2562,22 @@ console.log('');
 console.log('  WHICH LEAVES THE LIVE CONJUNCTION COVERED BY ONE SUPERSEDED TEST AND ONE THAT');
 console.log('  CANNOT RUN: clause 1 by Test 2 only, and Test 2 is superseded by Test 1′;');
 console.log('  clause 4 by Test 4 only, which needs a substrate this tree does not hold.');
+console.log('');
+console.log('  AND THE UNIT HALF IS UNREACHABLE BY ANY MOMENT OF AN INTERNAL DISTRIBUTION,');
+console.log('  which is the Ledger.5 resolution landing in the coverage table. The unit lives');
+console.log('  in form {1,2} and provenance {4}; Test 1′ bears on the SHEAF home {3,5} only.');
+console.log('  Ledger.5: accuracy is E[n] being fixed from OUTSIDE and is supplied by nothing,');
+console.log('  while precision is Var(n) and is supplied by √N. AVERAGING SHRINKS A VARIANCE');
+console.log('  AND HAS NO MECHANISM FOR MOVING A MEAN ONTO A TARGET — so no second moment of');
+console.log('  anything computed here can speak to the unit, and that is clause 1\'s necessary');
+console.log('  zero one clause over rather than a separate gap.');
+console.log('');
+console.log('  THE HALVES ARE STILL ONE OBJECT, VIA SECTIONS RATHER THAN MOMENTS: a unit is a');
+console.log('  section of the ℝ⁺-scaling torsor, an individuation a section of the');
+console.log('  coarse-graining map, and A GAP IS THE ONLY THING THAT EVER SUPPLIES A SECTION');
+console.log('  FOR FREE. One question — does a gap supply a section here? — with two targets,');
+console.log('  YES for the coarse-graining map and NEVER for the torsor. The ASYMMETRY is the');
+console.log('  result, and it is why the halves look separable while being one question.');
 console.log('');
 console.log('  AND CLAUSE 1\'S COVERAGE IS ZERO BY THEOREM, NOT BY CIRCUMSTANCE — a stronger');
 console.log('  statement than the one this block made until 2026-12-01, when it said the');
