@@ -10,6 +10,29 @@
 // canonical section. Its negative: THE STRATIFICATION DOES NOT TRIVIALISE THE
 // BUNDLE. It proposes two tests, one per half:
 //
+// AND THE BASE IS NO LONGER AN AXIS — MERGED IN FROM THE REVISED PAGE'S §1 ON
+// 2026-12-01, WHICH IS STRICTLY MORE INFORMATIVE THAN WHAT IT REPLACES. The
+// base is a FINITE DIRECTED CHAIN: nodes are levels, edges are multiplicative
+// transfers, and `L = a₀ × ∏ᵢ mᵢ` — one carrier at the bottom and a product of
+// counts along the chain (six transfers, x33 x200 x10 x100 x100 x17, product
+// 1.1e10). The leftmost node is the ONLY one with a canonical basepoint:
+// a₀ = 5.29e-11 m, fixed by ε₀, ħ, m_e and e with no choice in it.
+//
+//   NON-CANONICITY ENTERS ENTIRELY THROUGH THE TRANSFER MAPS.
+//
+// So *the bundle has no scale-invariant section* becomes a CONSEQUENCE rather
+// than an axiom, and that is the gain: the old statement said the bundle has no
+// canonical section, this one says WHERE the non-canonicity lives — the bottom
+// is pinned and every arrow is arbitrary.
+//
+// WHICH RE-AIMS TEST 2 RATHER THAN RE-RUNNING IT, and that is a conflict this
+// file carried without noticing. Test 2 asks whether the bundle admits a
+// section, phrased against a stratified axis. Under a chain with a pinned
+// bottom the question is no longer whether a section exists — it is whether the
+// TRANSFER MAPS are constrained, because they are where the arbitrariness now
+// sits. Test 2 is left as written below and labelled, because re-deriving it is
+// a change to what it measures and not to how it is computed.
+//
 // WHERE THAT STATEMENT LIVES, AND THE POINTER USED TO BE WRONG BY A REVISION.
 // This header named `site/the-object.html` in the specification-map repo as
 // though it were the authority. MEASURED 2026-12-01, and there are THREE copies
@@ -861,7 +884,13 @@ const CLAUSES = [
   { n: 2, group: 'form', geometric: true, text: 'ℓ ∝ L_global — tracks the organism\'s global extent' },
   { n: 3, group: 'sheaf', geometric: true, text: 'ℓ locally readable — determinable from local state' },
   { n: 5, group: 'sheaf', geometric: true, text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket' },
-  { n: 4, group: 'stabiliser', geometric: true, text: '∂(A,B)/∂organism = 0 — constants outside organism control' },
+  // MERGED FROM THE REVISED PAGE'S §2, 2026-12-01. The flip to `stabiliser` had
+  // landed on the GROUP and left this `text` as the strict zero — the form
+  // open-work 8.70 forbids and which that page itself calls "a strict zero in
+  // new clothes". Now the orbit-diameter form, read off the document rather
+  // than reconstructed: both terms are displacements in the same fibre, so the
+  // ratio is dimensionless and licenses no magnitude (8.61, 8.65).
+  { n: 4, group: 'stabiliser', geometric: true, text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global' },
   { n: 6, group: 'scope', geometric: false, text: 'in any motile animal' },
   { n: 7, group: 'scope', geometric: false, text: 'aimed at the organism\'s own extent' },
 ];
@@ -880,6 +909,12 @@ const TESTS = [
     // correlation would establish that position is DETERMINED BY depth —
     // whether that is exogenous still turns on whether depth is genetically
     // accessible. Necessary, not sufficient.
+    // AND IT IS AIMED AT THE OLD BASE — the one conflict the 2026-12-01 merge
+    // did NOT resolve, flagged here rather than quietly re-run. Under the chain
+    // base with a pinned bottom, non-canonicity sits entirely in the TRANSFER
+    // MAPS, so "does the bundle admit a section" is no longer the question;
+    // "are the transfer maps constrained" is. Re-deriving it changes what this
+    // test measures, not how it computes, so it is left as written and labelled.
     name: 'Test 2 — section (depth vs position)',
     bears: [1, 2],
     why: 'tests whether the labelling map\'s form is constrained by the depth; it cannot '
@@ -891,8 +926,83 @@ const TESTS = [
     why: 'it establishes that a COUNT is well defined, never how large; measured, '
       + 'stratification cost 0.40 bits of precision rather than buying any',
   },
+  {
+    // MERGED 2026-12-01 — THE FIRST TEST IN THIS BATTERY THAT BEARS ON THE
+    // CLAUSE CARRYING THE ∄. It exists because the revised page's §2 supplies a
+    // form with a measurement slot: an orbit DIAMETER is a quantity, where the
+    // strict zero it replaced was a predicate with nothing to measure.
+    //
+    // IT IS NOT RUNNABLE HERE AND THE REASON IS NOT A MISSING STATISTIC — it is
+    // a missing substrate. The required input is, per factor carrying the
+    // units, the distribution of that factor's value across the organism's
+    // ACCESSIBLE variation. No graph of this repository's notes can supply it;
+    // deep mutational scanning measures it and MaveDB aggregates it, which is
+    // open-work 8.75's substrate decision and 8.69's channel-boundary hole
+    // closed BY ASSAY rather than by argument.
+    //
+    // DECLARING IT UNRUNNABLE IS THE WHOLE VALUE. Before this the coverage
+    // table printed `(none)` against clause 4, which reads as *the formalism
+    // cannot reach it*. It now prints a named test that cannot run, which is a
+    // different and smaller claim — and the one open-work 8.73 insisted on when
+    // it withdrew *nothing expressible in this formalism could*.
+    name: 'Test 4 — orbit diameter (clause 4)',
+    bears: [4],
+    why: 'measures diam(G·q)/Δq_req against the cutoff DERIVED from clause 5\'s bracket '
+      + '(2^-6.47 = 0.0113), so the verdict is a factor rather than an opinion; needs a '
+      + 'per-factor accessible-variation corpus this tree does not hold',
+  },
 ];
 const CARRIES_THE_NOT_EXISTS = 4;
+
+// ============================================================================
+// THE NEGATIVE AS A SET INTERSECTION — merged from the revised page's §2 on
+// 2026-12-01, and it is the sharpest thing that merge brought back.
+//
+// The original object had ONE group acting on sections: ℝ⁺, the fibrewise
+// scaling, free and therefore fixed-point-free. That gave the theorem. Clause 4
+// is a second condition of the same kind that the object could not state at
+// all. Add G — the organism's variation channel — as a second group acting on
+// the space of sections Γ, and both conditions become the same KIND of
+// statement:
+//
+//   no scale-invariant section   Γ has no ℝ⁺-fixed point; the action is free
+//   S₄  (clause 4, exogeneity)   { q : diam(G·q)/Δq_req ≪ 1 } — NARROW ORBITS,
+//                                and deliberately NOT the fixed locus
+//   S₂  (clause 2, covariance)   { q : ℓ ∝ L_global }
+//   THE WHOLE NEGATIVE           S₂ ∩ S₄ = ∅
+//
+// WHICH MAKES THE 2-VERSUS-4 CONFLICT GEOMETRIC RATHER THAN VERBAL, and gives
+// it an iff this file did not previously carry:
+//
+//   S₂ ∩ S₄ = ∅ HOLDS IFF THE CHANNEL THAT MOVES L_global IS THE CHANNEL
+//   CLAUSE 4 QUANTIFIES OVER.
+//
+// So the negative is not a brute absence — it is a statement about ONE channel
+// doing both jobs. Satisfying clause 4 means the organism's channel can move the
+// section only a little; satisfying clause 2 means it moves with the organism's
+// size. One channel cannot do both, and that is the whole negative in a line.
+//
+// AND THE ESCAPE IS NAMED AND PRICED, WHICH IS WHY THIS IS NOT CIRCULAR. The
+// sets can meet if some channel G′ moves global size WITHOUT being part of G —
+// the environmental route, the only route that ever passed both clauses. Then
+// S₂′ lies inside S₄ and the intersection is non-empty. It dies on clause 5
+// instead: environmental R² ≈ 0.2 gives 0.16 bits against the 6.47 required, a
+// 40x shortfall.
+//
+// NOTHING HERE IS TESTED BY THIS FILE AND THAT IS THE POINT OF WRITING IT DOWN.
+// These are the merged model's claims; TEST 4 below is the slot one of them
+// would occupy, and it is not runnable here. A declared structure that no test
+// reaches is still better than an undeclared one, because the gap is then
+// visible in the coverage table instead of absent from it.
+const THE_NEGATIVE = {
+  form: 'S₂ ∩ S₄ = ∅',
+  s4: '{ q : diam(G·q)/Δq_req ≪ 1 }  — narrow G-orbits, NOT the fixed locus',
+  s2: '{ q : ℓ ∝ L_global }',
+  iff: 'holds iff the channel that moves L_global is the channel clause 4 quantifies over',
+  escape: 'a second channel G′ outside the genome puts S₂′ inside S₄ — the environmental route',
+  escapeFailsOn: 5,
+  escapeShortfall: '0.16 bits against 6.47 required — 40x',
+};
 
 function clauseCoverage(runnable) {
   const cover = new Map(CLAUSES.map((c) => [c.n, []]));
@@ -1161,6 +1271,51 @@ if (ties.length) {
   console.log(`  TIED WITH THE PHASE ABOVE, so the diameter cannot separate them: ${ties.join(', ')}`);
   console.log('  This is the measure\'s declared limit, not a defect — see the comment above.');
 }
+
+// ---------------------------------------------------------------------------
+// THE MARKOV NULL — merged from the revised page's §3, 2026-12-01. This file
+// printed sqrt(ln D) with no comparand, so the penalty was a formula and not a
+// result. The page supplies the null it beats, and a SECOND null is a real
+// addition: the degree-preserving rewiring null tests the block structure, this
+// one tests the penalty, and before the merge the penalty had none.
+//
+// Read as a chain, the single-carrier form is a random walk:
+//   log L_{n+1} = log L_n + log mₙ + noise
+// Markov in the LEVEL index. A pure Markov walk with independent per-level
+// noise accumulates error as sqrt(D); the recorded penalty is sqrt(ln D). So
+// the observed beats the null by a factor that GROWS with depth, and the
+// multiplexing gain already in the ledger IS the deviation from Markov.
+//
+// AND THE NULL FAILS THE BRACKET OUTRIGHT, WHICH IS THE DECISIVE HALF. At the
+// recorded per-level spread of 0.50-0.62% the Markov walk delivers 4.98-5.29
+// bits at D = 26 and 3.60-3.91 at D = 176, against 6.47 REQUIRED. It does not
+// merely lose to the observation, it never reaches the requirement — so the
+// feedback is load-bearing arithmetically and not just observationally. The
+// homeostatic flow had only the titin deletion behind it; it now has this.
+//
+// NOT MEASURED HERE AND SAID SO: the 0.50-0.62% spread, the 26 and 176 depths
+// and the 6.47-bit bracket are all the source's, and open-work 8.72 records
+// that the two hop counts are ONE contested measurement with two readings. The
+// ratio below is arithmetic on the page's own figures, which is why it is
+// printed as a RATIO — dimensionless, licensing no magnitude (8.61, 8.65).
+const MARKOV = { depths: [26, 176], observedPenalty: (D) => Math.sqrt(Math.log(D)), nullPenalty: (D) => Math.sqrt(D) };
+console.log('');
+console.log('  THE MARKOV NULL for the penalty — merged from the revised page\'s §3, because');
+console.log('  sqrt(ln D) above had no comparand and a formula without a null is not a result.');
+console.log('    log L_{n+1} = log L_n + log mₙ + noise   — Markov in the LEVEL index');
+for (const D of MARKOV.depths) {
+  const nul = MARKOV.nullPenalty(D);
+  const obs = MARKOV.observedPenalty(D);
+  console.log(`    D ${String(D).padStart(3)}   null sqrt(D) ${nul.toFixed(2).padStart(6)}`
+    + `   observed sqrt(lnD) ${obs.toFixed(2).padStart(5)}`
+    + `   observed beats null by ${(nul / obs).toFixed(1)}x`);
+}
+console.log('  The gain RISES with depth, so the deviation from Markov is the multiplexing');
+console.log('  gain rather than a constant offset — and the null does not reach the bracket at');
+console.log('  all (3.60-5.29 bits against 6.47 required), which is what makes the feedback');
+console.log('  arithmetically necessary and not merely observed. Depths and spreads are the');
+console.log('  source\'s, not measured here; 8.72 records the two depths as one contested');
+console.log('  measurement with two readings, so treat the range as robustness, not corroboration.');
 
 if (selftest) {
   console.log('');
@@ -1530,6 +1685,11 @@ const runnable = {
   'Test 1 — walls (block score)': axis.length >= AXIS_MIN && sSeparated,
   'Test 2 — section (depth vs position)': anyRunnable,
   'Test 3 — threshold robustness (plateau)': axis.length >= AXIS_MIN && pfSepSparse,
+  // Hard false, and hard-coded rather than computed, because there is nothing
+  // here to compute it from: the input is an accessible-variation distribution
+  // per units-carrying factor and this substrate is a citation graph. A
+  // computed `false` would imply the quantity exists and came out short.
+  'Test 4 — orbit diameter (clause 4)': false,
 };
 const { cover } = clauseCoverage(runnable);
 console.log('  clause  group        geom   tests bearing on it              runnable here');
@@ -1554,9 +1714,20 @@ if (!c4runnable) {
   // being true the moment clause 4 got a geometric home. Printing them together
   // would let the coverage table flatter itself: a clause becoming REACHABLE is
   // not a test reaching it.
-  console.log('  NO TEST HERE REACHES CLAUSE 4 — still zero, and that has not changed.');
-  console.log('  The battery has sheaves, stalks, strata and a flow, and no allele anywhere in');
-  console.log('  it, so denser networks and sharper plateau statistics do not move the negative.');
+  // THIS BLOCK USED TO SAY "still zero, and that has not changed", AND THAT
+  // STOPPED BEING TRUE THE MOMENT TEST 4 WAS DECLARED. Three states have to be
+  // kept apart here, and collapsing any two of them is how this file would
+  // flatter itself: (a) no test bears on clause 4, (b) a test bears on it and
+  // cannot run here, (c) a test bears on it and ran. We are at (b). The count
+  // of tests reaching clause 4 went 0 -> 1; the count of RESULTS went 0 -> 0.
+  console.log(`  ${c4.length} TEST NOW BEARS ON CLAUSE 4 AND IT CANNOT RUN HERE — which is a different`);
+  console.log('  statement from the one this block made until 2026-12-01, when the count of tests');
+  console.log('  reaching clause 4 was zero. Tests reaching it: 0 -> 1. RESULTS: 0 -> 0.');
+  console.log('  The battery still has sheaves, stalks, strata and a flow and no allele anywhere');
+  console.log('  in it, so denser networks and sharper plateau statistics do not move the');
+  console.log('  negative — what moved is that the gap is now a named missing SUBSTRATE rather');
+  console.log('  than a missing test: a per-factor accessible-variation distribution, which deep');
+  console.log('  mutational scanning measures and no citation graph can supply.');
   console.log('');
   console.log('  BUT "NOTHING EXPRESSIBLE IN THIS FORMALISM COULD" IS WITHDRAWN. That held only');
   console.log('  while the organism\'s reach was outside the representation. Clause 4 is now filed');
@@ -1565,12 +1736,25 @@ if (!c4runnable) {
   console.log('  G\'s action, not an expressive capacity — which is a smaller and a different');
   console.log('  claim than the one this block used to make.');
   console.log('');
-  console.log('  AND THE RECLASSIFICATION DOES NOT SETTLE WHICH FORM IT TAKES. As STRICT');
-  console.log('  invariance the condition is a predicate: binary, a priori decidable once G is');
-  console.log('  specified, and empty for the reason open-work 8.70 gives. As an ORBIT-DIAMETER');
-  console.log('  condition — the G-orbit narrow against the variation needed to move L_global —');
-  console.log('  it is a dimensionless ratio and a measurement. Only the second has a slot this');
-  console.log('  script could ever fill, and the source\'s §2 has not been read here.');
+  console.log('  AND WHICH FORM IT TAKES IS NOW SETTLED, READ OFF THE DOCUMENT RATHER THAN');
+  console.log('  RECONSTRUCTED. As STRICT invariance the condition is a predicate: binary,');
+  console.log('  a priori decidable once G is specified, and empty for the reason open-work 8.70');
+  console.log('  gives — the revised page calls that "a strict zero in new clothes" and records');
+  console.log('  writing it that way as its own regression. The surviving form is the ORBIT');
+  console.log('  DIAMETER, and it is what clause 4 above now states:');
+  console.log('');
+  console.log(`    ${THE_NEGATIVE.form}   where   S₄ = ${THE_NEGATIVE.s4}`);
+  console.log(`${' '.repeat(28)}S₂ = ${THE_NEGATIVE.s2}`);
+  console.log('');
+  console.log(`  ${THE_NEGATIVE.iff.toUpperCase()}.`);
+  console.log('  So the negative is not a brute absence — it is ONE CHANNEL being asked to do');
+  console.log('  two incompatible jobs, which makes the 2-versus-4 conflict geometric rather');
+  console.log('  than verbal. Both terms of the ratio are displacements in the same fibre, so');
+  console.log('  it is dimensionless and licenses no magnitude (open-work 8.61, 8.65).');
+  console.log('');
+  console.log(`  AND THE ESCAPE IS NAMED AND PRICED: ${THE_NEGATIVE.escape},`);
+  console.log(`  so the intersection is non-empty — and it dies on clause ${THE_NEGATIVE.escapeFailsOn} instead, at`);
+  console.log(`  ${THE_NEGATIVE.escapeShortfall}. That is the only route that ever passed both 2 and 4.`);
   console.log('');
   console.log('  AND CLAUSE 4 IS ITSELF A ∄ IN ITS STRICT FORM — universally quantified over');
   console.log('  accessible variation, falsifiable by one allele and confirmable by nothing. That');
