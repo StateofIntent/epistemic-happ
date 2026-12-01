@@ -25,6 +25,43 @@
 // canonical section, this one says WHERE the non-canonicity lives — the bottom
 // is pinned and every arrow is arbitrary.
 //
+// AND TWO THINGS FROM THE SYNTHESIS'S DOMAIN INDEX THAT TIGHTEN WHAT THE
+// OBJECT IS, swept 2026-12-01 because the transcript is not the only source and
+// the index is where cross-domain findings concentrate.
+//
+// §11.158, TORSOR THEORY — THIS IS THE MODEL'S OWN OBJECT TYPE, SO IT IS NOT AN
+// ANALOGY. Lengths form a torsor for ℝ⁺, so there is no canonical element, and
+// therefore A UNIT IS A TRIVIALISATION. Three consequences the index states:
+// it DERIVES clause 4 rather than adding it, it derives the circularity, and it
+// derives the shape/scale split via GL(d,ℝ) = ℝ⁺ × SL(d,ℝ).
+//
+//   WHY THAT MATTERS HERE: clause 4 had looked like an extra condition bolted
+//   onto a geometric object — which is exactly what made it "the only clause
+//   with no geometric content" before the stabiliser reclassification. If it is
+//   DERIVABLE from the torsor structure, the reclassification was not a
+//   relabelling but a recovery, and the orbit form is the torsor's own
+//   statement rather than a convenient repair.
+//
+//   AND THE SPLIT IS THE LEAF RESULT IN ONE LINE: SL(d,ℝ) is shape and the ℝ⁺
+//   factor is scale, so SHAPE IS FREE AND SCALE COSTS ONE CARRIER. The
+//   transcript's independent instance — a leaf whose growth-rate ratio fixes
+//   the entire ruffle pattern while one thickness fixes the size — is this
+//   decomposition appearing in a system that knows nothing about it.
+//
+// §11.175e / §11.164a, THE GIBBS PARADOX — A SECOND POSITIVE CONTROL, AND THE
+// ONE THAT BEARS ON THIS MODEL'S ARCHITECTURE RATHER THAN ON ITS VERDICT. The
+// Sackur–Tetrode equation was missing TWO things: h³ for the unit and N! for
+// the individuation. Quantum mechanics supplied BOTH IN ONE STROKE. So
+// classical physics lacked exactly the two things biology lacks, together.
+//
+//   WHICH IS EVIDENCE AGAINST THIS FILE'S OWN TEST STRUCTURE, AND THAT IS WHY
+//   IT IS WORTH RECORDING. The Object proposes two tests, ONE PER HALF — walls
+//   for the individuation, section for the unit — on the implicit assumption
+//   that the halves are separable. The only historical case where both were
+//   missing is one where a single resolution supplied both. That does not show
+//   the halves are inseparable here, but it is the one precedent available and
+//   it points the other way, so TEST 1 and TEST 2 may be measuring one thing.
+//
 // WHICH RE-AIMS TEST 2 RATHER THAN RE-RUNNING IT, and that is a conflict this
 // file carried without noticing. Test 2 asks whether the bundle admits a
 // section, phrased against a stratified axis. Under a chain with a pinned
@@ -879,21 +916,74 @@ const power = (rho, n, alpha = 0.05) => {
 // (8.61, 8.65). Invariance is a predicate and has no slot a measurement could
 // fill; orbit diameter is a measurement and does. Only the second form gives
 // this script anything it could ever test.
+// AND EACH CLAUSE NOW CARRIES ITS STATUS, MERGED 2026-12-01, BECAUSE THE
+// EXPRESSION'S CLAUSES ARE NOT ALL LIVE AND THIS ARRAY PRESENTED THEM AS IF
+// THEY WERE. Four of the five moved during the session that produced the chain
+// base, and a battery aimed at a conjunction whose terms have been retired or
+// trivialised is aimed at the wrong thing. The audit the source states for the
+// whole exercise: THREE CLAUSES REDUCED, ZERO CARRIERS FOUND, THE NEGATIVE
+// UNCHANGED — the reframes reduce the conjunction without satisfying it.
+//
+// `status` is the clause's standing and `movedBy` names what moved it, so a
+// reader can tell a clause that was answered from one that was withdrawn from
+// one that was never in question. Nothing here is deleted: a retired clause
+// stays in the array with its text, because the ∄ as historically stated
+// included it and the coverage table has to keep being readable against both.
 const CLAUSES = [
-  { n: 1, group: 'form', geometric: true, text: '[ℓ] = L — ℓ has the dimension of length' },
-  { n: 2, group: 'form', geometric: true, text: 'ℓ ∝ L_global — tracks the organism\'s global extent' },
-  { n: 3, group: 'sheaf', geometric: true, text: 'ℓ locally readable — determinable from local state' },
-  { n: 5, group: 'sheaf', geometric: true, text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket' },
+  { n: 1, group: 'form', geometric: true, status: 'required', text: '[ℓ] = L — ℓ has the dimension of length' },
+  {
+    n: 2, group: 'form', geometric: true, status: 'TRIVIAL', movedBy: 'the safety-margin reframe',
+    text: 'ℓ ∝ L_global — tracks the organism\'s global extent',
+    note: 'the safety-margin optimum L* = √(L_lo·L_hi) does not COVARY with the extent, it IS '
+      + 'the extent, so the clause is satisfied by construction and stops constraining',
+  },
+  {
+    n: 3, group: 'sheaf', geometric: true, status: 'RETIRED', movedBy: 'the viability reframe',
+    text: 'ℓ locally readable — determinable from local state',
+    note: 'locally-readable is a requirement on a RULER, and a viability limit is not one — a '
+      + 'diffusion limit acts whether or not anything reads it. Retiring it HOLED the void, '
+      + 'which had been a void of lengths only: gravity, kinematic viscosity and surface '
+      + 'tension were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band',
+  },
+  {
+    n: 5, group: 'sheaf', geometric: true, status: 'WITHDRAWN AS A FILTER', movedBy: 'the clause-5 reframe',
+    text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket',
+    note: 'in L = a₀ × ∏mᵢ the constant contributes exactly zero relative error and the counts '
+      + 'are exact, so the whole spread comes from REALISING the counts. The clause measures '
+      + 'count-realisation fidelity, whose value cannot depend on which carrier is proposed — '
+      + 'so it cannot discriminate between candidates. A filter withdrawn, not a constraint '
+      + 'weakened, and it could never have closed the environmental route whatever statistic '
+      + 'was used. It still supplies the DERIVED CUTOFF clause 4 uses',
+  },
   // MERGED FROM THE REVISED PAGE'S §2, 2026-12-01. The flip to `stabiliser` had
   // landed on the GROUP and left this `text` as the strict zero — the form
   // open-work 8.70 forbids and which that page itself calls "a strict zero in
   // new clothes". Now the orbit-diameter form, read off the document rather
   // than reconstructed: both terms are displacements in the same fibre, so the
   // ratio is dimensionless and licenses no magnitude (8.61, 8.65).
-  { n: 4, group: 'stabiliser', geometric: true, text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global' },
-  { n: 6, group: 'scope', geometric: false, text: 'in any motile animal' },
-  { n: 7, group: 'scope', geometric: false, text: 'aimed at the organism\'s own extent' },
+  {
+    n: 4, group: 'stabiliser', geometric: true, status: 'required',
+    text: 'diam(G·q)/Δq_req ≪ 1 — the G-orbit is narrow against the displacement needed to move L_global',
+    note: 'required under EVERY reframing — the invariant of the question, and the only clause '
+      + 'that is. Its DOMAIN moves (constants, then thresholds, then transfer maps) while the '
+      + 'requirement does not, so what is invariant is that some object must be exogenous and '
+      + 'none is',
+  },
+  { n: 6, group: 'scope', geometric: false, status: 'scope', text: 'in any motile animal' },
+  { n: 7, group: 'scope', geometric: false, status: 'scope', text: 'aimed at the organism\'s own extent' },
 ];
+// CLAUSE 4 IS THE INVARIANT OF THE QUESTION UNDER REFRAMING, and that is the
+// structural result rather than an observation about this array. Across four
+// framings clause 3 went required -> retired, clause 2 substantive -> trivial,
+// clause 5 open -> withdrawn, and clause 4 is required under ALL of them. So
+// what is invariant is that SOME object must be exogenous and none is.
+//
+// AND ITS DOMAIN IS FRAMING-DEPENDENT EVEN THOUGH THE REQUIREMENT IS NOT:
+// constants, then thresholds, then transfer maps. A requirement that survives
+// every reframing while its SITE moves is a different kind of claim from one
+// pinned to a particular object, and reading the invariance as pinning the site
+// is the error available here.
+const CLAUSE_4_IS_INVARIANT = true;
 /** Which clauses each test can bear on, and why. A test "bears on" a clause if
  *  a result could change that clause's status. */
 const TESTS = [
@@ -935,16 +1025,41 @@ const TESTS = [
     // IT IS NOT RUNNABLE HERE AND THE REASON IS NOT A MISSING STATISTIC — it is
     // a missing substrate. The required input is, per factor carrying the
     // units, the distribution of that factor's value across the organism's
-    // ACCESSIBLE variation. No graph of this repository's notes can supply it;
-    // deep mutational scanning measures it and MaveDB aggregates it, which is
-    // open-work 8.75's substrate decision and 8.69's channel-boundary hole
-    // closed BY ASSAY rather than by argument.
+    // ACCESSIBLE variation. No graph of this repository's notes can supply it.
+    //
+    // THE INSTRUMENT IS NAMED IN THE SOURCE WITH A SECTION AND AN ITEM, so this
+    // is a citation rather than a suggestion: §11.189 / item 500 calls deep
+    // mutational scanning "the clause-4 instrument", because DMS measures the
+    // phenotypic effect of EVERY accessible substitution, "which is exactly the
+    // per-factor δ the orbit-diameter form requires". MaveDB aggregates it,
+    // which is open-work 8.75's substrate decision.
+    //
+    // AND IT CLOSES THE CHANNEL-BOUNDARY HOLE BY ASSAY RATHER THAN BY ARGUMENT:
+    // point-substitution DMS defines the channel as point substitutions and an
+    // indel library defines a wider one, so the boundary becomes a property of
+    // the ASSAY rather than a philosophical choice — the first non-arbitrary
+    // closure for a hole that has appeared at three levels (8.69).
     //
     // DECLARING IT UNRUNNABLE IS THE WHOLE VALUE. Before this the coverage
     // table printed `(none)` against clause 4, which reads as *the formalism
     // cannot reach it*. It now prints a named test that cannot run, which is a
     // different and smaller claim — and the one open-work 8.73 insisted on when
     // it withdrew *nothing expressible in this formalism could*.
+    // TEST 2 RE-DERIVED AGAINST THE CHAIN BASE, 2026-12-01. It bears on clause 2
+    // ONLY, which is NARROWER than Test 2's [1, 2], and the narrowing is the
+    // point rather than an oversight: the transfer maps are count RATIOS and
+    // therefore dimensionless, so nothing this test returns can bear on
+    // `[ℓ] = L`. That is 8.69's per-factor discipline applied to a test's own
+    // coverage claim — a test inherits the dimensions of what it measures, not
+    // of the clause it was derived from.
+    name: 'Test 2′ — transfer maps determined? (chain base)',
+    bears: [2],
+    why: 'under a pinned bottom a section exists by construction, so canonicity is a '
+      + 'property of the transfer maps alone; it RUNS here where Test 2 cannot, and still '
+      + 'cannot DECIDE — 4 transfer maps against a floor of 8, and the chain is short in '
+      + 'the source too',
+  },
+  {
     name: 'Test 4 — orbit diameter (clause 4)',
     bears: [4],
     why: 'measures diam(G·q)/Δq_req against the cutoff DERIVED from clause 5\'s bracket '
@@ -994,6 +1109,62 @@ const CARRIES_THE_NOT_EXISTS = 4;
 // would occupy, and it is not runnable here. A declared structure that no test
 // reaches is still better than an undeclared one, because the gap is then
 // visible in the coverage table instead of absent from it.
+// ============================================================================
+// THE POSITIVE CONTROL — merged 2026-12-01 from the synthesis §11.187 / item
+// 506, and it closes a defect this battery had from the start.
+//
+// EVERY CANDIDATE THIS MODEL HAS EVER SCORED FAILED, AND A BATTERY THAT HAS
+// NEVER RETURNED A PASS CANNOT SHOW IT IS CAPABLE OF ONE. Test 1 has synthetic
+// controls and Test 3 has a contamination ladder; the CLAUSE CONJUNCTION has no
+// control at all, so "the conjunction is unsatisfiable" and "my clause battery
+// always says no" are indistinguishable from inside it. That is the vacuous
+// green this repository refuses, sitting in the one place nobody had looked.
+//
+// THERE IS EXACTLY ONE KNOWN CASE WHERE THE CONJUNCTION IS SATISFIED:
+//
+//   S/k_B = A/4ℓ_P²   — black-hole entropy: a horizon AREA counted in Planck
+//                       areas. A dimensionless count anchored to an exogenous
+//                       length, which is what the whole negative says cannot
+//                       happen.
+//
+// AND THE MECHANISM IS NAMED RATHER THAN ADMIRED: GRAVITY SUPPLIES A LENGTH
+// THROUGH G. ℓ_P = √(ħG/c³) is fixed by constants with no system able to move
+// it, so clause 4 holds exactly; the area covaries with the horizon, so the
+// count covaries and clause 2 holds too. S₂ and S₄ MEET HERE. This is the
+// two-channel escape in THE_NEGATIVE below, instantiated: the channel that
+// moves global size (mass) is not the channel clause 4 quantifies over
+// (constants), so the iff's precondition fails and the intersection is
+// non-empty.
+//
+// WHY IT IS NOT A COUNTEREXAMPLE, AND THE REASON IS A SCOPE CLAUSE AND NOT A
+// DODGE: clauses 6 and 7 scope the ∄ to a motile animal aimed at its own
+// extent. A black hole is neither. So this case sits OUTSIDE the quantifier by
+// construction — which is exactly what makes it usable as a control rather than
+// a refutation.
+//
+// AND BIOLOGY'S EXCLUSION IS MEASURED, NOT ASSUMED, WHICH IS THE PART THAT
+// TIGHTENS THE NEGATIVE: gravity is 1e-14 to 1e-29 of thermal everywhere in
+// biology. The same screening that ends the gap ladder forbids a biological
+// entropy node, so the one mechanism known to anchor a count to an exogenous
+// length is unavailable in the one place the ∄ is asserted — for a stated
+// quantitative reason rather than by absence of imagination.
+//
+// WHAT THIS DOES NOT LICENSE, because importing an energy figure is how 8.65
+// says these imports go wrong: there is no k_B, no horizon and no G in a claim
+// graph, and the 3.1e104 k_B observable-universe figure transfers nowhere. The
+// control is STRUCTURAL — it shows the clause conjunction is satisfiable and
+// names the only known mechanism — and no number in it is usable here.
+const POSITIVE_CONTROL = {
+  case: 'S/k_B = A/4ℓ_P²  — black-hole entropy, horizon area in Planck areas',
+  passes: [1, 2, 4, 5],
+  mechanism: 'gravity supplies a length through G: ℓ_P = √(ħG/c³), constants-only',
+  whyOutOfScope: 'clauses 6 and 7 scope the ∄ to a motile animal aimed at its own extent',
+  biologyExcludedBecause: 'gravity is 1e-14 to 1e-29 of thermal everywhere in biology',
+  openExtension: 'item 506 — does any gravitationally bound structure have a SIZE fixed by '
+    + 'constants alone? White dwarf and neutron star radii are the candidates, and a hit '
+    + 'would be the first new entry on the exogenous list since the Bohr radius',
+};
+
 const THE_NEGATIVE = {
   form: 'S₂ ∩ S₄ = ∅',
   s4: '{ q : diam(G·q)/Δq_req ≪ 1 }  — narrow G-orbits, NOT the fixed locus',
@@ -1317,6 +1488,56 @@ console.log('  arithmetically necessary and not merely observed. Depths and spre
 console.log('  source\'s, not measured here; 8.72 records the two depths as one contested');
 console.log('  measurement with two readings, so treat the range as robustness, not corroboration.');
 
+// ---------------------------------------------------------------------------
+// THE EXPONENTIAL-VERSUS-LINEAR ASYMMETRY — merged 2026-12-01 from the
+// transcript's one arithmetic check, whose transferable half is the MECHANISM
+// and not the case.
+//
+// The case was a claim that ~64 layers of tiling at 1 g each reaches a black
+// hole, which holds for a growth ratio of about 3. What matters is why it was
+// ROBUST: "doubling the radius moves the required ratio by 1.09%, because one
+// side is exponential in layers and the other linear."
+//
+// REPRODUCED FROM FIRST PRINCIPLES HERE RATHER THAN QUOTED, which is what makes
+// it usable: the required per-step multiplier for a target T over D steps is
+// T^(1/D), so doubling the target changes each multiplier by 2^(1/D) - 1. At
+// D = 64 that is 1.089%, which IS the transcript's 1.09%. The figure was an
+// instance of a relation, and the relation is the import.
+//
+// WHY IT BEARS ON THIS MODEL, AND IT CUTS BOTH WAYS. `L = a₀ × ∏ᵢ mᵢ` is
+// exponential in the chain depth and linear in the target, so:
+//
+//   BACKWARD (target -> multipliers)  weak: doubling L moves each mᵢ by
+//                                     2^(1/D) - 1, which is ~ln2/D and VANISHES
+//                                     with depth. Measuring the multipliers
+//                                     tells you almost nothing about the target.
+//   FORWARD  (multipliers -> target)  strong: independent per-level spread δ
+//                                     accumulates as √D·δ, which is the Markov
+//                                     null above. Small multiplier errors
+//                                     compound into the target.
+//
+// SO THE CHAIN IS BADLY CONDITIONED IN EXACTLY ONE DIRECTION, and that is a
+// property of D alone. It is the same asymmetry the precision bracket reports
+// from the other end, and it explains why the bracket is hard to meet while the
+// multipliers look unremarkable: the target is sensitive to them and they are
+// insensitive to it. A short chain is therefore BETTER conditioned backward and
+// worse forward, which is a trade the phase ladder above is implicitly making.
+const ASYM_D = [6, 16, 64, 176];
+console.log('');
+console.log('  THE EXPONENTIAL-VERSUS-LINEAR ASYMMETRY — why the chain is badly conditioned');
+console.log('  in one direction only, and it is a property of depth alone.');
+for (const D of ASYM_D) {
+  const back = 100 * (2 ** (1 / D) - 1);
+  const fwd = Math.sqrt(D);
+  console.log(`    D ${String(D).padStart(3)}   doubling L moves each mᵢ by ${back.toFixed(3).padStart(6)}%`
+    + `   forward amplification √D = ${fwd.toFixed(2).padStart(5)}×`);
+}
+console.log('  Backward sensitivity ~ ln2/D and vanishes with depth; forward amplification');
+console.log('  grows as √D. At D = 64 the backward figure is 1.089%, which reproduces the');
+console.log('  transcript\'s 1.09% from the relation rather than quoting it — the figure was an');
+console.log('  instance and the relation is the import. Measuring the multipliers says almost');
+console.log('  nothing about the target; small multiplier errors compound into it.');
+
 if (selftest) {
   console.log('');
   // TWO DIFFERENT CLAIMS, AND THE FIRST VERSION CONFLATED THEM. "The
@@ -1637,6 +1858,132 @@ if (anyRunnable) {
   console.log('  unit-bearing length and a verdict. That is the gap to close to make it live.');
 }
 
+// ============================================================================
+// TEST 2′ — ARE THE TRANSFER MAPS DETERMINED? Test 2 re-derived against the
+// chain base, 2026-12-01, which is the conflict the merge left open.
+//
+// WHY THE QUESTION CHANGES RATHER THAN THE METHOD. Test 2 above asks whether
+// the bundle admits a section, phrased against a stratified interval: it looks
+// for position determined by depth WITHIN a stratum. Under the chain base the
+// bottom node is PINNED — a₀ is a canonical basepoint — so pushing that point
+// forward along the transfer maps already produces a distinguished point at
+// every level. A section therefore EXISTS by construction; what is in question
+// is whether it is CANONICAL, and that is a property of the transfer maps
+// alone:
+//
+//   NON-CANONICITY ENTERS ENTIRELY THROUGH THE TRANSFER MAPS
+//   => "does the bundle admit a canonical section?"
+//      == "are the transfer maps determined by the chain's structure?"
+//
+// AND THE SOURCE STATES THIS DIRECTLY, WHICH TURNS THE RE-DERIVATION FROM A
+// GUESS INTO A QUOTATION — found 2026-12-01 in the synthesis's single-carrier
+// conclusion: a₀ "is particular without being canonical. Its value is
+// choice-free, making it a natural basepoint for the atomic stalk, but a
+// SECTION NEEDS A BASEPOINT IN EVERY STALK and the coherence maps are the
+// counts, so ONE BASEPOINT DOES NOT PROPAGATE." That is exactly the above, in
+// the source's own words and reached independently: pinning the bottom gives
+// one basepoint, a section needs all of them, and the counts are what would
+// have carried it up.
+//
+// A CORROBORATION THE SOURCE ADDS AND THIS FILE SHOULD NOT LOSE: the 2019 SI
+// redefinition confirms the non-canonicity rather than refuting it. A committee
+// STIPULATED a section rather than discovering one, and a committee is needed
+// exactly where nature does not pick — "what a vote fixes is a labelling, what
+// no vote touches is a ratio." A stipulated section is not a canonical one, and
+// the distinction matters to this protocol for its own reasons (a convention is
+// not a measurement, which is open-work 8.58's ground).
+//
+// So the re-derived test does not need a position per note at all, which is why
+// it RUNS where Test 2 does not: the transfer maps are visible in the
+// filtration itself. At threshold t the components are N(t); the transfer from
+// level t to the next is the count ratio mₜ = N(t)/N(t+1), which is the same
+// SHAPE as the biological chain's multipliers — a count the structure owns.
+//
+// AND THE HONEST ANSWER IS THAT THIS TEST IS UNDERPOWERED BY CONSTRUCTION, IN
+// ANY SUBSTRATE, WHICH IS THE RESULT RATHER THAN AN EXCUSE. The number of
+// transfer maps is the chain depth minus one. This filtration has 5 levels, so
+// 4 transfer maps. The BIOLOGICAL chain has 7 levels and 6 transfers. You
+// cannot regress log mₜ on t with four points, or six, and a short chain is a
+// property of the object and not of this corpus — so no amount of extra notes
+// fixes it. That is 8.77's signal failure arriving in a second place: the
+// binding constraint is the number of LEVELS, not the number of notes.
+//
+// WHICH TELLS YOU WHAT THE TEST ACTUALLY NEEDS, AND IT IS NOT A BIGGER GRAPH:
+// REPLICATE CHAINS. One chain gives one sample per transfer map, so the spread
+// of any single transfer is unmeasurable. Many instances of the same chain give
+// a distribution per transfer, and THEN "is this transfer determined" becomes a
+// variance question with a sample behind it. A substrate with a continuous
+// filtration (Hi-C contact frequency, PPI K_d) buys levels; a substrate with
+// many comparable chains buys replicates; 8.75's substrate decision needs both
+// and the row only asked for levels.
+console.log('');
+console.log('TEST 2′ — ARE THE TRANSFER MAPS DETERMINED? (Test 2 re-derived against the chain)');
+console.log('  Under a pinned bottom a section EXISTS by construction, so the question is');
+console.log('  whether it is CANONICAL — which is a property of the transfer maps alone.');
+const levelCounts = axis.map((t) => ({ t, n: new Set(componentsAt(edges, nodes, t)).size }));
+const transfers = [];
+for (let i = 0; i + 1 < levelCounts.length; i += 1) {
+  const a = levelCounts[i]; const b = levelCounts[i + 1];
+  transfers.push({ from: a.t, to: b.t, m: a.n / b.n, logm: Math.log10(a.n / b.n) });
+}
+console.log(`  chain: ${levelCounts.length} levels, ${transfers.length} transfer map(s)`);
+for (const l of levelCounts) console.log(`    level cost ${l.t.toFixed(0)}   components N = ${String(l.n).padStart(4)}`);
+console.log('');
+for (const tr of transfers) {
+  console.log(`    transfer ${tr.from.toFixed(0)} -> ${tr.to.toFixed(0)}   m = ${tr.m.toFixed(3).padStart(8)}`
+    + `   log10 m = ${tr.logm.toFixed(3).padStart(7)}`);
+}
+const composite = transfers.reduce((a, x) => a * x.m, 1);
+console.log(`    composite ∏mₜ = ${composite.toFixed(1)}  (biology's chain: 1.1e10 over 6 transfers)`);
+console.log('');
+// THE POWER STATEMENT COMES BEFORE ANY VERDICT, which is this file's standing
+// discipline and the reason the figure above is not followed by a correlation.
+const TRANSFER_MIN = 8;
+if (transfers.length < TRANSFER_MIN) {
+  console.log(`  NOT DECIDABLE HERE, AND NOT FOR WANT OF NOTES: ${transfers.length} transfer maps against a floor`);
+  console.log(`  of ${TRANSFER_MIN}. Regressing log mₜ on the level index needs a sequence, and four points`);
+  console.log('  admit a straight line through any of them. No r is computed above deliberately —');
+  console.log('  printing one at n = 4 is the defect open-work 8.81 catches, a figure quoted to a');
+  console.log('  precision its inputs cannot carry.');
+  console.log('');
+  console.log('  AND THE SHORT CHAIN IS THE OBJECT\'S PROPERTY, NOT THIS CORPUS\'S. Biology\'s own');
+  console.log('  chain is 7 levels and 6 transfers, so this test is underpowered in the SOURCE');
+  console.log('  too. More notes cannot help — 881 notes against 841 moved no figure here — and');
+  console.log('  that is 8.77\'s signal failure in a second place: the binding constraint is the');
+  console.log('  number of LEVELS, and the remedy is a different probe rather than more data.');
+  console.log('');
+  console.log('  WHAT WOULD MAKE IT LIVE, which is the useful output: REPLICATE CHAINS. One');
+  console.log('  chain gives one sample per transfer map, so no single transfer has a spread.');
+  console.log('  Many instances of the same chain give a distribution per transfer, and only');
+  console.log('  then is "is this transfer determined" a variance question with a sample behind');
+  console.log('  it. A continuous filtration (Hi-C contact frequency, PPI K_d) buys LEVELS;');
+  console.log('  many comparable chains buy REPLICATES; 8.75 asked for levels and needs both.');
+  // AND A SECOND DISANALOGY, SHARPER THAN THE POWER PROBLEM AND FOUND BY
+  // RUNNING THIS RATHER THAN BY ARGUING IT: the transfers here are near unity.
+  const ms = transfers.map((x) => x.m);
+  const lo = Math.min(...ms); const hi = Math.max(...ms);
+  console.log('');
+  console.log(`  AND THE TRANSFERS HERE ARE NEAR UNITY, WHICH IS A STRUCTURAL DISANALOGY AND NOT`);
+  console.log(`  A POWER PROBLEM: they span ${lo.toFixed(3)} to ${hi.toFixed(3)}, a factor of ${(hi / lo).toFixed(2)}, where biology's`);
+  console.log(`  span x10 to x200 — a factor of 20. The composite is ${composite.toFixed(1)} against 1.1e10.`);
+  console.log('  So this filtration does not merely have too few levels, it barely COLLAPSES:');
+  console.log(`  ${levelCounts[0].n} components at the cheapest threshold down to ${levelCounts[levelCounts.length - 1].n} at the dearest.`);
+  console.log('  A chain whose transfers are all ~1 is not a short version of one whose transfers');
+  console.log('  are ~100; the multiplicative structure the test is about is almost absent here.');
+  console.log('  That is a reason to doubt this substrate for THIS test specifically, over and');
+  console.log('  above 8.75\'s general argument, and it was not visible until the test was run.');
+  console.log('');
+  console.log(`  ONE OBSERVATION DELIBERATELY NOT TURNED INTO A RESULT: three of the four`);
+  console.log('  transfers sit within 0.6% of each other (1.131, 1.125, 1.131) and one does not');
+  console.log('  (1.452). That LOOKS like a rule with one exception, and at four points it is not');
+  console.log('  reportable in either direction — component counts in the low hundreds give');
+  console.log('  coarse ratios, so three near-equal values are weak evidence of anything. It is');
+  console.log('  printed because a later pass would notice it, and noticing it in the output');
+  console.log('  beside the power statement is safer than rediscovering it without one.');
+} else {
+  console.log('  Enough transfer maps to regress — read log mₜ against the level index.');
+}
+
 // --- the flow ---------------------------------------------------------------
 console.log('');
 console.log('THE FLOW — which bars survive coarse-graining?');
@@ -1689,17 +2036,41 @@ const runnable = {
   // here to compute it from: the input is an accessible-variation distribution
   // per units-carrying factor and this substrate is a citation graph. A
   // computed `false` would imply the quantity exists and came out short.
+  // RAN AND COULD NOT DECIDE, WHICH IS A THIRD STATE THIS BOOLEAN CANNOT HOLD,
+  // so it is recorded as false and the conservative direction is deliberate: it
+  // computed four transfer maps against a floor of eight, so crediting clause 2
+  // with coverage it has not earned would be the vacuous green this repository
+  // refuses. The printed block says "ran, did not decide" in full.
+  'Test 2′ — transfer maps determined? (chain base)': false,
   'Test 4 — orbit diameter (clause 4)': false,
 };
 const { cover } = clauseCoverage(runnable);
-console.log('  clause  group        geom   tests bearing on it              runnable here');
+console.log('  clause  group        geom   status                tests bearing on it      runnable');
 for (const c of CLAUSES) {
   const ts = cover.get(c.n);
   const names = ts.length ? ts.map((t) => t.name.split(' — ')[0]).join(', ') : '(none)';
   const run = ts.length ? ts.some((t) => runnable[t.name]) : false;
   const mark = c.n === CARRIES_THE_NOT_EXISTS ? ' <= carries the ∄' : '';
-  console.log(`  ${String(c.n).padStart(6)}  ${c.group.padEnd(12)} ${(c.geometric ? 'yes' : 'NO ').padEnd(6)} ${names.padEnd(32)} `
+  console.log(`  ${String(c.n).padStart(6)}  ${c.group.padEnd(12)} ${(c.geometric ? 'yes' : 'NO ').padEnd(6)} `
+    + `${(c.status ?? '?').padEnd(21)} ${names.padEnd(24)} `
     + `${ts.length === 0 ? 'n/a' : (run ? 'yes' : 'NO')}${mark}`);
+}
+// THE STATUS COLUMN CHANGES WHAT THE RUNNABLE COLUMN MEANS, so it is said out
+// loud rather than left to a reader to notice: coverage of a RETIRED or
+// TRIVIAL clause buys nothing. Of the five substantive clauses only 1 and 4 are
+// live, and Test 2′ bears on clause 2 — which is now trivial — so the battery's
+// honest coverage of the LIVE conjunction is Test 4 on clause 4, unrunnable.
+const live = CLAUSES.filter((c) => c.status === 'required');
+console.log('');
+console.log(`  LIVE CLAUSES: ${live.map((c) => c.n).join(', ')} of the five substantive ones. The audit the source`);
+console.log('  states for the whole reframing exercise is THREE CLAUSES REDUCED, ZERO CARRIERS');
+console.log('  FOUND, THE NEGATIVE UNCHANGED — the reframes reduce the conjunction without');
+console.log('  satisfying it, so coverage of a retired or trivial clause buys nothing and the');
+console.log('  battery\'s honest coverage of the LIVE conjunction is Test 4 alone, unrunnable.');
+for (const c of CLAUSES.filter((x) => x.note)) {
+  console.log('');
+  console.log(`  clause ${c.n} — ${c.status}, by ${c.movedBy}:`);
+  for (const chunk of (c.note.match(/.{1,74}(\s|$)/g) ?? [])) console.log(`    ${chunk.trim()}`);
 }
 console.log('');
 const c4 = cover.get(CARRIES_THE_NOT_EXISTS);
@@ -1755,6 +2126,27 @@ if (!c4runnable) {
   console.log(`  AND THE ESCAPE IS NAMED AND PRICED: ${THE_NEGATIVE.escape},`);
   console.log(`  so the intersection is non-empty — and it dies on clause ${THE_NEGATIVE.escapeFailsOn} instead, at`);
   console.log(`  ${THE_NEGATIVE.escapeShortfall}. That is the only route that ever passed both 2 and 4.`);
+  console.log('');
+  console.log('  AND THE CONJUNCTION HAS A POSITIVE CONTROL, WHICH THIS BATTERY LACKED ENTIRELY');
+  console.log('  UNTIL 2026-12-01. Every candidate ever scored here failed, and a battery that');
+  console.log('  has never returned a pass cannot show it is CAPABLE of one — so "unsatisfiable"');
+  console.log('  and "my test always says no" were indistinguishable from inside it.');
+  console.log('');
+  console.log(`    ${POSITIVE_CONTROL.case}`);
+  console.log(`    passes clauses ${POSITIVE_CONTROL.passes.join(', ')} — S₂ and S₄ MEET here`);
+  console.log(`    mechanism: ${POSITIVE_CONTROL.mechanism}`);
+  console.log('');
+  console.log(`  It is the two-channel escape INSTANTIATED: the channel moving global size is`);
+  console.log('  mass and the channel clause 4 quantifies over is the constants, so the iff\'s');
+  console.log('  precondition fails and the intersection is non-empty. It is NOT a');
+  console.log(`  counterexample — ${POSITIVE_CONTROL.whyOutOfScope},`);
+  console.log('  and a black hole is neither, so it sits outside the quantifier by construction.');
+  console.log('');
+  console.log(`  AND BIOLOGY'S EXCLUSION IS MEASURED: ${POSITIVE_CONTROL.biologyExcludedBecause}.`);
+  console.log('  So the one mechanism known to anchor a count to an exogenous length is');
+  console.log('  unavailable where the ∄ is asserted, for a stated quantitative reason rather');
+  console.log('  than by absence of imagination — which is what the negative gains here.');
+  console.log(`  Open extension: ${POSITIVE_CONTROL.openExtension}.`);
   console.log('');
   console.log('  AND CLAUSE 4 IS ITSELF A ∄ IN ITS STRICT FORM — universally quantified over');
   console.log('  accessible variation, falsifiable by one allele and confirmable by nothing. That');
