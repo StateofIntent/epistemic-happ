@@ -211,9 +211,30 @@ const workflowText = () =>
     .filter((f) => f.endsWith('.yml'))
     .map((f) => read(`.github/workflows/${f}`))
     .join('\n');
+// MATCHED BY BASENAME, NOT BY `scripts/<name>` — CORRECTED 2026-12-02, AND THIS
+// COUNTER HAD BEEN WRONG FOR AS LONG AS IT HAS EXISTED.
+//
+// It required the literal string `scripts/check-x.mjs` in a workflow. Three
+// gates are invoked without that prefix — check-load-bearing.mjs,
+// check-outbound-claims.mjs and check-prose-claims.mjs — so they were counted as
+// NOT enforced, and `handRunGates()` over-reported by three.
+//
+// THE PUBLIC PAGE THEN MATCHED THE WRONG FIGURE, which is the part that matters:
+// site/index.html said "6 more by hand" and passed this gate, because the gate
+// was over-counting by exactly the amount the page over-stated. A page and its
+// adjudicator agreeing is worth nothing when both are measuring the same way and
+// the way is wrong — and it was found only because adding one hand-run script
+// perturbed the figure and made the two disagree.
+//
+// A basename match is the right test because what the page claims is whether a
+// workflow RUNS the gate, and a workflow can invoke it by any path form. The
+// risk a prefix match was guarding against — a basename appearing in prose
+// rather than as an invocation — is real but these files are YAML job steps, and
+// an over-strict counter that silently under-reports enforcement is the worse
+// failure of the two.
 const enforcedGates = () => {
   const wf = workflowText();
-  return gateFiles().filter((f) => wf.includes(`scripts/${f}`));
+  return gateFiles().filter((f) => wf.includes(f));
 };
 const handRunGates = () => {
   const run = new Set(enforcedGates());
@@ -325,7 +346,8 @@ const CLAIMS = [
     grid: null,
     sweep: [/(\d+)\s+more by hand/i],
     measure: () => gateFiles().length - enforcedGates().length,
-    authority: 'scripts/check-*.mjs NOT referenced by any file in .github/workflows/',
+    authority: 'scripts/check-*.mjs whose BASENAME appears in no .github/workflows/*.yml — \n'
+      + 'a prefix match under-counted enforcement by three until 2026-12-02',
   },
   {
     id: 'critique-modes',
