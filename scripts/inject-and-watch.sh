@@ -51,6 +51,16 @@ git ls-files --error-unmatch "$file" >/dev/null 2>&1 || fail "$file is not track
 [ -z "$(git status --porcelain -- "$file")" ] || fail "$file has uncommitted changes; commit or stash them so the restore is exact"
 
 before=$(sha256sum "$file" | cut -d' ' -f1)
+
+# THE CLEAN RUN HAPPENS FIRST, because its output is the baseline the mutated run
+# must differ from. Running it only at the end — as the first version did — proves
+# the restore worked and says nothing about whether the mutation was observable.
+clean_out=$(mktemp); mutated_out=$(mktemp)
+trap 'rm -f "$clean_out" "$mutated_out"' EXIT
+"$@" > "$clean_out" 2>&1
+clean_status=$?
+echo "CLEAN BASELINE captured, exit $clean_status, $(wc -l < "$clean_out") lines"
+
 sed -i "$expr" "$file" || { git checkout -- "$file"; fail "sed failed"; }
 after=$(sha256sum "$file" | cut -d' ' -f1)
 
@@ -68,17 +78,44 @@ case "$file" in
   *.mjs|*.js) node --check "$file" >/dev/null 2>&1 || { git checkout -- "$file"; fail "the mutation left $file unparseable, so a non-zero exit would mean nothing"; } ;;
 esac
 
-echo "MUTATION LANDED: $before -> $after"
+echo "MUTATION LANDED IN THE FILE: $before -> $after"
+
+# AND THAT IS NOT ENOUGH, WHICH THE FIRST VERSION OF THIS SCRIPT GOT WRONG. A
+# changed file is the weaker test: the duplicate-key injection that started all
+# this DID change the file — it added a second `fails:` key — and changed nothing
+# the program observes, because the later key wins. So a file-hash check would
+# have passed it.
+#
+# THE OBSERVABLE TEST IS THE COMMAND'S OWN OUTPUT. If the mutated run prints
+# exactly what the clean run printed, the mutation is INERT however many bytes it
+# moved, and whatever the exit code says is a statement about something else.
+# This needs the clean output first, so the clean run happens BEFORE the
+# mutation rather than only after it.
 echo "RUNNING: $*"
-"$@"
+"$@" > "$mutated_out" 2>&1
 status=$?
+cat "$mutated_out"
 echo "EXIT (the command's own, not a pipeline's): $status"
+
+if cmp -s "$clean_out" "$mutated_out"; then
+  git checkout -- "$file"
+  rm -f "$clean_out" "$mutated_out"
+  fail "THE MUTATION IS INERT — the file changed but the command's output is
+  byte-identical to the clean run. This is the duplicate-key case: the bytes
+  moved and nothing under test did, so the exit code above is a statement about
+  something other than the gate. Change the value the program READS, not merely
+  the text near it."
+fi
+echo "OUTPUT DIFFERS FROM THE CLEAN RUN, so the mutation reached the program:"
+diff "$clean_out" "$mutated_out" | head -8 | sed 's/^/    /'
 
 git checkout -- "$file" || fail "could not restore $file — the tree is dirty and the clean run below is meaningless"
 restored=$(sha256sum "$file" | cut -d' ' -f1)
 [ "$restored" = "$before" ] || fail "restore did not reproduce the original hash"
 echo "RESTORED: $restored"
 
-echo "CLEAN RUN, so the red above is known to be the mutation and not the tree:"
-"$@" >/dev/null 2>&1
-echo "EXIT on the clean tree: $?"
+echo "RE-RUN ON THE RESTORED TREE, which must reproduce the baseline exactly:"
+"$@" > "$mutated_out" 2>&1
+echo "  exit $? (baseline was $clean_status)"
+cmp -s "$clean_out" "$mutated_out" && echo "  output identical to the baseline — the tree is as it was" \
+  || fail "the restored tree does not reproduce the baseline output; something else moved during the run"
