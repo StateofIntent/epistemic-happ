@@ -3536,11 +3536,20 @@ console.log('    row 8.99, from the delivery: the eighteen all PRE-DATE 2026-12-
 console.log('      S2+, while the egg and womb are S2-up and arrived after — so NOT among them');
 console.log('    H, 2026-12-02 evening: *one of the two clause-7 failures, and the egg was');
 console.log('      probably the other* — so AMONG them');
-console.log('  These cannot both hold. If the first, the argument above is complete. If the');
-console.log('  second, the eighteen themselves were revised and uniqueness turns on whether the');
-console.log('  OTHER clause-7 failure has vector exactly {7}. NOT RESOLVED HERE, because both');
-console.log('  statements have the same single source and picking one would be the defect row');
-console.log('  8.85 names: choosing the more recent of two statements from one producer.');
+console.log('  AND IT IS RESOLVED, BY ITS OWN AUTHOR, AGAINST THE SECOND — which also corrects what');
+console.log('  I called it: THIS WAS NEVER TWO SOURCES DISAGREEING.');
+console.log('    8.99\'s statement is a RECORD — the eighteen pre-date 2026-12-02 and are S2+.');
+console.log('    *probably one of the two* was an INFERENCE from the phrase *held out by clause');
+console.log('      7*, offered as such, and not a record at all.');
+console.log('  So the right move was available and I declined it for the wrong reason: I treated');
+console.log('  a record and a guess about a wording as symmetric because they shared a producer.');
+console.log('  THE PRODUCER BEING THE SAME IS WHAT MADE 8.85 FEEL APPLICABLE, AND 8.85 IS ABOUT');
+console.log('  TWO STATEMENTS OF THE SAME KIND. A record and an inference are not two statements');
+console.log('  of the same kind, and the rule for those is just: prefer the record.');
+console.log('  RESOLUTION: take 8.99. The egg is an ADDITION and is not among the eighteen.');
+console.log('  The sole-witness reading of *held out by clause 7* stays correct as a general');
+console.log('  rule — it simply was not about a member of the eighteen, so the witness set the');
+console.log('  lemma puts inside F18 is untouched and the argument above is complete.');
 console.log('');
 console.log('  AND THE 2-OF-18 FIGURE IS LOAD-BEARING AGAIN, NOT AS A COUNT BUT AS *WHICH TWO* —');
 console.log('  which is a third reading of a figure row 8.99 already found to have two.');
@@ -3675,9 +3684,21 @@ console.log('    six sole witnesses ⇒ every hitting set contains all of H ⇒ 
 console.log('      AND is unique. So the names derive MINIMALITY too, not only uniqueness.');
 console.log('    Checked over the 128 subsets: the six singletons alone give min = 6 with H the');
 console.log('      only solution, and every solution contains H.');
-console.log('    SO THE ONLY SURVIVING PREMISE IS *CLAUSE 3 FAILS NOTHING* — and that one is a');
-console.log('      MEASUREMENT (zero failures in 18) rather than a conclusion. Three');
-console.log('      dependencies became one, and the one is of a different kind.');
+console.log('    AND THE SURVIVING PREMISE IS WEAKER THAN *CLAUSE 3 FAILS NOTHING*, because the');
+console.log('    two directions do not need the same thing — H, 2026-12-02, and this matters');
+console.log('    because the stronger statement is the one that will get falsified:');
+console.log('      FORWARD  (uniqueness ⇒ six witnesses) needs the FULL zero-failure record. A');
+console.log('        candidate failing {k,3} is missed by H\\{k} and the contradiction evaporates.');
+console.log('      CONVERSE (six witnesses ⇒ H unique minimum) needs only that NO CANDIDATE');
+console.log('        FAILS CLAUSE 3 ALONE. The witnesses give H ⊆ every hitting set regardless;');
+console.log('        all that is additionally needed is that H is itself a hitting set, which');
+console.log('        fails only if some failure set is contained in {3}.');
+console.log('    THE CONVERSE IS THE DIRECTION CARRYING THE WEIGHT, since uniqueness is now being');
+console.log('    ESTABLISHED BY the names rather than assumed. So the dependency is the weak form,');
+console.log('    and it is robust to the most likely future revision: if clause 3 later fails');
+console.log('    something IN COMBINATION, its zero-failure record breaks and the chain stands.');
+console.log('    Only a candidate failing clause 3 AND NOTHING ELSE could touch it — which is the');
+console.log('    one thing a clause demoted for never discriminating is least likely to produce.');
 console.log('');
 console.log('  WHICH CHANGES WHAT THE AUTHOR\'S AFFIRMATION WAS WORTH, AND THE HONEST ANSWER IS');
 console.log('  LESS THAN I RECORDED: its author states plainly that it cannot be reproduced —');
@@ -3744,10 +3765,16 @@ const WITNESS_FROM_CLAUSES = {
 // WHICH two is the open cell, precisely because the egg's pre-revision vector was
 // also exactly {7}.
 const WITNESS_UNNAMED = {
-  7: 'the source counts TWO failing only clause 7 and names neither. That identity is the whole '
-    + 'remaining question: if one of the two was the egg, its revision leaves one, and uniqueness '
-    + 'survives; if the other has vector {7, something} rather than {7}, the egg was the sole '
-    + 'witness and uniqueness over the enlarged family is GONE',
+  7: 'the source counts TWO failing only clause 7 and names neither. AND THERE IS A STRUCTURAL '
+    + 'FILTER ON WHAT IT CAN BE, H 2026-12-02: whatever fails EXACTLY clause 7 MUST PASS CLAUSE '
+    + '6 — aimed at the organism\'s own extent while working only in some motile animals, which '
+    + 'is a narrow combination. IT IS A PROBLEM FOR ECHOLOCATION, the obvious occupant: echo '
+    + 'delay measures the distance to things that are NOT the animal, so if that fails clause 6 '
+    + 'its vector is {6,7} and it is not the witness. The filter costs nothing elsewhere — ρg at '
+    + '{6} and echolocation at {6,7} are consistent, so ρg keeps its clause-6 witness status. So '
+    + 'the search is for something AIMED INWARD and TAXON-RESTRICTED, and if nothing in the '
+    + 'eighteen does both then the conjunction is five clauses BY THE CLAUSE-7 ROUTE rather than '
+    + 'by the clause-4 one',
 };
 let witnessesNamed = 0;
 for (const k of CONJUNCTION) {
@@ -3800,6 +3827,79 @@ console.log('  molecule, exogenous; dimension = number, wrong — so it passes 4
 console.log('  A PROGENITOR COUNT HAS AN ENDOGENOUS CARRIER AND THE WRONG DIMENSION, so it fails');
 console.log('  both. The two proposals are not the same candidate scored differently; they differ');
 console.log('  in the one place clause 4 looks.');
+
+// WHY DILUTION-TITRATION SURVIVES CLAUSE 5 AT ALL, AND THE 0.070 BITS THE WHOLE
+// CHAIN NOW HANGS ON. H asked for a provenance check on both figures before
+// anything built on them, and it is the most productive check of the session.
+const BRACKET_LO = 6.47;
+const BRACKET_HI = 7.71;
+const DILUTION_BITS = 7.64;
+const CUBE_ROOT_GAIN_BITS = Math.log2(3);
+// ASSERTED, not merely printed — this is the one link in the newly completed chain
+// that is a NUMBER rather than a name, and the conjunction's SIZE turns on it.
+// Under the clause's written form (membership) the witness must sit inside the
+// bracket; if a later edit moves either endpoint or the mechanism figure so that it
+// does not, dilution-titration becomes {4,5}, clause 4 loses its only witness, and
+// the irreducible conjunction drops to five. Too large a consequence for prose.
+const witnessInBracket = DILUTION_BITS >= BRACKET_LO && DILUTION_BITS <= BRACKET_HI;
+const witnessHeadroom = BRACKET_HI - DILUTION_BITS;
+
+console.log('');
+console.log('  WHY THE CLAUSE-4 WITNESS SURVIVES CLAUSE 5 — ITS FORM BUYS PRECISION, which is a');
+console.log('  reason rather than a coincidence of scoring, and is what a sole witness should have:');
+console.log(`    L = (N/K_d)^⅓  ⇒  δL/L = ⅓ · δ(N/K_d)/(N/K_d)  — a gain of 3×, exactly ${CUBE_ROOT_GAIN_BITS.toFixed(4)} bits`);
+console.log(`    so ${DILUTION_BITS} bits out needs only ${(DILUTION_BITS - CUBE_ROOT_GAIN_BITS).toFixed(3)} bits in, and the bracket floor ${BRACKET_LO} needs ${(BRACKET_LO - CUBE_ROOT_GAIN_BITS).toFixed(3)}`);
+console.log('    AGAINST THE ALLOMETRIC CHANNEL OF THE SAME DAY, exponent 0.91, which LOST 3.474');
+console.log('    bits: 8.91\'s law with the sign flipped. An exponent below 1 trades dynamic range');
+console.log('    for precision, and ⅓ is the most favourable exponent anything in the table has.');
+console.log('');
+console.log('  AND THE PROVENANCE CHECK FOUND THAT 7.64 IS NOT A MECHANISM-SPECIFIC NUMBER AT ALL:');
+console.log(`    log2(100/0.50) = ${Math.log2(100 / 0.5).toFixed(4)} — 7.64 IS the bits value of a CV of 0.50%, and it`);
+console.log('    appears in the source for FIVE different mechanisms for that reason alone.');
+console.log('    For this one the chain is explicit and it is the ⅓ doing the work:');
+console.log(`      γ = 1.5% at 0.3 mm  →  CV_L = γ/3 = 0.50%  →  ${Math.log2(100 / 0.5).toFixed(2)} bits`);
+console.log('    So the figure is sound HERE and would have been a 88.5/collagen false positive');
+console.log('    had it been matched on the number instead of followed to its derivation.');
+console.log('');
+console.log('  THE CEILING IS THE FRAGILE JOINT, AND IT IS MORE FRAGILE THAN THE GAP SUGGESTS:');
+console.log(`    headroom = ${BRACKET_HI} − ${DILUTION_BITS} = ${(BRACKET_HI - DILUTION_BITS).toFixed(4)} bits`);
+console.log(`      = ${((BRACKET_HI - DILUTION_BITS) / BRACKET_HI * 100).toFixed(3)}% of the CEILING, but ${((BRACKET_HI - DILUTION_BITS) / (BRACKET_HI - BRACKET_LO) * 100).toFixed(2)}% of the BRACKET'S WIDTH (${(BRACKET_HI - BRACKET_LO).toFixed(2)} bits)`);
+console.log('      — two denominators that differ by six-fold, and naming which one is meant is');
+console.log('        remedy 128\'s rule applied to a headroom rather than to an interval');
+console.log(`    in CV terms the two figures are ${(100 / 2 ** DILUTION_BITS).toFixed(4)}% against ${(100 / 2 ** BRACKET_HI).toFixed(4)}% — ${(100 / 2 ** DILUTION_BITS - 100 / 2 ** BRACKET_HI).toFixed(5)} pp apart`);
+console.log('');
+console.log('  AND 7.71 IS ONE FEMUR. Traced in the source: it is the FML fluctuating asymmetry of');
+console.log('  the best of five tamarin long bones (0.479%), and §11.101b DEMOTED it from the');
+console.log('  interval\'s upper end to *best single bone*. It is also recorded as an UPPER bound,');
+console.log('  twice and for a stated reason — FA is blind to everything shared by the two sides.');
+console.log('  SO THE KNOWN BIAS ON THE CEILING RUNS DOWNWARD, which is the direction that closes');
+console.log('  the 0.070 bits. The most consequential structure in the Ledger rests on a');
+console.log('  single-specimen upper bound whose error is one-sided toward breaking it.');
+console.log('');
+console.log('  AND WHETHER CLOSING IT WOULD EVEN BE A FAILURE HAS TWO READINGS THAT DISAGREE,');
+console.log('  which is its own finding and is not resolved here:');
+console.log(`    AS WRITTEN the clause is MEMBERSHIP — I(ℓ) ∈ [${BRACKET_LO}, ${BRACKET_HI}] — so a mechanism`);
+console.log('      ABOVE the ceiling fails it, and dilution-titration becomes {4,5}: no sole');
+console.log('      witness for clause 4, and the conjunction drops to FIVE.');
+console.log('    AS RATIONALISED the bracket is what the organism ACHIEVES, so a mechanism that');
+console.log('      exceeds it over-delivers and passes, and nothing moves.');
+console.log('    The two readings are evaluated differently in the source itself — §11.202b and');
+console.log('    §11.203d both score clause 5 as membership — so the written form is the one in');
+console.log('    use, and it is the one under which the ceiling matters.');
+console.log('  THIS DECIDES WHETHER CLAUSE 4 HAS A WITNESS, so it is not a notational question.');
+console.log(`  ASSERTED: the witness sits inside the bracket — ${witnessInBracket}, headroom ${witnessHeadroom.toFixed(4)} bits.`);
+console.log('  The gate reds if a later edit to either endpoint or to the mechanism figure closes');
+console.log('  it, because the consequence is a five-clause conjunction and not a rounding.');
+console.log('');
+console.log('  SO THERE ARE NOW TWO INDEPENDENT ROUTES TO A FIVE-CLAUSE CONJUNCTION, and they are');
+console.log('  the whole open surface:');
+console.log(`    CLAUSE 4  the ceiling closes the ${witnessHeadroom.toFixed(3)} bits — numeric, asserted above, and the`);
+console.log('      known bias on 7.71 runs in the closing direction');
+console.log('    CLAUSE 7  no candidate in the eighteen is both aimed INWARD and TAXON-RESTRICTED');
+console.log('      — structural, unassertable here, and it is the remaining ask');
+console.log('  Either one takes the irreducible conjunction to five and requires every score ever');
+console.log('  taken against the six to be recomputed. They are independent, so the chance that');
+console.log('  the conjunction holds at six is the chance that BOTH survive.');
 
 console.log('');
 console.log('  WHAT IS STILL NOT ESTABLISHED, stated because naming six is not checking six:');
@@ -3930,6 +4030,7 @@ console.log(`  AND THE REVISION LEDGER'S: a revision naming a candidate not in t
 console.log(`  list is caught (${revProbeCaught} of 1), so a revision can never be scored as an addition by omission.`);
 
 const revisionsUnlisted = Object.keys(REVISED_NOT_ADDED).filter((k) => !NEW_SINCE_18.includes(k)).length;
+
 // AND THE CONJUNCTION MUST ACTUALLY HIT EVERY SCORED VECTOR, which is the one
 // claim item 573's close makes about this table rather than about the source.
 const conjunctionMisses = scored.filter((c) => !c.fails.some((n) => CONJUNCTION.includes(n))).length;
@@ -3941,7 +4042,8 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   || RECORDED_ONLY_CLAUSE_7 < SOLE_WITNESS_PREDICTION
   || witnessesNamed > CONJUNCTION.length
   || Object.keys(WITNESS_UNNAMED).some((k) => WITNESS_FROM_CLAUSES[k])
-  || witnessesNamed !== Object.keys(WITNESS_FROM_CLAUSES).length) {
+  || witnessesNamed !== Object.keys(WITNESS_FROM_CLAUSES).length
+  || !witnessInBracket) {
   // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
   // three theorems, which is a statement about the data being wrong rather than
   // about the biology being surprising. `unhit` reds on a candidate the
@@ -3955,5 +4057,6 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   console.log(`    hitting set  solver probe ${solverProbeCaught}/${solverProbe.length}   conjunction misses ${conjunctionMisses}`);
   console.log(`    lemma      predicts >= ${SOLE_WITNESS_PREDICTION} failing only clause 7; source records ${RECORDED_ONLY_CLAUSE_7}`);
   console.log(`    witnesses  ${witnessesNamed} of ${CONJUNCTION.length} named; ${CONJUNCTION.length - witnessesNamed} still an ask`);
+  console.log(`    clause-4 witness in bracket: ${witnessInBracket}  headroom ${witnessHeadroom.toFixed(4)} bits`);
   process.exitCode = 1;
 }
