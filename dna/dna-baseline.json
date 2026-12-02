@@ -1,0 +1,23 @@
+{
+  "_what": "The inputs that decide which DHT this DNA joins. scripts/check-dna-hash.mjs fails when any of them moves without this file moving with it.",
+  "_why": "Two comment-only PRs (#572, #612) forked the network in November 2026 and nothing noticed, because every job here tests BEHAVIOUR and no behaviour changed. See docs/open-work.md row 8.97.",
+  "_how_to_update": "Rebuild (scripts/pack-webhapp.sh), then `hc dna hash dna/epistemic-dna.dna` and `sha256sum dna/integrity/target/wasm32-unknown-unknown/release/epistemic_integrity.wasm dna/dna.yaml`. Put the new values here AND write the forked_from/reason fields. The gate is satisfied by an updated baseline, not by a flag — the point is that a fork is stated, not that it is prevented.",
+
+  "dna_hash": "uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9",
+  "integrity_wasm_sha256": "5f93f60cb62519b54b3eb2603de88959110ae09c36f9f0c54a59b74139d638d5",
+  "integrity_wasm_bytes": 2897130,
+  "dna_yaml_sha256": "5506fabb50bc9e80dda611fd720773a97c44c22e645d3a2372e7b3906e13a2cb",
+
+  "recorded_at": "2026-12-02",
+  "recorded_from_commit": "4efbbea",
+  "toolchain": "rustc 1.98.0 (88d9e12ae 2026-08-18), cargo 1.98.0, hdi =0.8.0, hdk =0.7.0",
+
+  "forked_from": {
+    "dna_hash": "uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh",
+    "integrity_wasm_sha256": "75c633da3d452e0724ab",
+    "integrity_wasm_bytes": 2897132,
+    "shipped_in": "desktop v0.3.0 through v0.3.7, and the live pilot network (seed 'Epistemic Resonance-0.3.x' gives uhC0kozxlYwR0REOn2iS4NswBOPzJ7I6kKsRV6o3WOEuoQOuEi-4o)",
+    "reproducible_from_commit": "78547be",
+    "reason": "#572 and #612 added 53 lines to dna/integrity/src/lib.rs, ALL OF THEM COMMENTS, inserted mid-file. Line numbers are embedded in the compiled wasm, so the bytes moved and the DNA hash moved with them. No behaviour changed. Measured: inserting one comment line near the top of that file takes the wasm from 5f93f60c/2897130 to 4a8c8fcb/2897124; appending the identical line at the END changes nothing."
+  }
+}

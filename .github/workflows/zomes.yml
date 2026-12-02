@@ -185,6 +185,21 @@ jobs:
         working-directory: dna/coordinator
         run: cargo build --locked --release --target wasm32-unknown-unknown
 
+      # WHICH NETWORK DOES THIS TREE JOIN? Placed here because this is the one
+      # job that builds the integrity wasm, and the wasm plus dna.yaml are the
+      # two inputs the DNA hash is computed from. The DNA hash itself is NOT
+      # computed here — that needs `hc`, which this workflow deliberately does
+      # not install (see this file's header) — so the gate pins the inputs and
+      # carries the hash as a recorded figure in dna/dna-baseline.json.
+      #
+      # It exists because two comment-only PRs forked the network in November
+      # 2026 and every job in this repository stayed green, correctly: a fork
+      # changes who you can talk to, not what the code does. Row 8.97.
+      - name: the DNA has not forked without saying so
+        run: |
+          node scripts/check-dna-hash.mjs --selftest
+          node scripts/check-dna-hash.mjs
+
       # Host target, deliberately. These are pure-function tests over fixtures
       # — no `hdk` mock feature, by the decision recorded in the coordinator's
       # own Cargo.toml — so they neither need nor exercise the wasm guest.
