@@ -1,0 +1,38 @@
+# THE COMPILER IS PART OF THE DNA HASH, SO IT IS PINNED HERE.
+#
+# Measured 2026-12-02, and it is why this file exists. The integrity zome's
+# compiled wasm goes into the DNA hash, which decides which DHT a build joins.
+# That wasm is NOT a function of the source alone — it is a function of the
+# source AND the compiler:
+#
+#   rustc 1.98.0  (this machine, and what built every shipped artefact)  2,897,130 bytes
+#   rustc 1.100.1 (what CI's unpinned `stable` resolved to that day)     2,872,390 bytes
+#
+# A 24,740-byte difference from identical source. So before this file, anyone
+# who built from source joined a different network from anyone who installed a
+# release — and from anyone who built a month earlier, because `stable` moves.
+# CI's own log caught `stable` drifting mid-run: *"updated - rustc 1.100.1
+# (from rustc 1.100.0)"*.
+#
+# WHY 1.98.0 AND NOT THE NEWEST. It is the compiler that built the hApp the
+# desktop app ships and the live pilot runs, verified by reproducing that
+# artefact's integrity wasm byte for byte from commit 78547be. Pinning forward
+# would fork the network away from the running pilot for no gain; pinning here
+# makes the DNA hash a function of the source again, which is the property the
+# protocol actually needs.
+#
+# WHAT IT COSTS, said plainly: this repository stops compiling against current
+# stable, so a future rustc's warnings and breakages arrive late rather than on
+# the day they land. That is a real loss and it is the cheaper of the two —
+# a silent network fork costs peers, and a late deprecation warning costs time.
+# Raising the pin is a DELIBERATE act that forks the DNA, so it belongs in the
+# same change as a `dna/dna-baseline.json` update stating the new hashes.
+#
+# `targets` is declared here rather than left to a workflow step so the pinned
+# toolchain gets wasm32 wherever it is installed — a `rustup target add` after a
+# `rustup default stable` adds the target to the WRONG toolchain once this file
+# is in place, which is the trap this comment exists to prevent.
+[toolchain]
+channel = "1.98.0"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
