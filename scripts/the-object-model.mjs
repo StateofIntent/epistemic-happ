@@ -3506,13 +3506,44 @@ console.log('    weaker family can admit a SMALLER minimum. Monotonicity bounds 
 console.log('    below under ADDITION only, so the argument above does not by itself cover the');
 console.log('    one case it was being applied to.');
 console.log('');
-console.log('  WHAT MAKES IT SAFE IS A WITNESS ARGUMENT:');
-console.log('    a clause is FORCED into a minimum hitting set by a candidate failing ONLY it.');
-console.log('    The egg was never such a witness for clause 7, so clause 7\'s necessity rests on');
-console.log('    candidates the revision does not touch and the minimum cannot shrink through it.');
-console.log('    THIS WAS LEFT CONDITIONAL ON THE SOURCE\'S 2-OF-18 FIGURE AND NO LONGER IS —');
-console.log('    the sole-witness lemma below DERIVES the witnesses from the uniqueness claim,');
-console.log('    so the 2-of-18 count becomes a confirmation rather than a premise.');
+console.log('  AND THE SENTENCE THIS BLOCK USED TO CARRY HERE WAS WRONG, corrected by H and the');
+console.log('  correction is sharper than the claim: it said *the egg was never such a witness');
+console.log('  for clause 7*. **HELD OUT BY CLAUSE 7 IS THE DESCRIPTION OF A SOLE WITNESS** —');
+console.log('  held out by one clause means it passes the others, so the egg\'s pre-revision');
+console.log('  vector was exactly {7}, which is the object the lemma forces to exist for k = 7.');
+console.log('  The revision therefore DOES touch the witness set, and I asserted it did not.');
+console.log('');
+console.log('  WHAT THE CORRECTION COSTS AND WHAT IT DOES NOT: the MINIMUM still cannot shrink,');
+console.log('  but UNIQUENESS can — and uniqueness is the premise the lemma consumes, so it is');
+console.log('  the half that carries the chain. If after the revision no candidate fails exactly');
+console.log('  {7}, then (H minus 7) union {3} is a second hitting set at size 6.');
+console.log('');
+console.log('  AND RE-DERIVING IT FOUND THAT MY BASELINE WAS MY OWN CONSTRUCTION, WHICH IS WHERE');
+console.log('  THE ERROR CAME FROM. The recorded baseline is the EIGHTEEN. Relative to those, the');
+console.log('  egg is an ADDITION — it is not one of them — so minimality over the enlarged');
+console.log('  family needs no lemma and no revision analysis at all:');
+console.log('    min(F18 u new) >= min(F18) = 6, and H hits all three new vectors, so it is 6');
+console.log('  The family I was worried about revising was F18 u {egg: {7}}, an INTERMEDIATE I');
+console.log('  built in the previous pass and then treated as the record. A revision to a family');
+console.log('  nobody recorded is not a revision to the record.');
+console.log('');
+console.log('  SO UNIQUENESS OVER THE ENLARGED FAMILY FOLLOWS FROM UNIQUENESS OVER THE EIGHTEEN');
+console.log('  AND NOTHING ELSE: the lemma puts a sole witness for each k in H INSIDE F18, F18 is');
+console.log('  contained in the enlarged family unchanged, so every rival 6-set still misses its');
+console.log('  witness. CONDITIONAL ON ONE THING, AND IT IS A CONFLICT IN THE RECORD RATHER THAN');
+console.log('  A GAP: whether the egg is among the eighteen.');
+console.log('    row 8.99, from the delivery: the eighteen all PRE-DATE 2026-12-02 and are all');
+console.log('      S2+, while the egg and womb are S2-up and arrived after — so NOT among them');
+console.log('    H, 2026-12-02 evening: *one of the two clause-7 failures, and the egg was');
+console.log('      probably the other* — so AMONG them');
+console.log('  These cannot both hold. If the first, the argument above is complete. If the');
+console.log('  second, the eighteen themselves were revised and uniqueness turns on whether the');
+console.log('  OTHER clause-7 failure has vector exactly {7}. NOT RESOLVED HERE, because both');
+console.log('  statements have the same single source and picking one would be the defect row');
+console.log('  8.85 names: choosing the more recent of two statements from one producer.');
+console.log('');
+console.log('  AND THE 2-OF-18 FIGURE IS LOAD-BEARING AGAIN, NOT AS A COUNT BUT AS *WHICH TWO* —');
+console.log('  which is a third reading of a figure row 8.99 already found to have two.');
 console.log('');
 console.log('  AND UNIQUENESS CAN ONLY STRENGTHEN. A rival 6-set that was also minimum over 18');
 console.log('  is disqualified if it misses a new candidate, so adding candidates can remove');
@@ -3533,28 +3564,47 @@ console.log('    candidates ever found are now both excluded by the same clause,
 // "2 of 18 fail only clause 7" figure. That condition can be dropped, because
 // the sole witnesses are DERIVABLE from the uniqueness claim itself.
 //
-//   LEMMA. Let the clause universe be {1..7} and F the eighteen candidates'
-//   failure sets, each non-empty (a candidate failing nothing would satisfy the
-//   conjunction and refute the negative outright). Suppose
+//   STRENGTHENED BY H 2026-12-02, AND BOTH DIRECTIONS NOW HOLD. My version took
+//   uniqueness as a premise and derived the witnesses. Uniqueness is not needed,
+//   and the contradiction is with MINIMALITY — which is a weaker premise and a
+//   worse consequence.
+//
+//   LEMMA. Let the clause universe be {1..7} and F the candidates' failure sets,
+//   each non-empty (a candidate failing nothing would satisfy the conjunction and
+//   refute the negative outright). Suppose
 //     (a) H = {1,2,4,5,6,7} is a minimum hitting set for F, |H| = 6;
-//     (b) H is the UNIQUE minimum hitting set for F;
 //     (c) clause 3 has ZERO failures in F.
 //   Then for every k in H there is a candidate c in F with fails(c) = {k}.
 //
-//   PROOF. Fix k in H and suppose no such c. Put H' = (H \ {k}) u {3}, so
-//   |H'| = 6 and H' != H. Take any c in F. H hits c, so fails(c) n H is
-//   non-empty. If fails(c) n (H \ {k}) is non-empty, H' hits c. Otherwise
-//   fails(c) n H = {k}; the only clause outside H is 3, and 3 is not in fails(c)
-//   by (c), so fails(c) is contained in H, hence fails(c) = {k} — contradicting
-//   the supposition. So H' hits every c and is a hitting set of size 6, which by
-//   (a) is minimum, contradicting (b). []
+//   PROOF. By (c), 3 is in no failure set, and the only clause outside H is 3, so
+//   EVERY fails(c) is already contained in H. Fix k in H and suppose no candidate
+//   has fails(c) = {k}. Take any c: if fails(c) n (H \ {k}) were empty then
+//   fails(c) would be contained in {k}, hence equal to {k} since it is non-empty
+//   — excluded. So H \ {k} meets every failure set and is a hitting set OF SIZE
+//   FIVE, contradicting (a). []
 //
-// CONSEQUENCE, AND IT IS THE WHOLE SECOND CHECK. Each of the six clauses is
-// forced by a candidate AMONG THE EIGHTEEN. The egg's revision changed only the
-// egg's own set and the egg is not one of the eighteen, so every sole witness
-// survives it. Therefore the minimum over the enlarged family is still 6, H is
-// still a minimum, and H is still the UNIQUE one — any rival 6-set omits some k
-// in H and so misses that k's sole witness.
+//   CONVERSE. If every k in H has a candidate failing exactly {k}, then every
+//   hitting set S must contain that k, so H is contained in EVERY hitting set —
+//   making H the minimum and the unique one.
+//
+//   SO, GIVEN CLAUSE 3 FAILS NOTHING:
+//     H is the unique minimum of size 6  <=>  every k in H has a sole witness.
+//
+//   AN EQUIVALENCE, WHICH CHANGES WHAT THE SIX NAMES ARE. They are not evidence
+//   FOR uniqueness; they ARE uniqueness, and a missing one is not a gap in an
+//   argument but a refutation of the claim. Both directions checked numerically
+//   over the 128 subsets: six sole witnesses give min = 6 with H the only
+//   solution; delete clause 7's and the minimum is FIVE with H \ {7} solving it.
+//
+//   AND THE CONSEQUENCE OF A MISSING WITNESS IS WORSE THAN A TIE. It is not a
+//   second minimum at 6 — it is an IRREDUCIBLE CONJUNCTION OF AT MOST FIVE
+//   CLAUSES, so every score ever taken against H would need recomputing and the
+//   clause would leave the irreducible core.
+//
+// CONSEQUENCE. Each of the six clauses is forced by a candidate with that clause
+// as its whole failure set, and the equivalence means naming all six DISCHARGES
+// the premise while failing to name one DESTROYS it. There is no third outcome
+// and no pending-the-vectors state, which is what the previous pass had.
 //
 // AND THE LEMMA PREDICTS SOMETHING THE SOURCE RECORDS INDEPENDENTLY: at least
 // one candidate fails only clause 7. The source says exactly 2 do, counted for a
@@ -3610,21 +3660,35 @@ console.log('    witnesses live in the eighteen and not here. THAT is why the re
 console.log('    off the source\'s uniqueness claim rather than off this table — and why a table');
 console.log('    of nine could never have established minimality however carefully it was filled.');
 console.log('');
-console.log('  ITEM 573 THEREFORE CLOSES, on one claim instead of three:');
+console.log('  WHERE ITEM 573 STANDS, AND THE PREMISE COUNT IS NOW ONE:');
 console.log('    the womb fails clause 2 at 2.8-2.9×, so it is HIT and it is an ADDITION');
-console.log('    the egg is a REVISION, and the lemma covers it without the 2-of-18 figure');
 console.log('    the nineteenth candidate fails four clauses and cannot matter either way');
-console.log('    minimum over the enlarged family = 6, H unchanged, uniqueness preserved');
-console.log('  WHAT IT RESTS ON: that H was the unique minimum over the eighteen, and that');
-console.log('  clause 3 fails nothing. Both are the source\'s own. Three dependencies became one.');
+console.log('    minimality over the enlarged family = 6 and H is a minimum — monotone, and');
+console.log('      this part needs no lemma at all');
+console.log('    the egg is a revision only against a family I constructed, not against the');
+console.log('      record — unless the egg is among the eighteen, which the record disputes');
+console.log('      with itself (above)');
 console.log('');
-console.log('  AND THAT PREMISE IS NOW AFFIRMED BY ITS AUTHOR ON REQUEST (2026-12-02), which is a');
-console.log('  real upgrade and not a measurement — the distinction matters either way:');
-console.log('    BEFORE  inherited from a document one revision behind on disk, where 8.85\'s');
-console.log('            lesson is that most recent is not most correct');
-console.log('    NOW     affirmed directly by the person who built the catalogue');
-console.log('    NOT YET a finding by 8.90\'s bar — that needs the eighteen vectors, which still');
-console.log('            exist in no queryable form in either tree');
+console.log('  AND THE CONVERSE COLLAPSES THE PREMISES FURTHER THAN THE LAST PASS CLAIMED, which');
+console.log('  is H\'s correction carried to its end rather than stopped at the stated point:');
+console.log('    six sole witnesses ⇒ every hitting set contains all of H ⇒ H IS the minimum');
+console.log('      AND is unique. So the names derive MINIMALITY too, not only uniqueness.');
+console.log('    Checked over the 128 subsets: the six singletons alone give min = 6 with H the');
+console.log('      only solution, and every solution contains H.');
+console.log('    SO THE ONLY SURVIVING PREMISE IS *CLAUSE 3 FAILS NOTHING* — and that one is a');
+console.log('      MEASUREMENT (zero failures in 18) rather than a conclusion. Three');
+console.log('      dependencies became one, and the one is of a different kind.');
+console.log('');
+console.log('  WHICH CHANGES WHAT THE AUTHOR\'S AFFIRMATION WAS WORTH, AND THE HONEST ANSWER IS');
+console.log('  LESS THAN I RECORDED: its author states plainly that it cannot be reproduced —');
+console.log('  the computation behind it is in neither tree, nor is its date, so its only support');
+console.log('  was its own prior statement in the same corpus. SINGLE-SOURCED, AND TO THE SAME');
+console.log('  PRODUCER. That makes it the oldest load-bearing unverified premise in the inquiry,');
+console.log('  and item 573, item 522 and items 539/545 are three open items with ONE cause:');
+console.log('  Ledger.2\'s failure vectors exist in no queryable form.');
+console.log('  BUT THE EQUIVALENCE RETIRES THE PREMISE RATHER THAN WAITING ON IT. It is not held');
+console.log('  open pending the vectors — it is DISCHARGED OR DESTROYED BY SIX NAMES, and five');
+console.log('  are in hand.');
 console.log('');
 console.log('  BUT THE LEMMA CONVERTS THE PREMISE INTO SIX CHECKABLE STATEMENTS ABOUT THE');
 console.log('  CATALOGUE, WHICH IS A BETTER ASK THAN THE RECOMPUTATION IT REPLACES:');
@@ -3645,13 +3709,45 @@ console.log('  CATALOGUE, WHICH IS A BETTER ASK THAN THE RECOMPUTATION IT REPLAC
 //     (ℓ_mol at 2.2×, λ at 46.5×), so none of them is a SOLE witness for 4 even
 //     though clause 5 is withdrawn as a filter. Withdrawn as a filter is not the
 //     same as absent from a failure vector.
+// ALL SIX ARE NOW NAMED, and the two the previous pass could not place were
+// found by asking what the lemma REQUIRES and searching the record for it rather
+// than by looking harder at this table. That is the lemma's actual payoff: it
+// turns "reconstruct an 18x7 incidence matrix from prose" into "name six
+// candidates", and a targeted search for a named shape succeeds where a scan does
+// not.
 const WITNESS_FROM_CLAUSES = {
+  1: 'the budget / bounded pool — recorded as solving A and B and returning a NUMBER, so it '
+    + 'fails the dimension clause. THE THREE-FRAMING OBJECTION THE LAST PASS RAISED DISSOLVES: '
+    + 'a count is error-free in n at any n, so clause 5 passes exactly, and a bounded pool needs '
+    + 'no fixed orientation, so clause 6 passes. Those were the two the A-and-B statement left '
+    + 'open, and both are answerable from results already held',
+  2: 'a₀ itself — recorded as solving B and the dimension clause and failing A, which is clause '
+    + '2 in this numbering; δ = 0, so clause 5 passes exactly, and it passes clause 4 at every '
+    + 'reach. Bicoid λ is the second instance at five orders up',
+  4: 'DILUTION-TITRATION, L = (N/K_d)^⅓ — and the source states the sole failure outright: *the '
+    + 'architecture fails instead on CLAUSE 4*, because K_d is genetically encoded so '
+    + '∂K_d/∂organism ≠ 0. A fixed molecule count in a growing volume is a GLOBAL extent read '
+    + 'LOCALLY with no communication and no comparison, the cube root supplies the dimension, '
+    + 'and the precision is 7.64 bits at 0.3 mm — INSIDE the [6.47, 7.71] bracket, so clause 5 '
+    + 'passes. Item 401, and the source says of it: *that is a cleaner refutation than the '
+    + 'dimensional one and it is not the one on the books*',
   5: 'the resonance route, VTL = c/(2·dF) — recorded as satisfying EVERY OTHER CLAUSE in a '
     + 'motile animal and failing only on precision, ~1.7 bits against ~7.25',
   6: 'ρg, the gravitational head — recorded as PASSING ALL SIX OTHERS, with clause 6 named as '
-    + 'its sole excluder',
-  7: 'echolocation and four others — 2 of 18 fail only clause 7, the source\'s own hitting-set '
-    + 'quantity',
+    + 'its sole excluder. AND THIS IS THE LEMMA\'S SHARPEST PASS: clause 6 is cited ZERO times '
+    + 'by number in 470,000 words, yet the lemma says a candidate must fail it alone — and ρg '
+    + 'was sitting there as the occupant with its exclusion recorded in prose and never labelled',
+};
+// CLAUSE 7 IS DELIBERATELY NOT IN THE MAP ABOVE, because *one of the two the source
+// counts* is not a name and printing it as one would make the tally wrong in my own
+// favour — the first version of this block did exactly that and counted six.
+// WHICH two is the open cell, precisely because the egg's pre-revision vector was
+// also exactly {7}.
+const WITNESS_UNNAMED = {
+  7: 'the source counts TWO failing only clause 7 and names neither. That identity is the whole '
+    + 'remaining question: if one of the two was the egg, its revision leaves one, and uniqueness '
+    + 'survives; if the other has vector {7, something} rather than {7}, the egg was the sole '
+    + 'witness and uniqueness over the enlarged family is GONE',
 };
 let witnessesNamed = 0;
 for (const k of CONJUNCTION) {
@@ -3659,31 +3755,100 @@ for (const k of CONJUNCTION) {
   const here = soleWitnessesHere[k];
   let status;
   if (fromClauses) { status = `NAMED — ${fromClauses}`; witnessesNamed += 1; }
-  else if (k === 2 && here.includes('a₀ (control)')) {
-    status = 'NAMED — a₀ itself, which clause 2 is recorded as excluding and which passes clause 4 '
-      + 'at every reach with δ = 0';
-    witnessesNamed += 1;
-  } else if (k === 1) {
-    status = 'NOT CONFIRMABLE HERE — the budget mechanism\'s record is in the THREE-clause framing';
-  } else {
-    status = 'NOT CONFIRMABLE HERE — every clause-4 failure in the table also exceeds clause 5\'s cutoff';
-  }
+  else status = `NOT NAMED — ${WITNESS_UNNAMED[k] ?? 'no candidate recorded as failing only this clause'}`;
   console.log(`    clause ${k}: some candidate fails EXACTLY {${k}}  →  ${status}`);
 }
 console.log('');
-console.log(`  SO ${witnessesNamed} OF THE SIX WITNESSES THE LEMMA REQUIRES ARE ALREADY NAMED, three of them in`);
-console.log('  this file\'s own CLAUSES array in the seven-clause framing, and the uniqueness');
-console.log('  claim is consistent with everything either tree records.');
-console.log(`  THE REMAINING ASK IS ${6 - witnessesNamed} NAMES AND NOT A RECOMPUTATION: a candidate failing ONLY`);
-console.log('  clause 1, and one failing ONLY clause 4. If either does not exist the uniqueness');
-console.log('  claim is false and this close goes with it — which is a far cheaper falsifier');
-console.log('  than a minimum over nineteen, and it is the same evidence.');
+console.log(`  SO ${witnessesNamed} OF THE SIX ARE NAMED AND DISTINCT, against ${6 - witnessesNamed} in the previous pass. THE TWO`);
+console.log('  IT COULD NOT PLACE WERE FOUND BY SEARCHING THE RECORD FOR THE SHAPE THE LEMMA');
+console.log('  REQUIRES rather than by reading this table again — and the clause-4 one was stated');
+console.log('  outright in the source as *fails instead on clause 4*, in a section about a');
+console.log('  different question entirely.');
+console.log(`  THE REMAINING ASK IS ${6 - witnessesNamed} IDENTITY: WHICH TWO candidates fail only clause 7.`);
+console.log('');
+console.log('  WHAT THAT BUYS, AND IT IS THE FIRST SECOND PRODUCER THIS PREMISE HAS HAD: uniqueness');
+console.log('  over the eighteen stops resting only on its own prior statement. Six names, four');
+console.log('  recorded as sole failures in prose and two derived from results held elsewhere,');
+console.log('  assembled on this side by a lemma proved on this side. It is not the incidence');
+console.log('  matrix and it does not need to be.');
+console.log('');
+console.log('  AND A CANDIDATE WAS PROPOSED FOR CLAUSE 1 AND SCORED HERE RATHER THAN TAKEN ON');
+console.log('  REPORT, BECAUSE ITS PROPOSER ASKED FOR EXACTLY THAT: A PROGENITOR COUNT, from the');
+console.log('  axolotl result. IT IS NOT A SOLE WITNESS — it fails clause 4 as well:');
+console.log('    clause 1  FAILS — a count is a number, which is the proposal\'s own point');
+console.log('    clause 2  UNSCORED, and there is a prior question: depleting the pool');
+console.log('              miniaturised the LIMB while body length stayed 16.2 vs 16.5 cm at');
+console.log('              p = 0.58, so the count tracks a PART\'s extent and the clause asks for');
+console.log('              L_global. No r² is recorded either way — the womb\'s situation exactly.');
+console.log('    clause 3  passes — the pool is in the bud');
+console.log('    clause 4  FAILS. The criterion as widened 2026-12-01 is *no genetically');
+console.log('              accessible variation changes its value*, reach = sequence ∪ environment.');
+console.log('              The experiment changed the count BY SURGERY, which is environment, so');
+console.log('              the count is inside the reach at the narrowest rung.');
+console.log('    clause 5  passes — a count is error-free in n at any n, so the bracket is no');
+console.log('              obstacle; that part of the proposal is right');
+console.log('    clauses 6, 7  pass — cell counts exist in any motile animal and the pool is what');
+console.log('              built the structure');
+console.log('  SO ITS VECTOR IS {1,4}, the same shape as *a rate* in the table above, and a');
+console.log('  candidate failing two clauses is worthless as a witness however good it looks.');
+console.log('');
+console.log('  WHICH IS INFORMATIVE RATHER THAN DISAPPOINTING, because it says what SHAPE a');
+console.log('  clause-1 witness must have: an EXOGENOUS CARRIER with the WRONG DIMENSION.');
+console.log('  In L = a₀ × ∏mᵢ the carrier is exogenous and the counts are not, and clause 4 asks');
+console.log('  about the carrier. The budget/bounded-pool entry has exactly that split — unit = a');
+console.log('  molecule, exogenous; dimension = number, wrong — so it passes 4 and fails 1 alone.');
+console.log('  A PROGENITOR COUNT HAS AN ENDOGENOUS CARRIER AND THE WRONG DIMENSION, so it fails');
+console.log('  both. The two proposals are not the same candidate scored differently; they differ');
+console.log('  in the one place clause 4 looks.');
 
 console.log('');
-console.log('  WHAT THIS DOES NOT CLAIM, because the caveat below is still half right: it does');
-console.log('  NOT recompute minimality over the eighteen, and it does not need to. It assumes');
-console.log('  only that {1,2,4,5,6,7} was a minimum hitting set over them — which is the');
-console.log('  source’s claim and is taken on report, not verified here.');
+console.log('  WHAT IS STILL NOT ESTABLISHED, stated because naming six is not checking six:');
+console.log('    clause 1 and clause 2 rest on INFERRED passes — a count is exact so clause 5');
+console.log('      passes, a pool needs no orientation so clause 6 does. Both follow from results');
+console.log('      held here; neither is recorded as a clause-by-clause verdict upstream.');
+console.log('    clause 4\'s witness passes clause 5 only BELOW ~1 mm — 7.64 bits at 0.3 mm and');
+console.log('      1.58 bits at 3 mm, so the witness is scale-restricted and the restriction is');
+console.log('      part of the claim rather than a footnote to it.');
+console.log('    clause 7\'s witness is the one that is not named, and it is exactly the cell the');
+console.log('      egg\'s revision put in doubt.');
+
+// THE CLAUSE-GREP COUNTS ARE ANTI-CORRELATED WITH SOLE-WITNESS STATUS, AND THAT
+// RETIRES THEM AS AN INSTRUMENT. H's observation 2026-12-02, and it is checkable
+// against figures this file already carries. The source greps clauses 1-7 and
+// gets 3, 9, 6, 57, 7, ZERO, 17 — and row 8.99 already recorded the oddity that
+// the clause doing the most structural work is the one nobody cites by number.
+// The lemma explains the pattern instead of noting it.
+const CLAUSE_GREP = { 1: 3, 2: 9, 3: 6, 4: 57, 5: 7, 6: 0, 7: 17 };
+
+console.log('');
+console.log('  AND THE CLAUSE-GREP COUNTS TURN OUT TO MEASURE THE WRONG THING, which the lemma');
+console.log('  shows by supplying the right one:');
+console.log('');
+console.log('    clause   grep   sole witness');
+for (const k of CONJUNCTION) {
+  const named = WITNESS_FROM_CLAUSES[k] ? 'NAMED' : 'not named';
+  console.log(`      ${k}      ${String(CLAUSE_GREP[k]).padStart(3)}    ${named}`);
+}
+console.log(`      3      ${String(CLAUSE_GREP[3]).padStart(3)}    n/a — fails nothing, which is what makes the lemma run`);
+console.log('');
+console.log(`  CLAUSE 6 IS CITED ${CLAUSE_GREP[6]} TIMES BY NUMBER IN 470,000 WORDS AND DEMONSTRABLY HAS A SOLE`);
+console.log(`  WITNESS; CLAUSE 4 IS CITED ${CLAUSE_GREP[4]}, THE MOST OF ANY CLAUSE. The relation runs the wrong`);
+console.log('  way, and the reason is structural rather than accidental: a clause that kills many');
+console.log('  candidates kills them ALONGSIDE other clauses, while a clause that kills exactly');
+console.log('  one candidate alone is rarely invoked. So the grep count measures BREADTH OF');
+console.log('  INVOCATION and has been read as structural necessity.');
+console.log('  Row 8.99 called clause 6 load-bearing despite zero citations and was right for a');
+console.log('  reason nobody had stated; clause 4\'s 57 citations buy it nothing.');
+console.log('  THE LEMMA REPLACES THE GREP WITH A BINARY THAT IS EQUIVALENT TO THE QUESTION:');
+console.log('  does a sole witness exist. Nothing about how often anyone wrote the number down.');
+console.log('');
+
+
+console.log('');
+console.log('  WHAT THIS DOES NOT CLAIM: it does not recompute minimality over the eighteen from');
+console.log('  their vectors, and it no longer needs to from EITHER direction — monotonicity');
+console.log('  bounds it from below, and the six names would derive it from above. What is');
+console.log('  outstanding is one identity, not a computation.');
 
 console.log('  AND IT REDIRECTS THE SEARCH THE DESCENT ROUTE OPENED: score causal priority for');
 console.log('  STRENGTH, not for direction. A quantity outside the reach and upstream of the');
@@ -3774,7 +3939,9 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0
   || solverProbeCaught !== solverProbe.length || conjunctionMisses !== 0
   || RECORDED_ONLY_CLAUSE_7 < SOLE_WITNESS_PREDICTION
-  || witnessesNamed > CONJUNCTION.length) {
+  || witnessesNamed > CONJUNCTION.length
+  || Object.keys(WITNESS_UNNAMED).some((k) => WITNESS_FROM_CLAUSES[k])
+  || witnessesNamed !== Object.keys(WITNESS_FROM_CLAUSES).length) {
   // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
   // three theorems, which is a statement about the data being wrong rather than
   // about the biology being surprising. `unhit` reds on a candidate the
