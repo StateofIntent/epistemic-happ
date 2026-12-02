@@ -332,6 +332,23 @@ async function main() {
   check('the comparand is the deepest engagement among CLAIMS, not max_height over the whole graph',
     deepest <= open.max_height && tight.max_causal_distance < deepest);
 
+  // THE CERTIFICATE THIS PAIR LICENSES, AND IT IS WIDER THAN THE PAIR — recorded
+  // 2026-12-02 as docs/open-work.md row 8.92, which got it from the biology
+  // inquiry's complement form of an exogeneity clause.
+  //
+  // `threshold_could_bind = n < deepest_engagement` (coordinator lib.rs:9869) is
+  // MONOTONE NON-INCREASING in n. So TRUE at any threshold certifies TRUE at
+  // every TIGHTER threshold, and FALSE certifies FALSE at every looser one — and
+  // ONE evaluation at the loosest threshold a reader cares about therefore
+  // certifies non-vacuity for the whole tighter family.
+  //
+  // WHICH DIRECTION LICENSES IS THE WHOLE POINT, because row 8.79 records only
+  // the other one: a failure at the narrow end is conclusive wider, and a narrow
+  // PASS licenses nothing. The licensing direction is the WIDE one, and the two
+  // arms above are two points consistent with the monotonicity rather than
+  // evidence of it — the monotonicity is a theorem off that single line of Rust
+  // and does not need them.
+
   // === 3b. A SHORT HORIZON IS REPORTED, NOT HIDDEN =======================
   log('\n--- 3b. A truncated walk says so ---');
   const shallow = await standing(cut, 1);

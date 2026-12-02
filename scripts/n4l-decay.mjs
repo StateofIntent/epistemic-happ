@@ -149,8 +149,39 @@ function addEdge(from, to) {
 }
 
 // --- persistence, from git ---------------------------------------------------
+// THIS IS WHY THE DISTILLATION GOES STALE WITH NO FILE CHANGING, measured
+// 2026-12-02 and recorded as docs/open-work.md row 8.96.
+//
+// Persistence counts COMMITS, so it grows when the repository's history grows
+// and not only when a note is edited. A note below MIN_REVISIONS is awake BY
+// EXEMPTION — "exempt until it has had the chance to be cited" — and as commits
+// accumulate that exemption LAPSES, at which point the note must start earning
+// its place by citation. So the surviving set SHRINKS over time with the content
+// untouched.
+//
+// MEASURED, three ways in one pass: the committed artefact carried 597 of 885
+// notes; regenerating at HEAD with a clean working tree gave 584 of 885 and a
+// 219-line diff; regenerating with that day's analysis added gave 593 of 886,
+// the new citations re-supporting nine of the thirteen that had dropped. The
+// selftest's revisions arm prints the same clock from the other side: 9 notes
+// awake-only-by-exemption at the 2026-12-01 refresh, 1 the next day.
+//
+// AND THE OBVIOUS GATE IS IMPOSSIBLE, WHICH IS THE PART TO READ BEFORE BUILDING
+// ONE. A check that regenerates this file and fails on a diff cannot ever pass:
+// the regenerated file has to be committed, that commit is a new revision of an
+// input, and the next regeneration therefore differs again. THIS ARTEFACT IS NOT
+// A FIXED POINT OF ITS OWN GENERATOR ACROSS A COMMIT BOUNDARY. The live choices
+// are to state the dependency wherever a figure is quoted, or to count
+// persistence in something commit-independent — a date, a declared revision
+// marker, or the note's own content hash across revisions.
+//
+// THE OTHER THREE PASSES DO NOT HAVE THIS PROPERTY, so it is one file's defect
+// and not the corpus's: `ecm-to-n4l.mjs` regenerates byte-identical at HEAD and
+// `ecm-object-layer.mjs` produces no diff. Only this pass reads git.
+//
 /** In how many committed revisions of its own file has this alias appeared?
- *  Exact, and an integer, which is the point. */
+ *  Exact, and an integer, which is the point — and see above for what the
+ *  integer is exact ABOUT, which is the repository and not the note. */
 const persistence = new Map([...notes.keys()].map((k) => [k, 0]));
 for (const file of FILES) {
   let revs = [];
