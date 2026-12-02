@@ -167,7 +167,16 @@ function wrap(text, width) {
 // claim-quality bar this project holds itself to applies: each one states
 // something checkable, and the ones that are wrong are wrong in a way the
 // critique can name.
-const DOMAIN = `AbsoluteSize${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+// THE DATE IS LOCAL, NOT UTC, AND THAT IS DELIBERATE. `toISOString()` is UTC, so
+// recording after midnight anywhere east of Greenwich put yesterday's date on
+// screen — in Australia a run at 00:40 on the 3rd renders `…20261202`. Correct
+// behaviour, wrong thing to show a viewer who is reading the date as "when this
+// happened". Built from the local getters rather than a locale string, because
+// `toLocaleDateString` depends on the host locale and this has to be stable.
+const now = new Date();
+const DOMAIN = `AbsoluteSize${now.getFullYear()}`
+  + `${String(now.getMonth() + 1).padStart(2, '0')}`
+  + `${String(now.getDate()).padStart(2, '0')}`;
 
 const CLAIMS = {
   descent: {
