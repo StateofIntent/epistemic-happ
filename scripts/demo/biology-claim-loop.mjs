@@ -255,6 +255,22 @@ const CRITIQUES = {
 };
 
 // --- plumbing ---------------------------------------------------------------
+
+// EVERY SOCKET THIS DRIVER OPENS, SO THAT IT CAN CLOSE THEM AND EXIT. The
+// fourth rehearsal defect, and the only one that was invisible until a run
+// went all the way through: the driver printed its closing banner and then
+// HUNG FOREVER. Two live websockets per node keep Node's event loop alive, so
+// the operator's terminal never came back — on camera that reads as a crash at
+// the exact moment the demo has finished succeeding. Closing beats
+// `process.exit()`, which can truncate stdout when it is a pipe rather than a
+// terminal, and this script's output is piped whenever it is being recorded.
+const OPEN_SOCKETS = [];
+async function closeAll() {
+  for (const close of OPEN_SOCKETS.splice(0)) {
+    try { await close(); } catch { /* a socket the conductor already dropped */ }
+  }
+}
+
 async function connect(node) {
   const admin = await AdminWebsocket.connect({
     url: new URL(`ws://localhost:${node.admin}`), wsClientOptions: { origin: 'demo' },
@@ -274,6 +290,7 @@ async function connect(node) {
       catch (e) { if (!String(e.message ?? e).includes('CellDisabled')) throw e; await sleep(1000); }
     }
   }
+  OPEN_SOCKETS.push(() => app.client.close(), () => admin.client.close());
   return {
     name: node.name,
     me: ids[0][1],
@@ -490,6 +507,7 @@ async function main() {
     + 'all of it back. Nothing deleted. Every record signed by the key that wrote it.');
   console.log('═'.repeat(W));
   console.log('');
+  await closeAll();
 }
 
 function printScript() {
@@ -518,4 +536,4 @@ function printScript() {
     + 'waiting on camera.');
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch(async (e) => { console.error(e); await closeAll(); process.exit(1); });
