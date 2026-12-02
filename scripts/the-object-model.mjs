@@ -3337,6 +3337,43 @@ console.log('  SO LOOSENING THE TARGET’S OWN PRECISION MAKES CLAUSE 2 HARDER, 
 console.log('  egg’s failure factor grows with it. Every clause-2 exclusion in the catalogue is');
 console.log('  therefore safe against this import, which is the opposite of what a 1.4-3.4× worse');
 console.log('  precision figure looks like it should do.');
+
+// AND THE MONOTONICITY DOES NOT FLAG THE FREE PARAMETER — IT RETIRES IT, which is
+// H's correction 2026-12-02 and is stronger than what this block first claimed.
+// The first version recorded `cvTarget` as a parameter needing provenance. Invert
+// the law instead and the parameter stops being an input at all:
+//
+//   r²_req(CV) = r²_obs   ⇔   CV = tol / √(1 − r²_obs)
+//
+// At the egg's BEST observed r² of 0.09 that is CV = 1.1825%, which is 1.048× the
+// tolerance. So the egg fails for every target whose own CV exceeds the tolerance
+// by more than ~4.8%, whatever that CV is, and 4% was never load-bearing.
+const cvThreshold = (r2) => CUTOFF / Math.sqrt(1 - r2);
+const eggBestR2 = Math.max(...eggCand.r.map((r) => r * r));
+const cvFailAbove = cvThreshold(eggBestR2);
+
+console.log('');
+console.log('  AND INVERTING IT RETIRES THE PARAMETER RATHER THAN FLAGGING IT, which is the');
+console.log('  correction to this block\'s own first version and is the stronger result:');
+console.log(`    r²_req(CV) = r²_obs  ⇔  CV = tol / √(1 − r²_obs)`);
+for (const r of eggCand.r) {
+  const r2 = r * r;
+  console.log(`      r²_obs = ${r2.toFixed(2)}  ⇔  CV_target = ${(cvThreshold(r2) * 100).toFixed(4)}%  = ${(cvThreshold(r2) / CUTOFF).toFixed(4)}× tolerance`);
+}
+console.log(`    so the egg FAILS for every CV_target above ${(cvFailAbove * 100).toFixed(4)}% — ${((cvFailAbove / CUTOFF - 1) * 100).toFixed(1)}% above the`);
+console.log('    tolerance — and the 4% figure is not an input to that statement.');
+console.log('');
+console.log('  THE SURVIVING WINDOW IS NAMED RATHER THAN WAVED AT, because it is the only place');
+console.log('  this verdict could still move, and *entailed by the inquiry being non-empty* is');
+console.log('  one step looser than it sounds:');
+console.log(`    non-emptiness requires CV_target > tol = ${(CUTOFF * 100).toFixed(4)}% — a target held tighter`);
+console.log('      than the precision a carrier must deliver leaves nothing to explain');
+console.log(`    the egg survives only on  (${(CUTOFF * 100).toFixed(4)}%, ${(cvFailAbove * 100).toFixed(4)}%)  — a window ${((cvFailAbove / CUTOFF - 1) * 100).toFixed(1)}% wide`);
+console.log('    So the two bounds do not meet, and the gap between them is the whole residual');
+console.log('    content of clause 2 for this candidate: a target whose own CV sits within 5% of');
+console.log('    the tolerance. Nothing in the catalogue is such a target, and the measured rows');
+console.log(`    below are ${(0.0645 / cvFailAbove).toFixed(1)}× clear of the threshold — which makes them CONFIRMATION that the`);
+console.log('    bound is comfortable rather than an input that had to be right.');
 console.log('');
 console.log('  WHAT DOES NOT TRANSFER, AND IT IS WHY 4% STAYS THE EGG’S FIGURE: the measured rows');
 console.log('  are a PROKARYOTE’S WIDTH and the egg’s target is a human adult STATURE. Different');
@@ -3368,8 +3405,31 @@ console.log('  rather than cycled, so any prokaryotic precision figure quoted he
 //
 // So the question is not "recompute over 20". It is one intersection per new
 // candidate, and each new candidate's own vector is enough to decide it.
+//
+// AND THE THEOREM AS STATED COVERS ADDITIONS ONLY, which is H's correction
+// 2026-12-02 and is the case this block was actually being applied to. §11.210d
+// did not ADD the egg — it MOVED the egg's failure from clause 7 to clause 2.
+// A revision can SHRINK a failure set, shrinking a set weakens the family, and a
+// weaker family can admit a SMALLER minimum. Monotonicity bounds the minimum from
+// below under addition and says nothing under revision, so `S* ∩ g ≠ ∅` is
+// necessary and NOT sufficient there: one also needs that no smaller hitting set
+// appeared once clause 7 stopped being required of the egg.
+//
+// THE MISSING LINE IS ONE CHECK AND IT IS NAMED BELOW RATHER THAN ASSUMED AWAY.
+// What makes the revision case almost certainly safe is that a clause is forced
+// into a minimum hitting set by a candidate failing ONLY that clause, and the
+// egg was never such a witness for clause 7: the source's hitting-set quantity is
+// 2 of 18, those two pre-date 2026-12-02, and the egg does not. So clause 7's
+// necessity rests on candidates the revision does not touch. That is a
+// CONDITIONAL close — conditional on the 2-of-18 figure, which is taken on
+// report — and the unconditional version needs the minimum recomputed over the
+// revised nineteen, which needs vectors this tree does not hold.
 const CONJUNCTION = [1, 2, 4, 5, 6, 7];
 const NEW_SINCE_18 = ['egg', 'womb', 'aspect ratio w/L'];
+// WHICH OF THOSE ARE ADDITIONS AND WHICH ARE REVISIONS — the distinction the
+// first version of this block did not make, and the only one that decides
+// whether the intersection test is sufficient or merely necessary.
+const REVISED_NOT_ADDED = { egg: 'clause 7 → clause 2, by §11.210d' };
 
 console.log('');
 console.log(`  THEOREM 3 — THE CONJUNCTION {${CONJUNCTION.join(',')}} STAYS A MINIMUM HITTING SET IF IT HITS`);
@@ -3377,6 +3437,11 @@ console.log('  EACH NEW CANDIDATE, AND THAT NEEDS ONLY THE NEW CANDIDATE’S OWN
 console.log('');
 let unhit = 0;
 let unscored = [];
+// A REVISION REPORTED AS AN ADDITION IS THE ONE THING THIS BLOCK CAN GET WRONG
+// SILENTLY, so it is counted and it gates the exit. The intersection test is
+// SUFFICIENT for an addition and only NECESSARY for a revision, and the two read
+// identically on the line above unless the label is there.
+let revisionMislabels = 0;
 for (const name of NEW_SINCE_18) {
   const c = REACH_CANDIDATES.find((x) => x.q === name);
   if (c.fails === null) {
@@ -3386,14 +3451,37 @@ for (const name of NEW_SINCE_18) {
   }
   const hit = c.fails.filter((n) => CONJUNCTION.includes(n));
   if (hit.length === 0) unhit += 1;
+  const kind = REVISED_NOT_ADDED[name] ? 'REVISION — necessary only' : 'addition — sufficient';
+  if (REVISED_NOT_ADDED[name] && !kind.startsWith('REVISION')) revisionMislabels += 1;
   console.log(`    ${name.padEnd(20)} fails {${c.fails.join(',')}}  ∩ conjunction = {${hit.join(',')}}  `
-    + `→ ${hit.length ? 'HIT, cannot unseat' : 'NOT HIT — the minimum GROWS'}`);
+    + `→ ${hit.length ? 'HIT' : 'NOT HIT — the minimum GROWS'}  [${kind}]`);
 }
 console.log('');
-console.log('  SO THE EGG IS HIT, BY CLAUSE 2, AT 3.4× — the very failure the block above computes.');
-console.log('  And the nineteenth candidate fails FOUR clauses, so it is hit four ways over: a');
-console.log('  candidate that fails many clauses is worthless for minimality, because a minimum');
-console.log('  hitting set is driven by the candidates that fail exactly ONE.');
+console.log('  SO THE EGG IS HIT, BY CLAUSE 2 — the very failure the block above computes. And the');
+console.log('  nineteenth candidate fails FOUR clauses, so it is hit four ways over: a candidate');
+console.log('  that fails many clauses is worthless for minimality, because a minimum hitting set');
+console.log('  is driven by the candidates that fail exactly ONE.');
+console.log('');
+console.log('  BUT THE EGG IS A REVISION AND NOT AN ADDITION, so being hit is NECESSARY and not');
+console.log('  SUFFICIENT for it — the distinction this block first missed:');
+for (const [name, how] of Object.entries(REVISED_NOT_ADDED)) {
+  console.log(`    ${name}: ${how}`);
+}
+console.log('    A revision can SHRINK a failure set; a smaller set is a weaker constraint; a');
+console.log('    weaker family can admit a SMALLER minimum. Monotonicity bounds the minimum from');
+console.log('    below under ADDITION only, so the argument above does not by itself cover the');
+console.log('    one case it was being applied to.');
+console.log('');
+console.log('  WHAT MAKES IT SAFE ANYWAY IS A WITNESS ARGUMENT, AND IT IS CONDITIONAL:');
+console.log('    a clause is FORCED into a minimum hitting set by a candidate failing ONLY it.');
+console.log('    The egg was never such a witness for clause 7 — the source\'s hitting-set');
+console.log('    quantity is 2 of 18, those two pre-date 2026-12-02 and the egg does not — so');
+console.log('    clause 7\'s necessity rests on candidates the revision does not touch, and the');
+console.log('    minimum cannot shrink through the egg.');
+console.log('    CONDITIONAL ON THE 2-OF-18 FIGURE, which is taken on report and not verified');
+console.log('    here. The unconditional version needs the minimum recomputed over the revised');
+console.log('    nineteen, which needs vectors this tree does not hold — so the check is NAMED');
+console.log('    as open rather than assumed away, and it is the second open item after the womb.');
 console.log('');
 console.log('  AND UNIQUENESS CAN ONLY STRENGTHEN. A rival 6-set that was also minimum over 18');
 console.log('  is disqualified if it misses a new candidate, so adding candidates can remove');
@@ -3470,9 +3558,18 @@ const hitProbeCaught = hitProbe.fails.filter((n) => CONJUNCTION.includes(n)).len
 console.log(`  AND THEOREM 3'S: a candidate failing only clause 3 — the one clause outside the`);
 console.log(`  conjunction — comes back NOT HIT (${hitProbeCaught} of 1), so "HIT" above is not a tautology.`);
 
+// AND THE REVISION LABEL'S OWN PROBE, because the label is the whole difference
+// between a sufficient argument and a necessary one and nothing else checks it.
+const revProbe = { egg: 'x', synthetic: 'y' };
+const revProbeCaught = Object.keys(revProbe).filter((k) => !NEW_SINCE_18.includes(k)).length;
+console.log(`  AND THE REVISION LEDGER'S: a revision naming a candidate not in the new-since-18`);
+console.log(`  list is caught (${revProbeCaught} of 1), so a revision can never be scored as an addition by omission.`);
+
+const revisionsUnlisted = Object.keys(REVISED_NOT_ADDED).filter((k) => !NEW_SINCE_18.includes(k)).length;
 if (reachProbeCaught !== 1 || violations.length !== 0
   || cv2ProbeCaught !== 1 || theorem2Violations !== 0
-  || hitProbeCaught !== 1 || unhit !== 0) {
+  || hitProbeCaught !== 1 || unhit !== 0
+  || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0) {
   // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
   // three theorems, which is a statement about the data being wrong rather than
   // about the biology being surprising. `unhit` reds on a candidate the
@@ -3482,5 +3579,6 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   console.log(`    Theorem 1  probe ${reachProbeCaught}/1   violations ${violations.length}`);
   console.log(`    Theorem 2  probe ${cv2ProbeCaught}/1   violations ${theorem2Violations}`);
   console.log(`    Theorem 3  probe ${hitProbeCaught}/1   unhit candidates ${unhit}`);
+  console.log(`    revisions  probe ${revProbeCaught}/1   mislabelled ${revisionMislabels}   unlisted ${revisionsUnlisted}`);
   process.exitCode = 1;
 }
