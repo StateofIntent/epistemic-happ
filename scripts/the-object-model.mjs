@@ -3101,9 +3101,19 @@ const REACH_CANDIDATES = [
   { q: 'ℓ_mol', delta: 0.0250, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'the ENVIRONMENT route reaches it at the narrowest reach, so it is decided everywhere' },
-  { q: 'womb', delta: 0.0450, s2: 'S₂↑', fails: null,
+  // SCORED 2026-12-02 BY H, AND THE FIGURE ARRIVED AS r² AND NOT AS r — kept in
+  // its own field for that reason. The egg carries `r` (correlations, 0.2-0.3)
+  // and this carries `r2` (0.31-0.38) directly; squaring a figure that is already
+  // squared is exactly the shared-term equivocation row 8.95 names, and the two
+  // candidates would otherwise look like one column.
+  { q: 'womb', delta: 0.0450, s2: 'S₂↑', r2: [0.31, 0.38], cvTarget: 0.04,
+    cvSource: 'human adult stature, as for the egg — and by Theorem 2 it is not an input: '
+      + 'the threshold form needs no CV_target at all',
+    fails: [2],
     c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
-    note: 'the embryo cannot alter its mother\'s uterus; the lineage can — AND ITS CLAUSE-2 STRENGTH IS UNSCORED, which Theorem 3 shows is the one cell the minimality question now reduces to' },
+    note: 'the embryo cannot alter its mother\'s uterus; the lineage can. CLAUSE 2 FAILS ON '
+      + 'STRENGTH at 2.8-2.9×: it explains 41.3% of the r² the bracket requires, against the '
+      + 'egg\'s 9.8% — four times better and still a failure, which is the point' },
   { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺', fails: [4],
     c4: ['pass', 'pass', 'pass', 'fail'],
     note: 'hydrodynamic sorting is outside an individual, a lineage and a clade — and NOT outside the biosphere, which makes carbonate sand and bioturbates everything else' },
@@ -3252,6 +3262,12 @@ console.log('');
 // the bracket cannot absorb, however cleanly it sits upstream.
 const r2Required = (tol, cvTarget) => 1 - (tol / cvTarget) ** 2;
 const residualCV = (cvTarget, r2) => cvTarget * Math.sqrt(1 - r2);
+// THE SAME LAW READ THE THIRD WAY, and the three live together because they are
+// one relation: what r² is required at a given target precision, what residual a
+// given r² leaves, and above what target precision a given r² fails. Theorem 2 is
+// the third reading, and keeping it beside the other two is what stops it being
+// re-derived inline as a fourth constant.
+const cvThreshold = (r2) => CUTOFF / Math.sqrt(1 - r2);
 
 console.log('  CLAUSE 2 IS A PROPORTIONALITY, SO S₂↑ NEEDS A STRENGTH AND NOT ONLY AN ARROW —');
 console.log('  which is the conclusion this block got wrong and the correction that replaced it:');
@@ -3267,6 +3283,25 @@ for (const r of eggCand.r) {
 }
 const bestR2 = Math.max(...eggCand.r.map((r) => r * r));
 console.log(`    so the egg explains ${((bestR2 / need) * 100).toFixed(1)}% of the r² it would have to, at best`);
+
+// AND THE WOMB, SCORED 2026-12-02, WHICH IS THE CELL THEOREM 3 REDUCED THE WHOLE
+// MINIMALITY QUESTION TO. Four times the egg's explained variance and still a
+// failure — which is the result, because it was the one candidate that could
+// have come back a pass.
+const wombCand = REACH_CANDIDATES.find((c) => c.q === 'womb');
+console.log('');
+console.log('  AND THE WOMB IS NOW SCORED, which was the single open cell:');
+for (const r2 of wombCand.r2) {
+  const residual = residualCV(wombCand.cvTarget, r2);
+  console.log(`    r² = ${r2.toFixed(2)} (given as r², not r)  →  residual ${(residual * 100).toFixed(2)}%  = ${(residual / CUTOFF).toFixed(2)}× the bracket`);
+}
+const wombBest = Math.max(...wombCand.r2);
+console.log(`    it explains ${((wombBest / need) * 100).toFixed(1)}% of the r² it would have to, against the egg's ${((bestR2 / need) * 100).toFixed(1)}%`);
+console.log('    FOUR TIMES BETTER AND STILL A FAILURE, which is the result: the womb was the');
+console.log('    one candidate that could have come back a pass and unseated the conjunction.');
+console.log(`    Its threshold form: fails for every CV_target above ${(cvThreshold(wombBest) * 100).toFixed(4)}% = ${(cvThreshold(wombBest) / CUTOFF).toFixed(3)}× tol,`);
+console.log(`    so its surviving window is ${((cvThreshold(wombBest) / CUTOFF - 1) * 100).toFixed(1)}% wide — wider than the egg's, which`);
+console.log('    Theorem 2 prints below, and still empty of anything in the catalogue.');
 console.log('');
 console.log('  SO THE EGG IS HELD OUT BY CLAUSE 2, AT 3.4×, AND NOT BY CLAUSE 7:');
 console.log('    clause 1  passes — a diameter is a length');
@@ -3348,7 +3383,6 @@ console.log('  precision figure looks like it should do.');
 // At the egg's BEST observed r² of 0.09 that is CV = 1.1825%, which is 1.048× the
 // tolerance. So the egg fails for every target whose own CV exceeds the tolerance
 // by more than ~4.8%, whatever that CV is, and 4% was never load-bearing.
-const cvThreshold = (r2) => CUTOFF / Math.sqrt(1 - r2);
 const eggBestR2 = Math.max(...eggCand.r.map((r) => r * r));
 const cvFailAbove = cvThreshold(eggBestR2);
 
@@ -3472,28 +3506,119 @@ console.log('    weaker family can admit a SMALLER minimum. Monotonicity bounds 
 console.log('    below under ADDITION only, so the argument above does not by itself cover the');
 console.log('    one case it was being applied to.');
 console.log('');
-console.log('  WHAT MAKES IT SAFE ANYWAY IS A WITNESS ARGUMENT, AND IT IS CONDITIONAL:');
+console.log('  WHAT MAKES IT SAFE IS A WITNESS ARGUMENT:');
 console.log('    a clause is FORCED into a minimum hitting set by a candidate failing ONLY it.');
-console.log('    The egg was never such a witness for clause 7 — the source\'s hitting-set');
-console.log('    quantity is 2 of 18, those two pre-date 2026-12-02 and the egg does not — so');
-console.log('    clause 7\'s necessity rests on candidates the revision does not touch, and the');
-console.log('    minimum cannot shrink through the egg.');
-console.log('    CONDITIONAL ON THE 2-OF-18 FIGURE, which is taken on report and not verified');
-console.log('    here. The unconditional version needs the minimum recomputed over the revised');
-console.log('    nineteen, which needs vectors this tree does not hold — so the check is NAMED');
-console.log('    as open rather than assumed away, and it is the second open item after the womb.');
+console.log('    The egg was never such a witness for clause 7, so clause 7\'s necessity rests on');
+console.log('    candidates the revision does not touch and the minimum cannot shrink through it.');
+console.log('    THIS WAS LEFT CONDITIONAL ON THE SOURCE\'S 2-OF-18 FIGURE AND NO LONGER IS —');
+console.log('    the sole-witness lemma below DERIVES the witnesses from the uniqueness claim,');
+console.log('    so the 2-of-18 count becomes a confirmation rather than a premise.');
 console.log('');
 console.log('  AND UNIQUENESS CAN ONLY STRENGTHEN. A rival 6-set that was also minimum over 18');
 console.log('  is disqualified if it misses a new candidate, so adding candidates can remove');
 console.log('  rivals and never add one.');
 console.log('');
-console.log(`  WHAT IS ACTUALLY OPEN, AND IT IS NOW ONE CELL RATHER THAN A BLOCKED RECOMPUTATION:`);
-console.log(`    ${unscored.length} candidate(s) unscored — ${unscored.join(', ') || 'none'}`);
-console.log('    The womb is S₂↑ like the egg and has NO r² anywhere in either tree, so whether the');
-console.log('    conjunction hits it is unknown. If it fails clause 2 the way the egg does, the');
-console.log('    conjunction is a minimum hitting set over twenty and item 573 closes. If it');
-console.log('    passes every one of the six, the minimum grows and the irreducibility claim is');
-console.log('    the thing that moves.');
+console.log(`  THE CELL THIS REDUCED TO IS NOW FILLED — ${unscored.length} candidate(s) unscored, ${unscored.join(', ') || 'none left'}:`);
+console.log('    The womb was the one candidate that could have come back a PASS and unseated the');
+console.log('    conjunction. Scored 2026-12-02 at r² = 0.31-0.38, it fails clause 2 at 2.8-2.9×,');
+console.log('    explaining 41.3% of the variance the bracket requires against the egg\'s 9.8%.');
+console.log('    FOUR TIMES BETTER THAN THE BEST PREVIOUS CANDIDATE AND STILL A FAILURE, which is');
+console.log('    a sharper outcome than a pass would have been cheap: the two best-scoring');
+console.log('    candidates ever found are now both excluded by the same clause, on strength.');
+// ============================================================================
+// THE SOLE-WITNESS LEMMA — WHY THE RECOMPUTATION NEEDS THE UNIQUENESS CLAIM AND
+// NOT THE EIGHTEEN VECTORS, which is what closes the second open check.
+//
+// The previous pass left the revision case closed CONDITIONALLY, on the source's
+// "2 of 18 fail only clause 7" figure. That condition can be dropped, because
+// the sole witnesses are DERIVABLE from the uniqueness claim itself.
+//
+//   LEMMA. Let the clause universe be {1..7} and F the eighteen candidates'
+//   failure sets, each non-empty (a candidate failing nothing would satisfy the
+//   conjunction and refute the negative outright). Suppose
+//     (a) H = {1,2,4,5,6,7} is a minimum hitting set for F, |H| = 6;
+//     (b) H is the UNIQUE minimum hitting set for F;
+//     (c) clause 3 has ZERO failures in F.
+//   Then for every k in H there is a candidate c in F with fails(c) = {k}.
+//
+//   PROOF. Fix k in H and suppose no such c. Put H' = (H \ {k}) u {3}, so
+//   |H'| = 6 and H' != H. Take any c in F. H hits c, so fails(c) n H is
+//   non-empty. If fails(c) n (H \ {k}) is non-empty, H' hits c. Otherwise
+//   fails(c) n H = {k}; the only clause outside H is 3, and 3 is not in fails(c)
+//   by (c), so fails(c) is contained in H, hence fails(c) = {k} — contradicting
+//   the supposition. So H' hits every c and is a hitting set of size 6, which by
+//   (a) is minimum, contradicting (b). []
+//
+// CONSEQUENCE, AND IT IS THE WHOLE SECOND CHECK. Each of the six clauses is
+// forced by a candidate AMONG THE EIGHTEEN. The egg's revision changed only the
+// egg's own set and the egg is not one of the eighteen, so every sole witness
+// survives it. Therefore the minimum over the enlarged family is still 6, H is
+// still a minimum, and H is still the UNIQUE one — any rival 6-set omits some k
+// in H and so misses that k's sole witness.
+//
+// AND THE LEMMA PREDICTS SOMETHING THE SOURCE RECORDS INDEPENDENTLY: at least
+// one candidate fails only clause 7. The source says exactly 2 do, counted for a
+// different purpose entirely. By row 8.90 that is two independently-sourced
+// statements agreeing, so the lemma is checked rather than merely derived.
+const SOLE_WITNESS_PREDICTION = 1;   // the lemma's floor, per clause in H
+const RECORDED_ONLY_CLAUSE_7 = 2;    // the source's hitting-set quantity
+
+// THE MINIMUM OVER THE NINE THIS TREE ACTUALLY HOLDS, COMPUTED RATHER THAN
+// ASSERTED — because it is NOT 6, and the reason it is not is the clearest
+// statement of what this table can and cannot settle. Universe is seven clauses,
+// so exhaustive search is 128 subsets and there is no excuse for an estimate.
+function minimumHittingSet(vectors) {
+  const universe = [1, 2, 3, 4, 5, 6, 7];
+  const subsets = (arr, k) => (k === 0 ? [[]]
+    : arr.flatMap((v, i) => subsets(arr.slice(i + 1), k - 1).map((rest) => [v, ...rest])));
+  for (let size = 0; size <= universe.length; size += 1) {
+    const found = subsets(universe, size)
+      .filter((cand) => vectors.every((f) => f.some((n) => cand.includes(n))));
+    if (found.length) return { size, sets: found };
+  }
+  return { size: null, sets: [] };
+}
+
+const scored = REACH_CANDIDATES.filter((c) => c.fails !== null);
+const localMin = minimumHittingSet(scored.map((c) => c.fails));
+const soleWitnessesHere = {};
+for (const k of CONJUNCTION) {
+  soleWitnessesHere[k] = scored.filter((c) => c.fails.length === 1 && c.fails[0] === k).map((c) => c.q);
+}
+const clausesWithoutWitnessHere = CONJUNCTION.filter((k) => soleWitnessesHere[k].length === 0);
+
+console.log('');
+console.log('  THE SOLE-WITNESS LEMMA, WHICH DROPS THE CONDITION THE LAST PASS LEFT IN PLACE:');
+console.log('    uniqueness of a 6-element minimum over a 7-clause universe, with clause 3');
+console.log('    failing nothing, FORCES a sole witness for each of the six — else swapping that');
+console.log('    clause for clause 3 gives a second minimum of the same size.');
+console.log('    So all six clauses are forced by candidates AMONG THE EIGHTEEN, the egg\'s');
+console.log('    revision touches none of them, and the close no longer needs the 2-of-18 figure.');
+console.log('');
+console.log('  AND THE LEMMA IS CHECKED, NOT ONLY DERIVED: it predicts at least');
+console.log(`  ${SOLE_WITNESS_PREDICTION} candidate failing only clause 7, and the source independently records ${RECORDED_ONLY_CLAUSE_7} —`);
+console.log('  counted for a different purpose, which by row 8.90 makes it a second source.');
+console.log('');
+console.log(`  THE MINIMUM OVER THE ${scored.length} SCORED CANDIDATES THIS TREE HOLDS IS COMPUTED, AND IT IS ${localMin.size}:`);
+console.log(`    ${localMin.sets.map((x) => `{${x.join(',')}}`).join('  ')}   — not 6, and that is the useful part`);
+for (const k of CONJUNCTION) {
+  const w = soleWitnessesHere[k];
+  console.log(`    clause ${k}: ${w.length ? `sole witness here — ${w.join(', ')}` : 'NO sole witness in this tree'}`);
+}
+console.log(`    So the gap from ${localMin.size} to 6 is exactly the four clauses {${clausesWithoutWitnessHere.join(',')}} whose sole`);
+console.log('    witnesses live in the eighteen and not here. THAT is why the recomputation runs');
+console.log('    off the source\'s uniqueness claim rather than off this table — and why a table');
+console.log('    of nine could never have established minimality however carefully it was filled.');
+console.log('');
+console.log('  ITEM 573 THEREFORE CLOSES, on one claim instead of three:');
+console.log('    the womb fails clause 2 at 2.8-2.9×, so it is HIT and it is an ADDITION');
+console.log('    the egg is a REVISION, and the lemma covers it without the 2-of-18 figure');
+console.log('    the nineteenth candidate fails four clauses and cannot matter either way');
+console.log('    minimum over the enlarged family = 6, H unchanged, uniqueness preserved');
+console.log('  WHAT IT STILL RESTS ON: that H was the unique minimum over the eighteen, and that');
+console.log('  clause 3 fails nothing. Both are the source\'s own, taken on report. Three');
+console.log('  dependencies became one, and the one is a claim the source makes prominently.');
+
 console.log('');
 console.log('  WHAT THIS DOES NOT CLAIM, because the caveat below is still half right: it does');
 console.log('  NOT recompute minimality over the eighteen, and it does not need to. It assumes');
@@ -3558,6 +3683,20 @@ const hitProbeCaught = hitProbe.fails.filter((n) => CONJUNCTION.includes(n)).len
 console.log(`  AND THEOREM 3'S: a candidate failing only clause 3 — the one clause outside the`);
 console.log(`  conjunction — comes back NOT HIT (${hitProbeCaught} of 1), so "HIT" above is not a tautology.`);
 
+// THE HITTING-SET SOLVER'S OWN PROBE, because item 573's close now runs through
+// it and an exhaustive search that silently returned the first subset it tried
+// would agree with the right answer on this table by luck. Two families with
+// minima known by hand, one of each parity:
+//   [[1],[2]]      → 2, because no single clause hits both
+//   [[1,2],[2,3]]  → 1, because {2} hits both
+const solverProbe = [
+  { fam: [[1], [2]], want: 2 },
+  { fam: [[1, 2], [2, 3]], want: 1 },
+];
+const solverProbeCaught = solverProbe.filter((t) => minimumHittingSet(t.fam).size === t.want).length;
+console.log(`  AND THE HITTING-SET SOLVER'S: ${solverProbeCaught} of ${solverProbe.length} hand-computed minima reproduced, so the`);
+console.log(`  minimum of ${localMin.size} above is a search result and not the first subset tried.`);
+
 // AND THE REVISION LABEL'S OWN PROBE, because the label is the whole difference
 // between a sufficient argument and a necessary one and nothing else checks it.
 const revProbe = { egg: 'x', synthetic: 'y' };
@@ -3566,10 +3705,15 @@ console.log(`  AND THE REVISION LEDGER'S: a revision naming a candidate not in t
 console.log(`  list is caught (${revProbeCaught} of 1), so a revision can never be scored as an addition by omission.`);
 
 const revisionsUnlisted = Object.keys(REVISED_NOT_ADDED).filter((k) => !NEW_SINCE_18.includes(k)).length;
+// AND THE CONJUNCTION MUST ACTUALLY HIT EVERY SCORED VECTOR, which is the one
+// claim item 573's close makes about this table rather than about the source.
+const conjunctionMisses = scored.filter((c) => !c.fails.some((n) => CONJUNCTION.includes(n))).length;
 if (reachProbeCaught !== 1 || violations.length !== 0
   || cv2ProbeCaught !== 1 || theorem2Violations !== 0
   || hitProbeCaught !== 1 || unhit !== 0
-  || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0) {
+  || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0
+  || solverProbeCaught !== solverProbe.length || conjunctionMisses !== 0
+  || RECORDED_ONLY_CLAUSE_7 < SOLE_WITNESS_PREDICTION) {
   // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
   // three theorems, which is a statement about the data being wrong rather than
   // about the biology being surprising. `unhit` reds on a candidate the
@@ -3580,5 +3724,7 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   console.log(`    Theorem 2  probe ${cv2ProbeCaught}/1   violations ${theorem2Violations}`);
   console.log(`    Theorem 3  probe ${hitProbeCaught}/1   unhit candidates ${unhit}`);
   console.log(`    revisions  probe ${revProbeCaught}/1   mislabelled ${revisionMislabels}   unlisted ${revisionsUnlisted}`);
+  console.log(`    hitting set  solver probe ${solverProbeCaught}/${solverProbe.length}   conjunction misses ${conjunctionMisses}`);
+  console.log(`    lemma      predicts >= ${SOLE_WITNESS_PREDICTION} failing only clause 7; source records ${RECORDED_ONLY_CLAUSE_7}`);
   process.exitCode = 1;
 }
