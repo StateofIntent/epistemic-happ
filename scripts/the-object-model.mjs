@@ -3615,9 +3615,69 @@ console.log('    the womb fails clause 2 at 2.8-2.9×, so it is HIT and it is an
 console.log('    the egg is a REVISION, and the lemma covers it without the 2-of-18 figure');
 console.log('    the nineteenth candidate fails four clauses and cannot matter either way');
 console.log('    minimum over the enlarged family = 6, H unchanged, uniqueness preserved');
-console.log('  WHAT IT STILL RESTS ON: that H was the unique minimum over the eighteen, and that');
-console.log('  clause 3 fails nothing. Both are the source\'s own, taken on report. Three');
-console.log('  dependencies became one, and the one is a claim the source makes prominently.');
+console.log('  WHAT IT RESTS ON: that H was the unique minimum over the eighteen, and that');
+console.log('  clause 3 fails nothing. Both are the source\'s own. Three dependencies became one.');
+console.log('');
+console.log('  AND THAT PREMISE IS NOW AFFIRMED BY ITS AUTHOR ON REQUEST (2026-12-02), which is a');
+console.log('  real upgrade and not a measurement — the distinction matters either way:');
+console.log('    BEFORE  inherited from a document one revision behind on disk, where 8.85\'s');
+console.log('            lesson is that most recent is not most correct');
+console.log('    NOW     affirmed directly by the person who built the catalogue');
+console.log('    NOT YET a finding by 8.90\'s bar — that needs the eighteen vectors, which still');
+console.log('            exist in no queryable form in either tree');
+console.log('');
+console.log('  BUT THE LEMMA CONVERTS THE PREMISE INTO SIX CHECKABLE STATEMENTS ABOUT THE');
+console.log('  CATALOGUE, WHICH IS A BETTER ASK THAN THE RECOMPUTATION IT REPLACES:');
+// AND FOUR OF THE SIX ARE ALREADY NAMED IN THIS FILE'S OWN `CLAUSES` ARRAY, which
+// the first version of this block did not look at before printing five of them as
+// unverified. The `excludes` field of each clause carries the witness where one is
+// known, and three of them say so in the seven-clause framing explicitly.
+//
+// THE TWO THAT ARE NOT CONFIRMABLE HERE FAIL FOR TWO DIFFERENT REASONS, and both
+// are worth naming because they are the whole remaining ask:
+//
+//   clause 1 — the budget/bounded-pool mechanism is recorded as solving "A and B"
+//     and returning a NUMBER. That is LEDGER.2's THREE-CLAUSE FRAMING (A = global
+//     readout, B = exogenous unit, dimension), so "solves A and B" says nothing
+//     about clauses 5, 6 and 7 of the seven. This is the three-numbering trap in
+//     this file's own header, and it bites exactly here.
+//   clause 4 — every clause-4 failure in the table also exceeds clause 5's cutoff
+//     (ℓ_mol at 2.2×, λ at 46.5×), so none of them is a SOLE witness for 4 even
+//     though clause 5 is withdrawn as a filter. Withdrawn as a filter is not the
+//     same as absent from a failure vector.
+const WITNESS_FROM_CLAUSES = {
+  5: 'the resonance route, VTL = c/(2·dF) — recorded as satisfying EVERY OTHER CLAUSE in a '
+    + 'motile animal and failing only on precision, ~1.7 bits against ~7.25',
+  6: 'ρg, the gravitational head — recorded as PASSING ALL SIX OTHERS, with clause 6 named as '
+    + 'its sole excluder',
+  7: 'echolocation and four others — 2 of 18 fail only clause 7, the source\'s own hitting-set '
+    + 'quantity',
+};
+let witnessesNamed = 0;
+for (const k of CONJUNCTION) {
+  const fromClauses = WITNESS_FROM_CLAUSES[k];
+  const here = soleWitnessesHere[k];
+  let status;
+  if (fromClauses) { status = `NAMED — ${fromClauses}`; witnessesNamed += 1; }
+  else if (k === 2 && here.includes('a₀ (control)')) {
+    status = 'NAMED — a₀ itself, which clause 2 is recorded as excluding and which passes clause 4 '
+      + 'at every reach with δ = 0';
+    witnessesNamed += 1;
+  } else if (k === 1) {
+    status = 'NOT CONFIRMABLE HERE — the budget mechanism\'s record is in the THREE-clause framing';
+  } else {
+    status = 'NOT CONFIRMABLE HERE — every clause-4 failure in the table also exceeds clause 5\'s cutoff';
+  }
+  console.log(`    clause ${k}: some candidate fails EXACTLY {${k}}  →  ${status}`);
+}
+console.log('');
+console.log(`  SO ${witnessesNamed} OF THE SIX WITNESSES THE LEMMA REQUIRES ARE ALREADY NAMED, three of them in`);
+console.log('  this file\'s own CLAUSES array in the seven-clause framing, and the uniqueness');
+console.log('  claim is consistent with everything either tree records.');
+console.log(`  THE REMAINING ASK IS ${6 - witnessesNamed} NAMES AND NOT A RECOMPUTATION: a candidate failing ONLY`);
+console.log('  clause 1, and one failing ONLY clause 4. If either does not exist the uniqueness');
+console.log('  claim is false and this close goes with it — which is a far cheaper falsifier');
+console.log('  than a minimum over nineteen, and it is the same evidence.');
 
 console.log('');
 console.log('  WHAT THIS DOES NOT CLAIM, because the caveat below is still half right: it does');
@@ -3713,7 +3773,8 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   || hitProbeCaught !== 1 || unhit !== 0
   || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0
   || solverProbeCaught !== solverProbe.length || conjunctionMisses !== 0
-  || RECORDED_ONLY_CLAUSE_7 < SOLE_WITNESS_PREDICTION) {
+  || RECORDED_ONLY_CLAUSE_7 < SOLE_WITNESS_PREDICTION
+  || witnessesNamed > CONJUNCTION.length) {
   // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
   // three theorems, which is a statement about the data being wrong rather than
   // about the biology being surprising. `unhit` reds on a candidate the
@@ -3726,5 +3787,6 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   console.log(`    revisions  probe ${revProbeCaught}/1   mislabelled ${revisionMislabels}   unlisted ${revisionsUnlisted}`);
   console.log(`    hitting set  solver probe ${solverProbeCaught}/${solverProbe.length}   conjunction misses ${conjunctionMisses}`);
   console.log(`    lemma      predicts >= ${SOLE_WITNESS_PREDICTION} failing only clause 7; source records ${RECORDED_ONLY_CLAUSE_7}`);
+  console.log(`    witnesses  ${witnessesNamed} of ${CONJUNCTION.length} named; ${CONJUNCTION.length - witnessesNamed} still an ask`);
   process.exitCode = 1;
 }
