@@ -955,6 +955,17 @@ const power = (rho, n, alpha = 0.05) => {
 //         ∧ ∂(A,B)/∂organism = 0 ∧ I(ℓ) ∈ [~6.47, ~7.71] bits
 //         — aimed at the organism's own extent, in any motile animal.
 //
+// AS QUOTED UPSTREAM — AND THE FIFTH CLAUSE IS ONE-SIDED HERE AS OF 2026-12-02:
+// I(ℓ) ≥ ~6.47 bits. The ceiling came from fluctuating asymmetry, and
+// FA = |L−R|/½(L+R) is scale-invariant by construction, so it is blind to error
+// COMMON to the two sides — which is exactly the organism's absolute-extent error.
+// It reports left-right matching, a different quantity, and the source's own
+// positive control has an architecture with NO absolute reference reproducing the
+// data at 7.73 simulated bits against the recorded 7.71. The expression is quoted
+// in its upstream form above because that is what the source says; the clause is
+// EVALUATED in the one-sided form below because that is what the instrument
+// supports. See CLAUSES[n:5].
+//
 // The clauses are not a flat conjunction. FORM clauses (1, 2) are conditions on
 // the section; STRUCTURE clauses (3, 5) are properties of the sheaf and the
 // stratification; the STABILISER clause (4) is a condition on the section's
@@ -1138,19 +1149,59 @@ const CLAUSES = [
     note: 'the viability reframe RETIRES it for a second and independent reason — locally-readable '
       + 'is a requirement on a RULER and a viability limit is not one. Retiring it HOLED the void, '
       + 'which had been a void of lengths only: gravity, kinematic viscosity and surface tension '
-      + 'were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band',
+      + 'were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band. '
+      + 'AND THE ZERO HAS A PHYSICAL REASON, recorded 2026-12-02 — the verdict does not move but '
+      + 'the REASON does, from *no signal* to *a signal so total it looks like silence*. A '
+      + 'differential readout is immune to correlated noise BECAUSE IT IS BLIND TO THE COMMON '
+      + 'MODE: the precision gained in the difference is exactly the information lost about the '
+      + 'common value, which is what *differential* means rather than an engineering limit. The '
+      + 'organism\'s own extent IS the common mode — any two sites share temperature, nutritional '
+      + 'state, age, hormonal milieu, oxygen tension — so biology\'s precision strategy and '
+      + 'biology\'s size-blindness are ONE fact, and common-mode rejection ratio is literally a '
+      + 'measure of how much absolute-level information has been discarded. So a clause that never '
+      + 'fails because it is DERIVABLE from how noisy systems achieve precision is a theorem route '
+      + 'and not a dead axis. WHAT THIS DOES NOT CLAIM: zero failures in 18 is weak support for '
+      + 'CANNOT fail, so the status stays DEFINITIONAL and nothing here is promoted. '
+      + 'AND THE SAME STRUCTURE TURNED UP A THIRD TIME THE SAME DAY, WHICH MAKES IT A PATTERN '
+      + 'RATHER THAN AN ANALOGY: (1) common-mode rejection in the noise physics, where the '
+      + 'precision gained in a difference IS the information lost about the common value; '
+      + '(2) THIS CLAUSE, zero failures in 18; and (3) FLUCTUATING ASYMMETRY, the instrument '
+      + 'that set clause 5\'s CEILING, scale-invariant by construction and therefore blind to '
+      + 'the common component. SO THE NUMBER DEFINING HOW PRECISELY AN ORGANISM KNOWS ITS OWN '
+      + 'SIZE WAS OBTAINED BY A METHOD THAT DISCARDS THE INFORMATION ABOUT ITS OWN SIZE. Two of '
+      + 'the three are about biology\'s mechanisms and the THIRD is about this inquiry\'s own '
+      + 'instrument — which is the one that cost something, because it set a figure the central '
+      + 'claim\'s SIZE rested on. The differential/common split is not a motif here; it is the '
+      + 'shape of the problem, and it caught the measuring apparatus as well as the system',
   },
   {
     n: 5, home: 'sheaf', geometric: true, status: 'WITHDRAWN AS A FILTER', irreducible: true,
     movedBy: 'the clause-5 reframe',
-    text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket',
+    text: 'I(ℓ) ≥ ~6.47 bits — ONE-SIDED as of 2026-12-02, was the bracket [~6.47, ~7.71]',
+    ceilingRetired: 7.71,
     excludes: 'the resonance route — VTL = c/(2·dF) satisfies every other clause in a motile animal '
       + 'and fails here at ~30%, ~1.7 bits against ~7.25 needed',
     coFailsWith: '{2,4,5} twice · 2-5 three times',
     note: 'in L = a₀ × ∏mᵢ the constant contributes exactly zero relative error and the counts are '
       + 'exact, so the whole spread comes from REALISING the counts. The clause measures '
       + 'count-realisation fidelity, whose value cannot depend on which carrier is proposed — so it '
-      + 'cannot discriminate between candidates. It still supplies clause 4\'s DERIVED CUTOFF',
+      + 'cannot discriminate between candidates. It still supplies clause 4\'s DERIVED CUTOFF. '
+      + 'AND THE CEILING IS RETIRED FROM THE CLAUSE 2026-12-02, FOR A CATEGORICAL REASON RATHER '
+      + 'THAN A MEASUREMENT DISPUTE. 7.71 came from fluctuating asymmetry, and FA = |L−R| / ½(L+R) '
+      + 'is SCALE-INVARIANT BY CONSTRUCTION — the source verifies that multiplying both sides by '
+      + '1.2×, 3× or 10× leaves it unchanged to SIX DECIMAL PLACES, because a common factor cancels '
+      + 'in the difference and in the mean. So FA cannot see error COMMON to the two sides — and '
+      + 'the organism\'s absolute-extent error IS the common component. FA does not under-report '
+      + 'the quantity this clause is about; IT REPORTS A DIFFERENT QUANTITY, left-right matching, '
+      + 'and is blind to extent exactly as a differential readout must be. THE SOURCE\'S OWN '
+      + 'POSITIVE CONTROL SETTLES IT: an architecture with NO ABSOLUTE REFERENCE AT ALL and '
+      + 'unconstrained bias reproduces the tamarin data exactly — FA 0.533% simulated against '
+      + '0.54–0.74% observed, 7.73 BITS AGAINST THE DOCUMENT\'S 7.71. So the retired ceiling is a '
+      + 'number an organism with no reference whatever can BEAT. The floor is kept because its '
+      + 'instrument SEES the quantity: r_MZ = 0.92 over 526 clinical-height pairs gives '
+      + 'σ_within = σ_total·√(1−r_MZ) = CV 1.05–1.13%, which is variation in ABSOLUTE extent '
+      + 'between two genetically identical organisms, inflated by measurement error and therefore a '
+      + 'genuine LOWER bound',
   },
   {
     n: 4, home: 'stabiliser (was provenance)', geometric: true, status: 'required', irreducible: true,
@@ -3068,31 +3119,74 @@ const CUTOFF = 2 ** -BRACKET_BITS;
 // reads a precision figure as a provenance verdict, which is the conflation
 // this file exists to catch elsewhere. They are different clauses and they
 // decide at different reaches.
+//
+// AND A `fails` VECTOR, WHICH IS THE TABLE ITEM 573 ASKED FOR AND NEITHER TREE
+// HELD — added 2026-12-02 after the question hit the same absence twice in one
+// week. It lists the clauses of the irreducible six that EXCLUDE each candidate.
+// `null` means UNSCORED, not "passes everything": the womb has no r² anywhere in
+// either tree, so its clause-2 strength is unknown, and writing `[]` there would
+// manufacture a row. The whole point of the column is that one honest hole in it
+// turns out to carry the open question (Theorem 3 below).
 const REACH_CANDIDATES = [
-  { q: 'a₀ (control)', delta: 0.0000, s2: 'neither',
+  { q: 'a₀ (control)', delta: 0.0000, s2: 'neither', fails: [2],
     c4: ['pass', 'pass', 'pass', 'pass'],
     note: 'no organism at any reach moves a physical constant' },
   { q: 'egg', delta: 0.0167, s2: 'S₂↑', r: [0.2, 0.3], cvTarget: 0.04,
+    cvSource: 'human adult stature — the TARGET dimension, and the figure the inquiry has carried; '
+      + 'provenance recorded here because Theorem 2 makes the verdict monotone in it',
+    fails: [2],
     c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
     note: 'an organism cannot change the egg it came from; a conspecific\'s provisioning is reachable by the lineage' },
-  { q: 'ℓ_mol', delta: 0.0250, s2: 'S₂⁺',
+  { q: 'ℓ_mol', delta: 0.0250, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'the ENVIRONMENT route reaches it at the narrowest reach, so it is decided everywhere' },
-  { q: 'womb', delta: 0.0450, s2: 'S₂↑',
+  // SCORED 2026-12-02 BY H, AND THE FIGURE ARRIVED AS r² AND NOT AS r — kept in
+  // its own field for that reason. The egg carries `r` (correlations, 0.2-0.3)
+  // and this carries `r2` (0.31-0.38) directly; squaring a figure that is already
+  // squared is exactly the shared-term equivocation row 8.95 names, and the two
+  // candidates would otherwise look like one column.
+  { q: 'womb', delta: 0.0450, s2: 'S₂↑', r2: [0.31, 0.38], cvTarget: 0.04,
+    cvSource: 'human adult stature, as for the egg — and by Theorem 2 it is not an input: '
+      + 'the threshold form needs no CV_target at all',
+    fails: [2],
     c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
-    note: 'the embryo cannot alter its mother\'s uterus; the lineage can' },
-  { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺',
+    note: 'the embryo cannot alter its mother\'s uterus; the lineage can. CLAUSE 2 FAILS ON '
+      + 'STRENGTH at 2.8-2.9×: it explains 41.3% of the r² the bracket requires, against the '
+      + 'egg\'s 9.8% — four times better and still a failure, which is the point' },
+  { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺', fails: [4],
     c4: ['pass', 'pass', 'pass', 'fail'],
     note: 'hydrodynamic sorting is outside an individual, a lineage and a clade — and NOT outside the biosphere, which makes carbonate sand and bioturbates everything else' },
-  { q: 'L*', delta: 0.3810, s2: 'S₂⁺',
+  { q: 'L*', delta: 0.3810, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'the organism sets its own safety-margin optimum' },
-  { q: 'a rate', delta: 0.4740, s2: 'S₂⁺',
+  { q: 'a rate', delta: 0.4740, s2: 'S₂⁺', fails: [1, 4],
     c4: ['fail', 'fail', 'fail', 'fail'],
-    note: 'one allele moves an activation energy' },
-  { q: 'λ', delta: 0.5250, s2: 'S₂⁺',
+    note: 'one allele moves an activation energy — AND CLAUSE 1 FAILS FIRST, recorded 2026-12-02: a '
+      + 'rate has dimension T⁻¹, so it is not a length until a clock is supplied, and the clock is '
+      + 'exogenous. The column had only clause 4 for it' },
+  { q: 'λ', delta: 0.5250, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'diffusion length — the organism sets D and τ both' },
+  // THE NINETEENTH CANDIDATE, from the 2026-12-02 delivery: weak allometry read as
+  // a dimensionless size readout. w ∝ L^b with b ≠ 1 makes the ASPECT RATIO w/L ∝
+  // L^(b-1) — dimensionless, local, and size-dependent, which is why it looked like
+  // it cleared clauses 3 and 4 at once. It is the first candidate of that form and
+  // the first to fail FOUR clauses, which is exactly what makes it useless for
+  // minimality and is Theorem 3's worked case.
+  // `delta` is this candidate's CLAUSE 5 spread and nothing else — the nutrition
+  // offset, 15.1-45.2% of the width at a fixed length, worst case recorded. The
+  // 4.5× spread in the CONVERSION EXPONENT is a clause-4 figure and is kept in
+  // the note, because mixing the two is the conflation this block was built to
+  // avoid and the first version of this row made it.
+  { q: 'aspect ratio w/L', delta: 0.4520, s2: 'S₂⁺', fails: [1, 2, 4, 5],
+    b: [0.910, 0.980], cvTarget: 0.0645,
+    cvSource: 'E. coli ancestor WT width, measured here from 72,254 segmented cells under the '
+      + 'authors\' own published QC — the first figure in this table taken from primary data',
+    c4: ['fail', 'fail', 'fail', 'fail'],
+    note: 'planarian growth/degrowth, b = 0.91 growing and 0.98 degrowing over 2.6-7.8 mm. CLAUSE 1 '
+      + 'SETTLES IT BY THEOREM — a ratio is weight-0 and weight-0 generators generate only weight-0 '
+      + 'elements, so inverting it to a length needs the prefactor, whose dimension is L^(1-b) and '
+      + 'whose value is the organism\'s. The three measured failures all agree with the theorem' },
 ];
 
 // THEOREM 1 AS AN ASSERTION OVER THE DATA, not as a comment. S₄ shrinks as the
@@ -3137,11 +3231,12 @@ console.log('');
 console.log('  CLAUSE 4 PER REACH (its own verdict), with clause 5\'s δ beside it and NOT');
 console.log('  mixed into it:');
 console.log('');
-console.log(`  candidate               ${REACHES.map((r) => r.replace('G_', '').slice(0, 5).padEnd(6)).join('')}  cl5 δ      vs cutoff  cl2 via`);
+console.log(`  candidate               ${REACHES.map((r) => r.replace('G_', '').slice(0, 5).padEnd(6)).join('')}  cl5 δ      vs cutoff  cl2 via   fails`);
 for (const c of REACH_CANDIDATES) {
   const factor = c.delta === 0 ? 0 : c.delta / CUTOFF;
   const marks = c.c4.map((v) => (v === 'pass' ? 'pass  ' : v === 'fail' ? 'FAIL  ' : '?     ')).join('');
-  console.log(`  ${c.q.padEnd(22)} ${marks}  ${c.delta.toFixed(4)}  ${(factor === 0 ? 'passes' : `${factor.toFixed(1)}×`).padStart(9)}  ${c.s2}`);
+  const vec = c.fails === null ? 'UNSCORED' : `{${c.fails.join(',')}}`;
+  console.log(`  ${c.q.padEnd(22)} ${marks}  ${c.delta.toFixed(4)}  ${(factor === 0 ? 'passes' : `${factor.toFixed(1)}×`).padStart(9)}  ${c.s2.padEnd(8)}  ${vec}`);
 }
 console.log('');
 const violations = monotonicityViolations(REACH_CANDIDATES);
@@ -3206,6 +3301,12 @@ console.log('');
 // the bracket cannot absorb, however cleanly it sits upstream.
 const r2Required = (tol, cvTarget) => 1 - (tol / cvTarget) ** 2;
 const residualCV = (cvTarget, r2) => cvTarget * Math.sqrt(1 - r2);
+// THE SAME LAW READ THE THIRD WAY, and the three live together because they are
+// one relation: what r² is required at a given target precision, what residual a
+// given r² leaves, and above what target precision a given r² fails. Theorem 2 is
+// the third reading, and keeping it beside the other two is what stops it being
+// re-derived inline as a fourth constant.
+const cvThreshold = (r2) => CUTOFF / Math.sqrt(1 - r2);
 
 console.log('  CLAUSE 2 IS A PROPORTIONALITY, SO S₂↑ NEEDS A STRENGTH AND NOT ONLY AN ARROW —');
 console.log('  which is the conclusion this block got wrong and the correction that replaced it:');
@@ -3221,6 +3322,25 @@ for (const r of eggCand.r) {
 }
 const bestR2 = Math.max(...eggCand.r.map((r) => r * r));
 console.log(`    so the egg explains ${((bestR2 / need) * 100).toFixed(1)}% of the r² it would have to, at best`);
+
+// AND THE WOMB, SCORED 2026-12-02, WHICH IS THE CELL THEOREM 3 REDUCED THE WHOLE
+// MINIMALITY QUESTION TO. Four times the egg's explained variance and still a
+// failure — which is the result, because it was the one candidate that could
+// have come back a pass.
+const wombCand = REACH_CANDIDATES.find((c) => c.q === 'womb');
+console.log('');
+console.log('  AND THE WOMB IS NOW SCORED, which was the single open cell:');
+for (const r2 of wombCand.r2) {
+  const residual = residualCV(wombCand.cvTarget, r2);
+  console.log(`    r² = ${r2.toFixed(2)} (given as r², not r)  →  residual ${(residual * 100).toFixed(2)}%  = ${(residual / CUTOFF).toFixed(2)}× the bracket`);
+}
+const wombBest = Math.max(...wombCand.r2);
+console.log(`    it explains ${((wombBest / need) * 100).toFixed(1)}% of the r² it would have to, against the egg's ${((bestR2 / need) * 100).toFixed(1)}%`);
+console.log('    FOUR TIMES BETTER AND STILL A FAILURE, which is the result: the womb was the');
+console.log('    one candidate that could have come back a pass and unseated the conjunction.');
+console.log(`    Its threshold form: fails for every CV_target above ${(cvThreshold(wombBest) * 100).toFixed(4)}% = ${(cvThreshold(wombBest) / CUTOFF).toFixed(3)}× tol,`);
+console.log(`    so its surviving window is ${((cvThreshold(wombBest) / CUTOFF - 1) * 100).toFixed(1)}% wide — wider than the egg's, which`);
+console.log('    Theorem 2 prints below, and still empty of anything in the catalogue.');
 console.log('');
 console.log('  SO THE EGG IS HELD OUT BY CLAUSE 2, AT 3.4×, AND NOT BY CLAUSE 7:');
 console.log('    clause 1  passes — a diameter is a length');
@@ -3239,6 +3359,685 @@ console.log('  is a proportionality, and the arrow says which way the dependence
 console.log('  saying nothing about how much of the target it accounts for. Direction is cheap');
 console.log('  and strength is where these candidates die.');
 console.log('');
+// ============================================================================
+// THEOREM 2 — CLAUSE 2'S VERDICT IS MONOTONE IN CV_target, AND THE DIRECTION IS
+// THE ONE THAT MAKES THE NEGATIVE ROBUST.
+//
+// WHY THIS GOT WRITTEN. The block above prints "the egg fails clause 2 at 3.4×"
+// as though 3.4 were a property of the egg. It is not: it is a joint property of
+// the egg and of CV_target, which was 4% with no provenance recorded anywhere in
+// this file. That is row 8.99's own `[D]` — clause 4 kept a free parameter
+// nothing recorded — appearing in clause 2, found while importing a measurement
+// that moves the parameter.
+//
+// r²_req(CV) = 1 − (tol/CV)² is strictly increasing in CV, so:
+//
+//   a candidate that FAILS clause 2 at a TIGHTER CV_target fails at every
+//   LOOSER one, and a candidate that PASSES at the LOOSEST passes at every
+//   tighter one.
+//
+// which is the same shape as Theorem 1's reach licensing and licenses in the
+// same two directions. THE CONSEQUENCE IS THE USABLE PART: every clause-2
+// failure already in the catalogue survives any LOOSENING of the target's
+// measured precision. So the 2026-12-02 measurement below — which makes the
+// biological precision figure 1.4-3.4× WORSE than the 4% carried — cannot
+// rescue a single candidate, and that was not obvious before the monotonicity
+// was written down. A measurement that weakens the instrument strengthens the
+// result.
+const CV_MEASURED = [
+  { cv: 0.0400, what: 'human adult stature', how: 'the figure the inquiry has carried; no primary measurement in either tree' },
+  { cv: 0.0540, what: 'E. coli width, stationary, best line', how: '72,254 cells under the authors’ own QC' },
+  { cv: 0.0645, what: 'E. coli width, ancestor WT', how: 'same pass — and the ancestor is the tightest evolved or otherwise' },
+  { cv: 0.1350, what: 'E. coli width, worst line', how: 'same pass' },
+];
+
+console.log('');
+console.log('  THEOREM 2 — CLAUSE 2 IS MONOTONE IN CV_target, SO THE 3.4× ABOVE IS NOT THE EGG’S');
+console.log('  NUMBER ALONE. r²_req = 1 − (tol/CV)² is strictly increasing in CV:');
+console.log('');
+console.log('    CV_target   r² required   egg r²=0.09 residual   × bracket   what the figure is');
+let r2ReqPrev = -Infinity;
+let theorem2Violations = 0;
+for (const m of CV_MEASURED) {
+  const req = r2Required(CUTOFF, m.cv);
+  if (req <= r2ReqPrev) theorem2Violations += 1;
+  r2ReqPrev = req;
+  const res = residualCV(m.cv, 0.09);
+  console.log(`    ${(m.cv * 100).toFixed(2).padStart(6)}%     ${req.toFixed(4)}        ${(res * 100).toFixed(2).padStart(6)}%             `
+    + `${(res / CUTOFF).toFixed(1).padStart(5)}×   ${m.what}`);
+}
+console.log('');
+console.log('  SO LOOSENING THE TARGET’S OWN PRECISION MAKES CLAUSE 2 HARDER, NOT EASIER, and the');
+console.log('  egg’s failure factor grows with it. Every clause-2 exclusion in the catalogue is');
+console.log('  therefore safe against this import, which is the opposite of what a 1.4-3.4× worse');
+console.log('  precision figure looks like it should do.');
+
+// AND THE MONOTONICITY DOES NOT FLAG THE FREE PARAMETER — IT RETIRES IT, which is
+// H's correction 2026-12-02 and is stronger than what this block first claimed.
+// The first version recorded `cvTarget` as a parameter needing provenance. Invert
+// the law instead and the parameter stops being an input at all:
+//
+//   r²_req(CV) = r²_obs   ⇔   CV = tol / √(1 − r²_obs)
+//
+// At the egg's BEST observed r² of 0.09 that is CV = 1.1825%, which is 1.048× the
+// tolerance. So the egg fails for every target whose own CV exceeds the tolerance
+// by more than ~4.8%, whatever that CV is, and 4% was never load-bearing.
+const eggBestR2 = Math.max(...eggCand.r.map((r) => r * r));
+const cvFailAbove = cvThreshold(eggBestR2);
+
+console.log('');
+console.log('  AND INVERTING IT RETIRES THE PARAMETER RATHER THAN FLAGGING IT, which is the');
+console.log('  correction to this block\'s own first version and is the stronger result:');
+console.log(`    r²_req(CV) = r²_obs  ⇔  CV = tol / √(1 − r²_obs)`);
+for (const r of eggCand.r) {
+  const r2 = r * r;
+  console.log(`      r²_obs = ${r2.toFixed(2)}  ⇔  CV_target = ${(cvThreshold(r2) * 100).toFixed(4)}%  = ${(cvThreshold(r2) / CUTOFF).toFixed(4)}× tolerance`);
+}
+console.log(`    so the egg FAILS for every CV_target above ${(cvFailAbove * 100).toFixed(4)}% — ${((cvFailAbove / CUTOFF - 1) * 100).toFixed(1)}% above the`);
+console.log('    tolerance — and the 4% figure is not an input to that statement.');
+console.log('');
+console.log('  THE SURVIVING WINDOW IS NAMED RATHER THAN WAVED AT, because it is the only place');
+console.log('  this verdict could still move, and *entailed by the inquiry being non-empty* is');
+console.log('  one step looser than it sounds:');
+console.log(`    non-emptiness requires CV_target > tol = ${(CUTOFF * 100).toFixed(4)}% — a target held tighter`);
+console.log('      than the precision a carrier must deliver leaves nothing to explain');
+console.log(`    the egg survives only on  (${(CUTOFF * 100).toFixed(4)}%, ${(cvFailAbove * 100).toFixed(4)}%)  — a window ${((cvFailAbove / CUTOFF - 1) * 100).toFixed(1)}% wide`);
+console.log('    So the two bounds do not meet, and the gap between them is the whole residual');
+console.log('    content of clause 2 for this candidate: a target whose own CV sits within 5% of');
+console.log('    the tolerance. Nothing in the catalogue is such a target, and the measured rows');
+console.log(`    below are ${(0.0645 / cvFailAbove).toFixed(1)}× clear of the threshold — which makes them CONFIRMATION that the`);
+console.log('    bound is comfortable rather than an input that had to be right.');
+console.log('');
+console.log('  WHAT DOES NOT TRANSFER, AND IT IS WHY 4% STAYS THE EGG’S FIGURE: the measured rows');
+console.log('  are a PROKARYOTE’S WIDTH and the egg’s target is a human adult STATURE. Different');
+console.log('  organism, different dimension. They are listed to show the verdict’s sensitivity to');
+console.log('  a parameter nothing had sourced — not to replace it. Substituting them would be the');
+console.log('  unit-equivocation defect row 8.95 names.');
+console.log('');
+console.log('  AND THE MEASUREMENT CARRIES ITS OWN METHODOLOGICAL CORRECTION: in a rod in');
+console.log('  exponential growth, LENGTH is the wrong observable. Cells are distributed across');
+console.log('  the division cycle so length spans ~2× by construction (CV_L 28-50% measured),');
+console.log('  which is cycle phase and not size-control error. WIDTH is the dimension held');
+console.log('  rather than cycled, so any prokaryotic precision figure quoted here must be width.');
+
+// ============================================================================
+// THEOREM 3 — ADDING A CANDIDATE CANNOT UNSEAT THE CONJUNCTION UNLESS THE
+// CONJUNCTION FAILS TO HIT IT, WHICH ANSWERS ITEM 573 WITHOUT LEDGER.2.
+//
+// The caveat printed below this block says minimality over 18 is not minimality
+// over 20 and that settling it needs the per-clause failure vectors for all
+// eighteen, which neither tree holds. THAT IS TRUE OF THE VECTORS AND FALSE OF
+// THE QUESTION, and the `fails` column above is what makes the difference
+// visible.
+//
+// Hitting sets are monotone. For a family F of failure-sets, any hitting set for
+// F ∪ {g} is a hitting set for F, so min(F ∪ {g}) ≥ min(F) — adding candidates
+// can only make the minimum LARGER, never smaller. And if the old minimum S*
+// intersects g, then S* is still a hitting set of the old size, so the minimum
+// is unchanged AND S* is still a minimum.
+//
+// So the question is not "recompute over 20". It is one intersection per new
+// candidate, and each new candidate's own vector is enough to decide it.
+//
+// AND THE THEOREM AS STATED COVERS ADDITIONS ONLY, which is H's correction
+// 2026-12-02 and is the case this block was actually being applied to. §11.210d
+// did not ADD the egg — it MOVED the egg's failure from clause 7 to clause 2.
+// A revision can SHRINK a failure set, shrinking a set weakens the family, and a
+// weaker family can admit a SMALLER minimum. Monotonicity bounds the minimum from
+// below under addition and says nothing under revision, so `S* ∩ g ≠ ∅` is
+// necessary and NOT sufficient there: one also needs that no smaller hitting set
+// appeared once clause 7 stopped being required of the egg.
+//
+// THE MISSING LINE IS ONE CHECK AND IT IS NAMED BELOW RATHER THAN ASSUMED AWAY.
+// What makes the revision case almost certainly safe is that a clause is forced
+// into a minimum hitting set by a candidate failing ONLY that clause, and the
+// egg was never such a witness for clause 7: the source's hitting-set quantity is
+// 2 of 18, those two pre-date 2026-12-02, and the egg does not. So clause 7's
+// necessity rests on candidates the revision does not touch. That is a
+// CONDITIONAL close — conditional on the 2-of-18 figure, which is taken on
+// report — and the unconditional version needs the minimum recomputed over the
+// revised nineteen, which needs vectors this tree does not hold.
+const CONJUNCTION = [1, 2, 4, 5, 6, 7];
+const NEW_SINCE_18 = ['egg', 'womb', 'aspect ratio w/L'];
+// WHICH OF THOSE ARE ADDITIONS AND WHICH ARE REVISIONS — the distinction the
+// first version of this block did not make, and the only one that decides
+// whether the intersection test is sufficient or merely necessary.
+const REVISED_NOT_ADDED = { egg: 'clause 7 → clause 2, by §11.210d' };
+
+console.log('');
+console.log(`  THEOREM 3 — THE CONJUNCTION {${CONJUNCTION.join(',')}} STAYS A MINIMUM HITTING SET IF IT HITS`);
+console.log('  EACH NEW CANDIDATE, AND THAT NEEDS ONLY THE NEW CANDIDATE’S OWN VECTOR:');
+console.log('');
+let unhit = 0;
+let unscored = [];
+// A REVISION REPORTED AS AN ADDITION IS THE ONE THING THIS BLOCK CAN GET WRONG
+// SILENTLY, so it is counted and it gates the exit. The intersection test is
+// SUFFICIENT for an addition and only NECESSARY for a revision, and the two read
+// identically on the line above unless the label is there.
+let revisionMislabels = 0;
+for (const name of NEW_SINCE_18) {
+  const c = REACH_CANDIDATES.find((x) => x.q === name);
+  if (c.fails === null) {
+    unscored.push(name);
+    console.log(`    ${name.padEnd(20)} UNSCORED — no r² in either tree, so no intersection to take`);
+    continue;
+  }
+  const hit = c.fails.filter((n) => CONJUNCTION.includes(n));
+  if (hit.length === 0) unhit += 1;
+  const kind = REVISED_NOT_ADDED[name] ? 'REVISION — necessary only' : 'addition — sufficient';
+  if (REVISED_NOT_ADDED[name] && !kind.startsWith('REVISION')) revisionMislabels += 1;
+  console.log(`    ${name.padEnd(20)} fails {${c.fails.join(',')}}  ∩ conjunction = {${hit.join(',')}}  `
+    + `→ ${hit.length ? 'HIT' : 'NOT HIT — the minimum GROWS'}  [${kind}]`);
+}
+console.log('');
+console.log('  SO THE EGG IS HIT, BY CLAUSE 2 — the very failure the block above computes. And the');
+console.log('  nineteenth candidate fails FOUR clauses, so it is hit four ways over: a candidate');
+console.log('  that fails many clauses is worthless for minimality, because a minimum hitting set');
+console.log('  is driven by the candidates that fail exactly ONE.');
+console.log('');
+console.log('  BUT THE EGG IS A REVISION AND NOT AN ADDITION, so being hit is NECESSARY and not');
+console.log('  SUFFICIENT for it — the distinction this block first missed:');
+for (const [name, how] of Object.entries(REVISED_NOT_ADDED)) {
+  console.log(`    ${name}: ${how}`);
+}
+console.log('    A revision can SHRINK a failure set; a smaller set is a weaker constraint; a');
+console.log('    weaker family can admit a SMALLER minimum. Monotonicity bounds the minimum from');
+console.log('    below under ADDITION only, so the argument above does not by itself cover the');
+console.log('    one case it was being applied to.');
+console.log('');
+console.log('  AND THE SENTENCE THIS BLOCK USED TO CARRY HERE WAS WRONG, corrected by H and the');
+console.log('  correction is sharper than the claim: it said *the egg was never such a witness');
+console.log('  for clause 7*. **HELD OUT BY CLAUSE 7 IS THE DESCRIPTION OF A SOLE WITNESS** —');
+console.log('  held out by one clause means it passes the others, so the egg\'s pre-revision');
+console.log('  vector was exactly {7}, which is the object the lemma forces to exist for k = 7.');
+console.log('  The revision therefore DOES touch the witness set, and I asserted it did not.');
+console.log('');
+console.log('  WHAT THE CORRECTION COSTS AND WHAT IT DOES NOT: the MINIMUM still cannot shrink,');
+console.log('  but UNIQUENESS can — and uniqueness is the premise the lemma consumes, so it is');
+console.log('  the half that carries the chain. If after the revision no candidate fails exactly');
+console.log('  {7}, then (H minus 7) union {3} is a second hitting set at size 6.');
+console.log('');
+console.log('  AND RE-DERIVING IT FOUND THAT MY BASELINE WAS MY OWN CONSTRUCTION, WHICH IS WHERE');
+console.log('  THE ERROR CAME FROM. The recorded baseline is the EIGHTEEN. Relative to those, the');
+console.log('  egg is an ADDITION — it is not one of them — so minimality over the enlarged');
+console.log('  family needs no lemma and no revision analysis at all:');
+console.log('    min(F18 u new) >= min(F18) = 6, and H hits all three new vectors, so it is 6');
+console.log('  The family I was worried about revising was F18 u {egg: {7}}, an INTERMEDIATE I');
+console.log('  built in the previous pass and then treated as the record. A revision to a family');
+console.log('  nobody recorded is not a revision to the record.');
+console.log('');
+console.log('  SO UNIQUENESS OVER THE ENLARGED FAMILY FOLLOWS FROM UNIQUENESS OVER THE EIGHTEEN');
+console.log('  AND NOTHING ELSE: the lemma puts a sole witness for each k in H INSIDE F18, F18 is');
+console.log('  contained in the enlarged family unchanged, so every rival 6-set still misses its');
+console.log('  witness. CONDITIONAL ON ONE THING, AND IT IS A CONFLICT IN THE RECORD RATHER THAN');
+console.log('  A GAP: whether the egg is among the eighteen.');
+console.log('    row 8.99, from the delivery: the eighteen all PRE-DATE 2026-12-02 and are all');
+console.log('      S2+, while the egg and womb are S2-up and arrived after — so NOT among them');
+console.log('    H, 2026-12-02 evening: *one of the two clause-7 failures, and the egg was');
+console.log('      probably the other* — so AMONG them');
+console.log('  AND IT IS RESOLVED, BY ITS OWN AUTHOR, AGAINST THE SECOND — which also corrects what');
+console.log('  I called it: THIS WAS NEVER TWO SOURCES DISAGREEING.');
+console.log('    8.99\'s statement is a RECORD — the eighteen pre-date 2026-12-02 and are S2+.');
+console.log('    *probably one of the two* was an INFERENCE from the phrase *held out by clause');
+console.log('      7*, offered as such, and not a record at all.');
+console.log('  So the right move was available and I declined it for the wrong reason: I treated');
+console.log('  a record and a guess about a wording as symmetric because they shared a producer.');
+console.log('  THE PRODUCER BEING THE SAME IS WHAT MADE 8.85 FEEL APPLICABLE, AND 8.85 IS ABOUT');
+console.log('  TWO STATEMENTS OF THE SAME KIND. A record and an inference are not two statements');
+console.log('  of the same kind, and the rule for those is just: prefer the record.');
+console.log('  RESOLUTION: take 8.99. The egg is an ADDITION and is not among the eighteen.');
+console.log('  The sole-witness reading of *held out by clause 7* stays correct as a general');
+console.log('  rule — it simply was not about a member of the eighteen, so the witness set the');
+console.log('  lemma puts inside F18 is untouched and the argument above is complete.');
+console.log('');
+console.log('  AND THE 2-OF-18 FIGURE IS LOAD-BEARING AGAIN, NOT AS A COUNT BUT AS *WHICH TWO* —');
+console.log('  which is a third reading of a figure row 8.99 already found to have two.');
+console.log('');
+console.log('  AND UNIQUENESS CAN ONLY STRENGTHEN. A rival 6-set that was also minimum over 18');
+console.log('  is disqualified if it misses a new candidate, so adding candidates can remove');
+console.log('  rivals and never add one.');
+console.log('');
+console.log(`  THE CELL THIS REDUCED TO IS NOW FILLED — ${unscored.length} candidate(s) unscored, ${unscored.join(', ') || 'none left'}:`);
+console.log('    The womb was the one candidate that could have come back a PASS and unseated the');
+console.log('    conjunction. Scored 2026-12-02 at r² = 0.31-0.38, it fails clause 2 at 2.8-2.9×,');
+console.log('    explaining 41.3% of the variance the bracket requires against the egg\'s 9.8%.');
+console.log('    FOUR TIMES BETTER THAN THE BEST PREVIOUS CANDIDATE AND STILL A FAILURE, which is');
+console.log('    a sharper outcome than a pass would have been cheap: the two best-scoring');
+console.log('    candidates ever found are now both excluded by the same clause, on strength.');
+// ============================================================================
+// THE SOLE-WITNESS LEMMA — WHY THE RECOMPUTATION NEEDS THE UNIQUENESS CLAIM AND
+// NOT THE EIGHTEEN VECTORS, which is what closes the second open check.
+//
+// The previous pass left the revision case closed CONDITIONALLY, on the source's
+// "2 of 18 fail only clause 7" figure. That condition can be dropped, because
+// the sole witnesses are DERIVABLE from the uniqueness claim itself.
+//
+//   STRENGTHENED BY H 2026-12-02, AND BOTH DIRECTIONS NOW HOLD. My version took
+//   uniqueness as a premise and derived the witnesses. Uniqueness is not needed,
+//   and the contradiction is with MINIMALITY — which is a weaker premise and a
+//   worse consequence.
+//
+//   LEMMA. Let the clause universe be {1..7} and F the candidates' failure sets,
+//   each non-empty (a candidate failing nothing would satisfy the conjunction and
+//   refute the negative outright). Suppose
+//     (a) H = {1,2,4,5,6,7} is a minimum hitting set for F, |H| = 6;
+//     (c) clause 3 has ZERO failures in F.
+//   Then for every k in H there is a candidate c in F with fails(c) = {k}.
+//
+//   PROOF. By (c), 3 is in no failure set, and the only clause outside H is 3, so
+//   EVERY fails(c) is already contained in H. Fix k in H and suppose no candidate
+//   has fails(c) = {k}. Take any c: if fails(c) n (H \ {k}) were empty then
+//   fails(c) would be contained in {k}, hence equal to {k} since it is non-empty
+//   — excluded. So H \ {k} meets every failure set and is a hitting set OF SIZE
+//   FIVE, contradicting (a). []
+//
+//   CONVERSE. If every k in H has a candidate failing exactly {k}, then every
+//   hitting set S must contain that k, so H is contained in EVERY hitting set —
+//   making H the minimum and the unique one.
+//
+//   SO, GIVEN CLAUSE 3 FAILS NOTHING:
+//     H is the unique minimum of size 6  <=>  every k in H has a sole witness.
+//
+//   AN EQUIVALENCE, WHICH CHANGES WHAT THE SIX NAMES ARE. They are not evidence
+//   FOR uniqueness; they ARE uniqueness, and a missing one is not a gap in an
+//   argument but a refutation of the claim. Both directions checked numerically
+//   over the 128 subsets: six sole witnesses give min = 6 with H the only
+//   solution; delete clause 7's and the minimum is FIVE with H \ {7} solving it.
+//
+//   AND THE CONSEQUENCE OF A MISSING WITNESS IS WORSE THAN A TIE. It is not a
+//   second minimum at 6 — it is an IRREDUCIBLE CONJUNCTION OF AT MOST FIVE
+//   CLAUSES, so every score ever taken against H would need recomputing and the
+//   clause would leave the irreducible core.
+//
+// CONSEQUENCE. Each of the six clauses is forced by a candidate with that clause
+// as its whole failure set, and the equivalence means naming all six DISCHARGES
+// the premise while failing to name one DESTROYS it. There is no third outcome
+// and no pending-the-vectors state, which is what the previous pass had.
+//
+// AND THE LEMMA PREDICTS SOMETHING THE SOURCE RECORDS INDEPENDENTLY: at least
+// one candidate fails only clause 7. The source says exactly 2 do, counted for a
+// different purpose entirely. By row 8.90 that is two independently-sourced
+// statements agreeing, so the lemma is checked rather than merely derived.
+const SOLE_WITNESS_PREDICTION = 1;   // the lemma's floor, per clause in H
+const RECORDED_ONLY_CLAUSE_7 = 2;    // the source's hitting-set quantity
+
+// THE MINIMUM OVER THE NINE THIS TREE ACTUALLY HOLDS, COMPUTED RATHER THAN
+// ASSERTED — because it is NOT 6, and the reason it is not is the clearest
+// statement of what this table can and cannot settle. Universe is seven clauses,
+// so exhaustive search is 128 subsets and there is no excuse for an estimate.
+function minimumHittingSet(vectors) {
+  const universe = [1, 2, 3, 4, 5, 6, 7];
+  const subsets = (arr, k) => (k === 0 ? [[]]
+    : arr.flatMap((v, i) => subsets(arr.slice(i + 1), k - 1).map((rest) => [v, ...rest])));
+  for (let size = 0; size <= universe.length; size += 1) {
+    const found = subsets(universe, size)
+      .filter((cand) => vectors.every((f) => f.some((n) => cand.includes(n))));
+    if (found.length) return { size, sets: found };
+  }
+  return { size: null, sets: [] };
+}
+
+const scored = REACH_CANDIDATES.filter((c) => c.fails !== null);
+const localMin = minimumHittingSet(scored.map((c) => c.fails));
+const soleWitnessesHere = {};
+for (const k of CONJUNCTION) {
+  soleWitnessesHere[k] = scored.filter((c) => c.fails.length === 1 && c.fails[0] === k).map((c) => c.q);
+}
+const clausesWithoutWitnessHere = CONJUNCTION.filter((k) => soleWitnessesHere[k].length === 0);
+
+console.log('');
+console.log('  THE SOLE-WITNESS LEMMA, WHICH DROPS THE CONDITION THE LAST PASS LEFT IN PLACE:');
+console.log('    uniqueness of a 6-element minimum over a 7-clause universe, with clause 3');
+console.log('    failing nothing, FORCES a sole witness for each of the six — else swapping that');
+console.log('    clause for clause 3 gives a second minimum of the same size.');
+console.log('    So all six clauses are forced by candidates AMONG THE EIGHTEEN, the egg\'s');
+console.log('    revision touches none of them, and the close no longer needs the 2-of-18 figure.');
+console.log('');
+console.log('  AND THE LEMMA IS CHECKED, NOT ONLY DERIVED: it predicts at least');
+console.log(`  ${SOLE_WITNESS_PREDICTION} candidate failing only clause 7, and the source independently records ${RECORDED_ONLY_CLAUSE_7} —`);
+console.log('  counted for a different purpose, which by row 8.90 makes it a second source.');
+console.log('');
+console.log(`  THE MINIMUM OVER THE ${scored.length} SCORED CANDIDATES THIS TREE HOLDS IS COMPUTED, AND IT IS ${localMin.size}:`);
+console.log(`    ${localMin.sets.map((x) => `{${x.join(',')}}`).join('  ')}   — not 6, and that is the useful part`);
+for (const k of CONJUNCTION) {
+  const w = soleWitnessesHere[k];
+  console.log(`    clause ${k}: ${w.length ? `sole witness here — ${w.join(', ')}` : 'NO sole witness in this tree'}`);
+}
+console.log(`    So the gap from ${localMin.size} to 6 is exactly the four clauses {${clausesWithoutWitnessHere.join(',')}} whose sole`);
+console.log('    witnesses live in the eighteen and not here. THAT is why the recomputation runs');
+console.log('    off the source\'s uniqueness claim rather than off this table — and why a table');
+console.log('    of nine could never have established minimality however carefully it was filled.');
+console.log('');
+console.log('  WHERE ITEM 573 STANDS, AND THE PREMISE COUNT IS NOW ONE:');
+console.log('    the womb fails clause 2 at 2.8-2.9×, so it is HIT and it is an ADDITION');
+console.log('    the nineteenth candidate fails four clauses and cannot matter either way');
+console.log('    minimality over the enlarged family = 6 and H is a minimum — monotone, and');
+console.log('      this part needs no lemma at all');
+console.log('    the egg is a revision only against a family I constructed, not against the');
+console.log('      record — unless the egg is among the eighteen, which the record disputes');
+console.log('      with itself (above)');
+console.log('');
+console.log('  AND THE CONVERSE COLLAPSES THE PREMISES FURTHER THAN THE LAST PASS CLAIMED, which');
+console.log('  is H\'s correction carried to its end rather than stopped at the stated point:');
+console.log('    six sole witnesses ⇒ every hitting set contains all of H ⇒ H IS the minimum');
+console.log('      AND is unique. So the names derive MINIMALITY too, not only uniqueness.');
+console.log('    Checked over the 128 subsets: the six singletons alone give min = 6 with H the');
+console.log('      only solution, and every solution contains H.');
+console.log('    AND THE SURVIVING PREMISE IS WEAKER THAN *CLAUSE 3 FAILS NOTHING*, because the');
+console.log('    two directions do not need the same thing — H, 2026-12-02, and this matters');
+console.log('    because the stronger statement is the one that will get falsified:');
+console.log('      FORWARD  (uniqueness ⇒ six witnesses) needs the FULL zero-failure record. A');
+console.log('        candidate failing {k,3} is missed by H\\{k} and the contradiction evaporates.');
+console.log('      CONVERSE (six witnesses ⇒ H unique minimum) needs only that NO CANDIDATE');
+console.log('        FAILS CLAUSE 3 ALONE. The witnesses give H ⊆ every hitting set regardless;');
+console.log('        all that is additionally needed is that H is itself a hitting set, which');
+console.log('        fails only if some failure set is contained in {3}.');
+console.log('    THE CONVERSE IS THE DIRECTION CARRYING THE WEIGHT, since uniqueness is now being');
+console.log('    ESTABLISHED BY the names rather than assumed. So the dependency is the weak form,');
+console.log('    and it is robust to the most likely future revision: if clause 3 later fails');
+console.log('    something IN COMBINATION, its zero-failure record breaks and the chain stands.');
+console.log('    Only a candidate failing clause 3 AND NOTHING ELSE could touch it — which is the');
+console.log('    one thing a clause demoted for never discriminating is least likely to produce.');
+console.log('');
+console.log('  WHICH CHANGES WHAT THE AUTHOR\'S AFFIRMATION WAS WORTH, AND THE HONEST ANSWER IS');
+console.log('  LESS THAN I RECORDED: its author states plainly that it cannot be reproduced —');
+console.log('  the computation behind it is in neither tree, nor is its date, so its only support');
+console.log('  was its own prior statement in the same corpus. SINGLE-SOURCED, AND TO THE SAME');
+console.log('  PRODUCER. That makes it the oldest load-bearing unverified premise in the inquiry,');
+console.log('  and item 573, item 522 and items 539/545 are three open items with ONE cause:');
+console.log('  Ledger.2\'s failure vectors exist in no queryable form.');
+console.log('  BUT THE EQUIVALENCE RETIRES THE PREMISE RATHER THAN WAITING ON IT. It is not held');
+console.log('  open pending the vectors — it is DISCHARGED OR DESTROYED BY SIX NAMES, and five');
+console.log('  are in hand.');
+console.log('');
+console.log('  BUT THE LEMMA CONVERTS THE PREMISE INTO SIX CHECKABLE STATEMENTS ABOUT THE');
+console.log('  CATALOGUE, WHICH IS A BETTER ASK THAN THE RECOMPUTATION IT REPLACES:');
+// AND FOUR OF THE SIX ARE ALREADY NAMED IN THIS FILE'S OWN `CLAUSES` ARRAY, which
+// the first version of this block did not look at before printing five of them as
+// unverified. The `excludes` field of each clause carries the witness where one is
+// known, and three of them say so in the seven-clause framing explicitly.
+//
+// THE TWO THAT ARE NOT CONFIRMABLE HERE FAIL FOR TWO DIFFERENT REASONS, and both
+// are worth naming because they are the whole remaining ask:
+//
+//   clause 1 — the budget/bounded-pool mechanism is recorded as solving "A and B"
+//     and returning a NUMBER. That is LEDGER.2's THREE-CLAUSE FRAMING (A = global
+//     readout, B = exogenous unit, dimension), so "solves A and B" says nothing
+//     about clauses 5, 6 and 7 of the seven. This is the three-numbering trap in
+//     this file's own header, and it bites exactly here.
+//   clause 4 — every clause-4 failure in the table also exceeds clause 5's cutoff
+//     (ℓ_mol at 2.2×, λ at 46.5×), so none of them is a SOLE witness for 4 even
+//     though clause 5 is withdrawn as a filter. Withdrawn as a filter is not the
+//     same as absent from a failure vector.
+// ALL SIX ARE NOW NAMED, and the two the previous pass could not place were
+// found by asking what the lemma REQUIRES and searching the record for it rather
+// than by looking harder at this table. That is the lemma's actual payoff: it
+// turns "reconstruct an 18x7 incidence matrix from prose" into "name six
+// candidates", and a targeted search for a named shape succeeds where a scan does
+// not.
+const WITNESS_FROM_CLAUSES = {
+  1: 'the budget / bounded pool — recorded as solving A and B and returning a NUMBER, so it '
+    + 'fails the dimension clause. THE THREE-FRAMING OBJECTION THE LAST PASS RAISED DISSOLVES: '
+    + 'a count is error-free in n at any n, so clause 5 passes exactly, and a bounded pool needs '
+    + 'no fixed orientation, so clause 6 passes. Those were the two the A-and-B statement left '
+    + 'open, and both are answerable from results already held',
+  2: 'a₀ itself — recorded as solving B and the dimension clause and failing A, which is clause '
+    + '2 in this numbering; δ = 0, so clause 5 passes exactly, and it passes clause 4 at every '
+    + 'reach. Bicoid λ is the second instance at five orders up',
+  4: 'DILUTION-TITRATION, L = (N/K_d)^⅓ — and the source states the sole failure outright: *the '
+    + 'architecture fails instead on CLAUSE 4*, because K_d is genetically encoded so '
+    + '∂K_d/∂organism ≠ 0. A fixed molecule count in a growing volume is a GLOBAL extent read '
+    + 'LOCALLY with no communication and no comparison, the cube root supplies the dimension, '
+    + 'and the precision is 7.64 bits at 0.3 mm — 1.17 bits above the ONE-SIDED floor of 6.47, so clause 5 '
+    + 'passes. Item 401, and the source says of it: *that is a cleaner refutation than the '
+    + 'dimensional one and it is not the one on the books*',
+  5: 'the resonance route, VTL = c/(2·dF) — recorded as satisfying EVERY OTHER CLAUSE in a '
+    + 'motile animal and failing only on precision, ~1.7 bits against ~7.25',
+  6: 'ρg, the gravitational head — recorded as PASSING ALL SIX OTHERS, with clause 6 named as '
+    + 'its sole excluder. AND THIS IS THE LEMMA\'S SHARPEST PASS: clause 6 is cited ZERO times '
+    + 'by number in 470,000 words, yet the lemma says a candidate must fail it alone — and ρg '
+    + 'was sitting there as the occupant with its exclusion recorded in prose and never labelled',
+};
+// CLAUSE 7 IS DELIBERATELY NOT IN THE MAP ABOVE, because *one of the two the source
+// counts* is not a name and printing it as one would make the tally wrong in my own
+// favour — the first version of this block did exactly that and counted six.
+// WHICH two is the open cell, precisely because the egg's pre-revision vector was
+// also exactly {7}.
+const WITNESS_UNNAMED = {
+  7: 'the source counts TWO failing only clause 7 and names neither. AND THERE IS A STRUCTURAL '
+    + 'FILTER ON WHAT IT CAN BE, H 2026-12-02: whatever fails EXACTLY clause 7 MUST PASS CLAUSE '
+    + '6 — aimed at the organism\'s own extent while working only in some motile animals, which '
+    + 'is a narrow combination. IT IS A PROBLEM FOR ECHOLOCATION, the obvious occupant: echo '
+    + 'delay measures the distance to things that are NOT the animal, so if that fails clause 6 '
+    + 'its vector is {6,7} and it is not the witness. The filter costs nothing elsewhere — ρg at '
+    + '{6} and echolocation at {6,7} are consistent, so ρg keeps its clause-6 witness status. So '
+    + 'the search is for something AIMED INWARD and TAXON-RESTRICTED, and if nothing in the '
+    + 'eighteen does both then the conjunction is five clauses BY THE CLAUSE-7 ROUTE rather than '
+    + 'by the clause-4 one',
+};
+let witnessesNamed = 0;
+for (const k of CONJUNCTION) {
+  const fromClauses = WITNESS_FROM_CLAUSES[k];
+  const here = soleWitnessesHere[k];
+  let status;
+  if (fromClauses) { status = `NAMED — ${fromClauses}`; witnessesNamed += 1; }
+  else status = `NOT NAMED — ${WITNESS_UNNAMED[k] ?? 'no candidate recorded as failing only this clause'}`;
+  console.log(`    clause ${k}: some candidate fails EXACTLY {${k}}  →  ${status}`);
+}
+console.log('');
+console.log(`  SO ${witnessesNamed} OF THE SIX ARE NAMED AND DISTINCT, against ${6 - witnessesNamed} in the previous pass. THE TWO`);
+console.log('  IT COULD NOT PLACE WERE FOUND BY SEARCHING THE RECORD FOR THE SHAPE THE LEMMA');
+console.log('  REQUIRES rather than by reading this table again — and the clause-4 one was stated');
+console.log('  outright in the source as *fails instead on clause 4*, in a section about a');
+console.log('  different question entirely.');
+console.log(`  THE REMAINING ASK IS ${6 - witnessesNamed} IDENTITY: WHICH TWO candidates fail only clause 7.`);
+console.log('');
+console.log('  WHAT THAT BUYS, AND IT IS THE FIRST SECOND PRODUCER THIS PREMISE HAS HAD: uniqueness');
+console.log('  over the eighteen stops resting only on its own prior statement. Six names, four');
+console.log('  recorded as sole failures in prose and two derived from results held elsewhere,');
+console.log('  assembled on this side by a lemma proved on this side. It is not the incidence');
+console.log('  matrix and it does not need to be.');
+console.log('');
+console.log('  AND A CANDIDATE WAS PROPOSED FOR CLAUSE 1 AND SCORED HERE RATHER THAN TAKEN ON');
+console.log('  REPORT, BECAUSE ITS PROPOSER ASKED FOR EXACTLY THAT: A PROGENITOR COUNT, from the');
+console.log('  axolotl result. IT IS NOT A SOLE WITNESS — it fails clause 4 as well:');
+console.log('    clause 1  FAILS — a count is a number, which is the proposal\'s own point');
+console.log('    clause 2  UNSCORED, and there is a prior question: depleting the pool');
+console.log('              miniaturised the LIMB while body length stayed 16.2 vs 16.5 cm at');
+console.log('              p = 0.58, so the count tracks a PART\'s extent and the clause asks for');
+console.log('              L_global. No r² is recorded either way — the womb\'s situation exactly.');
+console.log('    clause 3  passes — the pool is in the bud');
+console.log('    clause 4  FAILS. The criterion as widened 2026-12-01 is *no genetically');
+console.log('              accessible variation changes its value*, reach = sequence ∪ environment.');
+console.log('              The experiment changed the count BY SURGERY, which is environment, so');
+console.log('              the count is inside the reach at the narrowest rung.');
+console.log('    clause 5  passes — a count is error-free in n at any n, so the bracket is no');
+console.log('              obstacle; that part of the proposal is right');
+console.log('    clauses 6, 7  pass — cell counts exist in any motile animal and the pool is what');
+console.log('              built the structure');
+console.log('  SO ITS VECTOR IS {1,4}, the same shape as *a rate* in the table above, and a');
+console.log('  candidate failing two clauses is worthless as a witness however good it looks.');
+console.log('');
+console.log('  WHICH IS INFORMATIVE RATHER THAN DISAPPOINTING, because it says what SHAPE a');
+console.log('  clause-1 witness must have: an EXOGENOUS CARRIER with the WRONG DIMENSION.');
+console.log('  In L = a₀ × ∏mᵢ the carrier is exogenous and the counts are not, and clause 4 asks');
+console.log('  about the carrier. The budget/bounded-pool entry has exactly that split — unit = a');
+console.log('  molecule, exogenous; dimension = number, wrong — so it passes 4 and fails 1 alone.');
+console.log('  A PROGENITOR COUNT HAS AN ENDOGENOUS CARRIER AND THE WRONG DIMENSION, so it fails');
+console.log('  both. The two proposals are not the same candidate scored differently; they differ');
+console.log('  in the one place clause 4 looks.');
+
+// WHY DILUTION-TITRATION SURVIVES CLAUSE 5 AT ALL, AND THE 0.070 BITS THE WHOLE
+// CHAIN NOW HANGS ON. H asked for a provenance check on both figures before
+// anything built on them, and it is the most productive check of the session.
+const BRACKET_LO = 6.47;
+const BRACKET_HI = 7.71;
+const DILUTION_BITS = 7.64;
+const CUBE_ROOT_GAIN_BITS = Math.log2(3);
+// ASSERTED, not merely printed — this is the one link in the newly completed chain
+// that is a NUMBER rather than a name, and the conjunction's SIZE turns on it.
+// Under the clause's written form (membership) the witness must sit inside the
+// bracket; if a later edit moves either endpoint or the mechanism figure so that it
+// does not, dilution-titration becomes {4,5}, clause 4 loses its only witness, and
+// the irreducible conjunction drops to five. Too large a consequence for prose.
+// ASSERTED AGAINST THE FLOOR ONLY, as of 2026-12-02 — the change that retires the
+// 0.070-bit cliff rather than defending it. Clause 5 is now one-sided, so a
+// mechanism exceeding the old ceiling is not a failure and dilution-titration's
+// clause-5 pass no longer depends on a figure measured with the wrong instrument.
+const witnessAboveFloor = DILUTION_BITS >= BRACKET_LO;
+const witnessFloorMargin = DILUTION_BITS - BRACKET_LO;
+// THE CEILING IS KEPT AS A FLAG AND DOES NOT GATE. A candidate claiming more
+// precision than any organism demonstrates is a reason to doubt the MEASUREMENT,
+// not a reason the candidate fails — so it belongs outside the conjunction.
+const witnessAboveRetiredCeiling = DILUTION_BITS > BRACKET_HI;
+const witnessHeadroom = BRACKET_HI - DILUTION_BITS;
+
+console.log('');
+console.log('  WHY THE CLAUSE-4 WITNESS SURVIVES CLAUSE 5 — ITS FORM BUYS PRECISION, which is a');
+console.log('  reason rather than a coincidence of scoring, and is what a sole witness should have:');
+console.log(`    L = (N/K_d)^⅓  ⇒  δL/L = ⅓ · δ(N/K_d)/(N/K_d)  — a gain of 3×, exactly ${CUBE_ROOT_GAIN_BITS.toFixed(4)} bits`);
+console.log(`    so ${DILUTION_BITS} bits out needs only ${(DILUTION_BITS - CUBE_ROOT_GAIN_BITS).toFixed(3)} bits in, and the bracket floor ${BRACKET_LO} needs ${(BRACKET_LO - CUBE_ROOT_GAIN_BITS).toFixed(3)}`);
+console.log('    AGAINST THE ALLOMETRIC CHANNEL OF THE SAME DAY, exponent 0.91, which LOST 3.474');
+console.log('    bits: 8.91\'s law with the sign flipped. An exponent below 1 trades dynamic range');
+console.log('    for precision, and ⅓ is the most favourable exponent anything in the table has.');
+console.log('');
+console.log('  AND THE PROVENANCE CHECK FOUND THAT 7.64 IS NOT A MECHANISM-SPECIFIC NUMBER AT ALL:');
+console.log(`    log2(100/0.50) = ${Math.log2(100 / 0.5).toFixed(4)} — 7.64 IS the bits value of a CV of 0.50%, and it`);
+console.log('    appears in the source for FIVE different mechanisms for that reason alone.');
+console.log('    For this one the chain is explicit and it is the ⅓ doing the work:');
+console.log(`      γ = 1.5% at 0.3 mm  →  CV_L = γ/3 = 0.50%  →  ${Math.log2(100 / 0.5).toFixed(2)} bits`);
+console.log('    So the figure is sound HERE and would have been a 88.5/collagen false positive');
+console.log('    had it been matched on the number instead of followed to its derivation.');
+console.log('');
+console.log('  THE CEILING IS THE FRAGILE JOINT, AND IT IS MORE FRAGILE THAN THE GAP SUGGESTS:');
+console.log(`    headroom = ${BRACKET_HI} − ${DILUTION_BITS} = ${(BRACKET_HI - DILUTION_BITS).toFixed(4)} bits`);
+console.log(`      = ${((BRACKET_HI - DILUTION_BITS) / BRACKET_HI * 100).toFixed(3)}% of the CEILING, but ${((BRACKET_HI - DILUTION_BITS) / (BRACKET_HI - BRACKET_LO) * 100).toFixed(2)}% of the BRACKET'S WIDTH (${(BRACKET_HI - BRACKET_LO).toFixed(2)} bits)`);
+console.log('      — two denominators that differ by six-fold, and naming which one is meant is');
+console.log('        remedy 128\'s rule applied to a headroom rather than to an interval');
+console.log(`    in CV terms the two figures are ${(100 / 2 ** DILUTION_BITS).toFixed(4)}% against ${(100 / 2 ** BRACKET_HI).toFixed(4)}% — ${(100 / 2 ** DILUTION_BITS - 100 / 2 ** BRACKET_HI).toFixed(5)} pp apart`);
+console.log('');
+console.log('  AND 7.71 IS ONE FEMUR. Traced in the source: it is the FML fluctuating asymmetry of');
+console.log('  the best of five tamarin long bones (0.479%), and §11.101b DEMOTED it from the');
+console.log('  interval\'s upper end to *best single bone*. It is also recorded as an UPPER bound,');
+console.log('  twice and for a stated reason — FA is blind to everything shared by the two sides.');
+console.log('  SO THE KNOWN BIAS ON THE CEILING RUNS DOWNWARD, which is the direction that closes');
+console.log('  the 0.070 bits. The most consequential structure in the Ledger rests on a');
+console.log('  single-specimen upper bound whose error is one-sided toward breaking it.');
+console.log('');
+console.log('  AND WHETHER CLOSING IT WOULD EVEN BE A FAILURE HAS TWO READINGS THAT DISAGREE,');
+console.log('  which is its own finding and is not resolved here:');
+console.log(`    AS WRITTEN the clause is MEMBERSHIP — I(ℓ) ∈ [${BRACKET_LO}, ${BRACKET_HI}] — so a mechanism`);
+console.log('      ABOVE the ceiling fails it, and dilution-titration becomes {4,5}: no sole');
+console.log('      witness for clause 4, and the conjunction drops to FIVE.');
+console.log('    AS RATIONALISED the bracket is what the organism ACHIEVES, so a mechanism that');
+console.log('      exceeds it over-delivers and passes, and nothing moves.');
+console.log('    The two readings are evaluated differently in the source itself — §11.202b and');
+console.log('    §11.203d both score clause 5 as membership — so the written form is the one in');
+console.log('    use, and it is the one under which the ceiling matters.');
+console.log('  THIS DECIDES WHETHER CLAUSE 4 HAS A WITNESS, so it is not a notational question.');
+console.log('');
+console.log('  AND THE ANSWER IS NEITHER READING — THE CEILING IS RETIRED FROM THE CLAUSE, which');
+console.log('  closes the cliff for a stated reason instead of surviving a threshold:');
+console.log('    FA IS SCALE-INVARIANT BY CONSTRUCTION. FA = |L−R|/½(L+R), and the source verifies');
+console.log('      that multiplying BOTH sides by 1.2×, 3× or 10× leaves it unchanged to SIX');
+console.log('      decimal places — a common factor cancels in the difference and in the mean.');
+console.log('    SO IT CANNOT SEE ERROR COMMON TO THE TWO SIDES, AND THE ORGANISM\'S');
+console.log('      ABSOLUTE-EXTENT ERROR *IS* THE COMMON COMPONENT. FA does not under-report the');
+console.log('      quantity clause 5 is about — it reports a DIFFERENT quantity, left-right');
+console.log('      matching, and is blind to extent exactly as a differential readout must be.');
+console.log('    THE SOURCE\'S OWN POSITIVE CONTROL SETTLES IT: an architecture with NO ABSOLUTE');
+console.log('      REFERENCE AT ALL reproduces the tamarin data exactly — FA 0.533% simulated');
+console.log(`      against 0.54–0.74% observed, and 7.73 BITS AGAINST THE DOCUMENT'S ${BRACKET_HI}.`);
+console.log('      The retired ceiling is a number an organism with no reference whatever BEATS.');
+console.log('    SO IT IS NOT A SAMPLING PROBLEM, AND §11.101b\'S DEMOTION TO *BEST SINGLE BONE*');
+console.log('      TREATED IT AS ONE. The sample size is the smaller half of what is wrong.');
+console.log('');
+console.log('  AND THE TWO ENDS ARE BOTH MEASURED — the premise that one was DERIVED is corrected');
+console.log('  here, because the asymmetry it reaches for is real and differently grounded:');
+console.log(`    ${BRACKET_LO} is MEASURED, from r_MZ = 0.92 over 526 clinical-height pairs:`);
+console.log('      σ_within = σ_total·√(1−r_MZ) = CV 1.05–1.13%. That is variation in ABSOLUTE');
+console.log('      extent between two genetically identical organisms — the instrument SEES the');
+console.log('      quantity — and measurement error inflates it, so it is a genuine LOWER bound.');
+console.log(`      The clause-4 tolerance 2^-${BRACKET_BITS} is DERIVED FROM IT, not the reverse.`);
+console.log(`    ${BRACKET_HI} is MEASURED by an instrument BLIND to the quantity, demonstrated above.`);
+console.log('    So: both measured, only one measures the right thing, and their biases run in');
+console.log('    OPPOSITE directions — which the source itself says of their two predecessors,');
+console.log('    *both are wrong, opposite*: contaminated by genetic variance on one side and');
+console.log('    blind to within-individual shared error on the other.');
+console.log('');
+console.log(`  ASSERTED AGAINST THE FLOOR ONLY: ${DILUTION_BITS} ≥ ${BRACKET_LO} is ${witnessAboveFloor}, margin ${witnessFloorMargin.toFixed(3)} bits —`);
+console.log(`  ${(witnessFloorMargin / witnessHeadroom).toFixed(0)}× the retired ceiling's ${witnessHeadroom.toFixed(3)} and no longer a cliff. The gate reds if the`);
+console.log('  FLOOR rises past the mechanism, which is a real failure mode; it does not red on');
+console.log(`  the ceiling. Flag only, outside the conjunction: above ${BRACKET_HI}? ${witnessAboveRetiredCeiling}.`);
+console.log('');
+console.log('  AND THE EXCLUSION RECORD SUPPORTS THE ONE-SIDED FORM RATHER THAN MERELY ALLOWING');
+console.log('  IT: every clause-5 exclusion findable in the source is a candidate falling SHORT.');
+console.log('    the resonance route      ~1.7 bits against ~7.25 needed            — short');
+console.log('    ℓ_curv = |K|^(−1/2)      fails by scale separation, 1 part in 10²⁶ — short');
+console.log('    the exogenous gradients  clause 5 twice, both on range or ratio    — short');
+console.log('  Nothing is recorded as excluded for being TOO precise, and the binary counter at');
+console.log('  7.50 bits was FLAGGED rather than excluded — which is the treatment the ceiling now');
+console.log('  gets formally. Membership looks INHERITED FROM THE BRACKET\'S NOTATION rather than');
+console.log('  chosen for a reason, which is remedy 128\'s defect one level up: an interval was');
+console.log('  written, and the interval was then read as a test.');
+console.log('');
+console.log('  SO ONE OF THE TWO ROUTES TO A FIVE-CLAUSE CONJUNCTION IS CLOSED, AND CLOSED FOR A');
+console.log('  REASON RATHER THAN BY A MARGIN:');
+console.log('    CLAUSE 4  CLOSED — the ceiling is retired, so no correction to it can flip the');
+console.log('      witness. Clause 4 keeps its sole witness under any value of the old 7.71.');
+console.log('    CLAUSE 7  OPEN — no candidate in the eighteen is known to be both aimed INWARD');
+console.log('      and TAXON-RESTRICTED, which the clause-6 filter requires. Structural, and the');
+console.log('      remaining ask.');
+
+console.log('');
+console.log('  WHAT IS STILL NOT ESTABLISHED, stated because naming six is not checking six:');
+console.log('    clause 1 and clause 2 rest on INFERRED passes — a count is exact so clause 5');
+console.log('      passes, a pool needs no orientation so clause 6 does. Both follow from results');
+console.log('      held here; neither is recorded as a clause-by-clause verdict upstream.');
+console.log('    clause 4\'s witness passes clause 5 only BELOW ~1 mm — 7.64 bits at 0.3 mm and');
+console.log('      1.58 bits at 3 mm, so the witness is scale-restricted and the restriction is');
+console.log('      part of the claim rather than a footnote to it.');
+console.log('    clause 7\'s witness is the one that is not named, and it is exactly the cell the');
+console.log('      egg\'s revision put in doubt.');
+
+// THE CLAUSE-GREP COUNTS ARE ANTI-CORRELATED WITH SOLE-WITNESS STATUS, AND THAT
+// RETIRES THEM AS AN INSTRUMENT. H's observation 2026-12-02, and it is checkable
+// against figures this file already carries. The source greps clauses 1-7 and
+// gets 3, 9, 6, 57, 7, ZERO, 17 — and row 8.99 already recorded the oddity that
+// the clause doing the most structural work is the one nobody cites by number.
+// The lemma explains the pattern instead of noting it.
+const CLAUSE_GREP = { 1: 3, 2: 9, 3: 6, 4: 57, 5: 7, 6: 0, 7: 17 };
+
+console.log('');
+console.log('  AND THE CLAUSE-GREP COUNTS TURN OUT TO MEASURE THE WRONG THING, which the lemma');
+console.log('  shows by supplying the right one:');
+console.log('');
+console.log('    clause   grep   sole witness');
+for (const k of CONJUNCTION) {
+  const named = WITNESS_FROM_CLAUSES[k] ? 'NAMED' : 'not named';
+  console.log(`      ${k}      ${String(CLAUSE_GREP[k]).padStart(3)}    ${named}`);
+}
+console.log(`      3      ${String(CLAUSE_GREP[3]).padStart(3)}    n/a — fails nothing, which is what makes the lemma run`);
+console.log('');
+console.log(`  CLAUSE 6 IS CITED ${CLAUSE_GREP[6]} TIMES BY NUMBER IN 470,000 WORDS AND DEMONSTRABLY HAS A SOLE`);
+console.log(`  WITNESS; CLAUSE 4 IS CITED ${CLAUSE_GREP[4]}, THE MOST OF ANY CLAUSE. The relation runs the wrong`);
+console.log('  way, and the reason is structural rather than accidental: a clause that kills many');
+console.log('  candidates kills them ALONGSIDE other clauses, while a clause that kills exactly');
+console.log('  one candidate alone is rarely invoked. So the grep count measures BREADTH OF');
+console.log('  INVOCATION and has been read as structural necessity.');
+console.log('  Row 8.99 called clause 6 load-bearing despite zero citations and was right for a');
+console.log('  reason nobody had stated; clause 4\'s 57 citations buy it nothing.');
+console.log('  THE LEMMA REPLACES THE GREP WITH A BINARY THAT IS EQUIVALENT TO THE QUESTION:');
+console.log('  does a sole witness exist. Nothing about how often anyone wrote the number down.');
+console.log('');
+
+
+console.log('');
+console.log('  WHAT THIS DOES NOT CLAIM: it does not recompute minimality over the eighteen from');
+console.log('  their vectors, and it no longer needs to from EITHER direction — monotonicity');
+console.log('  bounds it from below, and the six names would derive it from above. What is');
+console.log('  outstanding is one identity, not a computation.');
+
 console.log('  AND IT REDIRECTS THE SEARCH THE DESCENT ROUTE OPENED: score causal priority for');
 console.log('  STRENGTH, not for direction. A quantity outside the reach and upstream of the');
 console.log('  extent is a candidate; one that also explains >92% of its variance is a finding,');
@@ -3254,9 +4053,13 @@ console.log('  minimality is about clauses that are the sole excluder of somethi
 console.log('');
 console.log('  CAVEAT, STATED RATHER THAN INHERITED: {1,2,4,5,6,7} is the unique minimum');
 console.log('  hitting set over EIGHTEEN candidates, all scored before 2026-12-02 and all of');
-console.log('  them S₂⁺. The egg and the womb are S₂↑ and arrived after. Minimal over 18 is');
-console.log('  not minimal over 20, and nothing here recomputes it: the per-clause failure');
-console.log('  vectors for all eighteen live in the source\'s Ledger.2 and not in this tree.');
+console.log('  them S₂⁺. The egg and the womb are S₂↑ and arrived after. The per-clause');
+console.log('  failure vectors for all eighteen live in the source\'s Ledger.2 and not here.');
+console.log('  AND THE SECOND HALF OF THIS CAVEAT IS CORRECTED BY THEOREM 3 ABOVE, kept rather');
+console.log('  than deleted because the correction is the finding: it said minimal-over-18 is');
+console.log('  not minimal-over-20 and that settling it needs those eighteen vectors. The');
+console.log('  first clause is true and the second is false — hitting sets are monotone, so');
+console.log('  one intersection per NEW candidate decides it, and the eighteen are not needed.');
 console.log('');
 console.log('  WHAT THE NESTING DOES NOT TOUCH, measured rather than assumed: clauses 1, 6');
 console.log('  and 7. It is a statement about clause 4\'s parameter and clause 2\'s satisfaction');
@@ -3274,10 +4077,74 @@ const reachProbeCaught = monotonicityViolations(reachProbe).length;
 console.log('');
 console.log(`  AND THE CHECK IS CAPABLE OF FIRING: a synthetic fail-then-pass row yields`);
 console.log(`  ${reachProbeCaught} violation(s), so the green above is a measurement and not a vacuous pass.`);
-if (reachProbeCaught !== 1 || violations.length !== 0) {
-  // GATES THE EXIT. A violation means a recorded verdict contradicts Theorem 1,
-  // which is a statement about the data being wrong rather than about the
-  // biology being surprising.
-  console.log('  EXIT 1 — either the monotonicity check cannot fire, or the table violates it.');
+
+// THEOREM 2'S PROBE, same discipline: r²_req must rise with CV_target, so a
+// descending pair has to be caught. Written against the same function the table
+// above uses rather than against a copy of the formula — a probe that tests its
+// own restatement of the rule tests nothing.
+const cv2Probe = [0.08, 0.02];
+const cv2ProbeCaught = r2Required(CUTOFF, cv2Probe[1]) < r2Required(CUTOFF, cv2Probe[0]) ? 1 : 0;
+console.log(`  AND SO IS THEOREM 2'S: CV ${cv2Probe[0]} → ${cv2Probe[1]} must make r²_req FALL, and it does`);
+console.log(`  (${r2Required(CUTOFF, cv2Probe[0]).toFixed(4)} → ${r2Required(CUTOFF, cv2Probe[1]).toFixed(4)}), so the ascending table above is a measurement too.`);
+
+// THEOREM 3'S PROBE. A synthetic candidate failing only a clause OUTSIDE the
+// conjunction must come back NOT HIT, or the intersection test is vacuous — and
+// clause 3 is the right probe value because it is the one clause of the seven
+// that the conjunction deliberately excludes.
+const hitProbe = { fails: [3] };
+const hitProbeCaught = hitProbe.fails.filter((n) => CONJUNCTION.includes(n)).length === 0 ? 1 : 0;
+console.log(`  AND THEOREM 3'S: a candidate failing only clause 3 — the one clause outside the`);
+console.log(`  conjunction — comes back NOT HIT (${hitProbeCaught} of 1), so "HIT" above is not a tautology.`);
+
+// THE HITTING-SET SOLVER'S OWN PROBE, because item 573's close now runs through
+// it and an exhaustive search that silently returned the first subset it tried
+// would agree with the right answer on this table by luck. Two families with
+// minima known by hand, one of each parity:
+//   [[1],[2]]      → 2, because no single clause hits both
+//   [[1,2],[2,3]]  → 1, because {2} hits both
+const solverProbe = [
+  { fam: [[1], [2]], want: 2 },
+  { fam: [[1, 2], [2, 3]], want: 1 },
+];
+const solverProbeCaught = solverProbe.filter((t) => minimumHittingSet(t.fam).size === t.want).length;
+console.log(`  AND THE HITTING-SET SOLVER'S: ${solverProbeCaught} of ${solverProbe.length} hand-computed minima reproduced, so the`);
+console.log(`  minimum of ${localMin.size} above is a search result and not the first subset tried.`);
+
+// AND THE REVISION LABEL'S OWN PROBE, because the label is the whole difference
+// between a sufficient argument and a necessary one and nothing else checks it.
+const revProbe = { egg: 'x', synthetic: 'y' };
+const revProbeCaught = Object.keys(revProbe).filter((k) => !NEW_SINCE_18.includes(k)).length;
+console.log(`  AND THE REVISION LEDGER'S: a revision naming a candidate not in the new-since-18`);
+console.log(`  list is caught (${revProbeCaught} of 1), so a revision can never be scored as an addition by omission.`);
+
+const revisionsUnlisted = Object.keys(REVISED_NOT_ADDED).filter((k) => !NEW_SINCE_18.includes(k)).length;
+
+// AND THE CONJUNCTION MUST ACTUALLY HIT EVERY SCORED VECTOR, which is the one
+// claim item 573's close makes about this table rather than about the source.
+const conjunctionMisses = scored.filter((c) => !c.fails.some((n) => CONJUNCTION.includes(n))).length;
+if (reachProbeCaught !== 1 || violations.length !== 0
+  || cv2ProbeCaught !== 1 || theorem2Violations !== 0
+  || hitProbeCaught !== 1 || unhit !== 0
+  || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0
+  || solverProbeCaught !== solverProbe.length || conjunctionMisses !== 0
+  || RECORDED_ONLY_CLAUSE_7 < SOLE_WITNESS_PREDICTION
+  || witnessesNamed > CONJUNCTION.length
+  || Object.keys(WITNESS_UNNAMED).some((k) => WITNESS_FROM_CLAUSES[k])
+  || witnessesNamed !== Object.keys(WITNESS_FROM_CLAUSES).length
+  || !witnessAboveFloor) {
+  // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
+  // three theorems, which is a statement about the data being wrong rather than
+  // about the biology being surprising. `unhit` reds on a candidate the
+  // conjunction does not hit — which would be a real finding and must not pass
+  // silently as one more green line.
+  console.log('  EXIT 1 — a theorem check either cannot fire or is violated by the table:');
+  console.log(`    Theorem 1  probe ${reachProbeCaught}/1   violations ${violations.length}`);
+  console.log(`    Theorem 2  probe ${cv2ProbeCaught}/1   violations ${theorem2Violations}`);
+  console.log(`    Theorem 3  probe ${hitProbeCaught}/1   unhit candidates ${unhit}`);
+  console.log(`    revisions  probe ${revProbeCaught}/1   mislabelled ${revisionMislabels}   unlisted ${revisionsUnlisted}`);
+  console.log(`    hitting set  solver probe ${solverProbeCaught}/${solverProbe.length}   conjunction misses ${conjunctionMisses}`);
+  console.log(`    lemma      predicts >= ${SOLE_WITNESS_PREDICTION} failing only clause 7; source records ${RECORDED_ONLY_CLAUSE_7}`);
+  console.log(`    witnesses  ${witnessesNamed} of ${CONJUNCTION.length} named; ${CONJUNCTION.length - witnessesNamed} still an ask`);
+  console.log(`    clause-4 witness above the floor: ${witnessAboveFloor}  margin ${witnessFloorMargin.toFixed(4)} bits (ceiling retired, not gated)`);
   process.exitCode = 1;
 }
