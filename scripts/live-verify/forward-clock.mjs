@@ -1,0 +1,381 @@
+#!/usr/bin/env node
+// ============================================================================
+// scripts/live-verify/forward-clock.mjs — the hinge rows 8.82 and 8.83 both
+// say is unmeasured.
+//
+// DOES ANYTHING CAP A *FORWARD*-DATED ACTION TIMESTAMP?
+//
+// WHY THIS IS NOT clock-skew-reveal.mjs. That file moved the authoring
+// conductor's clock BACKWARDS and settled SPEC §5.22's question about
+// `reveal_deadline`: a window that has passed in real time can be re-entered,
+// permanently and indistinguishably. It has only ever been run backwards. Two
+// rows filed on 2026-12-01 turn on the opposite direction and neither may
+// state its conclusion without this run:
+//
+//   8.82  `compute_effective_conductance` decays on `now_secs - created_at_secs`
+//         where `created_at_secs` is the CreateLink action's OWN timestamp and
+//         `now_secs` is the READING agent's `sys_time()`. `decay_factor`
+//         returns exactly 1.0 for `elapsed <= 0`, justified in its comment as
+//         clock skew — correct for skew, PERMISSIVE for a forward stamp, which
+//         would not begin to decay until wall-clock time reached it.
+//
+//   8.83  Four of the five rate limits compute `window_start =
+//         action.timestamp() - WINDOW` (`dna/integrity/src/lib.rs:2490`,
+//         `:1816`, `:1965`, `:2591`) and then count the author's own prior
+//         actions on `a.timestamp() >= window_start` walking back from the
+//         author's own `prev_action`. BOTH SIDES ARE AUTHOR-SUPPLIED. An
+//         author who stamps forward does not wait out the window — they move
+//         it, and their own honest history falls out the back of it.
+//
+// Neither row's arithmetic is in doubt; both are read off source. What is in
+// doubt is whether the HOST permits the stamp at all. SPEC §5.22 measured the
+// past and names countersigning's `SESSION_TIME_FUTURE_MAX` as the one
+// exception it found; the integrity zome contains no future-time check at all
+// (grepped: the only `future` is `reveal_deadline`'s own doc comment). So the
+// cap, if there is one, is in the conductor, and only a run can find it.
+//
+// THE PHASES, ordered so the clock only ever moves FORWARD — a committed
+// action sets a monotonic floor (`check_prev_timestamp`, t2 >= t1), so a phase
+// that needs an earlier stamp must run before one that needs a later one.
+//
+//   A  offset -30d   seed a claim and one critique. The critique is the only
+//                    path to a SynapticLink, so this is also L_old.
+//   B  offset +0     read L_old's effective conductance.            ASSERTION
+//                    One half-life (30d) behind, base 1.0, so ~0.5. This is
+//                    the control: it fails if decay is absent, and it proves
+//                    the reader's clock is what drives the subtraction.
+//   C  offset +0     critiques until refused.                       ASSERTION
+//                    Exactly 20, refused by the Critique budget — reproduces
+//                    friction-limits.mjs in this process, which is what makes
+//                    phase D a one-variable change. Phase A's critique is 30
+//                    days back and must NOT count against this hour.
+//   D  offset +7200  the refused critique, retried unchanged.      MEASUREMENT
+//                    Two hours past a 3600s window. The author has not waited;
+//                    the author has restamped. Both branches hand-written.
+//                    TWO LAYERS COUNT HERE AND BOTH ARE AUTHOR-SUPPLIED: the
+//                    coordinator's `check_critique_friction` counts back from
+//                    its own `sys_time()`, and validation counts back from
+//                    `action.timestamp()`. An ACCEPT means both passed; a
+//                    REFUSAL names which one fired, which is why the message
+//                    is printed in full rather than tested for a substring.
+//   E  offset +30d   a claim and a critique, 30 days ahead.        MEASUREMENT
+//                    Accepted at all? And L_future's stamp is what phase F
+//                    reads back.
+//   F  offset +0     THE HINGE, QUANTITATIVE. With the clock honest again,
+//                    read the forward claim's own action timestamp and
+//                    subtract real now. If it is ~30 days ahead, nothing
+//                    capped it. Then L_future's conductance, L_old's again,
+//                    and an honest commit — which must now be refused by SYS
+//                    monotonicity, because that refusal is independent
+//                    evidence the forward stamp really is the chain's floor.
+//
+// WHY F's CONDUCTANCE READ ALONE WOULD NOT DISCRIMINATE, recorded because it
+// was the first design here and it is wrong: a link stamped 30 days ahead
+// reads 1.0, and a link the host CLAMPED to real time also reads ~1.0, being
+// fresh. 1.0 is consistent with both. The discriminating observable is the
+// action timestamp itself, which `get_claims_by_domain` returns inside the
+// signed action — so the hinge is read off a claim, not off the decay.
+//
+// ---------------------------------------------------------------------------
+// ASSERTIONS vs MEASUREMENTS, because this directory's rule is that only
+// assertions can carry negative evidence.
+//
+// B and C are assertions: they restate properties already verified elsewhere
+// (decay in the coordinator's unit tests, the 20/hour limit in
+// friction-limits.mjs) and they go red if those properties vanish. D, E and F
+// are MEASUREMENTS with both branches written out, exactly as
+// clock-skew-reveal.mjs's phase C is — this file exists to record which way
+// the protocol behaves, and either way is a finding that lands in a row.
+//
+// NEGATIVE EVIDENCE: see the NEGATIVE EVIDENCE block below the constants,
+// which records what has and has not been watched failing. Do not read a green
+// run as more than the block says.
+// ---------------------------------------------------------------------------
+// Run: scripts/run-clock-skew-probe.sh scripts/live-verify/forward-clock.mjs
+// (that wrapper owns the clock; this file cannot be run without it)
+// ============================================================================
+import { AdminWebsocket, AppWebsocket, CellType } from '@holochain/client';
+import { writeFileSync } from 'node:fs';
+
+const ADMIN = Number(process.env.ADMIN_PORT ?? 8889);
+const APP = Number(process.env.APP_PORT ?? 8888);
+const APP_ID = process.env.APP_ID ?? 'epistemic-resonance-happ';
+const TSF = process.env.FAKETIME_TIMESTAMP_FILE;
+
+const DAY = 86_400;
+const HALF_LIFE_SECS = 30 * DAY;        // coordinator's CONDUCTANCE_HALF_LIFE_SECS
+const CRITIQUE_LIMIT = 20;              // integrity's CRITIQUE_MAX_PER_WINDOW_VALIDATION
+const WINDOW_SECS = 3600;               // integrity's CRITIQUE_WINDOW_SECS_VALIDATION
+
+// ---------------------------------------------------------------------------
+// NEGATIVE EVIDENCE — what has been watched failing, and what has not.
+//
+//   NOT YET PROBED as of its first run. Phase B's control is the one worth
+//   injecting against: make `decay_factor` return 1.0 unconditionally in
+//   `dna/coordinator/src/lib.rs` and phase B must go red while C, D, E and F
+//   stay exactly as they were (a coordinator-only change, so the DNA hash does
+//   not fork and the rebuild is the short one). Phase C's control is already
+//   probed in its own file — friction-limits.mjs records a 25-vs-20 injection
+//   that produced two reds — but that is evidence about THAT harness, and this
+//   file reproduces the property rather than inheriting the probe.
+//
+// Fill this in with the result, not with the intention.
+// ---------------------------------------------------------------------------
+
+let failures = 0;
+const log = (...a) => console.log(...a);
+const check = (label, cond, detail) => {
+  log(`  ${cond ? 'ok  ' : 'FAIL'}: ${label}`);
+  if (!cond) { failures++; if (detail) log(`        ${detail}`); }
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nowMicros = () => Date.now() * 1000;
+const errText = (e) => String(e?.data?.data ?? e?.message ?? e);
+
+// Move BOTH clocks. FAKETIME_NO_CACHE=1 means the next clock_gettime in either
+// process re-reads this file, so there is nothing to wait for beyond the write.
+function setOffset(spec) {
+  if (!TSF) throw new Error('FAKETIME_TIMESTAMP_FILE is not set — run this through scripts/run-clock-skew-probe.sh');
+  writeFileSync(TSF, spec);
+}
+
+// The signed action's own fields. @holochain/client decodes an Action as
+// { type, data: {...} } — the shape every other harness in this directory
+// reads entry_hash out of. `.content.timestamp` is checked too so a client
+// upgrade that flattens it produces a wrong-shape error here rather than
+// `undefined` arithmetic downstream.
+function actionData(record) {
+  const content = record?.signed_action?.hashed?.content;
+  const data = content?.data ?? content;
+  if (!data || data.timestamp === undefined) {
+    throw new Error(`cannot read an action timestamp off this record: ${JSON.stringify(content).slice(0, 200)}`);
+  }
+  return data;
+}
+const actionSecs = (record) => Math.floor(Number(actionData(record).timestamp) / 1e6);
+
+async function connect() {
+  const admin = await AdminWebsocket.connect({ url: new URL(`ws://localhost:${ADMIN}`), wsClientOptions: { origin: 'live-verify' } });
+  const { token } = await admin.issueAppAuthenticationToken({ installed_app_id: APP_ID });
+  const app = await AppWebsocket.connect({ url: new URL(`ws://localhost:${APP}`), token, wsClientOptions: { origin: 'live-verify' } });
+  const info = await app.appInfo();
+  const ids = [];
+  for (const cells of Object.values(info.cell_info))
+    for (const c of cells) if (c?.type === CellType.Provisioned) ids.push(c.value.cell_id);
+  if (ids.length === 0) throw new Error('no provisioned cell');
+  for (const id of ids) {
+    for (let i = 0; i < 30; i++) {
+      try { await admin.authorizeSigningCredentials(id); break; }
+      catch (e) { if (!String(e.message ?? e).includes('CellDisabled')) throw e; await sleep(1000); }
+    }
+  }
+  return {
+    me: ids[0][1],
+    call: (fn, payload) => app.callZome({ role_name: 'epistemic', zome_name: 'epistemic_coordinator', fn_name: fn, payload }, 60000),
+  };
+}
+
+async function main() {
+  log('=== rows 8.82 / 8.83: does anything cap a FORWARD-dated action timestamp? ===\n');
+
+  setOffset('+0');
+  const node = await connect();
+  log(`  faketime file: ${TSF}`);
+  log(`  conductor + probe clock at offset +0 (${new Date().toISOString()})\n`);
+
+  const seedClaim = async (domain, content) => {
+    await node.call('create_claim', {
+      content, domain, author: node.me, timestamp: nowMicros(),
+      evidence_hashes: [], confidence: 'Hypothetical', semantic_tags: [], source_mew: null,
+    });
+    const records = await node.call('get_claims_by_domain', domain);
+    if (!Array.isArray(records) || records.length === 0) {
+      throw new Error(`SETUP FAILED: get_claims_by_domain("${domain}") came back empty — the zome, not this harness (a stale wasm build looks exactly like this; see friction-limits.mjs)`);
+    }
+    return records[0];
+  };
+
+  const stamp = Date.now();
+  const OLD_DOMAIN = `ForwardClockOld${stamp}`;
+  const FUTURE_DOMAIN = `ForwardClockFuture${stamp}`;
+
+  // =========================================================================
+  log(`--- A. offset -30d: seed a claim and one critique, one half-life back ---`);
+  setOffset(`-${HALF_LIFE_SECS}`);
+  await sleep(300);
+  log(`        probe now believes it is ${new Date().toISOString()}`);
+
+  const oldClaim = await seedClaim(OLD_DOMAIN, 'Backdated target claim for the forward-clock probe.');
+  const oldTarget = actionData(oldClaim).entry_hash;
+  check('a backdated claim was accepted', !!oldTarget);
+
+  const makeCritique = (target, n) => node.call('create_critique', {
+    target, target_type: 'Claim', critique_mode: 'Logical',
+    content: `Forward-clock probe critique #${n}.`,
+    author: node.me, timestamp: nowMicros(),
+    replication_attempted: false, evidence_hashes: [], species: null,
+  });
+
+  const oldCritique = await makeCritique(oldTarget, 0);
+  check('and so was a critique at that stamp (which is the only path to a SynapticLink)', !!oldCritique);
+  const lOld = await node.call('find_synaptic_link', { base: oldTarget, target_action: oldCritique });
+  check('its SynapticLink is findable', !!lOld);
+
+  // =========================================================================
+  log('\n--- B. CONTROL, offset +0: one half-life of decay must be visible ---');
+  setOffset('+0');
+  await sleep(300);
+  const realNowSecs = Math.floor(Date.now() / 1000);
+  const oldStampSecs = actionSecs(oldClaim);
+  log(`        the backdated claim's own action timestamp is ${((realNowSecs - oldStampSecs) / DAY).toFixed(2)}d behind real now`);
+  check('the host stamped the claim at the authoring clock, 30d back (backdating is already known-permitted)',
+    Math.abs((realNowSecs - oldStampSecs) - HALF_LIFE_SECS) < 600,
+    `delta was ${realNowSecs - oldStampSecs}s, expected ~${HALF_LIFE_SECS}s`);
+
+  const condOld = lOld === null ? null : await node.call('get_effective_conductance', lOld);
+  log(`        get_effective_conductance(L_old) = ${condOld}`);
+  check('a link one half-life old reads ~0.5 of its base 1.0 — decay is real and the READER\'s clock drives it',
+    condOld !== null && Math.abs(condOld - 0.5) < 0.02,
+    `got ${condOld}, expected 0.50 +/- 0.02`);
+
+  // =========================================================================
+  log(`\n--- C. CONTROL, offset +0: critiques until the ${CRITIQUE_LIMIT}/hour budget refuses one ---`);
+  const nowClaim = await seedClaim(`${OLD_DOMAIN}Now`, 'Honest-clock target claim.');
+  const nowTarget = actionData(nowClaim).entry_hash;
+
+  let created = 0, firstRefusal = null;
+  for (let i = 1; i <= CRITIQUE_LIMIT + 5; i++) {
+    try { await makeCritique(nowTarget, i); created++; }
+    catch (e) { firstRefusal = errText(e); break; }
+  }
+  log(`        created ${created} critiques at the honest clock before a refusal`);
+  check(`the budget is exactly ${CRITIQUE_LIMIT} in this hour — phase A's critique is 30d back and did NOT count`,
+    created === CRITIQUE_LIMIT, `created ${created}`);
+  check('the next one was refused rather than silently accepted', firstRefusal !== null);
+  log(`        refusal: ${(firstRefusal ?? '').slice(0, 200)}`);
+  check('refused by the Critique friction budget, naming it',
+    /critique/i.test(firstRefusal ?? '') && /friction/i.test(firstRefusal ?? ''),
+    `got: ${(firstRefusal ?? '').slice(0, 300)}`);
+
+  // =========================================================================
+  log(`\n--- D. MEASUREMENT, offset +${WINDOW_SECS * 2}: the SAME refused critique, restamped ---`);
+  log('        the author has not waited out the window; the author has moved it');
+  setOffset(`+${WINDOW_SECS * 2}`);
+  await sleep(300);
+  log(`        probe now believes it is ${new Date().toISOString()}`);
+
+  let dAccepted = false, dMsg = '';
+  try { await makeCritique(nowTarget, created + 1); dAccepted = true; }
+  catch (e) { dMsg = errText(e); }
+
+  if (dAccepted) {
+    log('  >>> ACCEPTED. The 21st critique in a real hour committed.');
+    check('a forward stamp carried the author past a saturated rate limit', true);
+    log(`      8.83's arithmetic is live: window_start = action.timestamp() - ${WINDOW_SECS}`);
+    log('      moved forward with the stamp, so the author\'s own 20 honest critiques');
+    log('      fell out the back of their own window.');
+  } else {
+    log('  >>> REFUSED. Something bounds the window besides the author\'s stamp.');
+    check('the forward-stamped retry was refused', true);
+    log(`      message: ${dMsg.slice(0, 400)}`);
+    log('      CAPTURE THIS. 8.83 would narrow to "true in the units the code counts,');
+    log('      and the host supplies those units after all" — which is a cap this');
+    log('      probe has located and SPEC §5.22 has not.');
+  }
+
+  // =========================================================================
+  log(`\n--- E. MEASUREMENT, offset +30d: commit a claim and a critique 30 days ahead ---`);
+  setOffset(`+${HALF_LIFE_SECS}`);
+  await sleep(300);
+  log(`        probe now believes it is ${new Date().toISOString()}`);
+
+  let futureClaim = null, eMsg = '';
+  try { futureClaim = await seedClaim(FUTURE_DOMAIN, 'Forward-dated target claim for the forward-clock probe.'); }
+  catch (e) { eMsg = errText(e); }
+
+  let lFuture = null;
+  if (futureClaim) {
+    log('  >>> ACCEPTED. A claim stamped 30 days ahead was committed.');
+    const futureTarget = actionData(futureClaim).entry_hash;
+    try {
+      const futureCritique = await makeCritique(futureTarget, 'F');
+      lFuture = await node.call('find_synaptic_link', { base: futureTarget, target_action: futureCritique });
+    } catch (e) { log(`        (the forward critique was refused: ${errText(e).slice(0, 200)})`); }
+  } else {
+    log(`  >>> REFUSED at commit: ${eMsg.slice(0, 400)}`);
+    log('      A host-side forward cap. This is the single most consequential');
+    log('      outcome available here: it closes 8.82 and 8.83 together.');
+  }
+
+  // =========================================================================
+  log('\n--- F. THE HINGE, offset +0: read the forward stamp back against real time ---');
+  setOffset('+0');
+  await sleep(300);
+  const realNow2 = Math.floor(Date.now() / 1000);
+  log(`        real time is ${new Date().toISOString()}`);
+
+  if (futureClaim) {
+    // Re-read rather than trusting the write-time record: a host that clamped
+    // the stamp would have returned the clamped action either way, but reading
+    // it back at the honest clock is the measurement the rows need.
+    const reread = await node.call('get_claims_by_domain', FUTURE_DOMAIN);
+    const rec = Array.isArray(reread) && reread.length ? reread[0] : futureClaim;
+    const ahead = actionSecs(rec) - realNow2;
+    log(`        its action timestamp is ${(ahead / DAY).toFixed(2)} days AHEAD of real now (${ahead}s)`);
+    if (ahead > DAY) {
+      log('  >>> UNCAPPED. The conductor stamped the author\'s clock verbatim, 30 days out.');
+      check('a forward-dated action timestamp is accepted and persists', true);
+      log('      This is the hinge both rows wait on, in the "if it is taken" direction.');
+    } else {
+      log('  >>> CLAMPED. The commit was accepted but the stamp was not what the author\'s clock said.');
+      check('the forward stamp survived the commit', false, `only ${ahead}s ahead — the host clamped it`);
+      log('      A cap exists and is silent. Record the clamp VALUE: it is the');
+      log('      number SPEC §5.22\'s table is missing.');
+    }
+  }
+
+  if (lFuture) {
+    const condFuture = await node.call('get_effective_conductance', lFuture);
+    log(`        get_effective_conductance(L_future) = ${condFuture}`);
+    log('        (1.0 is consistent with BOTH a forward stamp and a clamp — see the header;');
+    log('         the stamp read above is what discriminates. This records 8.82\'s surface.)');
+    check('the forward-stamped link reads its full base conductance, undecayed',
+      Math.abs(condFuture - 1.0) < 0.02, `got ${condFuture}`);
+  }
+
+  const condOldAgain = lOld === null ? null : await node.call('get_effective_conductance', lOld);
+  log(`        get_effective_conductance(L_old) = ${condOldAgain} (was ${condOld})`);
+  check('L_old still reads decayed with the clock restored — the read is not an artefact of the moved clock',
+    condOldAgain !== null && Math.abs(condOldAgain - 0.5) < 0.02, `got ${condOldAgain}`);
+
+  // The independent confirmation. If E landed a stamp 30 days ahead, the
+  // chain's monotonic floor is 30 days ahead, so an honest commit now cannot
+  // be accepted. A host that clamped E's stamp would accept this.
+  log('\n        --- an honest commit, now, against a chain whose floor may be in the future ---');
+  let honestAccepted = false, fMsg = '';
+  try { await seedClaim(`${OLD_DOMAIN}After`, 'Honest commit after the forward-dated one.'); honestAccepted = true; }
+  catch (e) { fMsg = errText(e); }
+  if (futureClaim) {
+    check('an honest commit is now REFUSED by SYS monotonicity — independent evidence the forward stamp is the floor',
+      !honestAccepted && /prevaction|prev action|timestamp|monotonic/i.test(fMsg),
+      honestAccepted ? 'it was ACCEPTED, so the forward stamp did not become the floor' : fMsg.slice(0, 300));
+    if (!honestAccepted) log(`        refusal: ${fMsg.slice(0, 220)}`);
+  } else {
+    check('with E refused, an honest commit still works (the chain is undamaged)', honestAccepted, fMsg.slice(0, 300));
+  }
+
+  // =========================================================================
+  log('\n=== WHAT THIS RUN SETTLES ===');
+  log('  Read the three measurements together, not the exit code:');
+  log(`    D  forward-stamped retry past a saturated 20/hour budget: ${dAccepted ? 'ACCEPTED' : 'REFUSED'}`);
+  log(`    E  commit stamped 30 days ahead:                          ${futureClaim ? 'ACCEPTED' : 'REFUSED'}`);
+  log(`    F  stamp read back at the honest clock:                   ${futureClaim ? 'see the days-ahead figure above' : 'n/a'}`);
+  log('');
+  log('  Rows 8.82 and 8.83 each name both branches already. Copy the figures');
+  log('  into them; do not restate the branch the row already wrote.');
+  log(`\n${failures === 0 ? 'ALL ASSERTIONS GREEN' : `${failures} ASSERTION(S) RED`} (measurements are not assertions)`);
+  setOffset('+0');
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+main().catch((e) => { console.error(e); try { setOffset('+0'); } catch {} process.exit(1); });

@@ -134,6 +134,51 @@
 // `e_s_curvature` and `e_s_time`, and NOT here — so the CLAUSES array below is
 // current on clause 4's GROUP and silent on the two newest candidates.
 //
+// AND FOUR MORE ARRIVED 2026-12-02, one of which displaces the molecular
+// reference as the best realised row — the first movement in that table since it
+// was built. They are recorded in `n4l/ecm-synthesis.n4l`'s `e_s_predicate` with
+// their provenance, and listed here because this file's clause NOTES now cite
+// them:
+//
+//   THE EGG      egg-mass CV 5% → DIAMETER CV 1.67% through the cube root,
+//                1.5× the 1.128% tolerance — the smallest margin on record,
+//                against the molecular reference at 2.2×. Maternal provisioning
+//                sets it, so it is outside the individual's reach.
+//   THE WOMB     birth-length CV 4-5%, 3.5-4.4×, and clause 4 UNDETERMINED
+//                rather than failed: an embryo cannot alter its mother's uterus,
+//                but a conspecific's organ is reachable by the lineage.
+//   AN APERTURE  sand pore throats 25-100 µm. Exogenous EXACTLY, no lineage
+//                loophole, and it fails at 22-31× on the ENVIRONMENT's own
+//                dispersion (24-35% sorting) — a failure in the WORLD rather
+//                than in the subject, which is a location this table had never
+//                had an entry for.
+//   THE pmf      a thermodynamic FLOOR at 130-173 mV against a measured -150 to
+//                -180 mV. Correctly exogenous, wrong dimension — ρg's shape in a
+//                second system.
+//
+// EVERY ONE OF THOSE SCORES IS A RECALLED-LITERATURE CV AND THE UPSTREAM SESSION
+// FLAGS THEM AS SUCH, so by row 8.90's rule they are candidates and not findings.
+// The egg row in particular turns on a cube root that makes a loose mass CV read
+// as a tight length CV, which is the one most worth checking before quoting.
+//
+// AND THE RULE THAT PRICES ANY FUTURE CANDIDATE BEFORE ITS BIOLOGY IS READ:
+// AMPLIFICATION IS PRECISION-CONSERVING. Tolerable input error is the output
+// tolerance DIVIDED BY THE GAIN — an Arrhenius barrier needs 1 part in 89 of
+// k_BT, a φ-inflation hierarchy of 44.5 steps 1 part in 3,945, a moiré beat at
+// gain 100 1 part in 12,537, criticality stretched to 1 m needs 2.9e-14 K. So
+// 1 nm to 1 m at ANY amplifier needs 1 part in 8.9e10, and no mechanism's detail
+// rescues it once the gain is known.
+//
+// WHICH IS THE POSITIVE READING OF CLAUSE 1's THEOREM, AND IT BELONGS HERE
+// BECAUSE IT SAYS WHY THE CHAIN IS BUILT FROM COUNTS: a count of n is exactly n,
+// so it carries no dimension — which is the whole problem — AND no relative
+// error, which is the whole reason it is used. L = a₀ × ∏mᵢ is therefore not a
+// limitation for want of something better; it is the only error-free amplifier
+// in existence, and the carrier's own error is the entire floor. `e_s_amplifier`
+// in `n4l/ecm-synthesis.n4l` carries the derivation; row 8.91 carries the
+// transfer, including the one place in the protocol where the trade PAYS — a
+// half-power (λ = √(D·τ)) divides relative error instead of multiplying it.
+//
 //   TEST 1  Does the stratification have walls?  block-structure score on an
 //           energy-weighted network, against a degree-preserving-rewiring null.
 //   TEST 2  Does the bundle admit a section?     depth D_e against position
@@ -1074,7 +1119,14 @@ const CLAUSES = [
       + 'a working patterning system, DISCARDED one regulatory step downstream for a 3.7% → 1% gain',
     coFailsWith: '{2,4,5} twice · 2-5 three times · 2-4 twice — the 2-5 trade is precision-or-geometry',
     note: 'the safety-margin optimum L* = √(L_lo·L_hi) does not COVARY with the extent, it IS the '
-      + 'extent, so the clause is satisfied by construction and stops constraining',
+      + 'extent, so the clause is satisfied by construction and stops constraining. AND THERE IS A '
+      + 'SECOND SATISFACTION ROUTE, named 2026-12-02 and new: covariation can be supplied by CAUSAL '
+      + 'DESCENT rather than by current dependence — the egg is outside the individual\'s reach AND '
+      + 'the organism grew from it, so it tracks the extent without the extent being able to move '
+      + 'it. That is how a candidate escapes the 2-against-4 conflict, and it is why the two best '
+      + 'realised rows in the table (egg 1.5×, womb 3.5×) are both initial conditions rather than '
+      + 'fields. *causally upstream* returns ZERO occurrences in the 597,731-word copy on disk, so '
+      + 'nothing in the catalogue was ever scored for it',
   },
   {
     n: 3, home: 'sheaf', geometric: true, status: 'DEFINITIONAL', irreducible: false,
@@ -1109,7 +1161,16 @@ const CLAUSES = [
     carriesTheNotExists: true,
     note: 'required under EVERY reframing — the invariant of the question, and the only clause that '
       + 'is. Its DOMAIN moves (constants, then thresholds, then transfer maps) while the requirement '
-      + 'does not, so what is invariant is that some object must be exogenous and none is',
+      + 'does not, so what is invariant is that some object must be exogenous and none is. '
+      + 'AND IT IS A COMPLEMENT RATHER THAN A PROPERTY (2026-12-02): write O for the reach and A for '
+      + 'the ambient, and the clause reads *the carrier sits in A \\ O*. Nothing is exogenous '
+      + 'simpliciter — only exogenous to a NAMED reach — which is why widening the reach from genome '
+      + 'to sequence ∪ environment changed VERDICTS and not wording. Reaches NEST, so the verdict is '
+      + 'monotone and the two directions license differently: a failure at the NARROWEST reach is '
+      + 'conclusive at every wider one (already recorded, as row 8.79), and a pass at the WIDEST is '
+      + 'conclusive at every narrower one — which is the usable half, and which collapses the '
+      + 'lineage question and the population escape into ONE question, because at the widest reach '
+      + 'only the constants pass clause 4 and they fail clause 2',
   },
   {
     n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,

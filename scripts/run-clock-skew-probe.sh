@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # ============================================================================
-# scripts/run-clock-skew-probe.sh — drives scripts/live-verify/clock-skew-reveal.mjs
-# (READINESS.md queue item 13) against a conductor whose clock this script owns.
+# scripts/run-clock-skew-probe.sh — drives a clock-moving probe against a
+# conductor whose clock this script owns.
+#
+# TAKES THE PROBE AS $1, defaulting to scripts/live-verify/clock-skew-reveal.mjs
+# (READINESS.md queue item 13), the probe it was written for. The second probe
+# is scripts/live-verify/forward-clock.mjs, which moves the clock FORWARD for
+# rows 8.82/8.83 — the wrapper is identical for both because what it owns is
+# the clock and the sandbox, not the question.
 #
 # WHY A WRAPPER EXISTS. The probe needs the AUTHORING conductor's clock to lie,
 # and a conductor started normally stamps real time. libfaketime does it via
@@ -21,6 +27,9 @@
 # ============================================================================
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+PROBE="${1:-scripts/live-verify/clock-skew-reveal.mjs}"
+[ -f "$PROBE" ] || { echo "no such probe: $PROBE" >&2; exit 1; }
 
 : "${FAKETIME_LIB:?set FAKETIME_LIB to a built libfaketime .so — see the header of this file}"
 [ -f "$FAKETIME_LIB" ] || { echo "FAKETIME_LIB does not exist: $FAKETIME_LIB" >&2; exit 1; }
@@ -63,5 +72,5 @@ scripts/sandbox.sh start > "$START_LOG" 2>&1
 tail -4 "$START_LOG"
 echo
 
-echo "### running the probe"
-node scripts/live-verify/clock-skew-reveal.mjs
+echo "### running the probe: $PROBE"
+node "$PROBE"

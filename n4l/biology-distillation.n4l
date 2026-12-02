@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 597 of 885 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 593 of 886 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -898,12 +898,6 @@
 
 :: standing ::
 
-@dist_e_s_clauses "Four of the five clauses moved and the conjunction still holds, so the negative got cheaper to state rather than weaker" (measured as) "cited 2x over 1 revisions"
-     "                (at locus) "synthesis — the story, and it is an algebraic one"
-
-@dist_e_s_predicate "A length is a reference only if BOTH inputs are exogenous, and in the biological window no such pair exists" (measured as) "cited 2x over 2 revisions"
-     "                (at locus) "synthesis — the story, and it is an algebraic one"
-
 @dist_ecm_10_3a "The immune candidate, corrected: it is modulation, not suppression" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 10"
 
@@ -1288,19 +1282,16 @@
 @dist_ecm_9_2 "Bioelectricity: what is solid" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 9"
 
-@dist_ecm_Ledger_3 "The unifying form" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "ledger"
-
-@dist_e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (measured as) "cited 1x over 2 revisions"
+@dist_e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
-@dist_e_s_onequantity "The single unsolved quantity is the only one with weight one" (measured as) "cited 1x over 2 revisions"
+@dist_e_s_onequantity "The single unsolved quantity is the only one with weight one" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
-@dist_e_s_solved "Everything biology specifies well is dimensionless" (measured as) "cited 1x over 2 revisions"
+@dist_e_s_solved "Everything biology specifies well is dimensionless" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
-@dist_e_v_solvedlist "The solved sector is twelve quantities and every one of them is dimensionless" (measured as) "cited 1x over 2 revisions"
+@dist_e_v_solvedlist "The solved sector is twelve quantities and every one of them is dimensionless" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "verification — the source's own numbers"
 
 @dist_ecm_10_2 "How the framework survives it — and what the survival costs" (measured as) "cited 1x over 3 revisions"
@@ -1852,19 +1843,16 @@
 @dist_ecm_Ledger_2 "Unsolved — one requirement, three clauses" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "ledger"
 
+@dist_ecm_Ledger_3 "The unifying form" (measured as) "cited 1x over 3 revisions"
+     "                (at locus) "ledger"
+
 @dist_specmap_080 "Most convergences are one constraint" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 1 organism"
 
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 2 organ · limb segment"
 
-@dist_e_s_curvature "The one length that is neither a count nor locally unreadable is a curvature radius, and it is unreadable for a different reason" (measured as) "cited 0x over 1 revisions"
-     "                (at locus) "synthesis — the story, and it is an algebraic one"
-
-@dist_e_s_tension "The document's ONE constructive statement rests on the quantity the same revision unpinned, and the two sections do not cite each other" (measured as) "cited 0x over 1 revisions"
-     "                (at locus) "synthesis — the story, and it is an algebraic one"
-
-@dist_e_s_time "Biology has a working traceability chain in TIME and none in LENGTH, and the mechanism is that the day broadcasts" (measured as) "cited 0x over 1 revisions"
+@dist_e_s_amplifier "Every amplifier charges its gain in required input precision, and a count is the only exception — which is why the chain is built from counts" (measured as) "cited 0x over 1 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
 :: the story that survived ::
