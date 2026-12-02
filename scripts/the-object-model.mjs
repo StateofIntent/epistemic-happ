@@ -955,6 +955,17 @@ const power = (rho, n, alpha = 0.05) => {
 //         ∧ ∂(A,B)/∂organism = 0 ∧ I(ℓ) ∈ [~6.47, ~7.71] bits
 //         — aimed at the organism's own extent, in any motile animal.
 //
+// AS QUOTED UPSTREAM — AND THE FIFTH CLAUSE IS ONE-SIDED HERE AS OF 2026-12-02:
+// I(ℓ) ≥ ~6.47 bits. The ceiling came from fluctuating asymmetry, and
+// FA = |L−R|/½(L+R) is scale-invariant by construction, so it is blind to error
+// COMMON to the two sides — which is exactly the organism's absolute-extent error.
+// It reports left-right matching, a different quantity, and the source's own
+// positive control has an architecture with NO absolute reference reproducing the
+// data at 7.73 simulated bits against the recorded 7.71. The expression is quoted
+// in its upstream form above because that is what the source says; the clause is
+// EVALUATED in the one-sided form below because that is what the instrument
+// supports. See CLAUSES[n:5].
+//
 // The clauses are not a flat conjunction. FORM clauses (1, 2) are conditions on
 // the section; STRUCTURE clauses (3, 5) are properties of the sheaf and the
 // stratification; the STABILISER clause (4) is a condition on the section's
@@ -1150,19 +1161,47 @@ const CLAUSES = [
       + 'measure of how much absolute-level information has been discarded. So a clause that never '
       + 'fails because it is DERIVABLE from how noisy systems achieve precision is a theorem route '
       + 'and not a dead axis. WHAT THIS DOES NOT CLAIM: zero failures in 18 is weak support for '
-      + 'CANNOT fail, so the status stays DEFINITIONAL and nothing here is promoted',
+      + 'CANNOT fail, so the status stays DEFINITIONAL and nothing here is promoted. '
+      + 'AND THE SAME STRUCTURE TURNED UP A THIRD TIME THE SAME DAY, WHICH MAKES IT A PATTERN '
+      + 'RATHER THAN AN ANALOGY: (1) common-mode rejection in the noise physics, where the '
+      + 'precision gained in a difference IS the information lost about the common value; '
+      + '(2) THIS CLAUSE, zero failures in 18; and (3) FLUCTUATING ASYMMETRY, the instrument '
+      + 'that set clause 5\'s CEILING, scale-invariant by construction and therefore blind to '
+      + 'the common component. SO THE NUMBER DEFINING HOW PRECISELY AN ORGANISM KNOWS ITS OWN '
+      + 'SIZE WAS OBTAINED BY A METHOD THAT DISCARDS THE INFORMATION ABOUT ITS OWN SIZE. Two of '
+      + 'the three are about biology\'s mechanisms and the THIRD is about this inquiry\'s own '
+      + 'instrument — which is the one that cost something, because it set a figure the central '
+      + 'claim\'s SIZE rested on. The differential/common split is not a motif here; it is the '
+      + 'shape of the problem, and it caught the measuring apparatus as well as the system',
   },
   {
     n: 5, home: 'sheaf', geometric: true, status: 'WITHDRAWN AS A FILTER', irreducible: true,
     movedBy: 'the clause-5 reframe',
-    text: 'I(ℓ) ∈ [~6.47, ~7.71] bits — the precision bracket',
+    text: 'I(ℓ) ≥ ~6.47 bits — ONE-SIDED as of 2026-12-02, was the bracket [~6.47, ~7.71]',
+    ceilingRetired: 7.71,
     excludes: 'the resonance route — VTL = c/(2·dF) satisfies every other clause in a motile animal '
       + 'and fails here at ~30%, ~1.7 bits against ~7.25 needed',
     coFailsWith: '{2,4,5} twice · 2-5 three times',
     note: 'in L = a₀ × ∏mᵢ the constant contributes exactly zero relative error and the counts are '
       + 'exact, so the whole spread comes from REALISING the counts. The clause measures '
       + 'count-realisation fidelity, whose value cannot depend on which carrier is proposed — so it '
-      + 'cannot discriminate between candidates. It still supplies clause 4\'s DERIVED CUTOFF',
+      + 'cannot discriminate between candidates. It still supplies clause 4\'s DERIVED CUTOFF. '
+      + 'AND THE CEILING IS RETIRED FROM THE CLAUSE 2026-12-02, FOR A CATEGORICAL REASON RATHER '
+      + 'THAN A MEASUREMENT DISPUTE. 7.71 came from fluctuating asymmetry, and FA = |L−R| / ½(L+R) '
+      + 'is SCALE-INVARIANT BY CONSTRUCTION — the source verifies that multiplying both sides by '
+      + '1.2×, 3× or 10× leaves it unchanged to SIX DECIMAL PLACES, because a common factor cancels '
+      + 'in the difference and in the mean. So FA cannot see error COMMON to the two sides — and '
+      + 'the organism\'s absolute-extent error IS the common component. FA does not under-report '
+      + 'the quantity this clause is about; IT REPORTS A DIFFERENT QUANTITY, left-right matching, '
+      + 'and is blind to extent exactly as a differential readout must be. THE SOURCE\'S OWN '
+      + 'POSITIVE CONTROL SETTLES IT: an architecture with NO ABSOLUTE REFERENCE AT ALL and '
+      + 'unconstrained bias reproduces the tamarin data exactly — FA 0.533% simulated against '
+      + '0.54–0.74% observed, 7.73 BITS AGAINST THE DOCUMENT\'S 7.71. So the retired ceiling is a '
+      + 'number an organism with no reference whatever can BEAT. The floor is kept because its '
+      + 'instrument SEES the quantity: r_MZ = 0.92 over 526 clinical-height pairs gives '
+      + 'σ_within = σ_total·√(1−r_MZ) = CV 1.05–1.13%, which is variation in ABSOLUTE extent '
+      + 'between two genetically identical organisms, inflated by measurement error and therefore a '
+      + 'genuine LOWER bound',
   },
   {
     n: 4, home: 'stabiliser (was provenance)', geometric: true, status: 'required', irreducible: true,
@@ -3749,7 +3788,7 @@ const WITNESS_FROM_CLAUSES = {
     + 'architecture fails instead on CLAUSE 4*, because K_d is genetically encoded so '
     + '∂K_d/∂organism ≠ 0. A fixed molecule count in a growing volume is a GLOBAL extent read '
     + 'LOCALLY with no communication and no comparison, the cube root supplies the dimension, '
-    + 'and the precision is 7.64 bits at 0.3 mm — INSIDE the [6.47, 7.71] bracket, so clause 5 '
+    + 'and the precision is 7.64 bits at 0.3 mm — 1.17 bits above the ONE-SIDED floor of 6.47, so clause 5 '
     + 'passes. Item 401, and the source says of it: *that is a cleaner refutation than the '
     + 'dimensional one and it is not the one on the books*',
   5: 'the resonance route, VTL = c/(2·dF) — recorded as satisfying EVERY OTHER CLAUSE in a '
@@ -3841,7 +3880,16 @@ const CUBE_ROOT_GAIN_BITS = Math.log2(3);
 // bracket; if a later edit moves either endpoint or the mechanism figure so that it
 // does not, dilution-titration becomes {4,5}, clause 4 loses its only witness, and
 // the irreducible conjunction drops to five. Too large a consequence for prose.
-const witnessInBracket = DILUTION_BITS >= BRACKET_LO && DILUTION_BITS <= BRACKET_HI;
+// ASSERTED AGAINST THE FLOOR ONLY, as of 2026-12-02 — the change that retires the
+// 0.070-bit cliff rather than defending it. Clause 5 is now one-sided, so a
+// mechanism exceeding the old ceiling is not a failure and dilution-titration's
+// clause-5 pass no longer depends on a figure measured with the wrong instrument.
+const witnessAboveFloor = DILUTION_BITS >= BRACKET_LO;
+const witnessFloorMargin = DILUTION_BITS - BRACKET_LO;
+// THE CEILING IS KEPT AS A FLAG AND DOES NOT GATE. A candidate claiming more
+// precision than any organism demonstrates is a reason to doubt the MEASUREMENT,
+// not a reason the candidate fails — so it belongs outside the conjunction.
+const witnessAboveRetiredCeiling = DILUTION_BITS > BRACKET_HI;
 const witnessHeadroom = BRACKET_HI - DILUTION_BITS;
 
 console.log('');
@@ -3887,19 +3935,59 @@ console.log('    The two readings are evaluated differently in the source itself
 console.log('    §11.203d both score clause 5 as membership — so the written form is the one in');
 console.log('    use, and it is the one under which the ceiling matters.');
 console.log('  THIS DECIDES WHETHER CLAUSE 4 HAS A WITNESS, so it is not a notational question.');
-console.log(`  ASSERTED: the witness sits inside the bracket — ${witnessInBracket}, headroom ${witnessHeadroom.toFixed(4)} bits.`);
-console.log('  The gate reds if a later edit to either endpoint or to the mechanism figure closes');
-console.log('  it, because the consequence is a five-clause conjunction and not a rounding.');
 console.log('');
-console.log('  SO THERE ARE NOW TWO INDEPENDENT ROUTES TO A FIVE-CLAUSE CONJUNCTION, and they are');
-console.log('  the whole open surface:');
-console.log(`    CLAUSE 4  the ceiling closes the ${witnessHeadroom.toFixed(3)} bits — numeric, asserted above, and the`);
-console.log('      known bias on 7.71 runs in the closing direction');
-console.log('    CLAUSE 7  no candidate in the eighteen is both aimed INWARD and TAXON-RESTRICTED');
-console.log('      — structural, unassertable here, and it is the remaining ask');
-console.log('  Either one takes the irreducible conjunction to five and requires every score ever');
-console.log('  taken against the six to be recomputed. They are independent, so the chance that');
-console.log('  the conjunction holds at six is the chance that BOTH survive.');
+console.log('  AND THE ANSWER IS NEITHER READING — THE CEILING IS RETIRED FROM THE CLAUSE, which');
+console.log('  closes the cliff for a stated reason instead of surviving a threshold:');
+console.log('    FA IS SCALE-INVARIANT BY CONSTRUCTION. FA = |L−R|/½(L+R), and the source verifies');
+console.log('      that multiplying BOTH sides by 1.2×, 3× or 10× leaves it unchanged to SIX');
+console.log('      decimal places — a common factor cancels in the difference and in the mean.');
+console.log('    SO IT CANNOT SEE ERROR COMMON TO THE TWO SIDES, AND THE ORGANISM\'S');
+console.log('      ABSOLUTE-EXTENT ERROR *IS* THE COMMON COMPONENT. FA does not under-report the');
+console.log('      quantity clause 5 is about — it reports a DIFFERENT quantity, left-right');
+console.log('      matching, and is blind to extent exactly as a differential readout must be.');
+console.log('    THE SOURCE\'S OWN POSITIVE CONTROL SETTLES IT: an architecture with NO ABSOLUTE');
+console.log('      REFERENCE AT ALL reproduces the tamarin data exactly — FA 0.533% simulated');
+console.log(`      against 0.54–0.74% observed, and 7.73 BITS AGAINST THE DOCUMENT'S ${BRACKET_HI}.`);
+console.log('      The retired ceiling is a number an organism with no reference whatever BEATS.');
+console.log('    SO IT IS NOT A SAMPLING PROBLEM, AND §11.101b\'S DEMOTION TO *BEST SINGLE BONE*');
+console.log('      TREATED IT AS ONE. The sample size is the smaller half of what is wrong.');
+console.log('');
+console.log('  AND THE TWO ENDS ARE BOTH MEASURED — the premise that one was DERIVED is corrected');
+console.log('  here, because the asymmetry it reaches for is real and differently grounded:');
+console.log(`    ${BRACKET_LO} is MEASURED, from r_MZ = 0.92 over 526 clinical-height pairs:`);
+console.log('      σ_within = σ_total·√(1−r_MZ) = CV 1.05–1.13%. That is variation in ABSOLUTE');
+console.log('      extent between two genetically identical organisms — the instrument SEES the');
+console.log('      quantity — and measurement error inflates it, so it is a genuine LOWER bound.');
+console.log(`      The clause-4 tolerance 2^-${BRACKET_BITS} is DERIVED FROM IT, not the reverse.`);
+console.log(`    ${BRACKET_HI} is MEASURED by an instrument BLIND to the quantity, demonstrated above.`);
+console.log('    So: both measured, only one measures the right thing, and their biases run in');
+console.log('    OPPOSITE directions — which the source itself says of their two predecessors,');
+console.log('    *both are wrong, opposite*: contaminated by genetic variance on one side and');
+console.log('    blind to within-individual shared error on the other.');
+console.log('');
+console.log(`  ASSERTED AGAINST THE FLOOR ONLY: ${DILUTION_BITS} ≥ ${BRACKET_LO} is ${witnessAboveFloor}, margin ${witnessFloorMargin.toFixed(3)} bits —`);
+console.log(`  ${(witnessFloorMargin / witnessHeadroom).toFixed(0)}× the retired ceiling's ${witnessHeadroom.toFixed(3)} and no longer a cliff. The gate reds if the`);
+console.log('  FLOOR rises past the mechanism, which is a real failure mode; it does not red on');
+console.log(`  the ceiling. Flag only, outside the conjunction: above ${BRACKET_HI}? ${witnessAboveRetiredCeiling}.`);
+console.log('');
+console.log('  AND THE EXCLUSION RECORD SUPPORTS THE ONE-SIDED FORM RATHER THAN MERELY ALLOWING');
+console.log('  IT: every clause-5 exclusion findable in the source is a candidate falling SHORT.');
+console.log('    the resonance route      ~1.7 bits against ~7.25 needed            — short');
+console.log('    ℓ_curv = |K|^(−1/2)      fails by scale separation, 1 part in 10²⁶ — short');
+console.log('    the exogenous gradients  clause 5 twice, both on range or ratio    — short');
+console.log('  Nothing is recorded as excluded for being TOO precise, and the binary counter at');
+console.log('  7.50 bits was FLAGGED rather than excluded — which is the treatment the ceiling now');
+console.log('  gets formally. Membership looks INHERITED FROM THE BRACKET\'S NOTATION rather than');
+console.log('  chosen for a reason, which is remedy 128\'s defect one level up: an interval was');
+console.log('  written, and the interval was then read as a test.');
+console.log('');
+console.log('  SO ONE OF THE TWO ROUTES TO A FIVE-CLAUSE CONJUNCTION IS CLOSED, AND CLOSED FOR A');
+console.log('  REASON RATHER THAN BY A MARGIN:');
+console.log('    CLAUSE 4  CLOSED — the ceiling is retired, so no correction to it can flip the');
+console.log('      witness. Clause 4 keeps its sole witness under any value of the old 7.71.');
+console.log('    CLAUSE 7  OPEN — no candidate in the eighteen is known to be both aimed INWARD');
+console.log('      and TAXON-RESTRICTED, which the clause-6 filter requires. Structural, and the');
+console.log('      remaining ask.');
 
 console.log('');
 console.log('  WHAT IS STILL NOT ESTABLISHED, stated because naming six is not checking six:');
@@ -4043,7 +4131,7 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   || witnessesNamed > CONJUNCTION.length
   || Object.keys(WITNESS_UNNAMED).some((k) => WITNESS_FROM_CLAUSES[k])
   || witnessesNamed !== Object.keys(WITNESS_FROM_CLAUSES).length
-  || !witnessInBracket) {
+  || !witnessAboveFloor) {
   // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
   // three theorems, which is a statement about the data being wrong rather than
   // about the biology being surprising. `unhit` reds on a candidate the
@@ -4057,6 +4145,6 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   console.log(`    hitting set  solver probe ${solverProbeCaught}/${solverProbe.length}   conjunction misses ${conjunctionMisses}`);
   console.log(`    lemma      predicts >= ${SOLE_WITNESS_PREDICTION} failing only clause 7; source records ${RECORDED_ONLY_CLAUSE_7}`);
   console.log(`    witnesses  ${witnessesNamed} of ${CONJUNCTION.length} named; ${CONJUNCTION.length - witnessesNamed} still an ask`);
-  console.log(`    clause-4 witness in bracket: ${witnessInBracket}  headroom ${witnessHeadroom.toFixed(4)} bits`);
+  console.log(`    clause-4 witness above the floor: ${witnessAboveFloor}  margin ${witnessFloorMargin.toFixed(4)} bits (ceiling retired, not gated)`);
   process.exitCode = 1;
 }
