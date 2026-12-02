@@ -141,17 +141,26 @@ jobs:
 
       # Named for what it produces rather than what it installs: the version
       # this prints is the only thing that says what a green tick below meant.
+      # PINNED SINCE 2026-12-02, and this step is why the pin exists: it printed
+      # `rustc 1.100.1` while every shipped artefact was built with 1.98.0, and
+      # the integrity wasm differed by 24,740 bytes from identical source. The
+      # wasm is in the DNA hash, so an unpinned compiler forks the network — see
+      # rust-toolchain.toml and row 8.98.
+      #
+      # `rustup show active-toolchain` rather than `rustup default`: the pin
+      # lives in rust-toolchain.toml and a `rustup default stable` here would
+      # quietly override nothing while LOOKING like it set the compiler. The
+      # target comes from the pin file too, because adding it after a `default`
+      # adds it to the wrong toolchain.
       - name: Which compiler this run used
         run: |
-          rustup toolchain install stable --profile minimal --no-self-update
-          rustup default stable
-          # Separately and idempotently rather than as an `install --target`
-          # flag: the runner image already ships `stable`, and an install that
-          # decides it has nothing to do is not a promise that the target was
-          # added.
-          rustup target add wasm32-unknown-unknown
+          rustup show active-toolchain
           rustc --version
           cargo --version
+          # The DNA hash is a function of this version. If it is not the version
+          # in dna/dna-baseline.json's `toolchain` field, the gate below will say
+          # so rather than letting a fork through.
+          grep -n 'channel' rust-toolchain.toml
 
       # The two zomes are separate crates with separate lockfiles, so the key
       # covers both. Downloads only — see the header.

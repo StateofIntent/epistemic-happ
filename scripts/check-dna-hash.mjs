@@ -161,6 +161,13 @@ console.log('what happened in November 2026 for FIFTY-THREE LINES OF COMMENTS:')
 console.log('line numbers are embedded in the compiled wasm, so a mid-file');
 console.log('comment moves the bytes and the hash with them.');
 console.log('');
+console.log('CHECK THE COMPILER FIRST. The wasm is a function of the source AND the');
+console.log('toolchain, measured: rustc 1.98.0 gives 2,897,130 bytes and 1.100.1 gives');
+console.log('2,872,390 from identical source. `rust-toolchain.toml` pins it for exactly');
+console.log('this reason, so a mismatch here usually means the pin was raised or bypassed');
+console.log(`rather than that the code changed. The baseline was built with:`);
+console.log(`  ${baseline.toolchain}`);
+console.log('');
 console.log('If the fork is intended:');
 console.log('  1. hc dna hash dna/epistemic-dna.dna');
 console.log('  2. sha256sum dna/integrity/target/wasm32-unknown-unknown/release/epistemic_integrity.wasm dna/dna.yaml');

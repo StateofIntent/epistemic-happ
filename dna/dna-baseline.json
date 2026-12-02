@@ -11,6 +11,7 @@
   "recorded_at": "2026-12-02",
   "recorded_from_commit": "4efbbea",
   "toolchain": "rustc 1.98.0 (88d9e12ae 2026-08-18), cargo 1.98.0, hdi =0.8.0, hdk =0.7.0",
+  "_toolchain_is_part_of_the_hash": "PINNED in rust-toolchain.toml since 2026-12-02. CI was running unpinned `stable` and resolved to rustc 1.100.1, which built the same source into 2,872,390 bytes against this baseline's 2,897,130 — a 24,740-byte difference and therefore a different network. Raising the pin forks the DNA and belongs in the same change as new values here.",
 
   "forked_from": {
     "dna_hash": "uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh",
