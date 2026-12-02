@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 593 of 886 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 598 of 889 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -258,6 +258,9 @@
 @dist_ecm_11_59b "The coordination cap is a diffusion cap, and the mislabelling has propagated" (measured as) "cited 11x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (measured as) "cited 11x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_2_4b "The three routes are one architecture, and it has a dimensional consequence" (measured as) "cited 11x over 3 revisions"
      "                (at locus) "section 2"
 
@@ -268,9 +271,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_70c "The cell has an occupant, and it is the quantity filed as a cap" (measured as) "cited 10x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (measured as) "cited 10x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_88a "Item 351: the document has been using the wrong denominator for its own central number" (measured as) "cited 10x over 3 revisions"
@@ -898,6 +898,9 @@
 
 :: standing ::
 
+@dist_e_s_clauses "Four of the five clauses moved and the conjunction still holds, so the negative got cheaper to state rather than weaker" (measured as) "cited 2x over 3 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
 @dist_ecm_10_3a "The immune candidate, corrected: it is modulation, not suppression" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 10"
 
@@ -1282,16 +1285,25 @@
 @dist_ecm_9_2 "Bioelectricity: what is solid" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 9"
 
-@dist_e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (measured as) "cited 1x over 3 revisions"
+@dist_ecm_Ledger_3 "The unifying form" (measured as) "cited 2x over 3 revisions"
+     "                (at locus) "ledger"
+
+@dist_e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
-@dist_e_s_onequantity "The single unsolved quantity is the only one with weight one" (measured as) "cited 1x over 3 revisions"
+@dist_e_s_graded "Biology is a weight-zero machine, and that is the whole finding" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
-@dist_e_s_solved "Everything biology specifies well is dimensionless" (measured as) "cited 1x over 3 revisions"
+@dist_e_s_onequantity "The single unsolved quantity is the only one with weight one" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
-@dist_e_v_solvedlist "The solved sector is twelve quantities and every one of them is dimensionless" (measured as) "cited 1x over 3 revisions"
+@dist_e_s_predicate "A length is a reference only if BOTH inputs are exogenous, and in the biological window no such pair exists" (measured as) "cited 1x over 4 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_solved "Everything biology specifies well is dimensionless" (measured as) "cited 1x over 4 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_v_solvedlist "The solved sector is twelve quantities and every one of them is dimensionless" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "verification — the source's own numbers"
 
 @dist_ecm_10_2 "How the framework survives it — and what the survival costs" (measured as) "cited 1x over 3 revisions"
@@ -1843,16 +1855,19 @@
 @dist_ecm_Ledger_2 "Unsolved — one requirement, three clauses" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "ledger"
 
-@dist_ecm_Ledger_3 "The unifying form" (measured as) "cited 1x over 3 revisions"
-     "                (at locus) "ledger"
-
 @dist_specmap_080 "Most convergences are one constraint" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 1 organism"
 
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 2 organ · limb segment"
 
-@dist_e_s_amplifier "Every amplifier charges its gain in required input precision, and a count is the only exception — which is why the chain is built from counts" (measured as) "cited 0x over 1 revisions"
+@dist_e_s_allometry "A dimensionless shape parameter that varies with size looked like a size readout needing no ruler, and it dies on the clause that is a theorem" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_hittingset "The irreducibility question needed ONE intersection and not eighteen failure vectors, because hitting sets are monotone" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_strength "Clause 2 is a PROPORTIONALITY, so its verdict is monotone in the target's own precision — and loosening that figure makes the clause HARDER" (measured as) "cited 0x over 1 revisions"
      "                (at locus) "synthesis — the story, and it is an algebraic one"
 
 :: the story that survived ::
@@ -1880,13 +1895,13 @@
 
 @story_ecm_11_59b "The coordination cap is a diffusion cap, and the mislabelling has propagated" (concludes) "The 50 µm/s calcium wave speed has been in §11.13a since early in the inquiry while the 1 mm cap has been in §11.9f, and the two were never compared. A calcium wave crosses a millimetre in 20 seconds where diffusion requires 5.6 hours. That comparison is one division and it was never performed."
 
+@story_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (concludes) "The solved list is exactly the weight-0 sector. The unsolved quantity is the weight-1 sector. And weight is additive under multiplication, so a set of weight-0 generators generates only weight-0 elements — products and ratios of dimensionless numbers are dimensionless."
+
 @story_ecm_11_33c "The time route is refuted by experiment, not by dimensional argument" (concludes) "Both factors of L = v·t were held constant by the embryo while L changed. Therefore the length is not v·t. The authors reach the same conclusion independently and state it as their central claim: somite size is set by a scaling molecular gradient (Fgf/dpErk, with Wnt also scaling), and the classic clock-times-velocity model cannot account for scaling at all. Their phase-gradient model contributes only 9% of somite s…"
 
 @story_ecm_11_66d "The result the enumeration produced instead: the units float" (concludes) "WEAKENED (§11.86a), at its largest entry. The claim that every converter's constant is under active cellular control confuses regulable with changing during the determination. Collagen half-life is 14.8 y in skin, 117 y in cartilage, >500 y in dentin — 386× to 13,000× a two-week determination window. Matrix-derived constants are not quasi-static but frozen, so (κ/Y)^⅓ and every matrix-stiffness converter is effectiv…"
 
 @story_ecm_11_70c "The cell has an occupant, and it is the quantity filed as a cap" (concludes) "That is a height-dependent readout, in an exogenous unit, driving a developmental output. §11.66e recorded Δψ/(ρg) as 'a cap, never a target.' It is a cap and a measurement — the third time this document has filed a quantity as a bound when it was also a readout, after §11.59b's diffusion cap and §11.41a's magnitude-setters."
-
-@story_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (concludes) "The solved list is exactly the weight-0 sector. The unsolved quantity is the weight-1 sector. And weight is additive under multiplication, so a set of weight-0 generators generates only weight-0 elements — products and ratios of dimensionless numbers are dimensionless."
 
 @story_ecm_11_88a "Item 351: the document has been using the wrong denominator for its own central number" (concludes) "Developmental precision is how reliably the process hits its own target, and the measure for it is fluctuating asymmetry: same genome, same environment, two independent runs of the same program."
 

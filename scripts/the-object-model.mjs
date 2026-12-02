@@ -1138,7 +1138,19 @@ const CLAUSES = [
     note: 'the viability reframe RETIRES it for a second and independent reason — locally-readable '
       + 'is a requirement on a RULER and a viability limit is not one. Retiring it HOLED the void, '
       + 'which had been a void of lengths only: gravity, kinematic viscosity and surface tension '
-      + 'were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band',
+      + 'were never searched and give 2.71 mm, 1.00 mm and 4.91 m, all inside the band. '
+      + 'AND THE ZERO HAS A PHYSICAL REASON, recorded 2026-12-02 — the verdict does not move but '
+      + 'the REASON does, from *no signal* to *a signal so total it looks like silence*. A '
+      + 'differential readout is immune to correlated noise BECAUSE IT IS BLIND TO THE COMMON '
+      + 'MODE: the precision gained in the difference is exactly the information lost about the '
+      + 'common value, which is what *differential* means rather than an engineering limit. The '
+      + 'organism\'s own extent IS the common mode — any two sites share temperature, nutritional '
+      + 'state, age, hormonal milieu, oxygen tension — so biology\'s precision strategy and '
+      + 'biology\'s size-blindness are ONE fact, and common-mode rejection ratio is literally a '
+      + 'measure of how much absolute-level information has been discarded. So a clause that never '
+      + 'fails because it is DERIVABLE from how noisy systems achieve precision is a theorem route '
+      + 'and not a dead axis. WHAT THIS DOES NOT CLAIM: zero failures in 18 is weak support for '
+      + 'CANNOT fail, so the status stays DEFINITIONAL and nothing here is promoted',
   },
   {
     n: 5, home: 'sheaf', geometric: true, status: 'WITHDRAWN AS A FILTER', irreducible: true,
@@ -3068,31 +3080,64 @@ const CUTOFF = 2 ** -BRACKET_BITS;
 // reads a precision figure as a provenance verdict, which is the conflation
 // this file exists to catch elsewhere. They are different clauses and they
 // decide at different reaches.
+//
+// AND A `fails` VECTOR, WHICH IS THE TABLE ITEM 573 ASKED FOR AND NEITHER TREE
+// HELD — added 2026-12-02 after the question hit the same absence twice in one
+// week. It lists the clauses of the irreducible six that EXCLUDE each candidate.
+// `null` means UNSCORED, not "passes everything": the womb has no r² anywhere in
+// either tree, so its clause-2 strength is unknown, and writing `[]` there would
+// manufacture a row. The whole point of the column is that one honest hole in it
+// turns out to carry the open question (Theorem 3 below).
 const REACH_CANDIDATES = [
-  { q: 'a₀ (control)', delta: 0.0000, s2: 'neither',
+  { q: 'a₀ (control)', delta: 0.0000, s2: 'neither', fails: [2],
     c4: ['pass', 'pass', 'pass', 'pass'],
     note: 'no organism at any reach moves a physical constant' },
   { q: 'egg', delta: 0.0167, s2: 'S₂↑', r: [0.2, 0.3], cvTarget: 0.04,
+    cvSource: 'human adult stature — the TARGET dimension, and the figure the inquiry has carried; '
+      + 'provenance recorded here because Theorem 2 makes the verdict monotone in it',
+    fails: [2],
     c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
     note: 'an organism cannot change the egg it came from; a conspecific\'s provisioning is reachable by the lineage' },
-  { q: 'ℓ_mol', delta: 0.0250, s2: 'S₂⁺',
+  { q: 'ℓ_mol', delta: 0.0250, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'the ENVIRONMENT route reaches it at the narrowest reach, so it is decided everywhere' },
-  { q: 'womb', delta: 0.0450, s2: 'S₂↑',
+  { q: 'womb', delta: 0.0450, s2: 'S₂↑', fails: null,
     c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
-    note: 'the embryo cannot alter its mother\'s uterus; the lineage can' },
-  { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺',
+    note: 'the embryo cannot alter its mother\'s uterus; the lineage can — AND ITS CLAUSE-2 STRENGTH IS UNSCORED, which Theorem 3 shows is the one cell the minimality question now reduces to' },
+  { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺', fails: [4],
     c4: ['pass', 'pass', 'pass', 'fail'],
     note: 'hydrodynamic sorting is outside an individual, a lineage and a clade — and NOT outside the biosphere, which makes carbonate sand and bioturbates everything else' },
-  { q: 'L*', delta: 0.3810, s2: 'S₂⁺',
+  { q: 'L*', delta: 0.3810, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'the organism sets its own safety-margin optimum' },
-  { q: 'a rate', delta: 0.4740, s2: 'S₂⁺',
+  { q: 'a rate', delta: 0.4740, s2: 'S₂⁺', fails: [1, 4],
     c4: ['fail', 'fail', 'fail', 'fail'],
-    note: 'one allele moves an activation energy' },
-  { q: 'λ', delta: 0.5250, s2: 'S₂⁺',
+    note: 'one allele moves an activation energy — AND CLAUSE 1 FAILS FIRST, recorded 2026-12-02: a '
+      + 'rate has dimension T⁻¹, so it is not a length until a clock is supplied, and the clock is '
+      + 'exogenous. The column had only clause 4 for it' },
+  { q: 'λ', delta: 0.5250, s2: 'S₂⁺', fails: [4],
     c4: ['fail', 'fail', 'fail', 'fail'],
     note: 'diffusion length — the organism sets D and τ both' },
+  // THE NINETEENTH CANDIDATE, from the 2026-12-02 delivery: weak allometry read as
+  // a dimensionless size readout. w ∝ L^b with b ≠ 1 makes the ASPECT RATIO w/L ∝
+  // L^(b-1) — dimensionless, local, and size-dependent, which is why it looked like
+  // it cleared clauses 3 and 4 at once. It is the first candidate of that form and
+  // the first to fail FOUR clauses, which is exactly what makes it useless for
+  // minimality and is Theorem 3's worked case.
+  // `delta` is this candidate's CLAUSE 5 spread and nothing else — the nutrition
+  // offset, 15.1-45.2% of the width at a fixed length, worst case recorded. The
+  // 4.5× spread in the CONVERSION EXPONENT is a clause-4 figure and is kept in
+  // the note, because mixing the two is the conflation this block was built to
+  // avoid and the first version of this row made it.
+  { q: 'aspect ratio w/L', delta: 0.4520, s2: 'S₂⁺', fails: [1, 2, 4, 5],
+    b: [0.910, 0.980], cvTarget: 0.0645,
+    cvSource: 'E. coli ancestor WT width, measured here from 72,254 segmented cells under the '
+      + 'authors\' own published QC — the first figure in this table taken from primary data',
+    c4: ['fail', 'fail', 'fail', 'fail'],
+    note: 'planarian growth/degrowth, b = 0.91 growing and 0.98 degrowing over 2.6-7.8 mm. CLAUSE 1 '
+      + 'SETTLES IT BY THEOREM — a ratio is weight-0 and weight-0 generators generate only weight-0 '
+      + 'elements, so inverting it to a length needs the prefactor, whose dimension is L^(1-b) and '
+      + 'whose value is the organism\'s. The three measured failures all agree with the theorem' },
 ];
 
 // THEOREM 1 AS AN ASSERTION OVER THE DATA, not as a comment. S₄ shrinks as the
@@ -3137,11 +3182,12 @@ console.log('');
 console.log('  CLAUSE 4 PER REACH (its own verdict), with clause 5\'s δ beside it and NOT');
 console.log('  mixed into it:');
 console.log('');
-console.log(`  candidate               ${REACHES.map((r) => r.replace('G_', '').slice(0, 5).padEnd(6)).join('')}  cl5 δ      vs cutoff  cl2 via`);
+console.log(`  candidate               ${REACHES.map((r) => r.replace('G_', '').slice(0, 5).padEnd(6)).join('')}  cl5 δ      vs cutoff  cl2 via   fails`);
 for (const c of REACH_CANDIDATES) {
   const factor = c.delta === 0 ? 0 : c.delta / CUTOFF;
   const marks = c.c4.map((v) => (v === 'pass' ? 'pass  ' : v === 'fail' ? 'FAIL  ' : '?     ')).join('');
-  console.log(`  ${c.q.padEnd(22)} ${marks}  ${c.delta.toFixed(4)}  ${(factor === 0 ? 'passes' : `${factor.toFixed(1)}×`).padStart(9)}  ${c.s2}`);
+  const vec = c.fails === null ? 'UNSCORED' : `{${c.fails.join(',')}}`;
+  console.log(`  ${c.q.padEnd(22)} ${marks}  ${c.delta.toFixed(4)}  ${(factor === 0 ? 'passes' : `${factor.toFixed(1)}×`).padStart(9)}  ${c.s2.padEnd(8)}  ${vec}`);
 }
 console.log('');
 const violations = monotonicityViolations(REACH_CANDIDATES);
@@ -3239,6 +3285,133 @@ console.log('  is a proportionality, and the arrow says which way the dependence
 console.log('  saying nothing about how much of the target it accounts for. Direction is cheap');
 console.log('  and strength is where these candidates die.');
 console.log('');
+// ============================================================================
+// THEOREM 2 — CLAUSE 2'S VERDICT IS MONOTONE IN CV_target, AND THE DIRECTION IS
+// THE ONE THAT MAKES THE NEGATIVE ROBUST.
+//
+// WHY THIS GOT WRITTEN. The block above prints "the egg fails clause 2 at 3.4×"
+// as though 3.4 were a property of the egg. It is not: it is a joint property of
+// the egg and of CV_target, which was 4% with no provenance recorded anywhere in
+// this file. That is row 8.99's own `[D]` — clause 4 kept a free parameter
+// nothing recorded — appearing in clause 2, found while importing a measurement
+// that moves the parameter.
+//
+// r²_req(CV) = 1 − (tol/CV)² is strictly increasing in CV, so:
+//
+//   a candidate that FAILS clause 2 at a TIGHTER CV_target fails at every
+//   LOOSER one, and a candidate that PASSES at the LOOSEST passes at every
+//   tighter one.
+//
+// which is the same shape as Theorem 1's reach licensing and licenses in the
+// same two directions. THE CONSEQUENCE IS THE USABLE PART: every clause-2
+// failure already in the catalogue survives any LOOSENING of the target's
+// measured precision. So the 2026-12-02 measurement below — which makes the
+// biological precision figure 1.4-3.4× WORSE than the 4% carried — cannot
+// rescue a single candidate, and that was not obvious before the monotonicity
+// was written down. A measurement that weakens the instrument strengthens the
+// result.
+const CV_MEASURED = [
+  { cv: 0.0400, what: 'human adult stature', how: 'the figure the inquiry has carried; no primary measurement in either tree' },
+  { cv: 0.0540, what: 'E. coli width, stationary, best line', how: '72,254 cells under the authors’ own QC' },
+  { cv: 0.0645, what: 'E. coli width, ancestor WT', how: 'same pass — and the ancestor is the tightest evolved or otherwise' },
+  { cv: 0.1350, what: 'E. coli width, worst line', how: 'same pass' },
+];
+
+console.log('');
+console.log('  THEOREM 2 — CLAUSE 2 IS MONOTONE IN CV_target, SO THE 3.4× ABOVE IS NOT THE EGG’S');
+console.log('  NUMBER ALONE. r²_req = 1 − (tol/CV)² is strictly increasing in CV:');
+console.log('');
+console.log('    CV_target   r² required   egg r²=0.09 residual   × bracket   what the figure is');
+let r2ReqPrev = -Infinity;
+let theorem2Violations = 0;
+for (const m of CV_MEASURED) {
+  const req = r2Required(CUTOFF, m.cv);
+  if (req <= r2ReqPrev) theorem2Violations += 1;
+  r2ReqPrev = req;
+  const res = residualCV(m.cv, 0.09);
+  console.log(`    ${(m.cv * 100).toFixed(2).padStart(6)}%     ${req.toFixed(4)}        ${(res * 100).toFixed(2).padStart(6)}%             `
+    + `${(res / CUTOFF).toFixed(1).padStart(5)}×   ${m.what}`);
+}
+console.log('');
+console.log('  SO LOOSENING THE TARGET’S OWN PRECISION MAKES CLAUSE 2 HARDER, NOT EASIER, and the');
+console.log('  egg’s failure factor grows with it. Every clause-2 exclusion in the catalogue is');
+console.log('  therefore safe against this import, which is the opposite of what a 1.4-3.4× worse');
+console.log('  precision figure looks like it should do.');
+console.log('');
+console.log('  WHAT DOES NOT TRANSFER, AND IT IS WHY 4% STAYS THE EGG’S FIGURE: the measured rows');
+console.log('  are a PROKARYOTE’S WIDTH and the egg’s target is a human adult STATURE. Different');
+console.log('  organism, different dimension. They are listed to show the verdict’s sensitivity to');
+console.log('  a parameter nothing had sourced — not to replace it. Substituting them would be the');
+console.log('  unit-equivocation defect row 8.95 names.');
+console.log('');
+console.log('  AND THE MEASUREMENT CARRIES ITS OWN METHODOLOGICAL CORRECTION: in a rod in');
+console.log('  exponential growth, LENGTH is the wrong observable. Cells are distributed across');
+console.log('  the division cycle so length spans ~2× by construction (CV_L 28-50% measured),');
+console.log('  which is cycle phase and not size-control error. WIDTH is the dimension held');
+console.log('  rather than cycled, so any prokaryotic precision figure quoted here must be width.');
+
+// ============================================================================
+// THEOREM 3 — ADDING A CANDIDATE CANNOT UNSEAT THE CONJUNCTION UNLESS THE
+// CONJUNCTION FAILS TO HIT IT, WHICH ANSWERS ITEM 573 WITHOUT LEDGER.2.
+//
+// The caveat printed below this block says minimality over 18 is not minimality
+// over 20 and that settling it needs the per-clause failure vectors for all
+// eighteen, which neither tree holds. THAT IS TRUE OF THE VECTORS AND FALSE OF
+// THE QUESTION, and the `fails` column above is what makes the difference
+// visible.
+//
+// Hitting sets are monotone. For a family F of failure-sets, any hitting set for
+// F ∪ {g} is a hitting set for F, so min(F ∪ {g}) ≥ min(F) — adding candidates
+// can only make the minimum LARGER, never smaller. And if the old minimum S*
+// intersects g, then S* is still a hitting set of the old size, so the minimum
+// is unchanged AND S* is still a minimum.
+//
+// So the question is not "recompute over 20". It is one intersection per new
+// candidate, and each new candidate's own vector is enough to decide it.
+const CONJUNCTION = [1, 2, 4, 5, 6, 7];
+const NEW_SINCE_18 = ['egg', 'womb', 'aspect ratio w/L'];
+
+console.log('');
+console.log(`  THEOREM 3 — THE CONJUNCTION {${CONJUNCTION.join(',')}} STAYS A MINIMUM HITTING SET IF IT HITS`);
+console.log('  EACH NEW CANDIDATE, AND THAT NEEDS ONLY THE NEW CANDIDATE’S OWN VECTOR:');
+console.log('');
+let unhit = 0;
+let unscored = [];
+for (const name of NEW_SINCE_18) {
+  const c = REACH_CANDIDATES.find((x) => x.q === name);
+  if (c.fails === null) {
+    unscored.push(name);
+    console.log(`    ${name.padEnd(20)} UNSCORED — no r² in either tree, so no intersection to take`);
+    continue;
+  }
+  const hit = c.fails.filter((n) => CONJUNCTION.includes(n));
+  if (hit.length === 0) unhit += 1;
+  console.log(`    ${name.padEnd(20)} fails {${c.fails.join(',')}}  ∩ conjunction = {${hit.join(',')}}  `
+    + `→ ${hit.length ? 'HIT, cannot unseat' : 'NOT HIT — the minimum GROWS'}`);
+}
+console.log('');
+console.log('  SO THE EGG IS HIT, BY CLAUSE 2, AT 3.4× — the very failure the block above computes.');
+console.log('  And the nineteenth candidate fails FOUR clauses, so it is hit four ways over: a');
+console.log('  candidate that fails many clauses is worthless for minimality, because a minimum');
+console.log('  hitting set is driven by the candidates that fail exactly ONE.');
+console.log('');
+console.log('  AND UNIQUENESS CAN ONLY STRENGTHEN. A rival 6-set that was also minimum over 18');
+console.log('  is disqualified if it misses a new candidate, so adding candidates can remove');
+console.log('  rivals and never add one.');
+console.log('');
+console.log(`  WHAT IS ACTUALLY OPEN, AND IT IS NOW ONE CELL RATHER THAN A BLOCKED RECOMPUTATION:`);
+console.log(`    ${unscored.length} candidate(s) unscored — ${unscored.join(', ') || 'none'}`);
+console.log('    The womb is S₂↑ like the egg and has NO r² anywhere in either tree, so whether the');
+console.log('    conjunction hits it is unknown. If it fails clause 2 the way the egg does, the');
+console.log('    conjunction is a minimum hitting set over twenty and item 573 closes. If it');
+console.log('    passes every one of the six, the minimum grows and the irreducibility claim is');
+console.log('    the thing that moves.');
+console.log('');
+console.log('  WHAT THIS DOES NOT CLAIM, because the caveat below is still half right: it does');
+console.log('  NOT recompute minimality over the eighteen, and it does not need to. It assumes');
+console.log('  only that {1,2,4,5,6,7} was a minimum hitting set over them — which is the');
+console.log('  source’s claim and is taken on report, not verified here.');
+
 console.log('  AND IT REDIRECTS THE SEARCH THE DESCENT ROUTE OPENED: score causal priority for');
 console.log('  STRENGTH, not for direction. A quantity outside the reach and upstream of the');
 console.log('  extent is a candidate; one that also explains >92% of its variance is a finding,');
@@ -3254,9 +3427,13 @@ console.log('  minimality is about clauses that are the sole excluder of somethi
 console.log('');
 console.log('  CAVEAT, STATED RATHER THAN INHERITED: {1,2,4,5,6,7} is the unique minimum');
 console.log('  hitting set over EIGHTEEN candidates, all scored before 2026-12-02 and all of');
-console.log('  them S₂⁺. The egg and the womb are S₂↑ and arrived after. Minimal over 18 is');
-console.log('  not minimal over 20, and nothing here recomputes it: the per-clause failure');
-console.log('  vectors for all eighteen live in the source\'s Ledger.2 and not in this tree.');
+console.log('  them S₂⁺. The egg and the womb are S₂↑ and arrived after. The per-clause');
+console.log('  failure vectors for all eighteen live in the source\'s Ledger.2 and not here.');
+console.log('  AND THE SECOND HALF OF THIS CAVEAT IS CORRECTED BY THEOREM 3 ABOVE, kept rather');
+console.log('  than deleted because the correction is the finding: it said minimal-over-18 is');
+console.log('  not minimal-over-20 and that settling it needs those eighteen vectors. The');
+console.log('  first clause is true and the second is false — hitting sets are monotone, so');
+console.log('  one intersection per NEW candidate decides it, and the eighteen are not needed.');
 console.log('');
 console.log('  WHAT THE NESTING DOES NOT TOUCH, measured rather than assumed: clauses 1, 6');
 console.log('  and 7. It is a statement about clause 4\'s parameter and clause 2\'s satisfaction');
@@ -3274,10 +3451,36 @@ const reachProbeCaught = monotonicityViolations(reachProbe).length;
 console.log('');
 console.log(`  AND THE CHECK IS CAPABLE OF FIRING: a synthetic fail-then-pass row yields`);
 console.log(`  ${reachProbeCaught} violation(s), so the green above is a measurement and not a vacuous pass.`);
-if (reachProbeCaught !== 1 || violations.length !== 0) {
-  // GATES THE EXIT. A violation means a recorded verdict contradicts Theorem 1,
-  // which is a statement about the data being wrong rather than about the
-  // biology being surprising.
-  console.log('  EXIT 1 — either the monotonicity check cannot fire, or the table violates it.');
+
+// THEOREM 2'S PROBE, same discipline: r²_req must rise with CV_target, so a
+// descending pair has to be caught. Written against the same function the table
+// above uses rather than against a copy of the formula — a probe that tests its
+// own restatement of the rule tests nothing.
+const cv2Probe = [0.08, 0.02];
+const cv2ProbeCaught = r2Required(CUTOFF, cv2Probe[1]) < r2Required(CUTOFF, cv2Probe[0]) ? 1 : 0;
+console.log(`  AND SO IS THEOREM 2'S: CV ${cv2Probe[0]} → ${cv2Probe[1]} must make r²_req FALL, and it does`);
+console.log(`  (${r2Required(CUTOFF, cv2Probe[0]).toFixed(4)} → ${r2Required(CUTOFF, cv2Probe[1]).toFixed(4)}), so the ascending table above is a measurement too.`);
+
+// THEOREM 3'S PROBE. A synthetic candidate failing only a clause OUTSIDE the
+// conjunction must come back NOT HIT, or the intersection test is vacuous — and
+// clause 3 is the right probe value because it is the one clause of the seven
+// that the conjunction deliberately excludes.
+const hitProbe = { fails: [3] };
+const hitProbeCaught = hitProbe.fails.filter((n) => CONJUNCTION.includes(n)).length === 0 ? 1 : 0;
+console.log(`  AND THEOREM 3'S: a candidate failing only clause 3 — the one clause outside the`);
+console.log(`  conjunction — comes back NOT HIT (${hitProbeCaught} of 1), so "HIT" above is not a tautology.`);
+
+if (reachProbeCaught !== 1 || violations.length !== 0
+  || cv2ProbeCaught !== 1 || theorem2Violations !== 0
+  || hitProbeCaught !== 1 || unhit !== 0) {
+  // GATES THE EXIT. A violation means a recorded verdict contradicts one of the
+  // three theorems, which is a statement about the data being wrong rather than
+  // about the biology being surprising. `unhit` reds on a candidate the
+  // conjunction does not hit — which would be a real finding and must not pass
+  // silently as one more green line.
+  console.log('  EXIT 1 — a theorem check either cannot fire or is violated by the table:');
+  console.log(`    Theorem 1  probe ${reachProbeCaught}/1   violations ${violations.length}`);
+  console.log(`    Theorem 2  probe ${cv2ProbeCaught}/1   violations ${theorem2Violations}`);
+  console.log(`    Theorem 3  probe ${hitProbeCaught}/1   unhit candidates ${unhit}`);
   process.exitCode = 1;
 }
