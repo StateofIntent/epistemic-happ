@@ -17,6 +17,23 @@
 // WHAT the code does. The gap was never a missing assertion inside a harness;
 // it was that no artefact in the tree recorded which network the tree is for.
 //
+// AND THE FIRST VERSION OF THIS GATE OVER-REACHED, corrected the same day by CI
+// going red on it. It asserted ONE wasm hash, as though the binary were a
+// function of the source. It is not: 28 absolute dependency paths are embedded in
+// it, so `/home/vqd/.cargo/...` against a runner's `/home/runner/.cargo/...`
+// moves the bytes by 73. Pinning the compiler (rust-toolchain.toml) closed a
+// 24,740-byte gap to those 73, and the remainder is the paths.
+//
+// SO THE HASH IS RECORDED PER BUILD ENVIRONMENT, keyed by
+// `<rustc>|<platform>|<home>`, and the gate compares against the entry for the
+// environment it is running in. That keeps what the gate exists for: a source
+// change breaks EVERY entry, because it changes the bytes everywhere. What it
+// stops doing is calling a machine difference a fork.
+//
+// AN UNKNOWN ENVIRONMENT IS A FAILURE, NOT A SKIP. A new builder has to record
+// itself, which is a one-line addition and the moment to notice that a third
+// machine is producing artefacts nobody has a hash for.
+//
 // WHAT IT CHECKS, and why these three and not the DNA hash itself: the DNA hash
 // is a function of the integrity wasm plus `dna.yaml`'s modifiers (network seed
 // and properties, `protocol_version` included). Those two inputs are available
@@ -58,6 +75,16 @@ const WASM = join(ROOT, 'dna/integrity/target/wasm32-unknown-unknown/release/epi
 const DNA_YAML = join(ROOT, 'dna/dna.yaml');
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+/** `<rustc>|<platform>|<home>` — the three things measured to move the binary.
+ *  rustc is read from the pin file rather than by running the compiler, so this
+ *  gate needs no toolchain of its own and says which pin it believed. */
+function fingerprint() {
+  const pin = readFileSync(join(ROOT, 'rust-toolchain.toml'), 'utf8');
+  const channel = /channel\s*=\s*"([^"]+)"/.exec(pin)?.[1] ?? 'unpinned';
+  const platform = `${process.platform}-${process.arch === 'x64' ? 'x64' : process.arch}`;
+  return `${channel}|${platform}|${process.env.HOME ?? 'nohome'}`;
+}
 
 /** The whole comparison, pure so the selftest can drive it without a build. */
 function compare(baseline, actual) {
@@ -109,12 +136,18 @@ function selftest() {
   // And the baseline file itself must be well formed, because a typo in it
   // would turn this gate into noise rather than into a red.
   const b = JSON.parse(readFileSync(BASELINE, 'utf8'));
-  check('the committed baseline carries all three fields plus a dna_hash',
-    typeof b.integrity_wasm_sha256 === 'string' && b.integrity_wasm_sha256.length === 64
-    && typeof b.dna_yaml_sha256 === 'string' && b.dna_yaml_sha256.length === 64
-    && Number.isInteger(b.integrity_wasm_bytes) && typeof b.dna_hash === 'string');
+  const envs = Object.entries(b.builds ?? {});
+  check('the baseline carries a dna_yaml_sha256 and at least one build environment',
+    typeof b.dna_yaml_sha256 === 'string' && b.dna_yaml_sha256.length === 64 && envs.length >= 1);
+  check('every recorded environment has a 64-char wasm hash and an integer byte count',
+    envs.every(([, e]) => typeof e.integrity_wasm_sha256 === 'string'
+      && e.integrity_wasm_sha256.length === 64 && Number.isInteger(e.integrity_wasm_bytes)));
+  check('exactly one environment claims a dna_hash — the builder, since only it ships',
+    envs.filter(([, e]) => typeof e.dna_hash === 'string' && e.dna_hash.length > 0).length === 1);
   check('and it records what it forked FROM, so the November network stays addressable',
     !!b.forked_from?.dna_hash && !!b.forked_from?.reason);
+  check('THIS environment is one the baseline knows about',
+    Object.prototype.hasOwnProperty.call(b.builds ?? {}, fingerprint()));
 
   console.log(`\n${failures === 0 ? 'SELFTEST OK — the gate can fail, and on each input separately.' : `${failures} RED`}`);
   return failures;
@@ -122,7 +155,21 @@ function selftest() {
 
 if (process.argv.includes('--selftest')) process.exit(selftest());
 
-const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
+const file = JSON.parse(readFileSync(BASELINE, 'utf8'));
+const fp = fingerprint();
+const entry = file.builds?.[fp];
+if (!entry) {
+  console.log('UNKNOWN BUILD ENVIRONMENT — this gate has no hash recorded for it.');
+  console.log(`  fingerprint: ${fp}`);
+  console.log(`  recorded:    ${Object.keys(file.builds ?? {}).join('\n               ')}`);
+  console.log('');
+  console.log('  Not a skip, deliberately: a third machine producing artefacts that nobody');
+  console.log('  has a hash for is exactly what this gate is for. Build, then add an entry');
+  console.log('  under `builds` in dna/dna-baseline.json with your wasm sha256 and bytes.');
+  console.log('  Leave `dna_hash` null unless you can compute it with `hc`.');
+  process.exit(1);
+}
+const baseline = { ...entry, dna_yaml_sha256: file.dna_yaml_sha256 };
 
 if (!existsSync(WASM)) {
   // DELIBERATELY A FAILURE AND NOT A SKIP. A gate that passes when it could not
@@ -143,13 +190,17 @@ const actual = {
 };
 
 console.log('=== which network does this tree join? ===\n');
+console.log(`  build environment ${fp}`);
 console.log(`  baseline recorded ${baseline.recorded_at} from ${baseline.recorded_from_commit}`);
-console.log(`  baseline DNA hash ${baseline.dna_hash}\n`);
+console.log(`  baseline DNA hash ${baseline.dna_hash ?? 'not computed in this environment (no hc here)'}`);
+console.log(`  ${baseline.note}\n`);
 const failed = report(compare(baseline, actual));
 
 if (failed === 0) {
-  console.log(`\nNO FORK — the DNA built here is the one dna/dna-baseline.json names.`);
-  console.log(`Peers on ${baseline.dna_hash} are reachable from this tree.`);
+  console.log(`\nNO FORK — the wasm this environment builds is the one the baseline names.`);
+  console.log(baseline.dna_hash
+    ? `Peers on ${baseline.dna_hash} are reachable from a build made here.`
+    : 'This environment ships nothing, so no DNA hash is claimed for it — what it proves\nis that the SOURCE has not moved, which is what the November fork needed.');
   process.exit(0);
 }
 
