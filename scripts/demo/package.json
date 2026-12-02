@@ -1,0 +1,9 @@
+{
+  "name": "epistemic-demo",
+  "private": true,
+  "type": "module",
+  "description": "Drivers for recording the protocol's loop. Not harnesses — see biology-claim-loop.mjs's header for why these live outside scripts/live-verify/.",
+  "dependencies": {
+    "@holochain/client": "0.21.0"
+  }
+}
