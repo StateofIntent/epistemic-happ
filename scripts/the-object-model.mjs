@@ -2971,3 +2971,313 @@ if (!c4runnable) {
   console.log('  control. That is a narrower target than the expression\'s seven-clause surface');
   console.log('  suggests, and it is where any effort should go.');
 }
+
+// ============================================================================
+// THE REACH LADDER — clause 4's hidden parameter, and the three things the
+// nesting PROVES rather than proposes.
+//
+// Raised by H 2026-12-02 as "clause 4 is a space that nests organism space":
+// write O for the organism's reach and A for the ambient, and the clause says
+// the carrier sits in A \ O. The reason that is not a restatement is that THIS
+// FILE ALREADY HAS G — the organism's variation channel, a group acting on the
+// section space Γ, with S₄ = { q : diam(G·q)/Δq_req ≪ 1 }. So O is G, the
+// nesting is a chain of SUBGROUPS, and everything below follows from subgroup
+// inclusion rather than from anything imported.
+//
+//   G_individual ⊆ G_lineage ⊆ G_clade ⊆ G_biosphere
+//
+// THEOREM 1 (monotonicity). G₁ ⊆ G₂ ⇒ G₁·q ⊆ G₂·q ⇒ diam(G₁·q) ≤ diam(G₂·q).
+// So clause 4's ratio is monotone NON-DECREASING in the reach, and S₄ is
+// monotone DECREASING: S₄(G_biosphere) ⊆ S₄(G_clade) ⊆ S₄(G_lineage) ⊆
+// S₄(G_individual).
+//
+// THEOREM 2 (both licensing directions, and only one was recorded). A FAILURE at
+// the narrowest reach is conclusive at every wider one — recorded, as
+// docs/open-work.md row 8.79 and as §11.200's channel monotonicity. A PASS at
+// the WIDEST reach is conclusive at every narrower one — which 8.79 does not
+// carry, and which is where the usable inference lives. Both are immediate from
+// Theorem 1; the upstream inquiry proposed the converse as an observation and it
+// is a consequence of how clause 4 was already written here.
+//
+// THEOREM 3 (where the escape can live, and it is the opposite of the intuition).
+// The whole negative is S₂ ∩ S₄ = ∅, and S₄ SHRINKS as the reach widens. So
+// emptiness proved at a narrow reach stays proved at every wider one, and the
+// only direction in which the intersection can become non-empty is NARROWING the
+// reach. The population escape is therefore live exactly if the NARROW reading
+// of clause 4 is correct — which makes item 547 and the escape one question,
+// derived here rather than asserted.
+//
+// THEOREM 4 (a₀ is the ladder's fixed point). diam(G·a₀) = 0 for every G in the
+// chain, because no organism at any reach moves a physical constant. So a₀ ∈
+// S₄(G) for all G — the unique fixed point of "outside every reach" — and it
+// fails S₂. The source reaches the same terminus by a different road (it is the
+// only exponent crossover), so the terminus now has two independent arguments
+// where it had one, which is the collision structure the source's own remedy 181
+// asks for.
+//
+// AND THE CHALLENGE THE NESTING ACTUALLY PRODUCES, which is not any of those
+// four: S₂ IS DIRECTION-BLIND AS WRITTEN. `ℓ ∝ L_global` is a correlation
+// condition, and correlation is symmetric. Causal descent splits it:
+//
+//   S₂⁺ = { q : ℓ(q) co-varies with L_global CONCURRENTLY }
+//   S₂↑ = { q : L_global is causally DOWNSTREAM of q }
+//
+// Every candidate ever scored was scored against S₂⁺. The egg is in S₂↑ and not
+// in S₂⁺ — maternal provisioning sets it, the organism grew from it, and the
+// organism cannot reach back and change it — so the egg sits in
+// S₂↑ ∩ S₄(G_individual), which is NOT EMPTY. The model's central emptiness is
+// therefore a statement about S₂⁺, and the catalogue's own best-scoring
+// candidate is the witness that the distinction is not idle.
+//
+// WHAT HOLDS THE EGG OUT IS THEN WORTH FOLLOWING, because it is not clause 4 and
+// not clause 2. Clause 5 is WITHDRAWN AS A FILTER in this file, so the egg's
+// 1.5× is not available as an exclusion; clause 6 passes (it is a motile
+// animal's own history); clause 1 passes (a diameter is a length). What excludes
+// it is CLAUSE 7 — a provisioned egg constrains an organism's extent and never
+// informs it — and clause 7 is the clause this file records as failing only 2 of
+// 18 and therefore carrying no signal. So the best candidate on every live axis
+// is held out by the axis with the weakest discriminating record, which is a
+// fact about the hitting set and not about the egg.
+//
+// AND THE HITTING SET'S MINIMALITY IS OVER A CANDIDATE SET THAT EXCLUDES BOTH OF
+// THEM. {1,2,4,5,6,7} is the unique minimum hitting set over EIGHTEEN candidates,
+// every one of them scored before 2026-12-02 and every one of them an S₂⁺
+// candidate. The egg and the womb are S₂↑ and arrived after. Minimal over 18 is
+// not minimal over 20, and nothing here recomputes it — the per-clause failure
+// vectors for all eighteen are in the source's Ledger.2 and not in this tree.
+// Printed as a caveat rather than silently inherited.
+// ============================================================================
+
+const REACHES = ['G_individual', 'G_lineage', 'G_clade', 'G_biosphere'];
+// DERIVED, NOT TRANSCRIBED, and the difference showed up in the fourth decimal of
+// a figure printed below. 2^-6.47 = 0.011281; the rounded 0.0113 that this line
+// used to hold is 17 parts in 10,000 larger, which moves the required r² from
+// 0.9205 to 0.9202. That is this file's own window test (row 8.81) applied to
+// this file: a four-decimal output carried a two-significant-figure input, and
+// the fix is to keep the derivation rather than the rounding.
+const BRACKET_BITS = 6.47;
+const CUTOFF = 2 ** -BRACKET_BITS;
+
+// THE CANDIDATES WHOSE FULL PICTURE THIS TREE ACTUALLY HOLDS. Deliberately not
+// all eighteen: the rest live in the source's Ledger.2 and inventing their
+// vectors to make a table look complete is the defect row 8.90 names.
+//
+// TWO COLUMNS THAT MUST NOT BE ONE, and the first version of this block made
+// them one. `delta` is a CLAUSE 5 spread — how well the quantity is held — and
+// `c4` is clause 4's verdict PER REACH. Keying the reach decision off delta
+// reads a precision figure as a provenance verdict, which is the conflation
+// this file exists to catch elsewhere. They are different clauses and they
+// decide at different reaches.
+const REACH_CANDIDATES = [
+  { q: 'a₀ (control)', delta: 0.0000, s2: 'neither',
+    c4: ['pass', 'pass', 'pass', 'pass'],
+    note: 'no organism at any reach moves a physical constant' },
+  { q: 'egg', delta: 0.0167, s2: 'S₂↑', r: [0.2, 0.3], cvTarget: 0.04,
+    c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
+    note: 'an organism cannot change the egg it came from; a conspecific\'s provisioning is reachable by the lineage' },
+  { q: 'ℓ_mol', delta: 0.0250, s2: 'S₂⁺',
+    c4: ['fail', 'fail', 'fail', 'fail'],
+    note: 'the ENVIRONMENT route reaches it at the narrowest reach, so it is decided everywhere' },
+  { q: 'womb', delta: 0.0450, s2: 'S₂↑',
+    c4: ['pass', 'undetermined', 'undetermined', 'undetermined'],
+    note: 'the embryo cannot alter its mother\'s uterus; the lineage can' },
+  { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺',
+    c4: ['pass', 'pass', 'pass', 'fail'],
+    note: 'hydrodynamic sorting is outside an individual, a lineage and a clade — and NOT outside the biosphere, which makes carbonate sand and bioturbates everything else' },
+  { q: 'L*', delta: 0.3810, s2: 'S₂⁺',
+    c4: ['fail', 'fail', 'fail', 'fail'],
+    note: 'the organism sets its own safety-margin optimum' },
+  { q: 'a rate', delta: 0.4740, s2: 'S₂⁺',
+    c4: ['fail', 'fail', 'fail', 'fail'],
+    note: 'one allele moves an activation energy' },
+  { q: 'λ', delta: 0.5250, s2: 'S₂⁺',
+    c4: ['fail', 'fail', 'fail', 'fail'],
+    note: 'diffusion length — the organism sets D and τ both' },
+];
+
+// THEOREM 1 AS AN ASSERTION OVER THE DATA, not as a comment. S₄ shrinks as the
+// reach widens, so a candidate may never PASS at a wider reach while FAILING at
+// a narrower one. Any such row is bad data or a bad verdict, and this is the one
+// thing in the section that can go red.
+function monotonicityViolations(cands) {
+  const rank = { fail: 0, undetermined: 1, pass: 2 };
+  const bad = [];
+  for (const c of cands) {
+    for (let i = 1; i < c.c4.length; i++) {
+      if (rank[c.c4[i]] > rank[c.c4[i - 1]]) {
+        bad.push(`${c.q}: ${c.c4[i - 1]} at ${REACHES[i - 1]} but ${c.c4[i]} at ${REACHES[i]}`);
+      }
+    }
+  }
+  return bad;
+}
+
+console.log('');
+console.log('THE REACH LADDER — clause 4\'s hidden parameter');
+console.log('');
+console.log('  S₄ = { q : diam(G·q)/Δq_req ≪ 1 } already has G in it, so the nesting is a');
+console.log('  chain of SUBGROUPS and the licensing rules are theorems of inclusion:');
+console.log(`    ${REACHES.join(' ⊆ ')}`);
+console.log('    G₁ ⊆ G₂  ⇒  G₁·q ⊆ G₂·q  ⇒  diam(G₁·q) ≤ diam(G₂·q)');
+console.log(`    so S₄ SHRINKS as the reach widens: S₄(${REACHES[3]}) ⊆ … ⊆ S₄(${REACHES[0]})`);
+console.log('');
+console.log('  FAIL at the narrowest ⇒ fail at every wider reach   (recorded — row 8.79)');
+console.log('  PASS at the WIDEST   ⇒ pass at every narrower reach  (the converse, derived here)');
+console.log('');
+console.log('  THE CONVERSE WAS RECORDED UPSTREAM AS NEW AND IS IMPLIED BY A DEFINITION, which');
+console.log('  is a kind of self-duplication neither a two-source rule nor a notation index');
+console.log('  catches: nothing was written twice. The result followed from orbit diameters');
+console.log('  being monotone in the group, and nobody differentiated it.');
+console.log('');
+console.log('  AND THE ESCAPE CAN ONLY LIVE DOWNWARD. S₂ ∩ S₄ = ∅ stays empty as the reach');
+console.log('  widens, because S₄ only shrinks. The single direction in which the');
+console.log('  intersection could become non-empty is NARROWING the reach — so item 547 and');
+console.log('  the population escape are one question, by geometry rather than by stipulation.');
+console.log('');
+console.log('  CLAUSE 4 PER REACH (its own verdict), with clause 5\'s δ beside it and NOT');
+console.log('  mixed into it:');
+console.log('');
+console.log(`  candidate               ${REACHES.map((r) => r.replace('G_', '').slice(0, 5).padEnd(6)).join('')}  cl5 δ      vs cutoff  cl2 via`);
+for (const c of REACH_CANDIDATES) {
+  const factor = c.delta === 0 ? 0 : c.delta / CUTOFF;
+  const marks = c.c4.map((v) => (v === 'pass' ? 'pass  ' : v === 'fail' ? 'FAIL  ' : '?     ')).join('');
+  console.log(`  ${c.q.padEnd(22)} ${marks}  ${c.delta.toFixed(4)}  ${(factor === 0 ? 'passes' : `${factor.toFixed(1)}×`).padStart(9)}  ${c.s2}`);
+}
+console.log('');
+const violations = monotonicityViolations(REACH_CANDIDATES);
+console.log(`  THEOREM 1 CHECKED AGAINST THE TABLE: ${violations.length === 0 ? 'no violations — no candidate passes wider than it passes narrow' : `${violations.length} VIOLATION(S)`}`);
+for (const v of violations) console.log(`    FAIL: ${v}`);
+console.log('');
+
+const fixedPoints = REACH_CANDIDATES.filter((c) => c.c4.every((v) => v === 'pass'));
+const movers = REACH_CANDIDATES.filter((c) => new Set(c.c4).size > 1);
+const decidedEverywhere = REACH_CANDIDATES.filter((c) => c.c4[0] === 'fail');
+
+console.log('  WHAT THE LADDER DISCRIMINATES, WHICH IS THE TEST OF WHETHER IT IS IDLE:');
+console.log(`    decided at the narrowest and propagated up for free: ${decidedEverywhere.length} of ${REACH_CANDIDATES.length}`);
+console.log(`      ${decidedEverywhere.map((c) => c.q).join(', ')}`);
+console.log(`    FIXED POINTS — pass clause 4 at every reach: ${fixedPoints.length}`);
+console.log(`      ${fixedPoints.map((c) => c.q).join(', ')}`);
+console.log(`    VERDICT CHANGES ALONG THE LADDER: ${movers.length}`);
+for (const c of movers) console.log(`      ${c.q}: ${c.c4.map((v, i) => `${REACHES[i].replace('G_', '')}=${v}`).join(' → ')}`);
+console.log('');
+console.log('  A PARAMETERISATION NOBODY\'S VERDICT DEPENDS ON WOULD BE IDLE, and this one is');
+console.log('  not: the geological aperture is outside an individual, a lineage AND a clade,');
+console.log('  and NOT outside the biosphere — which makes carbonate sand and bioturbates the');
+console.log('  rest. So its clause-4 verdict genuinely MOVES along the chain, and it is the');
+console.log('  only candidate here that does so on clause 4 alone.');
+console.log('');
+// COUNTED FOR THE SENTENCE IT APPEARS IN, which the first version got wrong by
+// reusing `fixedPoints` — full-chain passers — in a sentence about clade-and-below.
+// A count is only right relative to the claim it is in.
+const cladeAndBelow = REACH_CANDIDATES.filter((c) => c.c4.slice(0, 3).every((v) => v === 'pass'));
+console.log('  WHICH CONFIRMS THE CLAIM AND CORRECTS ITS DERIVATION — a distinction worth');
+console.log('  keeping, because filing a confirmation as a correction is its own defect.');
+console.log('  a₀ was offered as "the unique fixed point of outside every reach", and it IS:');
+console.log('  only a₀ survives the terminal rung. What was missing is that the phrase is not');
+console.log('  checkable until the chain is run to its end, since up to the clade it is not');
+console.log('  unique:');
+console.log(`  ${cladeAndBelow.length} candidates pass clause 4 at G_clade and below — ${cladeAndBelow.map((c) => c.q).join(', ')} —`);
+console.log('  and only a₀ survives G_biosphere.');
+console.log('  The correct statement is that a₀ is the unique fixed point of the');
+console.log('  FULL chain, and that the chain has to be run to its end before "outside every');
+console.log('  reach" means anything — which is what the biosphere rung is for.');
+console.log('');
+console.log('  S₂ IS DIRECTION-BLIND, AND THAT IS THE CHALLENGE THE NESTING PRODUCES:');
+const s2up = REACH_CANDIDATES.filter((c) => c.s2 === 'S₂↑');
+const s2plus = REACH_CANDIDATES.filter((c) => c.s2 === 'S₂⁺');
+console.log('    ℓ ∝ L_global is a CORRELATION, and correlation is symmetric. Splitting it');
+console.log(`    into concurrent covariation (S₂⁺, ${s2plus.length} here) and causal descent (S₂↑, ${s2up.length})`);
+console.log('    separates sets never separated before, because every candidate ever scored');
+console.log('    was scored against S₂⁺.');
+const witnesses = s2up.filter((c) => c.c4[0] === 'pass');
+console.log(`    S₂↑ ∩ S₄(G_individual) IS NOT EMPTY — witnessed by: ${witnesses.map((c) => c.q).join(', ')}.`);
+console.log('    So the central emptiness is a claim about S₂⁺, and the two best-scoring');
+console.log('    candidates ever found are the witnesses that the distinction is not idle.');
+console.log('');
+// CLAUSE 2 HAS A STRENGTH AND S₂↑ WAS GIVEN ONLY AN ARROW — which is this
+// block's own withdrawn conclusion, corrected by H 2026-12-02 and recomputed
+// here rather than accepted. Clause 2 is a PROPORTIONALITY, so membership is
+// conferred by correlation strength and not by a causal direction:
+//
+//   r² ≥ 1 − (tol / CV_target)²
+//
+// A carrier that explains too little of the target's variance leaves a residual
+// the bracket cannot absorb, however cleanly it sits upstream.
+const r2Required = (tol, cvTarget) => 1 - (tol / cvTarget) ** 2;
+const residualCV = (cvTarget, r2) => cvTarget * Math.sqrt(1 - r2);
+
+console.log('  CLAUSE 2 IS A PROPORTIONALITY, SO S₂↑ NEEDS A STRENGTH AND NOT ONLY AN ARROW —');
+console.log('  which is the conclusion this block got wrong and the correction that replaced it:');
+const eggCand = REACH_CANDIDATES.find((c) => c.q === 'egg');
+const need = r2Required(CUTOFF, eggCand.cvTarget);
+console.log(`    the bracket is 2^-${BRACKET_BITS} = ${CUTOFF.toFixed(6)}, derived rather than transcribed —`);
+console.log(`      the rounded 0.0113 gives r² ≥ ${(1 - (0.0113 / eggCand.cvTarget) ** 2).toFixed(4)} instead, in the fourth decimal`);
+console.log(`    required at CV_target = ${(eggCand.cvTarget * 100).toFixed(0)}%:  r² ≥ ${need.toFixed(4)}`);
+for (const r of eggCand.r) {
+  const r2 = r * r;
+  const res = residualCV(eggCand.cvTarget, r2);
+  console.log(`    observed r = ${r}  →  r² = ${r2.toFixed(2)}  →  residual ${(res * 100).toFixed(2)}%  = ${(res / CUTOFF).toFixed(2)}× the bracket`);
+}
+const bestR2 = Math.max(...eggCand.r.map((r) => r * r));
+console.log(`    so the egg explains ${((bestR2 / need) * 100).toFixed(1)}% of the r² it would have to, at best`);
+console.log('');
+console.log('  SO THE EGG IS HELD OUT BY CLAUSE 2, AT 3.4×, AND NOT BY CLAUSE 7:');
+console.log('    clause 1  passes — a diameter is a length');
+console.log('    clause 2  FAILS on STRENGTH — birth size explains ~10% of the variance in');
+console.log('              adult stature that the bracket requires it to explain');
+console.log('    clause 4  passes at G_individual, UNDETERMINED above — item 547 is exactly this cell');
+console.log('    clause 5  not available as an exclusion — withdrawn as a filter in this file');
+console.log('    clause 6  passes — it is a motile animal\'s own history');
+console.log('    clause 7  would also exclude it, and is not needed');
+console.log('');
+console.log('  WHAT THIS BLOCK CLAIMED AND WITHDREW, because the error is the instructive part:');
+console.log('  that the egg is held out by clause 7 — the 2-of-18 axis with no signal — making');
+console.log('  the best candidate hostage to the weakest discriminator. That followed from');
+console.log('  treating S₂↑ as a MEMBERSHIP conferred by a causal arrow. It is not: clause 2');
+console.log('  is a proportionality, and the arrow says which way the dependence runs while');
+console.log('  saying nothing about how much of the target it accounts for. Direction is cheap');
+console.log('  and strength is where these candidates die.');
+console.log('');
+console.log('  AND IT REDIRECTS THE SEARCH THE DESCENT ROUTE OPENED: score causal priority for');
+console.log('  STRENGTH, not for direction. A quantity outside the reach and upstream of the');
+console.log('  extent is a candidate; one that also explains >92% of its variance is a finding,');
+console.log('  and nothing in the catalogue has ever been scored on the second condition.');
+console.log('');
+console.log('  AND THE 2-OF-18 FIGURE IS ONE OF TWO QUANTITIES THE SOURCE KEEPS UNMARKED:');
+console.log('    candidates failing ONLY clause 7         2 of 18  — the hitting-set quantity');
+console.log('    instances clause 7 EXCLUDES              5        — the coverage quantity');
+console.log('  Both are clause 7\'s and they answer different questions, so a hitting-set');
+console.log('  argument and a coverage argument can be built from one clause with different');
+console.log('  numbers and neither says which it used. This file uses the first, because');
+console.log('  minimality is about clauses that are the sole excluder of something.');
+console.log('');
+console.log('  CAVEAT, STATED RATHER THAN INHERITED: {1,2,4,5,6,7} is the unique minimum');
+console.log('  hitting set over EIGHTEEN candidates, all scored before 2026-12-02 and all of');
+console.log('  them S₂⁺. The egg and the womb are S₂↑ and arrived after. Minimal over 18 is');
+console.log('  not minimal over 20, and nothing here recomputes it: the per-clause failure');
+console.log('  vectors for all eighteen live in the source\'s Ledger.2 and not in this tree.');
+console.log('');
+console.log('  WHAT THE NESTING DOES NOT TOUCH, measured rather than assumed: clauses 1, 6');
+console.log('  and 7. It is a statement about clause 4\'s parameter and clause 2\'s satisfaction');
+console.log('  route, and the scope clauses are restrictions on the QUANTIFIER rather than on');
+console.log('  the carrier\'s provenance — so no amount of reach-indexing reaches them, which');
+console.log('  is why clause 7 can still be the thing doing the excluding above.');
+
+// THE PROBE RUNS IN THE NORMAL PATH, because `--selftest` exits ~700 lines above
+// this section and the first version of this block was therefore dead code — it
+// was written as `if (selftest) { … }` and could never execute. A check that
+// cannot run is worse than one that can fail, and this file's whole subject is
+// instruments that flatter themselves.
+const reachProbe = [{ q: 'synthetic', delta: 0, s2: 'S₂⁺', c4: ['fail', 'pass', 'pass', 'pass'], note: 'probe' }];
+const reachProbeCaught = monotonicityViolations(reachProbe).length;
+console.log('');
+console.log(`  AND THE CHECK IS CAPABLE OF FIRING: a synthetic fail-then-pass row yields`);
+console.log(`  ${reachProbeCaught} violation(s), so the green above is a measurement and not a vacuous pass.`);
+if (reachProbeCaught !== 1 || violations.length !== 0) {
+  // GATES THE EXIT. A violation means a recorded verdict contradicts Theorem 1,
+  // which is a statement about the data being wrong rather than about the
+  // biology being surprising.
+  console.log('  EXIT 1 — either the monotonicity check cannot fire, or the table violates it.');
+  process.exitCode = 1;
+}
