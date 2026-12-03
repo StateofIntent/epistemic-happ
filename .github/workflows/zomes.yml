@@ -209,6 +209,21 @@ jobs:
           node scripts/check-dna-hash.mjs --selftest
           node scripts/check-dna-hash.mjs
 
+      # WHAT MAY A READ-ONLY HTTP SURFACE EXPOSE? Row 7.45(c). Placed in this job
+      # because its input is the coordinator source, which this job already owns,
+      # and it needs no conductor and no wasm.
+      #
+      # `hc-http-gw` is GET-only at the transport and that is not a write guard —
+      # its own spec says it restricts nothing else, and an unset allowlist grants
+      # every extern. Since the gateway signs as its own service agent, an
+      # allowlisted writer would publish a stranger's text under the operator's
+      # key. So the allowlist is derived from the call graph and checked here
+      # BEFORE any deployment exists, which is the ordering row 7.45 sets.
+      - name: the read-only gateway allowlist contains no writers
+        run: |
+          node scripts/check-gateway-allowlist.mjs --selftest
+          node scripts/check-gateway-allowlist.mjs
+
       # Host target, deliberately. These are pure-function tests over fixtures
       # — no `hdk` mock feature, by the decision recorded in the coordinator's
       # own Cargo.toml — so they neither need nor exercise the wasm guest.
