@@ -1160,8 +1160,30 @@ const CLAUSES = [
       + 'biology\'s size-blindness are ONE fact, and common-mode rejection ratio is literally a '
       + 'measure of how much absolute-level information has been discarded. So a clause that never '
       + 'fails because it is DERIVABLE from how noisy systems achieve precision is a theorem route '
-      + 'and not a dead axis. WHAT THIS DOES NOT CLAIM: zero failures in 18 is weak support for '
-      + 'CANNOT fail, so the status stays DEFINITIONAL and nothing here is promoted. '
+      + 'and not a dead axis. '
+      + 'AND THE COMMON-MODE ARGUMENT IS NOT ABOUT THIS CLAUSE AT ALL — CORRECTED 2026-12-03, '
+      + 'ROW 8.111, AND THE WRONG LABEL IS KEPT HERE RATHER THAN DELETED BECAUSE THE '
+      + 'MIS-NUMBERING IS THE FINDING. This note and row 8.104 both attached the formula '
+      + '∂(A,B)/∂organism = 0 to clause 3. That formula is CLAUSE 4 — row 8.70 says so '
+      + 'outright and is the row that repaired that strict zero into clause 4 current ratio '
+      + 'form — while clause 3 is `ℓ locally readable`, position 3 in the expression against '
+      + 'the ∂ form at position 4. So the FIRST HAZARD this file names in its own header, '
+      + 'at the THREE CLAUSE NUMBERINGS block, fired inside this file. '
+      + 'WHAT THAT COSTS THE PROMOTION: nothing is promoted for clause 3, because Corollary 1 '
+      + 'sorts readouts by whether they project onto 1 and locality is an INDEPENDENT axis — '
+      + 'one site is local and carries extent, a two-site contrast is local and carries none, '
+      + 'the n-site mean is non-local and carries all of it. Measured in the Theorem 4 block. '
+      + 'So this clause zero in 18 remains an OBSERVATION and its status is unchanged for the '
+      + 'original reason rather than a new one. Corollary 1 of the common-mode floor gives a CONTRAST '
+      + 'exactly zero Fisher information about extent — C1 = 0, so the derivative vanishes — '
+      + 'which is stronger than this note first claimed: differencing does not LOSE the '
+      + 'common mode to noise, it ANNIHILATES the parameter. The zero in 18 therefore stops '
+      + 'being an observation — BUT FOR CLAUSE 4 AND NOT FOR THIS ONE, see CLAUSES[n:4]. '
+      + 'THE STATUS STAYS DEFINITIONAL EITHER WAY. And the theorem bounds UNBIASED estimators only: a biased one '
+      + 'could beat the floor, but correcting a known bias needs a reference, which is the '
+      + 'thing in question. The old wording is kept below because the correction is the '
+      + 'finding: zero failures in 18 IS weak support for CANNOT fail, and that is exactly '
+      + 'why the argument had to come from estimation theory rather than from the tally. '
       + 'AND THE SAME STRUCTURE TURNED UP A THIRD TIME THE SAME DAY, WHICH MAKES IT A PATTERN '
       + 'RATHER THAN AN ANALOGY: (1) common-mode rejection in the noise physics, where the '
       + 'precision gained in a difference IS the information lost about the common value; '
@@ -1210,7 +1232,27 @@ const CLAUSES = [
       + 'VARIATION CHANGES ITS VALUE*, widened 2026-12-01 to reach = sequence ∪ environment',
     coFailsWith: '{2,4,5} twice · 2-4 twice',
     carriesTheNotExists: true,
-    note: 'required under EVERY reframing — the invariant of the question, and the only clause that '
+    note: 'A CLAIM THAT THIS CLAUSE STRICT FORM IS INCONSISTENT WITH CLAUSE 5 WAS MADE HERE ON '
+      + '2026-12-03 AND IS WITHDRAWN THE SAME DAY — kept because the error class is the finding, '
+      + 'row 8.111. The claim ran: this clause was written ∂(A,B)/∂organism = 0 (8.70), Lemma 1 '
+      + 'makes ∂/∂log L and ∂/∂c the same number, so a carrier insensitive to the organism carries '
+      + 'zero bits about its extent and clause 4 strict conjoined with clause 5 is unsatisfiable. '
+      + 'WHY IT FAILS: it substitutes THIS CLAUSE ∂/∂organism for the THEOREM ∂/∂c on the strength '
+      + 'of a shared word, and they are different derivatives of different objects. The recorded '
+      + 'criterion here is exogenous iff NO GENETICALLY ACCESSIBLE VARIATION CHANGES ITS VALUE, '
+      + 'with the orbit G·q — the reach acting on the CARRIER, asking whether the organism can MOVE '
+      + 'it. The theorem c is an organism-level perturbation of the READOUT, asking whether the '
+      + 'readout RESPONDS. Remedy 191 is two notations for one quantity; this is ONE WORD FOR TWO '
+      + 'QUANTITIES, committed in the same row that refused the other. AND a₀ IS THE COUNTEREXAMPLE '
+      + 'FROM THIS FILE OWN TABLE: fixed by ε₀, ħ, m_e and e with no choice in it, so it passes '
+      + 'this clause, yet any readout built on it still responds to the organism temperature and '
+      + 'nutritional state, so Σw ≠ 0. Passing clause 4 and being organism-responsive are '
+      + 'INDEPENDENT. So 8.70 keeps its verdict and does not gain the argument that was offered it. '
+      + 'AND THE RELATED STEP IS REFUSED under H remedy 191: this clause ratio and clause 5 '
+      + 'floor are compared against the SAME TOLERANCE but are not the same quantity — genetic '
+      + 'accessibility of a carrier versus physiological organism-level variance — so they must '
+      + 'not be cited as two witnesses to one conclusion. '
+      + 'required under EVERY reframing — the invariant of the question, and the only clause that '
       + 'is. Its DOMAIN moves (constants, then thresholds, then transfer maps) while the requirement '
       + 'does not, so what is invariant is that some object must be exogenous and none is. '
       + 'AND IT IS A COMPLEMENT RATHER THAN A PROPERTY (2026-12-02): write O for the reach and A for '
@@ -4067,6 +4109,297 @@ console.log('  route, and the scope clauses are restrictions on the QUANTIFIER r
 console.log('  the carrier\'s provenance — so no amount of reach-indexing reaches them, which');
 console.log('  is why clause 7 can still be the thing doing the excluding above.');
 
+
+// ──────────────────────────────────────────────────────────────────────────────
+// THEOREM 4 — THE COMMON-MODE FLOOR, and it is what promotes clause 3's reason
+// from an observed zero to a corollary. Row 8.110.
+//
+// Sites i = 1…n in ONE organism, in logs so relative precision is additive:
+//     y_i = log L + c + e_i,   Var(c) = τ²  (organism-level, shared),
+//                              Var(e_i) = σ² (independent per site)
+//     Σ = τ²J + σ²I,  I(log L) = 1ᵀΣ⁻¹1 = n/(σ² + nτ²),  Var(log L̂) ≥ σ²/n + τ²
+//
+// THE MATHEMATICS IS TEXTBOOK AND IS NOT CLAIMED OTHERWISE — this is the one-way
+// random-effects bound, about a century old. The entire content is the
+// IDENTIFICATION of extent with the nuisance parameter: a property acting on all
+// sites identically is its own nuisance, so it needs no defending as a fact about
+// bodies.
+//
+// AND TWO CONDITIONS ARE LOAD-BEARING RATHER THAN DECORATION:
+//   (1) CRAMÉR–RAO BOUNDS UNBIASED ESTIMATORS. A biased one could beat τ², and
+//       correcting a known bias requires a reference — the thing in question.
+//   (2) τ² IS A FLOOR ONLY WITH c A RANDOM EFFECT OF KNOWN VARIANCE. As a FIXED
+//       unknown, log L is not identifiable at all and the bound is ∞ — which
+//       sounds stronger and is useless, because ∞ compares to no measurement.
+//       `fisher2Det` below measures exactly that, and it is why the lemma is
+//       stated inside the random-effect framing and not outside it.
+const fisherClosed = (n, s2, t2) => n / (s2 + n * t2);
+
+// THE MATRIX INVERSE, kept BESIDE the closed form rather than replaced by it: a
+// closed form asserted with no inverse to check it against is a transcription,
+// which is this file's own subject.
+function fisherNumeric(n, s2, t2) {
+  const M = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => t2 + (i === j ? s2 : 0)));
+  const A = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    const d = A[c][c];
+    for (let j = 0; j < 2 * n; j++) A[c][j] /= d;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = A[r][c];
+      if (!f) continue;
+      for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j];
+    }
+  }
+  return A.map((r) => r.slice(n)).flat().reduce((a, b) => a + b, 0);
+}
+const crbSd = (n, s2, t2) => Math.sqrt(1 / fisherClosed(n, s2, t2));
+
+// COROLLARY 1. A readout with weights w carries ∂E[wᵀy]/∂log L = Σw. A contrast
+// sums to zero, so it carries EXACTLY zero — annihilated, not attenuated, which
+// is stronger than the 2026-12-02 note's "loses the common mode to noise".
+const extentSensitivity = (w) => w.reduce((a, b) => a + b, 0);
+
+// THE NAMED ESCAPE, and the only one: y_i = β_i·log L + γ_i·c + e_i is
+// separately identifiable iff β_i/γ_i is NOT constant across sites. The
+// hypothesis is a constant RATIO and not equal sensitivity — measured below,
+// because that distinction is the whole of where a falsifier may live.
+function fisher2Det(beta, gamma, s2) {
+  let a = 0;
+  let b = 0;
+  let d = 0;
+  for (let i = 0; i < beta.length; i++) {
+    a += beta[i] ** 2 / s2;
+    b += (beta[i] * gamma[i]) / s2;
+    d += gamma[i] ** 2 / s2;
+  }
+  return a * d - b * b;
+}
+const bitsFromTau = (tau) => Math.log2(1 / tau);
+
+console.log('');
+console.log('THEOREM 4 — THE COMMON-MODE FLOOR:  Var(log L̂) ≥ τ², for every n');
+console.log('');
+const T4_S2 = 0.10 ** 2;
+const T4_T2 = 0.03 ** 2;
+let t4MaxRel = 0;
+for (const n of [2, 5, 20, 100]) {
+  const rel = Math.abs(fisherNumeric(n, T4_S2, T4_T2) - fisherClosed(n, T4_S2, T4_T2)) / fisherClosed(n, T4_S2, T4_T2);
+  t4MaxRel = Math.max(t4MaxRel, rel);
+  console.log(`    n = ${String(n).padStart(5)}   I = ${fisherClosed(n, T4_S2, T4_T2).toFixed(2).padStart(9)}   sd ≥ ${crbSd(n, T4_S2, T4_T2).toFixed(6)}`);
+}
+console.log(`    n = 10000   ${' '.repeat(16)}sd ≥ ${crbSd(10000, T4_S2, T4_T2).toFixed(6)}   (τ = ${Math.sqrt(T4_T2)})`);
+console.log(`  AVERAGING ANNIHILATES σ²/n AND CANNOT TOUCH τ², so an organism of 10¹³ cells is`);
+console.log(`  no better off than one of two, and more tissue is never the remedy.`);
+console.log(`  closed form vs the matrix inverse: max relative error ${t4MaxRel.toExponential(1)} over n = 2…100`);
+console.log('');
+const T4_CONTRAST = [1, -1, 0, 0, 0];
+const T4_MEAN = [1, 1, 1, 1, 1];
+console.log('  COROLLARY 1 — a differential readout is EXACTLY blind, not degraded:');
+console.log(`    [1,−1,0,0,0] (a contrast)  ∂/∂log L = ${extentSensitivity(T4_CONTRAST)}   zero Fisher information`);
+console.log(`    [1, 1,1,1,1] (the mean)    ∂/∂log L = ${extentSensitivity(T4_MEAN)}   the sole carrier`);
+console.log('  COROLLARY 2 — and the split is a PARTITION, so it has no remainder: 1 is an');
+console.log(`    eigenvector of Σ with eigenvalue σ²+nτ² = ${(T4_S2 + 5 * T4_T2).toFixed(5)} at n = 5, while Σ acts as`);
+console.log(`    σ²I = ${T4_S2.toFixed(5)}·I on 1^⊥. The common mode is simultaneously the sole carrier of`);
+console.log('    extent and the sole carrier of organism-level noise. Every readout immune to');
+console.log('    organism-level fluctuation is blind to extent; every readout carrying extent');
+console.log('    has variance ≥ τ². There is no third option.');
+console.log('');
+console.log('  THE ESCAPE IS A CONSTANT RATIO β_i/γ_i — NOT EQUAL SENSITIVITY, and the');
+console.log('  difference is the whole of where a falsifier can live:');
+for (const t of [
+  { b: [1, 1], g: [1, 1], label: 'ratios equal, gains equal' },
+  { b: [2, 3], g: [2, 3], label: 'ratios equal, gains DIFFER — theorem HOLDS' },
+  { b: [1, 1], g: [1, 2], label: 'ratios DIFFER — theorem fails, and only here' },
+]) {
+  const det = fisher2Det(t.b, t.g, 0.01);
+  console.log(`    β=[${t.b}] γ=[${t.g}]  det = ${det.toFixed(0).padStart(5)}  ${det === 0 ? 'confounded ' : 'IDENTIFIABLE'}  ${t.label}`);
+}
+console.log('  So tissues may differ ARBITRARILY in absolute gain and the theorem survives —');
+console.log('  a falsifier must name two tissues whose RATIO of extent-response to');
+console.log('  organism-state-response differs, which is a much narrower ask.');
+console.log('');
+console.log('  AGAINST CLAUSE 5 — AND THIS IS AN IDENTITY, NOT A SECOND ARRIVAL. CUTOFF is');
+console.log(`  2^-${BRACKET_BITS} BY DEFINITION in this file, and ${BRACKET_BITS} bits was itself DERIVED from the`);
+console.log('  measured MZ within-pair CV (r_MZ = 0.92 over 526 pairs → 1.05–1.13%), not the');
+console.log(`  reverse. So τ ≤ ${CUTOFF.toFixed(6)} and I(ℓ) ≥ ${BRACKET_BITS} bits are ONE statement:`);
+console.log(`    log₂(1/${CUTOFF.toFixed(6)}) = ${bitsFromTau(CUTOFF).toFixed(4)} bits`);
+for (const [tau, what] of [
+  [0.0016, 'homeotherm core temp, ±0.5 K'],
+  [CUTOFF, 'the clause-4 tolerance — the identity, not a coincidence'],
+  [0.02, 'a 2% organism-level spread'],
+  [0.05, 'a 5% one'],
+]) {
+  const b = bitsFromTau(tau);
+  console.log(`    τ = ${(tau * 100).toFixed(4).padStart(7)}%  →  ${b.toFixed(2)} bits  ${b >= BRACKET_BITS ? 'floor met' : 'FAILS   '}   ${what}`);
+}
+console.log('  WHAT THE MZ FIGURE ACTUALLY IS: a measurement OF τ, not a coincidence beside');
+console.log('  it — variation in absolute extent between two organisms of identical genotype');
+console.log('  IS the organism-level shared perturbation. σ_within estimates √(τ²+σ²/n) ≥ τ,');
+console.log('  so it is an UPPER bound on τ and 6.47 bits is a LOWER bound on I — the');
+console.log('  direction this tree already records for an independent reason. CONSEQUENCE:');
+console.log('  the observed precision needs no mechanism beyond averaging against the floor,');
+console.log('  so there is no residual for an internal absolute reference to be explaining.');
+console.log('');
+console.log('  WHAT THEOREM 4 DOES NOT DO: it does not move clause 3\'s STATUS. Clause 3 is');
+console.log('  outside the irreducible six and the conjunction excludes it, so promoting its');
+console.log('  REASON from an observed zero to a corollary changes no verdict in the table');
+console.log(`  and leaves the minimum hitting set at ${localMin.size}. Checked, not asserted — and`);
+console.log('  bits = log₂(1/τ) fixes the dynamic range at 1 in log units BY CONVENTION,');
+console.log('  consistent with CUTOFF but not a channel capacity.');
+
+// ── THE COLLINEARITY, AND IT IS WHY ITEM 590 FAILS AND WHY 8.70 WAS RIGHT ─────
+// Lemma 1 says log L and c enter every site with coefficient 1, so for ANY
+// linear readout w the two sensitivities are the SAME NUMBER:
+//     ∂E[wᵀy]/∂log L  =  ∂E[wᵀy]/∂c  =  Σw
+// Hence ∂(readout)/∂organism = 0  ⟺  ∂(readout)/∂extent = 0: one condition, not
+// two. So CLAUSE 4 IN ITS ORIGINAL STRICT-ZERO FORM is inconsistent with clause
+// 5 — unsatisfiable, not merely unsatisfied — which supplies the reason row 8.70
+// did not have when it repaired that zero into a ratio on the strength of a
+// pattern. The surviving ratio form is not a strict zero and escapes this.
+//
+// AND THE CHECK IS DERIVED FROM THE DESIGN MATRIX RATHER THAN FROM TWO COPIES OF
+// Σw, because the first version of this block compared two IDENTICAL closures and
+// so could not fail — the very tautology Corollary 1's own probe exists to rule
+// out, reintroduced one section later and caught by asking what would make this
+// check capable of failing. Sensitivities now come from the model:
+// ∂E[wᵀy]/∂θ_j = wᵀ·X[:,j], with X's columns the extent and organism loadings.
+// The CONFOUNDED design has both columns all-ones so the two agree; the ESCAPE
+// design does not, and then they DIFFER — which is what makes this a measurement.
+const designConfounded = (n) => Array.from({ length: n }, () => [1, 1]);
+const designEscape = (n) => Array.from({ length: n }, (_, i) => [1, i < n / 2 ? 1 : 2]);
+const sensitivity = (w, X, j) => w.reduce((a, wi, i) => a + wi * X[i][j], 0);
+const X_CONF = designConfounded(5);
+const X_ESC = designEscape(5);
+const dExtent = (w) => sensitivity(w, X_CONF, 0);
+const dOrganism = (w) => sensitivity(w, X_CONF, 1);
+const COLLINEARITY_WEIGHTS = [[1, 0, 0, 0, 0], [1, -1, 0, 0, 0], [1, 1, 1, 1, 1], [3, -1, -2, 0, 0]];
+console.log('');
+console.log('  THE COLLINEARITY — ∂/∂organism and ∂/∂extent ARE THE SAME DERIVATIVE:');
+for (const w of COLLINEARITY_WEIGHTS) {
+  console.log(`    w = [${String(w).padEnd(12)}]  ∂/∂log L = ${String(dExtent(w)).padStart(2)}   ∂/∂c = ${String(dOrganism(w)).padStart(2)}`
+    + `   — under the ESCAPE design: ${sensitivity(w, X_ESC, 0)} vs ${sensitivity(w, X_ESC, 1)}`);
+}
+console.log('  ⛔ AND A CLAIM BUILT ON THIS IS WITHDRAWN (row 8.111): that clause 4\'s original');
+console.log('  strict zero ∂(A,B)/∂organism = 0 is therefore inconsistent with clause 5. It');
+console.log('  substitutes CLAUSE 4\'S ∂/∂organism — the reach acting on the CARRIER, can the');
+console.log('  organism MOVE it — for THE THEOREM\'S ∂/∂c, an organism-level perturbation of the');
+console.log('  READOUT, does the readout RESPOND. One word, two quantities: remedy 191 mirrored.');
+console.log('  THE COUNTEREXAMPLE IS a₀, this file\'s only clause-4-passing object: fixed by ε₀,');
+console.log('  ħ, m_e and e, so nothing in any reach moves it — yet a readout built on it still');
+console.log('  responds to temperature and nutritional state, so Σw ≠ 0. The two are INDEPENDENT.');
+console.log('  ⚠ AND THE NEXT STEP IS REFUSED BY REMEDY 191: clause 4\'s ratio and clause 5\'s');
+console.log('  floor share a TOLERANCE, not a quantity — genetic accessibility of a carrier');
+console.log('  versus physiological organism-level variance. Establish that two figures are');
+console.log('  two figures BEFORE citing their agreement.');
+
+// ── WHY ITEM 590 FAILS: LOCALITY AND PROJECTION ARE INDEPENDENT AXES ─────────
+// §11.217's surviving premise is "no candidate fails clause 3 alone", and
+// clause 3 is `ℓ locally readable`. Corollary 1 sorts readouts by Σw, not by
+// which sites they touch. Both axes vary freely, so the corollary cannot
+// constrain clause 3's failure set in either direction — and the theorem's own
+// efficient estimator is the NON-LOCAL mean, so it exhibits the shape of a
+// clause-3-alone failure rather than excluding one.
+const LOCALITY_CASES = [
+  { w: [1, 0, 0, 0, 0], local: true, what: 'one site' },
+  { w: [1, -1, 0, 0, 0], local: true, what: 'two-site contrast' },
+  { w: [0.2, 0.2, 0.2, 0.2, 0.2], local: false, what: 'the n-site mean' },
+];
+console.log('');
+console.log('  ITEM 590 — DOES COROLLARY 1 ENTAIL "no candidate fails clause 3 alone"? NO:');
+for (const c of LOCALITY_CASES) {
+  console.log(`    ${c.what.padEnd(18)} ${(c.local ? 'LOCAL' : 'NON-LOCAL').padEnd(10)} Σw = ${c.w.reduce((a, b) => a + b, 0).toFixed(1)}  carries extent: ${dExtent(c.w) !== 0 ? 'YES' : 'NO'}`);
+}
+console.log('  LOCAL+carries, LOCAL+blind and NONLOCAL+carries are all realised, so locality');
+console.log('  and common-mode projection are INDEPENDENT. The chain §11.217 ⟵ Corollary 1');
+console.log('  has no shared term, the premise stays EMPIRICAL, and the conjunction stays');
+console.log('  conditional at six clauses. Clause 3 is `ℓ locally readable` — the ∂ form is');
+console.log('  CLAUSE 4 (8.70), which 8.104 and this file both once mislabelled. See 8.111.');
+
+// ── THE UNMIXING ESCAPE, PRICED CORRECTLY ────────────────────────────────────
+// n sites split evenly between ratio groups γ = 1 and γ = 1+d, β = 1 throughout.
+// Derived, then checked against the numeric CRB rather than trusted:
+//     Var(log L̂) = 2σ²(1 + (1+d)²) / (n d²)
+// THE REPORTED LAW n ≳ (σ/(tol·d))² IS WRONG AND WRONG THE HELPFUL WAY — it
+// says a big ratio difference makes the escape nearly free (1 site at d = 10).
+// The truth SATURATES at 2(σ/tol)², so no ratio difference removes the cost.
+function unmixSd(n, d, s2) {
+  const h = n / 2;
+  let a = 0; let c = 0; let e = 0;
+  for (const [k, g] of [[h, 1], [h, 1 + d]]) { a += k / s2; c += (k * g) / s2; e += (k * g * g) / s2; }
+  const det = a * e - c * c;
+  return det <= 0 ? Infinity : Math.sqrt(e / det);
+}
+const unmixSdClosed = (n, d, s2) => Math.sqrt((2 * s2 * (1 + (1 + d) ** 2)) / (n * d * d));
+const nRequired = (d, sigma) => (2 * sigma * sigma * (1 + (1 + d) ** 2)) / (CUTOFF * CUTOFF * d * d);
+const nStatedLaw = (d, sigma) => (sigma / (CUTOFF * d)) ** 2;
+const T4_SIGMA = 0.10;
+let unmixMaxRel = 0;
+for (const [n, d] of [[2, 1], [10, 1], [1000, 1], [256, 10], [400, 1000]]) {
+  const rel = Math.abs(unmixSd(n, d, T4_S2) - unmixSdClosed(n, d, T4_S2)) / unmixSd(n, d, T4_S2);
+  unmixMaxRel = Math.max(unmixMaxRel, rel);
+}
+console.log('');
+console.log('  THE ESCAPE IS GENERIC BUT NOT CHEAP, AND THE REPORTED LAW IS WRONG:');
+console.log(`    closed form vs numeric CRB: max relative error ${unmixMaxRel.toExponential(1)} over five (n,d)`);
+console.log('        d          n EXACT      n per (σ/(tol·d))²');
+for (const d of [1, 10, 100, 1000, 1e5]) {
+  console.log(`    ${String(d).padStart(9)}   ${Math.ceil(nRequired(d, T4_SIGMA)).toLocaleString().padStart(11)}      ${Math.ceil(nStatedLaw(d, T4_SIGMA)).toLocaleString().padStart(11)}`);
+}
+console.log(`    SATURATES at 2(σ/tol)² = ${(2 * (T4_SIGMA / CUTOFF) ** 2).toFixed(1)}, so no ratio difference removes the cost.`);
+console.log(`    AND THAT CUTS THE OTHER WAY: it is exactly TWICE the ${((T4_SIGMA / CUTOFF) ** 2).toFixed(0)} plain averaging needs —`);
+console.log('    the two-parameters-instead-of-one penalty, and a factor of two in site count');
+console.log('    is nothing to an organism. SO THE SCALING CANNOT BEAR THE WEIGHT: the whole');
+console.log('    force of the objection is CALIBRATION — unmixing needs β_i/γ_i known, which');
+console.log('    is an absolute calibration, and calibration needs a reference. The loophole');
+console.log('    costs exactly the thing it was meant to supply, and that leg holds alone.');
+
+// ── τ → ∞ RECONCILES THE TWO MODELS RATHER THAN CHOOSING BETWEEN THEM ────────
+// Better than 8.110's proposed restatement, and adopted: the fixed-effect
+// divergence IS this bound at an unbounded prior, so non-identifiability is the
+// boundary case and the finite floor is kept.
+console.log('');
+console.log('  AND THE TWO MODELS ARE ONE RESULT AT TWO PRIOR VALUES — τ → ∞ recovers the');
+console.log('  fixed-effect divergence, so Lemma 1 is this theorem\'s boundary case:');
+for (const t of [1, 1e2, 1e4, 1e6]) {
+  console.log(`    τ = ${String(t).padStart(7)}   Var ≥ ${(1 / fisherClosed(5, T4_S2, t * t)).toExponential(2)}`);
+}
+
+// THEOREM 4'S PROBES. Five, because there are five ways this block could be
+// green and empty: the closed form could disagree with the inverse, the floor
+// could be beaten, Corollary 1 could be a tautology that calls everything
+// blind, the escape could never open, and the bits bridge could not round-trip.
+const t4ProbeClosedForm = t4MaxRel < 1e-9 ? 1 : 0;
+const t4ProbeFloor = [2, 5, 100, 10000, 1e6].every((n) => crbSd(n, T4_S2, T4_T2) > Math.sqrt(T4_T2)) ? 1 : 0;
+const t4ProbeBlind = extentSensitivity(T4_CONTRAST) === 0 && extentSensitivity(T4_MEAN) !== 0 ? 1 : 0;
+const t4ProbeEscape = fisher2Det([1, 1], [1, 2], 0.01) > 0 && fisher2Det([2, 3], [2, 3], 0.01) === 0 ? 1 : 0;
+const t4ProbeBridge = Math.abs(bitsFromTau(CUTOFF) - BRACKET_BITS) < 1e-9 ? 1 : 0;
+// AND THREE MORE FOR THE 8.111 EXTENSION, covering the three ways it could be
+// green and empty: the collinearity holding tautologically rather than as a
+// property of the design, the locality table not actually exhibiting the
+// combinations that make item 590 fail, and the saturation floor not flooring.
+const t4ProbeCollinear = (
+  COLLINEARITY_WEIGHTS.every((w) => dExtent(w) === dOrganism(w))
+  && COLLINEARITY_WEIGHTS.some((w) => sensitivity(w, X_ESC, 0) !== sensitivity(w, X_ESC, 1))
+) ? 1 : 0;
+const t4ProbeLocality = (
+  LOCALITY_CASES.some((c) => c.local && dExtent(c.w) !== 0)
+  && LOCALITY_CASES.some((c) => c.local && dExtent(c.w) === 0)
+  && LOCALITY_CASES.some((c) => !c.local && dExtent(c.w) !== 0)
+) ? 1 : 0;
+const T4_SAT = 2 * (T4_SIGMA / CUTOFF) ** 2;
+const t4ProbeSaturation = (
+  [1, 10, 100, 1e3, 1e5, 1e9].every((d) => nRequired(d, T4_SIGMA) > T4_SAT)
+  && nRequired(1e9, T4_SIGMA) < T4_SAT * 1.01
+  && [1, 10, 100].every((d) => nRequired(d, T4_SIGMA) > nStatedLaw(d, T4_SIGMA))
+  && unmixMaxRel < 1e-9
+) ? 1 : 0;
+const t4Probes = t4ProbeClosedForm + t4ProbeFloor + t4ProbeBlind + t4ProbeEscape + t4ProbeBridge
+  + t4ProbeCollinear + t4ProbeLocality + t4ProbeSaturation;
+
 // THE PROBE RUNS IN THE NORMAL PATH, because `--selftest` exits ~700 lines above
 // this section and the first version of this block was therefore dead code — it
 // was written as `if (selftest) { … }` and could never execute. A check that
@@ -4107,6 +4440,10 @@ const solverProbe = [
   { fam: [[1, 2], [2, 3]], want: 1 },
 ];
 const solverProbeCaught = solverProbe.filter((t) => minimumHittingSet(t.fam).size === t.want).length;
+console.log(`  AND THEOREM 4'S EIGHT: closed-form ${t4ProbeClosedForm}/1, floor ${t4ProbeFloor}/1, blindness ${t4ProbeBlind}/1,`);
+console.log(`  escape ${t4ProbeEscape}/1, bridge ${t4ProbeBridge}/1, collinearity ${t4ProbeCollinear}/1, locality ${t4ProbeLocality}/1,`);
+console.log(`  saturation ${t4ProbeSaturation}/1 — so Corollary 1 is not a tautology that calls`);
+console.log(`  every readout blind, and the escape it names demonstrably opens.`);
 console.log(`  AND THE HITTING-SET SOLVER'S: ${solverProbeCaught} of ${solverProbe.length} hand-computed minima reproduced, so the`);
 console.log(`  minimum of ${localMin.size} above is a search result and not the first subset tried.`);
 
@@ -4124,6 +4461,7 @@ const revisionsUnlisted = Object.keys(REVISED_NOT_ADDED).filter((k) => !NEW_SINC
 const conjunctionMisses = scored.filter((c) => !c.fails.some((n) => CONJUNCTION.includes(n))).length;
 if (reachProbeCaught !== 1 || violations.length !== 0
   || cv2ProbeCaught !== 1 || theorem2Violations !== 0
+  || t4Probes !== 8
   || hitProbeCaught !== 1 || unhit !== 0
   || revProbeCaught !== 1 || revisionMislabels !== 0 || revisionsUnlisted !== 0
   || solverProbeCaught !== solverProbe.length || conjunctionMisses !== 0
@@ -4141,6 +4479,8 @@ if (reachProbeCaught !== 1 || violations.length !== 0
   console.log(`    Theorem 1  probe ${reachProbeCaught}/1   violations ${violations.length}`);
   console.log(`    Theorem 2  probe ${cv2ProbeCaught}/1   violations ${theorem2Violations}`);
   console.log(`    Theorem 3  probe ${hitProbeCaught}/1   unhit candidates ${unhit}`);
+  console.log(`    Theorem 4  probes ${t4Probes}/8 — closed-form ${t4ProbeClosedForm} floor ${t4ProbeFloor} blindness ${t4ProbeBlind} escape ${t4ProbeEscape} bridge ${t4ProbeBridge}`);
+  console.log(`               collinearity ${t4ProbeCollinear} locality ${t4ProbeLocality} saturation ${t4ProbeSaturation}`);
   console.log(`    revisions  probe ${revProbeCaught}/1   mislabelled ${revisionMislabels}   unlisted ${revisionsUnlisted}`);
   console.log(`    hitting set  solver probe ${solverProbeCaught}/${solverProbe.length}   conjunction misses ${conjunctionMisses}`);
   console.log(`    lemma      predicts >= ${SOLE_WITNESS_PREDICTION} failing only clause 7; source records ${RECORDED_ONLY_CLAUSE_7}`);
