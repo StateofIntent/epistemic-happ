@@ -101,7 +101,7 @@ const node = LIVE
     }
     const admin = val('--admin'); const app = val('--app');
     if (!admin || !app) { console.error('REFUSED: --live needs explicit --admin and --app ports.'); process.exit(2); }
-    return { name: 'live', admin: Number(admin), app: Number(app), appId: val('--app-id', 'epistemic-pilot') };
+    return { name: 'live', admin: Number(admin), app: Number(app), appId: val('--app-id', 'epistemic-pilot-node') };
   })()
   : { name: 'nodeA', admin: 8899, app: 8898, appId: 'epistemic-net-a' };
 
