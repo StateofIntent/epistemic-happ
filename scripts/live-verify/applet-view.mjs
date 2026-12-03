@@ -1048,16 +1048,29 @@ async function main() {
         n.urgency === 'low');
       check('it names the agent who wrote the critique, as the in-app line does',
         typeof n.body === 'string' && n.body.includes(short(await agent2Key())));
-      // A STANDALONE number, not ANY digit, and the first version of this
-      // check said any digit. It failed on a correct notice: the byline is 12
-      // BASE64 characters and base64 includes 0-9, so forbidding every digit
-      // forbids the byline the check two lines up requires. What 6.15 refused
-      // was a COUNT — "3 critiques", "(2)" — and a count is a number standing
-      // on its own, which `\b\d+\b` catches while a digit inside an
-      // alphanumeric key run has no word boundary to match on.
+      // A STANDALONE number, not ANY digit. The first version of this check
+      // forbade every digit and failed on a correct notice, because the byline
+      // is 12 base64 characters and base64 includes 0-9. The SECOND version --
+      // `\b\d+\b`, reasoned about rather than measured -- is the one this
+      // comment used to defend, on the premise that "a digit inside an
+      // alphanumeric key run has no word boundary to match on". THAT PREMISE
+      // IS FALSE AND IT COST A RED ON A CORRECT NOTICE: base64 is not
+      // alphanumeric. It has two more characters, `+` and `/`, and both are
+      // non-word, so a digit run delimited by either of them -- or sitting at
+      // the end against the byline's `…` -- is exactly the `\b\d+\b` a count
+      // would match. Measured over 400k random 12-character keys it fires on
+      // 1.29% of runs, which is rare enough to read as a regression in
+      // whatever PR happens to draw it rather than as a flake.
+      //
+      // So the key is REMOVED before the scan instead of being relied on to
+      // hide its own digits. `short()` is the same function the notice itself
+      // renders through, so what gets stripped is exactly what got added, and
+      // a count placed anywhere else in the body still fails this check.
+      const byline = short(await agent2Key());
+      const unkeyed = (t) => String(t).split(byline).join('');
       check('NO COUNT in it — a push arriving as a number reintroduces '
         + 'everything the pull half refused',
-        !/\b\d+\b/.test(String(n.title)) && !/\b\d+\b/.test(String(n.body)));
+        !/\b\d+\b/.test(unkeyed(n.title)) && !/\b\d+\b/.test(unkeyed(n.body)));
       check('its timestamp is MILLISECONDS, which is what Moss reads it as — '
         + 'not the protocol\'s micros',
         typeof n.timestamp === 'number'
