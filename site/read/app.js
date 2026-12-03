@@ -9,11 +9,22 @@ const APP = new URLSearchParams(location.search).get('app') || 'epistemic-net-a'
 const DOMAIN = new URLSearchParams(location.search).get('domain') || 'morphogenesis';
 const ZOME = 'epistemic_coordinator';
 
-const b64url = (s) => btoa(JSON.stringify(s)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// PADDING IS KEPT, AND THAT IS NOT A STYLE CHOICE -- hc-http-gw REJECTS
+// unpadded base64 with `400 Invalid base64 encoding`. Stripping `=` is the
+// usual base64url convention and it is wrong here. It went unnoticed because
+// the only payload this page sent was "morphogenesis", which encodes to
+// exactly 20 characters and so needs no padding: the bug was invisible for
+// the one call that existed. Measured -- "Methodological" and "Experiential"
+// both 400 when stripped and both 200 when padded, while "Phenomenological"
+// works either way because its length is already a multiple of four. So two
+// payloads in three would have failed as soon as this page read anything
+// beyond a domain name. `encodeURIComponent` is what makes a trailing `=`
+// survive the query string.
+const b64url = (s) => btoa(JSON.stringify(s)).replace(/\+/g, '-').replace(/\//g, '_');
 const hash = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function call(fn, payload) {
-  const q = payload === undefined ? '' : `?payload=${b64url(payload)}`;
+  const q = payload === undefined ? '' : `?payload=${encodeURIComponent(b64url(payload))}`;
   const res = await fetch(`/api/${DNA}/${APP}/${ZOME}/${fn}${q}`);
   if (!res.ok) throw new Error(`${fn}: ${res.status} ${await res.text()}`);
   return res.json();
