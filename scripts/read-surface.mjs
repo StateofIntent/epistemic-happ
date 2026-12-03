@@ -25,8 +25,18 @@
 // cannot check it from outside, which is why it is disclosed rather than
 // claimed.
 //
-//   node scripts/read-surface.mjs                 # 127.0.0.1:8080
+// NAMING THE TUNNEL OPERATOR IS THE SERVER'S JOB, NOT A HAND-EDIT. The page's
+// disclosure says whoever terminates TLS "should be named here when one is in
+// use". Writing that name into the HTML would make the page lie whenever it is
+// served on localhost, and leaving it out makes it lie whenever a tunnel is
+// up. So the server states it: `--tunnel <operator>` is what starts a public
+// run, and `GET /disclosure.json` reports it. The page renders whichever
+// sentence is true, and the two cannot drift apart because only one of them
+// is ever a fact about the running process.
+//
+//   node scripts/read-surface.mjs                 # 127.0.0.1:8080, no tunnel
 //   node scripts/read-surface.mjs --port 8080 --gateway 8788
+//   node scripts/read-surface.mjs --tunnel Cloudflare
 // ============================================================================
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -39,6 +49,9 @@ const val = (f, d) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] :
 const PORT = Number(val('--port', 8080));
 const GATEWAY = Number(val('--gateway', 8788));
 const HOST = val('--host', '127.0.0.1');
+// Who terminates TLS in front of this process, when anybody does. Named on the
+// page verbatim, so it is a name a reader can go and look up -- not "a tunnel".
+const TUNNEL = val('--tunnel', null);
 const ROOT = new URL('../site/read/', import.meta.url).pathname;
 const ALLOWLIST = new URL('../dna/gateway-read-allowlist.json', import.meta.url).pathname;
 
@@ -64,6 +77,15 @@ const server = createServer(async (req, res) => {
 
   if (req.method !== 'GET') {
     res.writeHead(405, { allow: 'GET' }).end('GET only');
+    return;
+  }
+
+  // ---- what the page needs to tell the truth about its own exposure --------
+  if (url.pathname === '/disclosure.json') {
+    res.writeHead(200, {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    }).end(JSON.stringify({ tunnel: TUNNEL }));
     return;
   }
 
@@ -119,4 +141,7 @@ server.listen(PORT, HOST, () => {
   console.log(`read surface on http://${HOST}:${PORT}  ->  gateway 127.0.0.1:${GATEWAY}`);
   console.log(`allowlist: ${allowedFns().size} read externs, re-read per request`);
   console.log('no read is logged by this process');
+  console.log(TUNNEL
+    ? `tunnel operator NAMED ON THE PAGE: ${TUNNEL} — it terminates TLS and can see requests`
+    : 'no tunnel declared; the page says so rather than naming one');
 });

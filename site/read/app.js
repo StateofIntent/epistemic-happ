@@ -111,4 +111,35 @@ async function main() {
   }
 }
 
+// THE DISCLOSURE'S LAST SENTENCE IS A FACT ABOUT THE RUNNING PROCESS, so it is
+// read from the process rather than written into the HTML. Hardcoding a tunnel
+// operator would make the page lie on localhost; omitting one would make it lie
+// behind a tunnel. The server answers /disclosure.json with whichever is true,
+// and this renders the matching sentence. On a failure it says the UNKNOWN
+// case -- never the reassuring one -- because a page that cannot tell whether
+// it is exposed must not imply that it is not.
+async function renderDisclosure() {
+  const slot = document.getElementById('tunnel');
+  if (!slot) return;
+  let tunnel;
+  try {
+    tunnel = (await (await fetch('/disclosure.json')).json()).tunnel;
+  } catch {
+    slot.textContent = 'This page could not determine whether it is reached over a tunnel. '
+      + 'If it is, whoever terminates TLS can see requests too.';
+    return;
+  }
+  if (!tunnel) {
+    slot.textContent = 'If the page is reached over a tunnel, whoever terminates TLS can see '
+      + 'requests too, and should be named here when one is in use.';
+    return;
+  }
+  const lead = el('strong', null, `This page is reached over a tunnel operated by ${tunnel}.`);
+  slot.replaceChildren(lead, document.createTextNode(
+    ` ${tunnel} terminates TLS, so it can see every request this page makes — which claims were `
+    + 'read, and when. That is one more party than the sentence above describes, and it is named '
+    + 'here because it is the one thing about your reading that you cannot see from the browser.'));
+}
+
 main();
+renderDisclosure();
