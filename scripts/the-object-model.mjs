@@ -1129,7 +1129,20 @@ const CLAUSES = [
     excludes: 'a₀ itself, and the Bicoid gradient length λ ≈ 103 µm — a₀\'s slot five orders up, in '
       + 'a working patterning system, DISCARDED one regulatory step downstream for a 3.7% → 1% gain',
     coFailsWith: '{2,4,5} twice · 2-5 three times · 2-4 twice — the 2-5 trade is precision-or-geometry',
-    note: 'the safety-margin optimum L* = √(L_lo·L_hi) does not COVARY with the extent, it IS the '
+    note: 'A BRIDGE FROM THE COMMON-MODE COLLINEARITY TO THIS CLAUSE WAS PROPOSED 2026-12-03 AND '
+      + 'REFUSED TWICE OVER — row 8.112, and the proposal is kept rather than deleted. It ran: for '
+      + 'a linear readout r = w.y, ℓ ∝ L_global holds exactly when Σw ≠ 0, so this clause forces '
+      + 'Σw ≠ 0, forces Var ≥ τ², and caps the bits at log2(1/τ). REFUSED (1) because AN ESTIMATOR '
+      + 'IS NOT A CANDIDATE: the bridge identifies ℓ with a readout and w is a weight vector, so '
+      + 'there would be one candidate per weight vector and *minimum hitting set over eighteen* '
+      + 'would be meaningless. The expression quantifies over ℓ with [ℓ] = L — ℓ IS A LENGTH — and '
+      + 'this clause excludes a₀ and the Bicoid gradient length λ, physical lengths with values. '
+      + 'REFUSED (2) because Σw ≠ 0 is an ARROW and this clause needs a STRENGTH, per row 8.100: '
+      + 'r² ≥ 0.9205 at CV_target 4%, and a slope of Σw = 2 is ℓ ∝ L² rather than proportionality. '
+      + 'AND THE APPARENT CORROBORATION FAILS remedy 191: the egg and womb die here by STRENGTH '
+      + '(r² 0.09 and 0.31-0.38), the proposal supplies an ARROW — two kinds of condition, not two '
+      + 'routes to one conclusion. '
+      + 'the safety-margin optimum L* = √(L_lo·L_hi) does not COVARY with the extent, it IS the '
       + 'extent, so the clause is satisfied by construction and stops constraining. AND THERE IS A '
       + 'SECOND SATISFACTION ROUTE, named 2026-12-02 and new: covariation can be supplied by CAUSAL '
       + 'DESCENT rather than by current dependence — the egg is outside the individual\'s reach AND '
@@ -4367,6 +4380,60 @@ console.log('  fixed-effect divergence, so Lemma 1 is this theorem\'s boundary c
 for (const t of [1, 1e2, 1e4, 1e6]) {
   console.log(`    τ = ${String(t).padStart(7)}   Var ≥ ${(1 / fisherClosed(5, T4_S2, t * t)).toExponential(2)}`);
 }
+
+// ── THEOREM 4'S SCOPE: ESTIMATOR-SIDE, AND CLAUSE 5 IS THE ONLY CROSSING ─────
+// Three bridges from this theorem to a carrier clause were proposed in two days
+// and all three are withdrawn: clause 3 (row 8.111), clause 4 (row 8.111),
+// clause 2 (row 8.112). THE DIAGNOSIS IS NOT THREE MIS-NUMBERINGS BUT ONE TYPE
+// ERROR IN THREE VARIABLES — this theorem and the ∄ expression quantify over
+// different kinds of object:
+//
+//   THEOREM 4 ranges over ESTIMATORS — weight vectors over site observables,
+//                                      and what they can achieve
+//   THE ∄ EXPRESSION ranges over REFERENCES — lengths you measure AGAINST
+//
+// Clauses 1, 2, 3 and 4 are all properties of a LENGTH (dimension,
+// proportionality, local determinability, exogeneity). CLAUSE 5 ALONE is stated
+// as an INFORMATION quantity — I(ℓ) ≥ 6.47 bits — and information is an
+// estimation notion. So this theorem's reach is NEAREST to clause 5, which is
+// why all three bridges failed the same way.
+//
+// AND "ONLY CLAUSE 5" IS STILL TOO STRONG — refined 2026-12-03 and adopted, the
+// FOURTH correction to this one result. The theorem bounds the variance of an
+// estimate FROM SITE OBSERVABLES; clause 5 states an information quantity OF ℓ,
+// and a₀ and a gradient decay length are not determined from site observables.
+// So the clause-5 contact needs THE SAME MAP IN MINIATURE: a shorter span, the
+// same unbuilt bridge. AND NOBODY HAS ASKED THE QUESTION THAT WOULD BUILD IT —
+// `site observable` had ZERO occurrences in this tree before today, so no
+// candidate has ever been scored for what observables its ℓ is read from.
+//
+// THE UNCONDITIONAL CONTRIBUTION IS THEREFORE A FACT ABOUT BIOLOGY RATHER THAN
+// ABOUT THE CLAUSE LIST, and this is where it should have been stated from the
+// start: ANY PROCESS DETERMINING EXTENT FROM SITE OBSERVABLES IS FLOORED AT τ²,
+// AND THE MEASURED WITHIN-PAIR FIGURE SITS AT THAT FLOOR. No clause number
+// required, nothing to bridge.
+//
+// WHAT WOULD BE REQUIRED INSTEAD: a stated map from carriers to readouts.
+// Absent it the collinearity does not touch the carrier clauses at all; present
+// it, THE MAP ITSELF becomes the load-bearing claim and inherits every burden
+// the three bridges were trying to avoid.
+//
+// SO THE CONTRIBUTION IS THE τ BOUND ON CLAUSE 5 AND NOTHING ELSE, which makes
+// the MZ within-pair measurement this theorem's ONLY remaining point of contact
+// with the argument: if that figure moves, clause 5's floor moves and no other
+// clause does.
+console.log('');
+console.log('  SCOPE — ESTIMATOR-SIDE, AND CLAUSE 5 IS THE ONLY CROSSING (rows 8.111, 8.112):');
+console.log('    this theorem ranges over ESTIMATORS; the ∄ expression ranges over REFERENCES.');
+console.log('    Clauses 1-4 are properties of a LENGTH; clause 5 alone is an INFORMATION');
+console.log('    quantity. Three bridges to carrier clauses — 3, then 4, then 2 — are all');
+console.log('    withdrawn, and the diagnosis is ONE TYPE ERROR IN THREE VARIABLES rather than');
+console.log('    three mis-numberings. So no clause number will work — and "only clause 5" was');
+console.log('    still too strong: the theorem bounds estimates FROM SITE OBSERVABLES while');
+console.log('    clause 5 is an information quantity OF ℓ, so that contact needs the same map in');
+console.log('    miniature. THE UNCONDITIONAL CLAIM IS BIOLOGICAL, NOT A CLAUSE: any process');
+console.log('    determining extent from site observables is floored at τ², and the measured');
+console.log('    within-pair figure sits AT that floor. Item 591 is the only live contact.');
 
 // THEOREM 4'S PROBES. Five, because there are five ways this block could be
 // green and empty: the closed form could disagree with the inverse, the floor
