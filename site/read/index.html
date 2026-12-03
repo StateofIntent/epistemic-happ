@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epistemic Resonance — read-only</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Epistemic&nbsp;Resonance <span class="ro">read-only</span></h1>
+    <p class="lede">
+      Published claims, the typed objections filed against them, and the retractions that
+      name their replacements. Nothing on this page can write anything.
+    </p>
+    <p id="status" class="status">loading…</p>
+  </header>
+
+  <main id="claims" aria-live="polite"></main>
+
+  <footer>
+    <p id="nocount" hidden>
+      There is no score, no ranking and no total anywhere on this page, because the protocol
+      does not compute one. Claims appear in the order the network returned them.
+    </p>
+    <p class="disclose">
+      <strong>What this page can see about you.</strong> Reading a claim creates no record in
+      the protocol — that is a property of the protocol and it holds here. But this is a web
+      server, and a web server can log requests. This one is configured not to, and so is the
+      gateway behind it. <em>You cannot verify that from out here</em>, which is why it is
+      written down rather than claimed. If the page is reached over a tunnel, whoever
+      terminates TLS can see requests too, and should be named here when one is in use.
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
