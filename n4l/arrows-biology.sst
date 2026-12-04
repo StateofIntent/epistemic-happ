@@ -99,6 +99,12 @@
     + fan out (fanout)           - is fan-out of (fanoutof)
     + measured as (measas)       - is measurement of (measof)
     + at section (atsec)         - is section of (secof)
+    # THE CORPUS IS TWO VOLUMES AS OF 2026-12-02 and they number headings
+    # differently: Volume II marks its ids with `§` and its `## 0.`-`## 6.`
+    # headings are furniture rather than chapters. Without this field a reader
+    # cannot tell which convention a finding was written under, and §11.209 and
+    # §11.208 sit in one chapter while living in different files.
+    + in volume (invol)          - is volume of (volof)
     + concludes (concl)          - is conclusion of (conclof)
     + holds because (holdsbc)    - is reason for (reasonof)
     # A DISTINCT FIELD FROM `at scale level`, and separating them was a fix.

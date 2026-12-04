@@ -1292,7 +1292,20 @@ const CLAUSES = [
       + 'AND THE SAME SYSTEM IS THE PREDICATE MIDDLE ROW\'S EXCEPTION: pre-dawn the frictional term '
       + 'in Δψ = ρgh + friction vanishes, so the pair is momentarily fully exogenous and the '
       + 'quantity is a MEASUREMENT rather than a cap (§11.70d). Clause 6 excludes the one route '
-      + 'that also refutes *one exogenous gives only caps*',
+      + 'that also refutes *one exogenous gives only caps*. '
+      + 'AND IT IS NOW BEING PUSHED ON FROM OUTSIDE THE INQUIRY — §11.226, Volume II, row 8.120. '
+      + 'The economics analogy catalogues five historical nominal anchors, four of which are '
+      + 'candidates already scored here with the same verdicts (gold = a constant, fails clause 2; '
+      + 'a fixed token count = progenitor count = the axolotl result; rate targeting = the eight '
+      + 'diverging E. coli populations; a peg = egg and womb at r² 0.09 and 0.31-0.38). THE FIFTH '
+      + 'IS NEW: obligation, chartalism — physical costs PAYABLE in absolute units, diffusion and '
+      + 'gravity and surface-to-volume. It is ENFORCED rather than ESTIMATED, so it sits outside '
+      + 'Theorem 4\'s scope by the same type argument this file uses to withdraw three bridges, '
+      + 'AND IT CHALLENGES THIS CLAUSE DIRECTLY: an anchor need not be AIMED at the organism if '
+      + 'the organism must PAY in its units. Item 603 is falsifiable — raise oxygen and both the '
+      + 'maximum unvascularised tissue thickness and maximum insect size should rise with the '
+      + 'diffusion length. SO THE CLAUSE CITED ZERO TIMES BY NUMBER IS ALSO THE FIRST ONE AN '
+      + 'OUTSIDE FRAME ATTACKED, and nothing here may state it as settled while 603 is open',
   },
   {
     n: 7, home: 'scope', geometric: false, status: 'required', irreducible: true,
@@ -4434,6 +4447,102 @@ console.log('    clause 5 is an information quantity OF ℓ, so that contact nee
 console.log('    miniature. THE UNCONDITIONAL CLAIM IS BIOLOGICAL, NOT A CLAUSE: any process');
 console.log('    determining extent from site observables is floored at τ², and the measured');
 console.log('    within-pair figure sits AT that floor. Item 591 is the only live contact.');
+
+// ============================================================================
+// VOLUME II, §11.226-§11.230 — WHAT THIS FILE IS, AND THE FIRST OUTSIDE FRAME
+// ============================================================================
+//
+// WHAT THE OBJECT IS, STATED BY THE SOURCE RATHER THAN INFERRED HERE (§11.226):
+// "no state, no dynamics and no output comparable with a measurement. It is a
+// CONSTRAINT MAP." Its one claim about form is that pattern and size are
+// separable. That is the standing correction to any reading of this file as a
+// model of biology — it models the PROBLEM, and its tests discriminate on
+// network topology, which is why the controls and not the corpus carry the
+// exit code.
+//
+// AND THE SAME SECTION SUPPLIES THE POSITIVE CONTROL THEOREM 4 NEVER HAD.
+// Economics has had this theorem for a century: real fundamentals determine
+// only RELATIVE PRICES (homogeneity of degree zero) and the PRICE LEVEL needs a
+// nominal anchor from outside the real economy. Relative prices are the
+// contrasts; the price level is the common mode. So Theorem 4 is monetary
+// neutrality, derived independently in another field — which is stronger
+// evidence for it than anything in this corpus, and is an instance of the
+// "unconsulted adjacency" class whose only detector is a reader with different
+// training (docs/open-work.md §8.0 preamble).
+//
+// THE ANCHOR CATALOGUE MAPS ONTO THE CANDIDATE TABLE, ROW FOR ROW:
+//
+//   commodity (gold)      a physical constant (a₀)   fails clause 2
+//   quantity (token count) progenitor count          the axolotl result
+//   rate targeting         growth rate, no size target the eight E. coli lines
+//   peg (import an anchor) egg, womb                  r² 0.09 and 0.31-0.38
+//   obligation (chartalism) physical costs payable in absolute units   NEW
+//
+// FOUR CONFIRMATIONS AND ONE NEW CANDIDATE, and the new one is the live thing:
+// see clause 6's note above. It is ENFORCED rather than ESTIMATED, so Theorem
+// 4 cannot reach it — by this file's own scope argument, not by a new one.
+//
+// THE COMPRESSION FRAMING IS THE SHORTEST STATEMENT OF THE NEGATIVE EITHER
+// VOLUME HOLDS, and it belongs beside the base chain: a genome is a compressed
+// description held whole in every cell and unpacked locally. It contains rules,
+// counts and ratios and NO LENGTHS. The unit is supplied by the DECOMPRESSOR —
+// chemistry and physics — not carried in the file. A shared decoder gives a
+// common unit and no correct value. Which is `L = a₀ × ∏ᵢ mᵢ` read as an
+// encoding: the ∏ is in the file, the a₀ is not.
+//
+// §11.229 ADDS A TESTABLE TRANSLATION OF A DISTINCTION READERS KEEP SUPPLYING
+// BADLY. Horizontal causation = local dynamics, terms acting on DIFFERENCES
+// between neighbours. Vertical = global constraints: conserved totals, shared
+// pools, boundaries, the environment. LOCAL LAWS ACT ON GRADIENTS AND CANNOT
+// SEE A UNIFORM SHIFT — which is Theorem 4's Corollary 1 arriving from physics
+// rather than from statistics, the third independent arrival of one result.
+// Least action is an equivalent description of the same dynamics and ADDS NO
+// CAUSE. Entanglement with the environment IS decoherence and carries no
+// signal, SO THE NON-LOCALITY THE EVIDENCE SUPPORTS IS CLASSICAL. Recorded
+// here because a reader meeting "non-local constraint" in this file will
+// otherwise supply the quantum reading unprompted, and the source closes it.
+//
+// AND TWO RESULTS BEAR ON THE BASE CHAIN DIRECTLY:
+//
+//   §11.227 — the unit-times-count form is MEASURED, not just argued. Cell
+//     volume is independent of body mass for 13 of 18 cell types (erythrocytes
+//     0, CI -0.02 to 0.03, n = 74) while cell NUMBER scales at ~0.92, across a
+//     4e6-fold mass range over which red-cell size moves at most 1.58×. The
+//     chain's "one carrier, a product of counts" is what comparative morphometry
+//     shows. ABOVE the cell it splits: kidney 57% number, lung 75% number — so
+//     unit size is held fixed AT the cell and not above it. And Fankhauser's
+//     polyploid newts run the other way (same tubule diameter from fewer,
+//     larger cells), which would put a length back above the cell — RECALLED
+//     AND UNSOURCED, items 605 and 612, do not build on it.
+//
+//   §11.228 — catch-up growth needs NO SIZE SENSOR, so the mechanism that most
+//     looks like a reference comparison is not one. Growth-plate senescence
+//     tracks cumulative cell divisions rather than age, so suppression leaves
+//     divisions unused and the plate is YOUNGER on release: a rabbit femur
+//     deficit closes 17.4 mm → 1.6 mm with no size comparison anywhere in it.
+//     The mouse fixes the limit — arrest a third to two thirds of one limb's
+//     chondrocytes and PROPORTION is restored by slowing everything while
+//     ABSOLUTE SIZE is not restored at all. Checks exist against load and
+//     against ratios; none has been found against absolute size.
+//
+// §11.230's five-rule model of that is vendored and audited separately —
+// scripts/biology/growth_rules_sim.py and growth_rules_audit.py, row 8.118 —
+// because two of its three scenario fits algebraically remove their own
+// independent variable and only the butterfly carries a prediction the
+// parameters did not choose.
+console.log('');
+console.log('  VOLUME II (§11.226-§11.230) — THIS FILE\'S OWN TYPE, AND AN OUTSIDE CONTROL:');
+console.log('    the source states what the Object IS — "no state, no dynamics, no output');
+console.log('    comparable with a measurement; a CONSTRAINT MAP" — so it models the PROBLEM.');
+console.log('    And economics has had Theorem 4 for a century: real fundamentals fix only');
+console.log('    RELATIVE prices, the PRICE LEVEL needs an anchor from outside. Four of its five');
+console.log('    historical anchors are candidates already scored here, same verdicts; the fifth,');
+console.log('    OBLIGATION (costs payable in absolute units), is new, is ENFORCED rather than');
+console.log('    ESTIMATED — so outside this theorem\'s scope — and challenges CLAUSE 6. Item 603.');
+console.log('    §11.229: local laws act on gradients and cannot see a uniform shift, which is');
+console.log('    Corollary 1 from physics; and the supported non-locality is CLASSICAL, not');
+console.log('    quantum. §11.227: cell size is mass-independent for 13 of 18 types while count');
+console.log('    scales at 0.92 — the base chain measured. §11.228: catch-up needs no sensor.');
 
 // THEOREM 4'S PROBES. Five, because there are five ways this block could be
 // green and empty: the closed form could disagree with the inverse, the floor
