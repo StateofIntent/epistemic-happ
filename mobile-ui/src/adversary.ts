@@ -22,9 +22,29 @@
 // has never had and structurally cannot govern, and an abandoned draft is the
 // one thing a user is entitled to assume stayed local. Routing through the
 // person's own Your Own AI was the right SHAPE and lost on availability:
-// `X-Your-Own-AI-Memory: off` is honoured in agent mode ONLY, agent mode
-// needs an agentic model that fits, and that excludes the hardware the invited
-// cohort actually has — so that route is refuse-or-leak on a modest machine.
+// `X-Your-Own-AI-Memory: off` was honoured in agent mode ONLY, agent mode
+// needs an agentic model that fits, and that excluded the hardware the invited
+// cohort actually has — so that route was refuse-or-leak on a modest machine.
+//
+// ⛔ THAT BLOCKER LIFTED IN YOUR OWN AI v0.9.5 AND THE TENSE ABOVE IS NOW PAST
+// FOR THAT REASON — measured 2026-12-05 at the v0.9.0 and v0.9.5 tags, row
+// 8.125. The variable was `agent_memory` at v0.9.0 ("Agent mode injects memory
+// by DEFAULT") and is `with_memory` at v0.9.5 ("Memory is included by DEFAULT
+// in both modes"), passed to `persona_messages` too and covered by a test
+// named `a_persona_call_with_memory_off_carries_the_persona_and_nothing_about
+// _the_person`. `X-Your-Own-AI-Record: off` is ungated the same way. So BOTH
+// privacy halves now work in PERSONA mode, which is a plain completion and
+// needs no agentic model. THE MEASUREMENT ABOVE WAS RIGHT WHEN IT WAS TAKEN;
+// the upstream changed, which is why it is corrected rather than retracted.
+//
+// THE ROUTE IS NOT BUILT AND THIS MODULE STILL CARRIES ITS OWN MODEL. What
+// the correction buys is that the route is now cheap rather than closed: this
+// app already speaks OpenAI chat-completions to a configurable localhost
+// origin, Your Own AI serves `POST /v1/chat/completions` on 127.0.0.1:11435,
+// and `isLocalOrigin` already accepts it. The missing piece is two headers on
+// the `post()` below — and sending the draft WITHOUT them would record it to
+// the person's signed transcript and inject their memory, which is the exact
+// leak this feature exists to prevent. Deferred deliberately: row 8.125.
 //
 // So the feature CARRIES ITS OWN MODEL, served at a local OpenAI-compatible
 // endpoint. The weights are PULLED ON FIRST USE rather than bundled: the
