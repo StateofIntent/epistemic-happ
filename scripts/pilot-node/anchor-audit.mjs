@@ -82,6 +82,8 @@
 // that cannot load is indistinguishable from a selftest that failed, so the
 // dependency boundary now matches the test boundary.
 
+import { readFileSync } from 'node:fs';
+
 const ADMIN = Number(arg('--admin', '9499'));
 const APP_ID = arg('--app-id', 'epistemic-net-a');
 const DOMAIN = arg('--domain', 'morphogenesis');
@@ -173,7 +175,7 @@ function hostOf(url) {
 // ---------------------------------------------------------------------------
 // SELFTEST — both arms of every verdict observed, no conductor required.
 // ---------------------------------------------------------------------------
-function selftest() {
+async function selftest() {
   const mk = (claims, evidence) => classify({
     claims: claims.map((c, i) => ({ key: `k${i}`, entry: c })),
     critiquesByClaim: new Map(),
@@ -226,6 +228,35 @@ function selftest() {
   probe('...and does not anchor', unresolved.verdict, 'UNANCHORED');
   probe('...but the reference is counted', unresolved.evidenceRefs, 1);
 
+  // Arm 6: THE READ PAGE'S PANEL MUST FAIL CLOSED, and this is asserted here
+  // because the claim was made before it was tested. The panel shares this
+  // file's classification but not its code, so what is checked is the
+  // INVARIANT both must hold: a failed read renders NO verdict and NO figures.
+  // Checked against the real source in site/read/app.js, not a copy of it.
+  // (The first version of this probe reported a false positive: it grepped for
+  // "no anchors" and matched the panel's own disclaimer — "that is different
+  // from there being no anchors" — so the detector was flagging the honest
+  // sentence as the dishonest one. It now asks whether a verdict element was
+  // emitted at all, which cannot be satisfied by prose.)
+  try {
+    const src = readFileSync(new URL('../../site/read/app.js', import.meta.url), 'utf8');
+    const body = src.slice(src.indexOf('async function renderAnchors'), src.indexOf('// THE DISCLOSURE'));
+    for (const failOn of ['get_membranes', 'get_evidence']) {
+      const slot = { hidden: true, children: [], replaceChildren(...n) { this.children = n; } };
+      globalThis.document = { getElementById: (id) => (id === 'anchors' ? slot : null) };
+      globalThis.el = (tag, cls, text) => ({ tag, cls, textContent: text ?? '', children: [], append(...k) { this.children.push(...k); } });
+      globalThis.entryOf = () => ({ evidence_hashes: [[1, 2, 3]] });
+      globalThis.call = async (f) => { if (f === failOn) throw new Error('simulated read failure'); return []; };
+      // eslint-disable-next-line no-new-func
+      await new Function(`${body}; return renderAnchors;`)()([{}], [{ critiques: [], retractions: [] }]);
+      const has = (c) => slot.children.some((n) => (n.cls ?? '') === c);
+      probe(`panel emits no verdict when ${failOn} fails`, has('anchor-verdict'), false);
+      probe(`panel emits no figures when ${failOn} fails`, has('anchor-row'), false);
+    }
+  } catch (e) {
+    probe('panel fail-closed probe could run', String(e.message), '(readable)');
+  }
+
   for (const r of t) {
     console.log(`  ${r.ok ? 'ok  ' : 'FAIL'} ${r.name}: ${JSON.stringify(r.got)}`
       + (r.ok ? '' : ` (want ${JSON.stringify(r.want)})`));
@@ -233,7 +264,7 @@ function selftest() {
   const bad = t.filter((r) => !r.ok);
   console.log(bad.length
     ? `\nSELFTEST FAILED — ${bad.length} of ${t.length}`
-    : `\nSELFTEST OK — ${t.length} probes; all three verdicts and the unresolved arm`
+    : `\nSELFTEST OK — ${t.length} probes; all three verdicts, the unresolved arm and the page's two fail-closed paths`
       + ' were each observed, so no verdict is reachable only in prose.');
   process.exit(bad.length ? 1 : 0);
 }
@@ -340,5 +371,5 @@ async function live() {
   await admin.client.close();
 }
 
-if (process.argv.includes('--selftest')) selftest();
+if (process.argv.includes('--selftest')) await selftest();
 else await live();
