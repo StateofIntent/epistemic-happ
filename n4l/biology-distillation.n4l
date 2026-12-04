@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 584 of 889 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 680 of 972 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -234,7 +234,16 @@
 @dist_ecm_11_29f "Why there is no route, consolidated — three independent supports, never before stated together" (measured as) "cited 16x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_93b "The constructive statement the document has never made" (measured as) "cited 14x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_1a "Setpoint versus target — and why B may be a different kind of object" (measured as) "cited 13x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_47a "The space of length-from-no-length constructions, enumerated" (measured as) "cited 13x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_49c "Computation: storage is free, and measurement is the capped half" (measured as) "cited 13x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_8_3 "Progenitor compartments: which tissues have a construction crew" (measured as) "cited 13x over 3 revisions"
@@ -243,16 +252,10 @@
 @dist_ecm_11_3 "Falsifiable next steps" (measured as) "cited 12x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_47a "The space of length-from-no-length constructions, enumerated" (measured as) "cited 12x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_49c "Computation: storage is free, and measurement is the capped half" (measured as) "cited 12x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_93b "The constructive statement the document has never made" (measured as) "cited 12x over 3 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_11d "A fifth cap, and the one mechanism that escapes all of them" (measured as) "cited 11x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_59b "The coordination cap is a diffusion cap, and the mislabelling has propagated" (measured as) "cited 11x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_2_4b "The three routes are one architecture, and it has a dimensional consequence" (measured as) "cited 11x over 3 revisions"
@@ -262,6 +265,12 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_66d "The result the enumeration produced instead: the units float" (measured as) "cited 10x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_70c "The cell has an occupant, and it is the quantity filed as a cap" (measured as) "cited 10x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (measured as) "cited 10x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_88a "Item 351: the document has been using the wrong denominator for its own central number" (measured as) "cited 10x over 3 revisions"
@@ -275,10 +284,10 @@
 
 :: reinforced ::
 
-@dist_ecm_11_59b "The coordination cap is a diffusion cap, and the mislabelling has propagated" (measured as) "cited 9x over 3 revisions"
+@dist_ecm_11_40b "The analogy breaks on compactness, and §11.39b is amended" (measured as) "cited 9x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_70c "The cell has an occupant, and it is the quantity filed as a cap" (measured as) "cited 9x over 3 revisions"
+@dist_ecm_11_96 "Item 362 run: somite length is specified after all, the corrector is dimensionless, and Ledger.5 is confirmed experimentally" (measured as) "cited 9x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_13c "11.13c 'The nucleus acts as a ruler' — the title's claim is the opposite of its mechanism, and the mechanism is this review's" (measured as) "cited 8x over 3 revisions"
@@ -290,7 +299,7 @@
 @dist_ecm_11_29d "Bilateral asymmetry is a within-individual twin study, so 0.54% is a residual" (measured as) "cited 8x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_40b "The analogy breaks on compactness, and §11.39b is amended" (measured as) "cited 8x over 3 revisions"
+@dist_ecm_11_41a "Magnitude is the fifth quantity, and it is what the catalogue actually delivers" (measured as) "cited 8x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_5f "The heterochronic switch: a governor that is also a register, and a mechanism for window irreversibility" (measured as) "cited 8x over 3 revisions"
@@ -299,7 +308,7 @@
 @dist_ecm_11_63b "Above the cap, the break is in the executor and not the decoder" (measured as) "cited 8x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (measured as) "cited 8x over 3 revisions"
+@dist_ecm_11_72e "The clock exists — and items 303 and 308 are the same item" (measured as) "cited 8x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_7k "The three-regime map: position and size are the same quantity at different scales, and the boundary is L²/D" (measured as) "cited 8x over 3 revisions"
@@ -308,10 +317,10 @@
 @dist_ecm_11_87b "Which inverts the orientation question, and unifies all three routes" (measured as) "cited 8x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_96 "Item 362 run: somite length is specified after all, the corrector is dimensionless, and Ledger.5 is confirmed experimentally" (measured as) "cited 8x over 3 revisions"
+@dist_ecm_11_10a "Load-bearing versus non-load-bearing terminators — and §11.6y was scoped to one architecture without saying so" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_10a "Load-bearing versus non-load-bearing terminators — and §11.6y was scoped to one architecture without saying so" (measured as) "cited 7x over 3 revisions"
+@dist_ecm_11_124 "The second simulation, five experiments: the floor is a bracket, not a bound, and the statistic it rests on cannot see the error it is quoted for" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_157 "Four domains checked for an alternative protection mechanism — modular forms, toroidal vortices, Platonic rigidity, and a clean test of the capsid exponent" (measured as) "cited 7x over 3 revisions"
@@ -338,7 +347,7 @@
 @dist_ecm_11_39c "Above the cap the only possible reference is external, and the document says so three times without joining them" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_41a "Magnitude is the fifth quantity, and it is what the catalogue actually delivers" (measured as) "cited 7x over 3 revisions"
+@dist_ecm_11_64b "The codebook extends further than §11.63a claimed, via templates" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_6i "The stromal trace: the surveyor, found — and it had been in the document all along" (measured as) "cited 7x over 3 revisions"
@@ -347,10 +356,13 @@
 @dist_ecm_11_6y "Subtraction is forbidden by the architecture — which is one prediction confirmed three times, not three failures" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_72e "The clock exists — and items 303 and 308 are the same item" (measured as) "cited 7x over 3 revisions"
+@dist_ecm_11_72c "Motility partitions the carriers, so the expression's last clause is causal rather than incidental" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_86b "Item 339: the ordinal prediction holds, and a duration outperforms every length in the document" (measured as) "cited 7x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_97c "The budget stops being a near-miss and becomes the required precondition" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_98b "The second measured weight-discarding projection, and what it does to the negative" (measured as) "cited 7x over 3 revisions"
@@ -359,7 +371,10 @@
 @dist_ecm_11_9c "Quantisation is self-verifying — and remains a seventh architecture" (measured as) "cited 7x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_124 "The second simulation, five experiments: the floor is a bracket, not a bound, and the statistic it rests on cannot see the error it is quoted for" (measured as) "cited 6x over 3 revisions"
+@dist_ecm_11_108d "Remedy 123 applied to §11.108c, and the falsifier fires: point standards versus gradient standards" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_110 "The knowability condition collapses into the motility condition — and names the organism that should use light" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_129 "Item 406 closed three ways — and closing it restates clause 4 and prunes the point-standard list to one member" (measured as) "cited 6x over 3 revisions"
@@ -389,10 +404,16 @@
 @dist_ecm_11_4 "The measurement bottleneck" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_43c "Retraction: CVV/3 is a benchmark, not a bound" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_5d "Problem B's second confirmed instance: the growth plate is a budget, not a clock" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_64b "The codebook extends further than §11.63a claimed, via templates" (measured as) "cited 6x over 3 revisions"
+@dist_ecm_11_61d "Both physical loops specify a dimensionless target and let the dimension float" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_63a "A decoder needs a codebook, and a codebook is a physical object" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_6d "The ranked path" (measured as) "cited 6x over 3 revisions"
@@ -401,22 +422,28 @@
 @dist_ecm_11_6f "Attacking the anchor problem: how to impose a boundary on soft tissue" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_72c "Motility partitions the carriers, so the expression's last clause is causal rather than incidental" (measured as) "cited 6x over 3 revisions"
+@dist_ecm_11_70b "The exogenous length-carriers are four, and the list is closed" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_72a "The enumeration was not closed — λ is a fifth carrier, missed by one step" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_73a "A mechanical parse of every timing quantity in the document, and the table it broke" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_79a "Language supplies a clock-free route that satisfies the predicate — and §11.72d is wrong as stated" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_82c "Two algebraic results: why the anchor cancels, and what the organism's action on AL actually is" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_84a "Item 348 closes: the negative partitions by scale, and A and B are each sovereign in one regime" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_85b "Item 314's audit, first pass: an error in §11.73b, three sections old" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_92c "And it closes by temporal averaging, at the day scale" (measured as) "cited 6x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_97c "The budget stops being a near-miss and becomes the required precondition" (measured as) "cited 6x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_2_4c "The second route is temporal, and biology uses it" (measured as) "cited 6x over 3 revisions"
@@ -428,13 +455,16 @@
 @dist_ecm_1 "The central result" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 1"
 
-@dist_ecm_11_108d "Remedy 123 applied to §11.108c, and the falsifier fires: point standards versus gradient standards" (measured as) "cited 5x over 3 revisions"
+@dist_ecm_11_101b "The floor restated: two errors that nearly cancelled, and an upper bound that should be retired" (measured as) "cited 5x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_102a "Item 358 run: 34% behaves like a constant across four unrelated systems, and two of the four were already in the document as validations" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_109b "Item 383 run: a second exogenous gradient exists, is stronger than the first, and fails on constancy" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_110 "The knowability condition collapses into the motility condition — and names the organism that should use light" (measured as) "cited 5x over 3 revisions"
+@dist_ecm_11_111 "The geomagnetic gradient fails on both criteria, and the gradient class closes with one survivor and a new structural requirement" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_115 "Remedy 124 run for the first time: it finds real drift, it is insufficient as prescribed, and it retracts §11.114's fifth convergence" (measured as) "cited 5x over 3 revisions"
@@ -461,7 +491,10 @@
 @dist_ecm_11_19a "The review's own arithmetic appears in a 2013 paper with D measured, and it is lower than assumed" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_43c "Retraction: CVV/3 is a benchmark, not a bound" (measured as) "cited 5x over 3 revisions"
+@dist_ecm_11_212c "THE SURGICAL TEST, AND IT IS THE STRONGEST EXTERNAL RESULT THE INQUIRY HAS" (measured as) "cited 5x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_41c "The question may have been malformed: size may need no mechanism of its own" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_53b "Correction to §11.49a: biology has c and cannot reach it" (measured as) "cited 5x over 3 revisions"
@@ -476,10 +509,7 @@
 @dist_ecm_11_5e "Where the register resides: a recorder exists, and it is not the governor" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_61d "Both physical loops specify a dimensionless target and let the dimension float" (measured as) "cited 5x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_63a "A decoder needs a codebook, and a codebook is a physical object" (measured as) "cited 5x over 3 revisions"
+@dist_ecm_11_68b "The exponent is a noise divider, and it is bracketed by the exponent alone" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_6h "Tracing specification into the immune system: a clean negative, and one new object" (measured as) "cited 5x over 3 revisions"
@@ -494,16 +524,7 @@
 @dist_ecm_11_6s "Elastin is a developmental deposit, the window is two windows, and the no-trade-off claim was scoped to one protein" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_70b "The exogenous length-carriers are four, and the list is closed" (measured as) "cited 5x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_72a "The enumeration was not closed — λ is a fifth carrier, missed by one step" (measured as) "cited 5x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_79a "Language supplies a clock-free route that satisfies the predicate — and §11.72d is wrong as stated" (measured as) "cited 5x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_84a "Item 348 closes: the negative partitions by scale, and A and B are each sovereign in one regime" (measured as) "cited 5x over 3 revisions"
+@dist_ecm_11_72d "Which reduces the entire expression to one word" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_85a "Item 349 resolved: §11.22 is dimensional transmutation — and it removes the partition's boundary" (measured as) "cited 5x over 3 revisions"
@@ -521,7 +542,7 @@
 @dist_ecm_8_3b "The 'no' row is over-broad: loose connective tissue deposits oriented matrix under slow expansion" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 8"
 
-@dist_ecm_11_102a "Item 358 run: 34% behaves like a constant across four unrelated systems, and two of the four were already in the document as validations" (measured as) "cited 4x over 3 revisions"
+@dist_ecm_11_100b "The day is not the unit: §11.93a's central result does not transfer, and the two anomalies point the same way" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_105a "The intensive/extensive dichotomy: clauses 2 and 3 are jointly unsatisfiable, and the document never said so" (measured as) "cited 4x over 3 revisions"
@@ -530,13 +551,13 @@
 @dist_ecm_11_108b "Item 381 run: the exogenous constants by dimension, and the twelve orders of magnitude" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_111 "The geomagnetic gradient fails on both criteria, and the gradient class closes with one survivor and a new structural requirement" (measured as) "cited 4x over 3 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_11b "The precision cost, measured — and the two findings are one property" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_123 "The inquiry's first simulation: inferiority is refuted, clause 7 loses its explanation, and calibration turns out to be a prefactor" (measured as) "cited 4x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_125 "Finance, economics, monetary systems and tokenization: the domain has solved this problem twice, and the document has only ever searched for one of the two solutions" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_127 "Dimensional transmutation: the large number need not be stored, only its logarithm — and the exchange rate is ln of the ratio" (measured as) "cited 4x over 3 revisions"
@@ -563,13 +584,13 @@
 @dist_ecm_11_193 "ITEM 477 RUN, AND ITS PRE-REGISTERED PREDICTION IS FALSIFIED — depth and position are strongly coupled in chemistry" (measured as) "cited 4x over 2 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_217 "THE SOLE-WITNESS EQUIVALENCE — item 573 closes, and the premise is minimality rather than uniqueness" (measured as) "cited 4x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_21c "The span cap is not a stiffness limit — and the real reason is a trade between sequence and diameter" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_31a "The conserved-ratio test, run on the only tissue where it is answerable" (measured as) "cited 4x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_41c "The question may have been malformed: size may need no mechanism of its own" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_42b "The result that owes nothing to the volume formula: length is privileged" (measured as) "cited 4x over 3 revisions"
@@ -599,10 +620,13 @@
 @dist_ecm_11_62 "An independent genomic null, recorded at the confidence its design supports" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_64d "Which field matters, and it resolves a gap between two earlier results" (measured as) "cited 4x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_65 "Two lines from a physics claim, and nothing else" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_68b "The exponent is a noise divider, and it is bracketed by the exponent alone" (measured as) "cited 4x over 3 revisions"
+@dist_ecm_11_69c "The anchor was not unsolved — it was unneeded, and the error was one turn old" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_69e "The unsolved content is one scalar per module, not one per structure" (measured as) "cited 4x over 3 revisions"
@@ -615,9 +639,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_70a "The intersection of A, B and C is one cell, and the document never wrote down the clause that defines it" (measured as) "cited 4x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_72d "Which reduces the entire expression to one word" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_76c "The retinocortical map is the complex logarithm, and it is built to discard scale" (measured as) "cited 4x over 3 revisions"
@@ -638,6 +659,9 @@
 @dist_ecm_11_93a "The saltation check: run properly, it confirms the day as the accumulation unit and excludes the saltation" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_98a "Item 365 run: the non-fractional address exists, is measured, and is thrown away" (measured as) "cited 4x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_12_1c "The characteristic failure mode: non-exhaustive enumeration" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 12"
 
@@ -649,6 +673,9 @@
 
 @dist_ecm_8_1e "Fibril lengthening: the axis the closure missed" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 8"
+
+@dist_e_s_form "Every length biology has is two non-length quantities ratioed and rooted" (measured as) "cited 3x over 7 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
 
 @dist_ecm_10 "The plasticity–complexity heuristic (and why it is not a law)" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 10"
@@ -662,19 +689,25 @@
 @dist_ecm_11_1 "Three problems, not two" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_100b "The day is not the unit: §11.93a's central result does not transfer, and the two anomalies point the same way" (measured as) "cited 3x over 3 revisions"
+@dist_ecm_11_104b "Algorithmic self-assembly: the missing opcode exists, it is cheap, and it is still uncalibrated" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_101b "The floor restated: two errors that nearly cancelled, and an upper bound that should be retired" (measured as) "cited 3x over 3 revisions"
+@dist_ecm_11_104c "L-systems independently: stopping is free, hitting a prescribed number costs alphabet" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_104f "Bioelectricity: the only non-chemical carrier is binary" (measured as) "cited 3x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_108a "The closure argument fails at two steps, and §11.105a was overclaimed two sections ago" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_108c "Item 328 executed: the question in the time dimension" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_11 "Architecture 3 searched: the open cell is real, and it is open for the reason that makes it useless" (measured as) "cited 3x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_113 "The 71 THz mitochondrial claim: the mundane explanation is in the paper's own assignments, and the claim's one relevant content is a resonance that fails on mode number" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_114 "Item 387 run: the sensor exists, the signal is strong, and there is nothing to measure — the predicate presupposes a determinate target" (measured as) "cited 3x over 3 revisions"
@@ -684,9 +717,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_120 "Item 385 run: kelp light is a dose at each blade, and relocation proves it" (measured as) "cited 3x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_125 "Finance, economics, monetary systems and tokenization: the domain has solved this problem twice, and the document has only ever searched for one of the two solutions" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_128 "The complete catalogue of universal constants, which is the clause-4 search space — and it has a hole that biology lives inside" (measured as) "cited 3x over 3 revisions"
@@ -732,6 +762,9 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_20a "Severing bounds the length and tightens the distribution — so subtraction buys precision, not only magnitude control" (measured as) "cited 3x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219 "THE COMMON-MODE THEOREM — a result about estimators, which the clause list quantifies over references and therefore cannot yet absorb" (measured as) "cited 3x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_21a "Dispersity and CV are one quantity, and the document's two precision regimes are the two polymer limits" (measured as) "cited 3x over 3 revisions"
@@ -788,10 +821,7 @@
 @dist_ecm_11_6 "Synthesis judgment: the ranked path" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_64d "Which field matters, and it resolves a gap between two earlier results" (measured as) "cited 3x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_69c "The anchor was not unsolved — it was unneeded, and the error was one turn old" (measured as) "cited 3x over 3 revisions"
+@dist_ecm_11_66e "The second fixed length is external, and it is the only one above a nanometre" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_6c "Two limits, named rather than buried" (measured as) "cited 3x over 3 revisions"
@@ -821,6 +851,9 @@
 @dist_ecm_11_6z "The four non-subtractive classes, explored — one advances, one closes, one cannot transfer, one untouched" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_70d "The quasi-static loophole, instantiated — and §11.66e's predicate is wrong as written" (measured as) "cited 3x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_70e "The animal route needs no clock, and nothing uses it" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
@@ -843,9 +876,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_94 "The conjunction, and what it does to the rest of the ledger" (measured as) "cited 3x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_98a "Item 365 run: the non-fractional address exists, is measured, and is thrown away" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_99a "The structural/selective audit: the negative rests on one structural clause, one empirical gap, and two selective facts" (measured as) "cited 3x over 3 revisions"
@@ -880,22 +910,19 @@
 
 :: standing ::
 
+@dist_e_s_predicate "A length is a reference only if BOTH inputs are exogenous, and in the biological window no such pair exists" (measured as) "cited 2x over 7 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
 @dist_ecm_10_3a "The immune candidate, corrected: it is modulation, not suppression" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 10"
 
 @dist_ecm_11_100a "Item 370 run: the gap was a cross-organism artifact, and within one organism the sign reverses" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_104b "Algorithmic self-assembly: the missing opcode exists, it is cheap, and it is still uncalibrated" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_104c "L-systems independently: stopping is free, hitting a prescribed number costs alphabet" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_106 "Item 377 run: the zebrafish fin closes the last opening on the intervention axis, and the field says so itself" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_108a "The closure argument fails at two steps, and §11.105a was overclaimed two sections ago" (measured as) "cited 2x over 3 revisions"
+@dist_ecm_11_107 "The candidate closure: the search space may be enumerable, and the thermodynamic result is what localises it" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_109a "Item 382 restated and run: the prediction is falsified, and the exogenously calibrated route is 4.5 bits worse than the uncalibrated one" (measured as) "cited 2x over 3 revisions"
@@ -914,9 +941,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_112 "Item 386 run: externally-read hydrostatic pressure fails three ways, and motility gets a fourth derivation — self-generated noise" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_113 "The 71 THz mitochondrial claim: the mundane explanation is in the paper's own assignments, and the claim's one relevant content is a resonance that fails on mode number" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_116 "The claim checked: it was true, and §11.115's retraction of it was itself an over-correction" (measured as) "cited 2x over 3 revisions"
@@ -1021,7 +1045,34 @@
 @dist_ecm_11_21 "Polymer physics: the two precision regimes derived, and the span cap explained" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_214a "Common-mode rejection is the inquiry's own result arriving from outside" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_216 "THE FIRST PRIMARY MEASUREMENT OF THE SESSION — 72,254 segmented cells, computed here, and the dimension an organism actually holds is held to 5–13%" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_218 "CLAUSE 5 SHOULD BE ONE-SIDED — the bracket's ceiling was set by an instrument that measures the orthogonal component" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219h "What it buys, and two honest limits" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_21e "A sixth cap: why single-domain proteins are small, and why proteins are modular" (measured as) "cited 2x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_221a "§11.221a ∂(A,B)/∂organism = 0 is clause 4" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_221b "Item 590 answers NO, and the reason is the mis-numbering" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_222a "The withdrawal" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_222b "The cheap refutation was coupled to the expensive conclusion, and both are withdrawn" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_223 "ONE TYPE ERROR IN THREE VARIABLES — the theorem ranges over estimators and the expression ranges over references" (measured as) "cited 2x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_22a "Five emergent lengths, three of them from a stock over a volume — and durations stored as matter" (measured as) "cited 2x over 3 revisions"
@@ -1132,9 +1183,6 @@
 @dist_ecm_11_66c "The enumeration: four outcomes, not one" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_66e "The second fixed length is external, and it is the only one above a nanometre" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_67c "The credential, third appearance, now self-undermining" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
@@ -1151,9 +1199,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_6u "Termination removal: the first demonstrated absolute-size increase in this review" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_70d "The quasi-static loophole, instantiated — and §11.66e's predicate is wrong as written" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_71b "But a genuine conjugacy does exist, and it is the polar decomposition, resolved" (measured as) "cited 2x over 3 revisions"
@@ -1228,6 +1273,9 @@
 @dist_ecm_11_97b "The cost argument fails, by two to five orders of magnitude" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_98c "The third option the test did not anticipate: the address as an integer index" (measured as) "cited 2x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_99b "Item 368 run: the prediction fails, and the reason is better than the prediction" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
@@ -1276,6 +1324,27 @@
 @dist_ecm_9_2 "Bioelectricity: what is solid" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 9"
 
+@dist_ecm_Ledger_3 "The unifying form" (measured as) "cited 2x over 3 revisions"
+     "                (at locus) "ledger"
+
+@dist_e_s_amplifier "Every amplifier charges its gain in required input precision, and a count is the only exception — which is why the chain is built from counts" (measured as) "cited 1x over 5 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_clauses "Four of the five clauses moved and the conjunction still holds, so the negative got cheaper to state rather than weaker" (measured as) "cited 1x over 6 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_nosensor "Catch-up growth needs no size sensor, so the strongest apparent counterexample to the central negative is explained by the stopping rule and not by a comparison" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_onequantity "The single unsolved quantity is the only one with weight one" (measured as) "cited 1x over 7 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_solved "Everything biology specifies well is dimensionless" (measured as) "cited 1x over 7 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_v_solvedlist "The solved sector is twelve quantities and every one of them is dimensionless" (measured as) "cited 1x over 7 revisions"
+     "                (at locus) "verification — the source's own numbers"
+
 @dist_ecm_10_2 "How the framework survives it — and what the survival costs" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 10"
 
@@ -1291,7 +1360,7 @@
 @dist_ecm_11_102b "Item 371 blocked on data, and what the three known values already require" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_107 "The candidate closure: the search space may be enumerable, and the thermodynamic result is what localises it" (measured as) "cited 1x over 3 revisions"
+@dist_ecm_11_104e "Renewal theory derives item 338's cap, and noncommutative geometry's silence is explained" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_117 "Remedy 126 applied to a restatement, which retires the item rather than fixing it" (measured as) "cited 1x over 3 revisions"
@@ -1432,6 +1501,9 @@
 @dist_ecm_11_201 "THE SECOND ROUTE OF ACCESS: a factor unreachable by sequence may be reachable by ENVIRONMENT — so a₀ is pinned and ℓmol is not" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_202 "THE CURVATURE RADIUS: the first candidate that is a length, not a count, and locally readable — and it fails clause 5 by scale separation rather than by imprecision" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_202c "The readability relation, and the ceiling it imposes" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
@@ -1459,13 +1531,79 @@
 @dist_ecm_11_20e "Retrieval, and a sourcing weakness that bears on the strongest claim" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_210d "BUT S₂↑ NEEDS A STRENGTH CRITERION — and with one, the egg fails CLAUSE 2, not clause 7" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_211 "A ROUNDED DISPLAY VALUE USED AS AN INPUT — confirmed in the parallel tree, absent here, and the audit for it was a false positive" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_212 "AN OUTSIDE CORPUS SAYS THE TARGET IS NOT A DIMENSION — and its one surgical test finds the reference present, accurate and not consulted" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_213 "FOUR PAPERS BEHIND ONE FETCHER IS ONE PRODUCER — and the quote limit is an unreported selection step" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219e "Corollary 2 — the decomposition, which is the theorem in one line" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219f "In bits, against the Ledger" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219g "The hypothesis where a counterexample lives, named" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_21d "A candidate genuine convergence, and the first that may survive §11.7u's audit" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_21f "Collagen: an eighteen-fold disagreement, and an environmental dependence that lives in the model" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_220a "Lemma 1 proved something the theorem does not use" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_220b "The corroboration was an identity, and it is the seventh pattern of the sequence" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_220c "The escape condition is a ratio, and the loophole is not independent" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_220d "Clause 3's reason is promoted; its status is not" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_221 "THE CLAUSE NUMBER WAS WRONG, AND IT IS THE HAZARD THE INSTRUMENT NAMES IN ITS OWN HEADER" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_221c "The scaling law recorded in §11.219g was wrong, and the table beside it was right" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_222 "ONE WORD FOR TWO QUANTITIES — the clause-4 entailment is withdrawn, and it takes the cheap refutation with it" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_222d "Where the theorem's condition actually lives — superseded by §11.223" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_223b "And it would be insufficient even granting the identification — arrow against strength" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_223c "The diagnosis, which predicts rather than describes" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_226 "THE OBJECT IS A MODEL OF THE PROBLEM, NOT OF BIOLOGY — and the nominal-anchor analogy says where a model could come from" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_227 "ACROSS SPECIES, SIZE IS A FIXED CELL TIMES A VARIABLE COUNT — and above the cell the count is packaged two ways" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_228 "THE CHECKS THAT EXIST ARE AGAINST LOAD AND PROPORTION, NEVER AGAINST ABSOLUTE SIZE — and the stopping rule is a division counter" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_229 "EVOLUTION AS THE CHECKER, AND WHAT TIMELESS CONSTRAINTS CAN AND CANNOT FIX" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_23 "Item 180 answered: the ruler cap is 100 nm, and the canonical ruler is time-of-flight" (measured as) "cited 1x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_230 "THREE SIGNATURES OF NON-LOCAL COUPLING, AND A FIVE-RULE MODEL THAT REPRODUCES THREE EXPERIMENTS" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_23c "A single protein that stores a duration of seconds — the timer time-of-flight requires" (measured as) "cited 1x over 3 revisions"
@@ -1777,14 +1915,14 @@
 @dist_ecm_11_92b "Item 355 answered — and it is a named open problem in the literature" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_98c "The third option the test did not anticipate: the address as an integer index" (measured as) "cited 1x over 3 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_9a "A convergence failure mode the audit does not have: unequal option spaces" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_12_1d "Convergence of independently derived routes — a distinct evidence class" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 12"
+
+@dist_ecm_2 "Analytical framework" (measured as) "cited 1x over 3 revisions"
+     "                (at locus) "section 2"
 
 @dist_ecm_2_1 "What a field is, and why it matters" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 2"
@@ -1822,15 +1960,165 @@
 @dist_ecm_9_4 "The dose-gating result — the most useful single finding" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 9"
 
+@dist_ecm_Ledger_1 "Solved — the weight-0 sector" (measured as) "cited 1x over 3 revisions"
+     "                (at locus) "ledger"
+
+@dist_ecm_Ledger_2 "Unsolved — one requirement, three clauses" (measured as) "cited 1x over 3 revisions"
+     "                (at locus) "ledger"
+
 @dist_specmap_080 "Most convergences are one constraint" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 1 organism"
 
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "level 2 organ · limb segment"
 
+@dist_e_s_anchor "Economics has the common-mode theorem already, its five historical anchors map onto the candidate table, and the one biology never tried escapes the theorem and threatens clause 6" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_envelope "Timeless constraints set the envelope and do not select inside it, and every constraint that reached organism scale needed one parameter borrowed from the biology it was explaining" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_fitted "A model consistent with three experiments is consistent in three different senses, and the strongest-looking of the three is the one whose fit deleted its own independent variable" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_e_s_unitcount "The unit-times-count form is now MEASURED across a four-million-fold mass range, and the one classic that contradicts it inverts the direction of control" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — the story, and it is an algebraic one"
+
+@dist_ecm_11_209 "THE NINTH SELF-DUPLICATION IS THE DEEPEST, AND THE WORD COUNT IS FIVE FIGURES WIDE" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_209a "CORRECTION TO §11.208i: the inflation trade was fully recorded, mechanism included" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_209b "The unit/individuation distinction has two independent arrivals" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_209c "The word count is now FIVE figures wide, and the agent's matches none of them" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_209d "The agent's 'soft' list is a correct application of remedy 181 to this volume's own table" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_210 "THE REACH LADDER RUN, AND S₂ SPLIT — the central emptiness is a claim about concurrent covariation only, and the egg is held out by clause 2 after all" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_210a "Four theorems from subgroup inclusion" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_210b "The ladder is not idle: one verdict moves, and it moves at the biosphere rung" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_210c "S₂ SPLITS, AND THE CENTRAL EMPTINESS IS A CLAIM ABOUT S₂⁺ ONLY" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_210e "The hitting set was computed over eighteen S₂⁺ candidates, and is not known to be minimal over twenty" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_210f "Enforcement, and a dead probe" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_211a "The defect, reproduced" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_211b "It did not propagate into this corpus — checked, not assumed" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_211c "BUT THE AUDIT FOR IT WAS A FALSE POSITIVE, AND IT WAS NEARLY REPORTED AS A FINDING" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_211d "The rule the parallel tree's fix states, which belongs in both" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_212a "The theory, from the lab that owns the term" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_212b "The one bioelectric result about size is about proportion" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_212d "The corpus's own taxonomy has no shelf for size" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_214 "THE CENTRAL NEGATIVE, STATED AS PHYSICS — and one mechanism tested against §11.207's floor" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_214b "Motional narrowing against the Arrhenius floor — it clears only from where it was not needed" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_214c "The other mechanisms deliver rates, not lengths" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_215 "AN UNDEFINED REFERENT IS NOT A KIND OF DISAGREEMENT — it is a validity condition, and the critique vocabulary has no slot for it" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_215a "The structural result" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_216a "Three results" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_216b "A methodological correction the Ledger should adopt" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_216c "THE SIXTH UNVALIDATED PATTERN, AND THE FIRST CAUGHT BEFORE IT WAS STATED" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_217a "The premise is weaker than the measured statement" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_217b "Five of six witnesses named, and the structural filter on the sixth" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_217c "Why dilution-titration is the clause-4 witness, and the 0.070 bits it rests on" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_218a "The amendment, and why it settles membership-versus-achievement" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219a "Setup" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219b "Lemma 1 — extent and the common mode occupy the same parameter direction" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219c "Theorem — the floor" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219d "Corollary 1 — differential statistics are exactly blind" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_219i "Why clause 2 is where the best candidates die" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_220 "HOW §11.219's CLAIMS MOVED — three corrections from an independent re-derivation, and the one that was a tautology" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_220e "Two process findings from the transfer" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_221d "What the correct attribution bought, which is more than it cost" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_222c "Item 590's answer is robust, and that is the lesson" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_222e "A detector that was the unreliable instrument" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_223a "Item 597 fails, and the first refutation is a principle recorded one paragraph earlier" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_223d "What the three-in-a-row pattern actually shows" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_224 "THE CENTRAL NEGATIVE IS A ZERO-REALIZATION ESTIMATE, AND IT HAS A PRICE" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_225 "FIVE ADJACENT ASSESSMENTS, EACH REDUCED TO A CHECKED NUMBER" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
 :: the story that survived ::
 
-# 11 load-bearing notes (>= 10 citations) carry a conclusion
+# 14 load-bearing notes (>= 10 citations) carry a conclusion
 # sentence. These are those sentences, verbatim from the source — selection and
 # ordering are the only composition; no sentence here is authored by the generator.
 # Ordered by reinforcement alone: NONE of these notes sits on the (narrows to) spine,
@@ -1841,19 +2129,25 @@
 
 @story_ecm_11_29f "Why there is no route, consolidated — three independent supports, never before stated together" (concludes) "So size is not specified; it is produced. Monotone local accumulation, terminated by one of eight architectures, with precision set by the architecture and magnitude bounded by the caps — and 'no comparator' predicts exactly what §11.29d measures: no target value, but a reproducible process, so two copies of that process in one body agree to 0.5% while different runs differ by 4% (item 236)."
 
+@story_ecm_11_93b "The constructive statement the document has never made" (concludes) "A developing tissue specifies a length as ℓ = n · ℓmol, where ℓmol is an exogenously fixed molecular length, n is an endogenous count terminated by exhaustion of a budget rather than by comparison with a reference, and the realised precision is CV(ℓ) = CVevent / √N, with CVevent ≈ 36% measured from two independent directions and N the number of independent accumulation intervals — of order the days of growth, not th…"
+
 @story_ecm_11_1a "Setpoint versus target — and why B may be a different kind of object" (concludes) "The organiser category is the one addition to this grid that arrived with a positive instance rather than an elimination — and the weak/strong distinction is the most consequential single line in the grid, because it is what separates a crew that needs a dimension supplied from a crew that brings one."
 
 @story_ecm_11_47a "The space of length-from-no-length constructions, enumerated" (concludes) "FRAMING CORRECTED (§11.49b). The claim below that √(D/k) has no length among its inputs holds only with D as a measured primitive. Decomposed by Stokes–Einstein, D = kBT/(6πηR), the length R reappears with exponent −½. The construction escapes because it carries a length inverted and square-rooted against an unbounded time, not because it carries none. Reach figures are unaffected, having used measured D throughout."
 
 @story_ecm_11_49c "Computation: storage is free, and measurement is the capped half" (concludes) "The genome holds gigabits. Specification capacity was never the constraint, and the explanation that the genome cannot hold enough information to specify size is ruled out quantitatively rather than dismissed."
 
-@story_ecm_11_93b "The constructive statement the document has never made" (concludes) "A developing tissue specifies a length as ℓ = n · ℓmol, where ℓmol is an exogenously fixed molecular length, n is an endogenous count terminated by exhaustion of a budget rather than by comparison with a reference, and the realised precision is CV(ℓ) = CVevent / √N, with CVevent ≈ 36% measured from two independent directions and N the number of independent accumulation intervals — of order the days of growth, not th…"
-
 @story_ecm_11_11d "A fifth cap, and the one mechanism that escapes all of them" (concludes) "Fifth cap: the processivity cap, 11 µm. It sits between the span cap (1.6 µm) and the coordination cap (1 mm), which means Regime II is not featureless. A motor-based antenna can set a length up to its own run length and no further. And Chlamydomonas flagella are 12 µm — sitting essentially on it."
+
+@story_ecm_11_59b "The coordination cap is a diffusion cap, and the mislabelling has propagated" (concludes) "The 50 µm/s calcium wave speed has been in §11.13a since early in the inquiry while the 1 mm cap has been in §11.9f, and the two were never compared. A calcium wave crosses a millimetre in 20 seconds where diffusion requires 5.6 hours. That comparison is one division and it was never performed."
 
 @story_ecm_11_33c "The time route is refuted by experiment, not by dimensional argument" (concludes) "Both factors of L = v·t were held constant by the embryo while L changed. Therefore the length is not v·t. The authors reach the same conclusion independently and state it as their central claim: somite size is set by a scaling molecular gradient (Fgf/dpErk, with Wnt also scaling), and the classic clock-times-velocity model cannot account for scaling at all. Their phase-gradient model contributes only 9% of somite s…"
 
 @story_ecm_11_66d "The result the enumeration produced instead: the units float" (concludes) "WEAKENED (§11.86a), at its largest entry. The claim that every converter's constant is under active cellular control confuses regulable with changing during the determination. Collagen half-life is 14.8 y in skin, 117 y in cartilage, >500 y in dentin — 386× to 13,000× a two-week determination window. Matrix-derived constants are not quasi-static but frozen, so (κ/Y)^⅓ and every matrix-stiffness converter is effectiv…"
+
+@story_ecm_11_70c "The cell has an occupant, and it is the quantity filed as a cap" (concludes) "That is a height-dependent readout, in an exogenous unit, driving a developmental output. §11.66e recorded Δψ/(ρg) as 'a cap, never a target.' It is a cap and a measurement — the third time this document has filed a quantity as a bound when it was also a readout, after §11.59b's diffusion cap and §11.41a's magnitude-setters."
+
+@story_ecm_11_71a "The solved and unsolved lists are not conjugate — they are a grading, and that gives a one-line proof" (concludes) "The solved list is exactly the weight-0 sector. The unsolved quantity is the weight-1 sector. And weight is additive under multiplication, so a set of weight-0 generators generates only weight-0 elements — products and ratios of dimensionless numbers are dimensionless."
 
 @story_ecm_11_88a "Item 351: the document has been using the wrong denominator for its own central number" (concludes) "Developmental precision is how reliably the process hits its own target, and the measure for it is fluctuating asymmetry: same genome, same environment, two independent runs of the same program."
 

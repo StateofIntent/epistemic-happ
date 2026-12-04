@@ -221,6 +221,9 @@ jobs:
       # six-script `n4l/` family have a selftest at all — `n4l-read.mjs`,
       # `ecm-object-layer.mjs`, `specmap-to-n4l.mjs` and `ecm-to-n4l.mjs` have
       # none, so wiring them would assert nothing and is not done here.
+      # CORRECTED 2026-12-04: `ecm-to-n4l.mjs` now HAS one and it is wired below,
+      # which leaves three. It got one the expensive way — by being the script
+      # that silently dropped 89 of 96 headings (row 8.114).
       #
       # These are CONTROLS-ONLY runs: the object model's selftest exits on the
       # calibrated controls without touching the corpus, so it needs no corpus
@@ -231,6 +234,26 @@ jobs:
 
       - name: n4l decay — both arms observed firing and not firing
         run: node scripts/n4l-decay.mjs --selftest
+
+      # §11.230's five-rule growth model, VENDORED byte-identically rather than
+      # forked, with the audit beside it. It pins all nine published figures AND
+      # five probes into how the three scenarios were fitted — two of which found
+      # that a fitted parameter algebraically removes its own independent
+      # variable, so the published row cannot be evidence either way. A change to
+      # the upstream rules that moves any of those turns this red, which is the
+      # only thing standing between a vendored file and a silent revision.
+      - name: growth-rules model — nine published figures and five fitting probes
+        run: python3 scripts/biology/growth_rules_audit.py --selftest
+
+      # ADDED 2026-12-04, and the comment above is now out of date by one: this
+      # script was in the list of four `n4l/` generators with NO selftest, and on
+      # the day a second volume arrived it took 7 ids from 96 headings, built zero
+      # edges and exited 0 — producing output byte-identical to the committed file,
+      # so the regenerate-and-diff discipline would have read a total loss as
+      # "nothing moved upstream". Row 8.114. The floor it now carries runs on the
+      # real path too, not only here.
+      - name: ecm-to-n4l — the § marker parses and the id floor can fire
+        run: node scripts/ecm-to-n4l.mjs --selftest
 
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs

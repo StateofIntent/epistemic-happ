@@ -73,3 +73,7 @@ Thumbs.db
 # taken deliberately, not by a `git add -A` sweeping an untracked file in --
 # which is exactly how it reached main once, in #556.
 docs/learning-the-codebase.md
+
+# Python bytecode from scripts/biology/
+__pycache__/
+*.pyc
