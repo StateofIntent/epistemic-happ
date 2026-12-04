@@ -74,8 +74,13 @@
 //   node scripts/pilot-node/anchor-audit.mjs --selftest      classifier only,
 //                                                            no conductor
 //
-// `node_modules` here is the same gitignored symlink convention as verify.mjs.
-import { decode } from '@msgpack/msgpack';
+// `node_modules` here is the same gitignored symlink convention as verify.mjs
+// — WHICH CI DOES NOT HAVE, so both external imports are DYNAMIC and live-path
+// only. The first version imported @msgpack/msgpack at top level and the
+// selftest — a pure function over plain objects, needing nothing — failed on
+// the runner with ERR_MODULE_NOT_FOUND before a single probe ran. A selftest
+// that cannot load is indistinguishable from a selftest that failed, so the
+// dependency boundary now matches the test boundary.
 
 const ADMIN = Number(arg('--admin', '9499'));
 const APP_ID = arg('--app-id', 'epistemic-net-a');
@@ -86,10 +91,6 @@ function arg(name, dflt) {
   return i > -1 ? process.argv[i + 1] : dflt;
 }
 
-const entryOf = (record) => {
-  const e = record?.entry?.Present?.entry;
-  return e ? decode(Uint8Array.from(e)) : null;
-};
 const entryHashOf = (record) => record.signed_action.hashed.content.data.entry_hash;
 
 // ---------------------------------------------------------------------------
@@ -242,6 +243,11 @@ function selftest() {
 // ---------------------------------------------------------------------------
 async function live() {
   const { AdminWebsocket, AppWebsocket, CellType } = await import('@holochain/client');
+  const { decode } = await import('@msgpack/msgpack');
+  const entryOf = (record) => {
+    const e = record?.entry?.Present?.entry;
+    return e ? decode(Uint8Array.from(e)) : null;
+  };
   const admin = await AdminWebsocket.connect({
     url: new URL(`ws://localhost:${ADMIN}`), wsClientOptions: { origin: 'anchor-audit' },
   });
