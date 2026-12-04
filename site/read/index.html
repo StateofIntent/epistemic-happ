@@ -18,6 +18,11 @@
 
   <main id="claims" aria-live="polite"></main>
 
+  <!-- Filled by renderAnchors() in app.js, and hidden until it has something
+       true to say. It fails CLOSED like the tunnel disclosure below: a failed
+       read renders as "could not determine", never as "no anchors". -->
+  <section id="anchors" hidden aria-live="polite"></section>
+
   <footer>
     <p id="nocount" hidden>
       There is no score, no ranking and no total anywhere on this page, because the protocol
