@@ -255,6 +255,14 @@ jobs:
       - name: ecm-to-n4l — the § marker parses and the id floor can fire
         run: node scripts/ecm-to-n4l.mjs --selftest
 
+      # Rows 8.123-8.124: the anchor-class classifier. Pure function shared by
+      # the live path and the selftest (the applet-view lesson), so this runs
+      # with no conductor: 10 probes, all three verdicts — UNANCHORED /
+      # SINGLE-PEG / PEGGED — and the unresolved-evidence arm each observed.
+      # The live audit against the conductor stays hand-run, like verify.mjs.
+      - name: anchor audit — all three verdicts reachable, unresolved stays unresolved
+        run: node scripts/pilot-node/anchor-audit.mjs --selftest
+
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs
 

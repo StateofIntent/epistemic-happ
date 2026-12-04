@@ -107,6 +107,7 @@ async function main() {
     }));
 
     out.replaceChildren(...claims.map((row, i) => renderClaim(row, extras[i])));
+    renderAnchors(claims, extras); // async; the panel fails closed on its own
 
     const nCrit = extras.reduce((a, x) => a + x.critiques.length, 0);
     const nRet = extras.reduce((a, x) => a + x.retractions.length, 0);
@@ -119,6 +120,104 @@ async function main() {
     out.replaceChildren(el('p', 'error',
       `Could not read: ${err.message}. The conductor or the gateway may not be running — `
       + 'which is a different thing from there being nothing to read.'));
+  }
+}
+
+// THE ANCHOR PANEL — the measured "why" behind the footer's "no score, no
+// ranking, no total". One result arrived three times in fields that share no
+// methods: statistics (a readout built from contrasts between sites is
+// exactly blind to anything all sites share), economics (relative prices
+// never yield the price level), physics (local laws act on gradients and
+// cannot see a uniform shift). Every read this page makes is a contrast —
+// critiques and retractions compare entries with entries — so whether the
+// WHOLE discourse tracks anything is not computable from anything this page
+// can reach. What CAN be read is which anchor classes are present: pointers
+// out of the graph (evidence with a source, or evidence that claims a
+// measurement), and membranes, whose founding constitution is an enforced
+// commitment rather than an estimated one. docs/anchor-classes.md in the
+// repository carries the full argument; scripts/pilot-node/anchor-audit.mjs
+// is the same classification run against the conductor directly.
+//
+// FAILS CLOSED, like the tunnel disclosure: on any fetch error this panel
+// says it could not determine the anchors — never that there are none. And
+// the verdict is three-valued on purpose: outward pointers that all resolve
+// to ONE source are not diversification, they are a peg to a single foreign
+// system's level, bias included — the common mode outsourced, not removed.
+async function renderAnchors(claims, extras) {
+  const slot = document.getElementById('anchors');
+  if (!slot) return;
+  const say = (...nodes) => { slot.replaceChildren(...nodes); slot.hidden = false; };
+  try {
+    const membranes = await call('get_membranes', null);
+
+    // Evidence hashes from the claims AND their critiques, deduplicated.
+    const hashes = new Map(); // key -> number[]
+    const harvest = (entry) => {
+      for (const h of (entry?.evidence_hashes ?? [])) {
+        const arr = Array.from(h);
+        hashes.set(arr.join(','), arr);
+      }
+    };
+    claims.forEach((row) => harvest(entryOf(row)));
+    extras.forEach((x) => x.critiques.forEach((row) => harvest(entryOf(row))));
+
+    const WORLD = new Set(['Measurement', 'Study', 'CaseReport']);
+    const sources = new Set();
+    let outward = 0;
+    let resolved = 0;
+    for (const arr of hashes.values()) {
+      const ev = await call('get_evidence', arr);
+      if (!ev) continue;
+      resolved += 1;
+      const url = (ev.source_url ?? '').trim();
+      const world = WORLD.has(String(ev.evidence_type));
+      if (url || world) {
+        outward += 1;
+        let id = `claimed ${ev.evidence_type}`;
+        if (url) { try { id = new URL(url).host; } catch { id = url; } }
+        sources.add(id);
+      }
+    }
+
+    const contrasts = extras.reduce((a, x) => a + x.critiques.length + x.retractions.length, 0);
+    const verdict = outward === 0 ? 'unanchored' : sources.size === 1 ? 'single-peg' : 'pegged';
+    const line = (k, v) => {
+      const row = el('div', 'anchor-row');
+      row.append(el('span', 'anchor-k', k), el('span', 'anchor-v', v));
+      return row;
+    };
+    const head = el('h2', null, 'What anchors this discourse');
+    const rows = [
+      line('contrasts (critiques + retractions)', String(contrasts)),
+      line('evidence resolved', `${resolved} of ${hashes.size}`),
+      line('pointers out of the graph', `${outward}, to ${sources.size} distinct source${sources.size === 1 ? '' : 's'}`
+        + (sources.size ? ` (${[...sources].join(', ')})` : '')),
+      line('membranes (enforced constitutions)', String(membranes.length)),
+    ];
+    const why = el('p', 'anchor-why');
+    if (verdict === 'unanchored') {
+      why.textContent = 'Everything above the line is a comparison between entries on this network. '
+        + 'A comparison cannot carry what every entry shares — that is a theorem, derived '
+        + 'independently in statistics, economics and physics — so with no pointer out of the '
+        + 'graph and no membrane, whether this discourse tracks anything is not measurable from '
+        + 'here. Not a low score: the absence of the quantity a score would claim to be.';
+    } else if (verdict === 'single-peg') {
+      why.textContent = 'Every pointer out of this graph resolves to one source, so the discourse '
+        + 'inherits that source’s level and its bias whole. A single peg is the shared part '
+        + 'outsourced, not removed.';
+    } else {
+      why.textContent = 'The level of this discourse hangs from the external sources named above — '
+        + 'it is as grounded as they are, and no more. Everything else on this page is a '
+        + 'comparison between entries, and comparisons cannot carry what all entries share: '
+        + 'that is a theorem, derived independently in statistics, economics and physics, and '
+        + 'it is the reason the footer’s “no score” is a refusal, not a gap.';
+    }
+    say(head, ...rows, el('p', 'anchor-verdict', `verdict: ${verdict}`), why);
+  } catch (err) {
+    say(el('p', 'anchor-why',
+      'This panel could not read enough to determine what anchors the discourse '
+      + `(${err.message}). That is different from there being no anchors, and the `
+      + 'panel refuses to render the reassuring version of a failed read.'));
   }
 }
 

@@ -1,0 +1,338 @@
+// THE ANCHOR AUDIT — what, if anything, sets the LEVEL of this discourse.
+// READ-ONLY. Connects to the always-on conductor, reads the live network,
+// writes nothing to the DHT. docs/anchor-classes.md is the full argument;
+// docs/open-work.md rows 8.123+ record the transfer this implements.
+//
+// THE THEOREM THIS INSTRUMENT APPLIES arrived three times independently in
+// the sibling biology inquiry, which is the strongest provenance anything in
+// that corpus has (rows 8.110, 8.117, 8.120):
+//
+//   statistics  a readout built from CONTRASTS between sites is exactly blind
+//               to any quantity shared by all of them (§11.219, Theorem 4)
+//   economics   real fundamentals fix only RELATIVE prices; the PRICE LEVEL
+//               needs a nominal anchor from outside the real economy (§11.226)
+//   physics     local laws act on gradients and cannot see a uniform shift
+//               (§11.229)
+//
+// APPLIED HERE: every instrument this protocol owns is a CONTRAST. A critique
+// compares a claim with evidence or with another claim; a retraction compares
+// an author's present position with their past one; `get_standing`
+// (coordinator:9773) is claims -> critique closure -> causal heights, a pure
+// graph function; `get_discourse_health` (coordinator:4950) reports a RATIO.
+// The biology corpus's own form of this: a relational space is a graph, every
+// invariant of a bare graph is a count, and a count carries no unit. So a
+// discourse in which EVERY claim shares one bias is invisible to every one of
+// those reads — the shared part is the common mode, and contrast instruments
+// are blind to it BY THEOREM, not by implementation defect. No amount of
+// critique volume fixes it, the same way no amount of relative-price data
+// yields a price level.
+//
+// WHAT COULD ANCHOR THE LEVEL — the five classes from §11.226, mapped onto
+// the shapes that actually exist in this DNA:
+//
+//   commodity    a fixed external standard. None exists for claims; the
+//                biology's a0 has no epistemic analogue. Absent by nature.
+//   quantity     a fixed issue of engagement tokens — the critique budget.
+//                Enforced, but it anchors EFFORT, not validity.
+//   rate         rate ceilings: control the flow, no validity target. The
+//                biology's eight E. coli lines: the level drifts.
+//   peg          import another system's level: Evidence.source_url
+//                (integrity:294), EvidenceType::Measurement/Study,
+//                ExternalCritique (integrity:540 — the handle is unverifiable,
+//                only the importer is bound). A peg is as strong as the thing
+//                pegged to, and A SINGLE SHARED PEG IS THE COMMON MODE WEARING
+//                AN ANCHOR COSTUME — if every claim cites one source, the
+//                discourse is anchored to that source's bias, which is why
+//                this audit counts DISTINCT outward sources, not just pointers.
+//   obligation   costs payable only in protocol-enforced acts: the author
+//                binding, the 30-day attestation tenure, the constitution a
+//                membrane founder must publish first, replication_attempted
+//                bound at write time. ENFORCED rather than ESTIMATED, so this
+//                class escapes the theorem's scope (it ranges over estimators)
+//                — and it is the only class a validation layer can deliver.
+//                But note what it anchors: COMMITMENT, never truth.
+//
+// AND THE PROTOCOL HAS ALREADY PAID ONCE FOR MISFILING A QUANTITY ACROSS THIS
+// LINE. Row 1.24: the commitment index is described outward as
+// validation-enforced and measured as coordinator convention —
+// `validate_pre_registration` contains ZERO references to the link type the
+// denominator counts. An obligation anchor that is actually an estimator is
+// the exact failure class this taxonomy exists to name.
+//
+// WHAT THIS AUDIT REFUSES TO DO: it does not produce a credibility score.
+// A score would be one more graph function. It reports which anchor classes
+// are PRESENT, with counts, and says plainly when the level is unanchored.
+// First live run, 2026-12-05 — and the pre-run draft of this header guessed
+// UNANCHORED and was wrong, which is why the figure is quoted and not
+// paraphrased: 12 claims, 4 contrasts, 3 outward pointers over 2 distinct
+// sources (one a self-peg to this project's own repository), 0 membranes,
+// foreign imports structurally unreachable -> PEGGED, thinly. The level
+// hangs from two external sources and otherwise from nothing (row 7.51:
+// the page is thin because the network is thin).
+//
+//   node scripts/pilot-node/anchor-audit.mjs                 live audit
+//   node scripts/pilot-node/anchor-audit.mjs --selftest      classifier only,
+//                                                            no conductor
+//
+// `node_modules` here is the same gitignored symlink convention as verify.mjs.
+import { decode } from '@msgpack/msgpack';
+
+const ADMIN = Number(arg('--admin', '9499'));
+const APP_ID = arg('--app-id', 'epistemic-net-a');
+const DOMAIN = arg('--domain', 'morphogenesis');
+
+function arg(name, dflt) {
+  const i = process.argv.indexOf(name);
+  return i > -1 ? process.argv[i + 1] : dflt;
+}
+
+const entryOf = (record) => {
+  const e = record?.entry?.Present?.entry;
+  return e ? decode(Uint8Array.from(e)) : null;
+};
+const entryHashOf = (record) => record.signed_action.hashed.content.data.entry_hash;
+
+// ---------------------------------------------------------------------------
+// THE CLASSIFIER — a pure function over decoded entries, so the selftest
+// exercises the SAME code the live path runs (the applet-view lesson: a check
+// that tests a reimplementation certifies nothing).
+// ---------------------------------------------------------------------------
+export function classify({ claims, critiquesByClaim, retractionsByClaim, evidenceByHash, membranes }) {
+  const WORLD_TYPES = new Set(['Measurement', 'Study', 'CaseReport']);
+  const perClaim = [];
+  const outwardSources = new Set();
+  let contrasts = 0;
+  let evidenceRefs = 0;
+  let evidenceResolved = 0;
+  let outwardPointers = 0;
+
+  for (const claim of claims) {
+    const critiques = critiquesByClaim.get(claim.key) ?? [];
+    const retractions = retractionsByClaim.get(claim.key) ?? [];
+    contrasts += critiques.length + retractions.length;
+
+    let outward = 0;
+    const hashes = [
+      ...(claim.entry.evidence_hashes ?? []),
+      ...critiques.flatMap((c) => c.evidence_hashes ?? []),
+    ];
+    evidenceRefs += hashes.length;
+    for (const h of hashes) {
+      const ev = evidenceByHash.get(String(h));
+      if (!ev) continue; // unresolved: counted, never classified
+      evidenceResolved += 1;
+      const url = (ev.source_url ?? '').trim();
+      const world = WORLD_TYPES.has(String(ev.evidence_type));
+      if (url || world) {
+        outward += 1;
+        outwardPointers += 1;
+        // One anchor identity per source, however many pointers reach it:
+        // hostname for URLs, the type label for bare world-contact claims.
+        outwardSources.add(url ? hostOf(url) : `type:${ev.evidence_type}`);
+      }
+    }
+    perClaim.push({
+      key: claim.key,
+      content: String(claim.entry.content ?? '').slice(0, 72),
+      critiques: critiques.length,
+      retractions: retractions.length,
+      outward,
+      anchored: outward > 0,
+    });
+  }
+
+  const anchoredClaims = perClaim.filter((c) => c.anchored).length;
+  const distinct = outwardSources.size;
+  // The three-valued verdict, and the middle case is the trap this exists for:
+  // pointers without diversity is a peg to one foreign system's bias.
+  const verdict = outwardPointers === 0
+    ? 'UNANCHORED'
+    : distinct === 1
+      ? 'SINGLE-PEG'
+      : 'PEGGED';
+
+  return {
+    claims: perClaim.length,
+    contrasts,
+    evidenceRefs,
+    evidenceResolved,
+    outwardPointers,
+    anchoredClaims,
+    distinctOutwardSources: distinct,
+    membranes: membranes.length,
+    perClaim,
+    verdict,
+  };
+}
+
+function hostOf(url) {
+  try { return new URL(url).host || url; } catch { return url; }
+}
+
+// ---------------------------------------------------------------------------
+// SELFTEST — both arms of every verdict observed, no conductor required.
+// ---------------------------------------------------------------------------
+function selftest() {
+  const mk = (claims, evidence) => classify({
+    claims: claims.map((c, i) => ({ key: `k${i}`, entry: c })),
+    critiquesByClaim: new Map(),
+    retractionsByClaim: new Map(),
+    evidenceByHash: new Map(Object.entries(evidence)),
+    membranes: [],
+  });
+  const t = [];
+  const probe = (name, got, want) => t.push({ name, ok: got === want, got, want });
+
+  // Arm 1: no evidence at all -> UNANCHORED.
+  probe('bare graph is UNANCHORED', mk(
+    [{ content: 'a', evidence_hashes: [] }, { content: 'b', evidence_hashes: [] }], {},
+  ).verdict, 'UNANCHORED');
+
+  // Arm 2: evidence exists but none points outward -> still UNANCHORED.
+  probe('inward-only evidence is UNANCHORED', mk(
+    [{ content: 'a', evidence_hashes: ['e1'] }],
+    { e1: { evidence_type: 'Text', source_url: null } },
+  ).verdict, 'UNANCHORED');
+
+  // Arm 3: every claim pegged to ONE host -> SINGLE-PEG, the common mode in
+  // an anchor costume. This is the case a bare pointer count calls healthy.
+  const single = mk(
+    [{ content: 'a', evidence_hashes: ['e1'] }, { content: 'b', evidence_hashes: ['e2'] }],
+    {
+      e1: { evidence_type: 'Text', source_url: 'https://one.example/x' },
+      e2: { evidence_type: 'Text', source_url: 'https://one.example/y' },
+    },
+  );
+  probe('one shared host is SINGLE-PEG', single.verdict, 'SINGLE-PEG');
+  probe('...with 2 pointers', single.outwardPointers, 2);
+  probe('...and 1 distinct source', single.distinctOutwardSources, 1);
+
+  // Arm 4: diverse outward pointers -> PEGGED.
+  const pegged = mk(
+    [{ content: 'a', evidence_hashes: ['e1'] }, { content: 'b', evidence_hashes: ['e2'] }],
+    {
+      e1: { evidence_type: 'Measurement', source_url: null },
+      e2: { evidence_type: 'Text', source_url: 'https://two.example/z' },
+    },
+  );
+  probe('diverse sources are PEGGED', pegged.verdict, 'PEGGED');
+  probe('...with 2 distinct sources', pegged.distinctOutwardSources, 2);
+
+  // Arm 5: unresolved evidence is counted and never classified — a fetch
+  // failure must not masquerade as an anchor or as its absence.
+  const unresolved = mk([{ content: 'a', evidence_hashes: ['missing'] }], {});
+  probe('unresolved evidence stays unresolved', unresolved.evidenceResolved, 0);
+  probe('...and does not anchor', unresolved.verdict, 'UNANCHORED');
+  probe('...but the reference is counted', unresolved.evidenceRefs, 1);
+
+  for (const r of t) {
+    console.log(`  ${r.ok ? 'ok  ' : 'FAIL'} ${r.name}: ${JSON.stringify(r.got)}`
+      + (r.ok ? '' : ` (want ${JSON.stringify(r.want)})`));
+  }
+  const bad = t.filter((r) => !r.ok);
+  console.log(bad.length
+    ? `\nSELFTEST FAILED — ${bad.length} of ${t.length}`
+    : `\nSELFTEST OK — ${t.length} probes; all three verdicts and the unresolved arm`
+      + ' were each observed, so no verdict is reachable only in prose.');
+  process.exit(bad.length ? 1 : 0);
+}
+
+// ---------------------------------------------------------------------------
+// LIVE PATH — read-only against the always-on conductor.
+// ---------------------------------------------------------------------------
+async function live() {
+  const { AdminWebsocket, AppWebsocket, CellType } = await import('@holochain/client');
+  const admin = await AdminWebsocket.connect({
+    url: new URL(`ws://localhost:${ADMIN}`), wsClientOptions: { origin: 'anchor-audit' },
+  });
+  const interfaces = await admin.listAppInterfaces();
+  const port = interfaces[0]?.port
+    ?? (await admin.attachAppInterface({ allowed_origins: 'anchor-audit' })).port;
+  const { token } = await admin.issueAppAuthenticationToken({ installed_app_id: APP_ID });
+  const app = await AppWebsocket.connect({
+    url: new URL(`ws://localhost:${port}`), token, wsClientOptions: { origin: 'anchor-audit' },
+  });
+  const info = await app.appInfo();
+  for (const cells of Object.values(info.cell_info)) {
+    for (const c of cells) {
+      if (c?.type === CellType.Provisioned) await admin.authorizeSigningCredentials(c.value.cell_id);
+    }
+  }
+  const call = (fn, payload) => app.callZome(
+    { role_name: 'epistemic', zome_name: 'epistemic_coordinator', fn_name: fn, payload }, 60000,
+  );
+
+  const membranes = (await call('get_membranes', null)) ?? [];
+  const claimRecords = (await call('get_claims_by_domain', DOMAIN)) ?? [];
+
+  const claims = [];
+  const critiquesByClaim = new Map();
+  const retractionsByClaim = new Map();
+  const evidenceByHash = new Map();
+
+  for (const record of claimRecords) {
+    const entry = entryOf(record);
+    if (!entry) continue;
+    const key = String(entryHashOf(record));
+    claims.push({ key, entry });
+
+    const eh = entryHashOf(record);
+    const critiques = ((await call('get_critiques_for', eh)) ?? [])
+      .map(entryOf).filter(Boolean);
+    const retractions = ((await call('get_retractions_for_claim', eh)) ?? [])
+      .map(entryOf).filter(Boolean);
+    critiquesByClaim.set(key, critiques);
+    retractionsByClaim.set(key, retractions);
+
+    const hashes = [
+      ...(entry.evidence_hashes ?? []),
+      ...critiques.flatMap((c) => c.evidence_hashes ?? []),
+    ];
+    for (const h of hashes) {
+      const k = String(h);
+      if (evidenceByHash.has(k)) continue;
+      const ev = await call('get_evidence', h).catch(() => null);
+      if (ev) evidenceByHash.set(k, ev);
+    }
+  }
+
+  const r = classify({ claims, critiquesByClaim, retractionsByClaim, evidenceByHash, membranes });
+
+  console.log(`ANCHOR AUDIT — app '${APP_ID}', domain '${DOMAIN}', read-only, ${new Date().toISOString().slice(0, 10)}`);
+  console.log('');
+  console.log(`  contrasts (critiques + retractions)   ${r.contrasts}  over ${r.claims} claims`);
+  console.log(`  evidence references                   ${r.evidenceRefs} (${r.evidenceResolved} resolved)`);
+  console.log(`  outward pointers (peg class)          ${r.outwardPointers}, ${r.distinctOutwardSources} distinct source(s)`);
+  console.log(`  claims with any outward anchor        ${r.anchoredClaims} of ${r.claims}`);
+  console.log(`  membranes (constitution anchors)      ${r.membranes}`);
+  console.log(`  foreign imports                       ${r.membranes === 0 ? 'unreadable — the read resolves through a Membrane and none exists' : '(readable; not yet audited here)'}`);
+  console.log('');
+  for (const c of r.perClaim) {
+    console.log(`    ${c.anchored ? 'pegged  ' : 'floating'}  c${c.critiques} r${c.retractions} e${c.outward}  ${c.content}`);
+  }
+  console.log('');
+  console.log(`  VERDICT: ${r.verdict}`);
+  if (r.verdict === 'UNANCHORED') {
+    console.log('  Every quantity computable from this surface is a contrast or a count over');
+    console.log('  the graph. By the common-mode theorem — derived independently in statistics,');
+    console.log('  economics and physics — such readouts are exactly blind to anything all');
+    console.log('  claims share. Whether this discourse tracks anything is NOT MEASURABLE from');
+    console.log('  inside it, and this line is the honest rendering of that: not a low score,');
+    console.log('  the absence of the quantity a score would claim to be.');
+  } else if (r.verdict === 'SINGLE-PEG') {
+    console.log('  All outward pointers resolve to ONE source. That is a peg to a single');
+    console.log('  foreign system: the discourse inherits its level — and its bias — whole.');
+    console.log('  The common mode has not been removed; it has been outsourced.');
+  } else {
+    console.log('  Outward pointers exist and are diverse. The level is pegged to the systems');
+    console.log('  they resolve to — as strong as those systems, and no stronger. Obligation-');
+    console.log('  class anchors (tenure, constitution, author binding) bound COMMITMENT only;');
+    console.log('  nothing in any class anchors truth. This report refuses to rank claims.');
+  }
+
+  await app.client.close();
+  await admin.client.close();
+}
+
+if (process.argv.includes('--selftest')) selftest();
+else await live();

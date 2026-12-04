@@ -39,6 +39,16 @@ header h1{font-size:1.5rem;margin:0 0 .25rem;letter-spacing:-.01em}
 .tag{font-size:.72rem;color:var(--mute);border:1px solid var(--line);
   border-radius:999px;padding:.1em .55em}
 .error{color:var(--warn)}
+#anchors{margin-top:2.2rem;border:1px solid var(--line);border-radius:10px;
+  padding:1rem 1.1rem;background:var(--card)}
+#anchors h2{font-size:1.02rem;margin:0 0 .6rem}
+.anchor-row{display:flex;justify-content:space-between;gap:1rem;font-size:.9rem;
+  padding:.18rem 0;border-bottom:1px dashed var(--line)}
+.anchor-k{color:var(--mute)}
+.anchor-v{font-variant-numeric:tabular-nums;text-align:right}
+.anchor-verdict{margin:.7rem 0 .3rem;font-size:.82rem;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--accent);font-weight:600}
+.anchor-why{margin:.2rem 0 0;font-size:.88rem;color:var(--mute);max-width:44rem}
 footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;
   color:var(--mute);font-size:.85rem}
 footer p{max-width:44rem}
