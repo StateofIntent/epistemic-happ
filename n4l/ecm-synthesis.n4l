@@ -84,7 +84,32 @@
 # Vocabulary: n4l/arrows-biology.sst, which must be MERGED into the six stock
 # arrow files. A seventh file is silently never read. It gains `in volume` with
 # this pass, because a finding now has to say which volume's conventions wrote
-# it.
+# it. ⚠ THE MERGE HAS NOT BEEN RE-RUN, so the installed SSTconfig carries
+# `at section` but NOT `in volume`: `sstorytime/setup.sh` is what merges it.
+#
+# AND ONE HONEST LIMIT ON HOW FAR THIS PASS WAS VALIDATED, because the header
+# above claims N4L's own binary is the authority on validity. IT WAS ATTEMPTED
+# AND IT CANNOT BE DONE WITHOUT WIPING THE DATABASE. Measured 2026-12-04: the
+# real binary consults Postgres even without `-u`, and aborts on the first node
+# name that already exists — `Matches for Ledger.1 already exist in the
+# database` — and since every quoted VALUE is a node and this file's whole
+# design is to reference existing nodes, no isolated probe avoids the
+# collision. Renaming the nodes to dodge it would stop validating the thing.
+# A wipe is destructive and was not done.
+#
+# WHAT THE ATTEMPT DID ESTABLISH, which is less than validity and more than
+# nothing: the binary loaded its config, accepted the chapter and context lines,
+# and **validates `$alias.N` references strictly AND IN ORDER** — a probe that
+# emitted definitions alphabetically aborted at line 7 with *"No such alias or
+# \" reference exists to fill in"* because a reference preceded its definition.
+# The real files pass that ordering by construction. Beyond that, the
+# verification here is this repository's OWN reader: `scripts/n4l-read.mjs`
+# parses 972 notes, resolves `(in volume)` as a FIELD rather than prose
+# (725 volume I, 83 volume II = 78 generated + the five notes added below), and
+# all five new notes survive into `n4l/biology-distillation.n4l`. **That is a
+# reader agreeing with itself, and it is not the same as N4L accepting the
+# file.** Stated rather than elided, because the alternative is a header that
+# names an authority it never consulted.
 # ============================================================================
 
 - biology
