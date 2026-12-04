@@ -161,21 +161,30 @@ async function renderAnchors(claims, extras) {
     claims.forEach((row) => harvest(entryOf(row)));
     extras.forEach((x) => x.critiques.forEach((row) => harvest(entryOf(row))));
 
+    // A TYPE LABEL IS NOT AN ANCHOR. Evidence typed Measurement/Study/
+    // CaseReport with no source_url asserts that world-contact happened; a
+    // reader cannot follow it anywhere, and it was authored inside this graph
+    // like any other entry. Counting it as a pointer out once made this page
+    // report PEGGED when the truth was SINGLE-PEG — generous in exactly the
+    // direction a reader should not be reassured in. Counted and shown, never
+    // treated as an anchor.
     const WORLD = new Set(['Measurement', 'Study', 'CaseReport']);
     const sources = new Set();
     let outward = 0;
+    let claimed = 0;
     let resolved = 0;
     for (const arr of hashes.values()) {
       const ev = await call('get_evidence', arr);
       if (!ev) continue;
       resolved += 1;
       const url = (ev.source_url ?? '').trim();
-      const world = WORLD.has(String(ev.evidence_type));
-      if (url || world) {
+      if (url) {
         outward += 1;
-        let id = `claimed ${ev.evidence_type}`;
-        if (url) { try { id = new URL(url).host; } catch { id = url; } }
-        sources.add(id);
+        let host = url;
+        try { host = new URL(url).host; } catch { /* keep the raw string */ }
+        sources.add(host);
+      } else if (WORLD.has(String(ev.evidence_type))) {
+        claimed += 1;
       }
     }
 
@@ -190,8 +199,9 @@ async function renderAnchors(claims, extras) {
     const rows = [
       line('contrasts (critiques + retractions)', String(contrasts)),
       line('evidence resolved', `${resolved} of ${hashes.size}`),
-      line('pointers out of the graph', `${outward}, to ${sources.size} distinct source${sources.size === 1 ? '' : 's'}`
+      line('resolvable pointers out', `${outward}, to ${sources.size} distinct host${sources.size === 1 ? '' : 's'}`
         + (sources.size ? ` (${[...sources].join(', ')})` : '')),
+      line('claimed world-contact, unresolvable', `${claimed} — not counted as anchors`),
       line('membranes (enforced constitutions)', String(membranes.length)),
     ];
     const why = el('p', 'anchor-why');
@@ -202,9 +212,10 @@ async function renderAnchors(claims, extras) {
         + 'graph and no membrane, whether this discourse tracks anything is not measurable from '
         + 'here. Not a low score: the absence of the quantity a score would claim to be.';
     } else if (verdict === 'single-peg') {
-      why.textContent = 'Every pointer out of this graph resolves to one source, so the discourse '
-        + 'inherits that source’s level and its bias whole. A single peg is the shared part '
-        + 'outsourced, not removed.';
+      why.textContent = `Every resolvable pointer out of this graph goes to one host (${[...sources][0]}), `
+        + 'so the discourse inherits that host’s level and its bias whole. A single peg is the '
+        + 'shared part outsourced, not removed — and if that host belongs to this project, the '
+        + 'peg is circular and anchors nothing at all.';
     } else {
       why.textContent = 'The level of this discourse hangs from the external sources named above — '
         + 'it is as grounded as they are, and no more. Everything else on this page is a '

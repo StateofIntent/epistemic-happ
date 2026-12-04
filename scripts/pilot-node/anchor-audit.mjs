@@ -100,14 +100,35 @@ const entryHashOf = (record) => record.signed_action.hashed.content.data.entry_h
 // exercises the SAME code the live path runs (the applet-view lesson: a check
 // that tests a reimplementation certifies nothing).
 // ---------------------------------------------------------------------------
+// A TYPE LABEL IS NOT AN ANCHOR, AND THE FIRST VERSION OF THIS COUNTED IT AS
+// ONE. `EvidenceType::{Measurement, Study, CaseReport}` with no `source_url`
+// is an ASSERTION that world-contact happened, authored by a participant and
+// stored in this graph — a reader cannot follow it anywhere. By the theorem's
+// own logic an anchor has to come from OUTSIDE the system, and an unresolvable
+// claim that a study exists has exactly the outward reach of the claim it
+// supports, which is none.
+//
+// Counting it as outward also collapsed differently: two entirely different
+// unresolvable studies (diatomic spectroscopic constants; a reaction-diffusion
+// circuit) both bucketed to the single identity "type:Study", so the same
+// figure over-counted anchoring and under-counted diversity at once. A number
+// wrong in two directions is not interpretable, which is worse than a number
+// that is simply low.
+//
+// So resolvable pointers and claimed world-contact are now counted SEPARATELY,
+// the verdict is computed from resolvable pointers only, and the claimed kind
+// is still reported — it is real information about what the discourse is
+// reaching for, and hiding it would be its own distortion.
+const WORLD_TYPES = new Set(['Measurement', 'Study', 'CaseReport']);
+
 export function classify({ claims, critiquesByClaim, retractionsByClaim, evidenceByHash, membranes }) {
-  const WORLD_TYPES = new Set(['Measurement', 'Study', 'CaseReport']);
   const perClaim = [];
   const outwardSources = new Set();
   let contrasts = 0;
   let evidenceRefs = 0;
   let evidenceResolved = 0;
   let outwardPointers = 0;
+  let claimedWorldContact = 0;
 
   for (const claim of claims) {
     const critiques = critiquesByClaim.get(claim.key) ?? [];
@@ -125,13 +146,12 @@ export function classify({ claims, critiquesByClaim, retractionsByClaim, evidenc
       if (!ev) continue; // unresolved: counted, never classified
       evidenceResolved += 1;
       const url = (ev.source_url ?? '').trim();
-      const world = WORLD_TYPES.has(String(ev.evidence_type));
-      if (url || world) {
+      if (url) {
         outward += 1;
         outwardPointers += 1;
-        // One anchor identity per source, however many pointers reach it:
-        // hostname for URLs, the type label for bare world-contact claims.
-        outwardSources.add(url ? hostOf(url) : `type:${ev.evidence_type}`);
+        outwardSources.add(hostOf(url)); // one identity per host, not per pointer
+      } else if (WORLD_TYPES.has(String(ev.evidence_type))) {
+        claimedWorldContact += 1; // asserted, unresolvable — see the note above
       }
     }
     perClaim.push({
@@ -160,8 +180,10 @@ export function classify({ claims, critiquesByClaim, retractionsByClaim, evidenc
     evidenceRefs,
     evidenceResolved,
     outwardPointers,
+    claimedWorldContact,
     anchoredClaims,
     distinctOutwardSources: distinct,
+    outwardHosts: [...outwardSources],
     membranes: membranes.length,
     perClaim,
     verdict,
@@ -210,16 +232,42 @@ async function selftest() {
   probe('...with 2 pointers', single.outwardPointers, 2);
   probe('...and 1 distinct source', single.distinctOutwardSources, 1);
 
-  // Arm 4: diverse outward pointers -> PEGGED.
+  // Arm 4: two RESOLVABLE hosts -> PEGGED.
   const pegged = mk(
     [{ content: 'a', evidence_hashes: ['e1'] }, { content: 'b', evidence_hashes: ['e2'] }],
     {
-      e1: { evidence_type: 'Measurement', source_url: null },
+      e1: { evidence_type: 'Study', source_url: 'https://one.example/a' },
       e2: { evidence_type: 'Text', source_url: 'https://two.example/z' },
     },
   );
-  probe('diverse sources are PEGGED', pegged.verdict, 'PEGGED');
+  probe('two resolvable hosts are PEGGED', pegged.verdict, 'PEGGED');
   probe('...with 2 distinct sources', pegged.distinctOutwardSources, 2);
+
+  // Arm 4b: A TYPE LABEL IS NOT AN ANCHOR. Measurement/Study/CaseReport with
+  // no source_url is an unresolvable assertion of world-contact: counted and
+  // reported, never treated as a pointer out of the graph. This arm is the
+  // one that changed the LIVE verdict from PEGGED to SINGLE-PEG, so it is
+  // asserted rather than assumed.
+  const claimed = mk(
+    [{ content: 'a', evidence_hashes: ['e1'] }, { content: 'b', evidence_hashes: ['e2'] }],
+    {
+      e1: { evidence_type: 'Study', source_url: null },
+      e2: { evidence_type: 'Measurement', source_url: null },
+    },
+  );
+  probe('bare types do not anchor', claimed.verdict, 'UNANCHORED');
+  probe('...they contribute no pointers', claimed.outwardPointers, 0);
+  probe('...and are counted separately', claimed.claimedWorldContact, 2);
+  // and they must not be silently mistaken for diversity alongside a real host
+  const mixed = mk(
+    [{ content: 'a', evidence_hashes: ['e1'] }, { content: 'b', evidence_hashes: ['e2'] }],
+    {
+      e1: { evidence_type: 'Study', source_url: null },
+      e2: { evidence_type: 'Text', source_url: 'https://only.example/z' },
+    },
+  );
+  probe('one host plus a bare type is SINGLE-PEG', mixed.verdict, 'SINGLE-PEG');
+  probe('...claimed contact still reported', mixed.claimedWorldContact, 1);
 
   // Arm 5: unresolved evidence is counted and never classified — a fetch
   // failure must not masquerade as an anchor or as its absence.
@@ -339,7 +387,9 @@ async function live() {
   console.log('');
   console.log(`  contrasts (critiques + retractions)   ${r.contrasts}  over ${r.claims} claims`);
   console.log(`  evidence references                   ${r.evidenceRefs} (${r.evidenceResolved} resolved)`);
-  console.log(`  outward pointers (peg class)          ${r.outwardPointers}, ${r.distinctOutwardSources} distinct source(s)`);
+  console.log(`  resolvable pointers out (peg class)   ${r.outwardPointers}, ${r.distinctOutwardSources} distinct host(s)`
+    + (r.outwardHosts.length ? `: ${r.outwardHosts.join(', ')}` : ''));
+  console.log(`  claimed world-contact, unresolvable    ${r.claimedWorldContact} (typed Measurement/Study/CaseReport, no URL — NOT counted as anchors)`);
   console.log(`  claims with any outward anchor        ${r.anchoredClaims} of ${r.claims}`);
   console.log(`  membranes (constitution anchors)      ${r.membranes}`);
   console.log(`  foreign imports                       ${r.membranes === 0 ? 'unreadable — the read resolves through a Membrane and none exists' : '(readable; not yet audited here)'}`);
@@ -357,9 +407,12 @@ async function live() {
     console.log('  inside it, and this line is the honest rendering of that: not a low score,');
     console.log('  the absence of the quantity a score would claim to be.');
   } else if (r.verdict === 'SINGLE-PEG') {
-    console.log('  All outward pointers resolve to ONE source. That is a peg to a single');
-    console.log('  foreign system: the discourse inherits its level — and its bias — whole.');
-    console.log('  The common mode has not been removed; it has been outsourced.');
+    console.log('  All resolvable pointers go to ONE host. That is a peg to a single foreign');
+    console.log('  system: the discourse inherits its level — and its bias — whole. The common');
+    console.log('  mode has not been removed; it has been outsourced.');
+    console.log(`  Host: ${r.outwardHosts.join(', ')}. If that host is this project's own, the`);
+    console.log('  peg is CIRCULAR and anchors nothing at all — check before reading it as');
+    console.log('  external contact.');
   } else {
     console.log('  Outward pointers exist and are diverse. The level is pegged to the systems');
     console.log('  they resolve to — as strong as those systems, and no stronger. Obligation-');

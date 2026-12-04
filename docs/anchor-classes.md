@@ -51,7 +51,7 @@ actually exists here, with the verdict the mapping forces:
 | **commodity** | gold | a fixed external standard for claims | **absent by nature** — the biology's a₀ has no epistemic analogue |
 | **quantity** | fixed token issue | the critique budget | **effort**, not validity |
 | **rate** | inflation targeting, level drifts | rate ceilings | **flow**, not validity — the eight diverging *E. coli* lines |
-| **peg** | import another currency's anchor | `Evidence.source_url` (integrity:294), `EvidenceType::{Measurement, Study, CaseReport}`, `ExternalCritique` (integrity:540) | the **other system's level**, bias included — as strong as what is pegged to, and no stronger |
+| **peg** | import another currency's anchor | `Evidence.source_url` (integrity:294) and `ExternalCritique` (integrity:540). ⛔ **NOT a bare `EvidenceType::{Measurement, Study, CaseReport}`** — with no URL that is an unresolvable assertion authored inside this graph, and it anchors nothing | the **other system's level**, bias included — as strong as what is pegged to, and no stronger |
 | **obligation** | taxes payable only in the unit | the author binding; the 30-day attestation tenure; the constitution a Membrane founder must publish first; `replication_attempted` bound at write time | **commitment** — and this is the only class a validation layer can deliver, because it is *enforced rather than estimated*, which places it outside the theorem's scope (the theorem ranges over estimators) |
 
 Two consequences of the table that are measurements rather than opinions:
@@ -93,18 +93,35 @@ number whose defining quantity is absent from its inputs.
 ```
 contrasts (critiques + retractions)   4  over 12 claims
 evidence references                   4 (4 resolved)
-outward pointers (peg class)          3, 2 distinct source(s)
-claims with any outward anchor        3 of 12
+resolvable pointers out (peg class)   1, 1 distinct host: github.com
+claimed world-contact, unresolvable   2 (typed Study, no URL — NOT counted as anchors)
+claims with any outward anchor        1 of 12
 membranes (constitution anchors)      0
 foreign imports                       unreadable — the read resolves through a Membrane and none exists
-VERDICT: PEGGED
+VERDICT: SINGLE-PEG
 ```
 
-Three of twelve claims carry outward anchors resolving to two distinct
-sources; nine float. There are no obligation anchors in force beyond the
-author binding, because no membrane exists — which restates row 7.51's
-finding in anchor terms: **the page is thin because the network is thin, and
-the network's level is pegged to two sources and otherwise uncarried.**
+⛔ **AND THE SINGLE HOST IS THIS PROJECT'S OWN REPOSITORY, SO THE PEG IS
+CIRCULAR.** One claim of twelve carries a resolvable pointer out, and it
+resolves to `github.com/StateofIntent/epistemic-happ`. Eleven float. There are
+no obligation anchors in force beyond the author binding, because no membrane
+exists. In anchor terms that is row 7.51 restated at its sharpest: **the page
+is thin because the network is thin, and the one thread out of the graph loops
+back to the graph's own author.**
+
+**THE FIRST VERSION OF THIS AUDIT REPORTED `PEGGED` AND IT WAS WRONG IN THE
+REASSURING DIRECTION** — the correction is recorded rather than quietly
+applied, because it is the taxonomy catching its own instrument. It counted
+`EvidenceType::{Measurement, Study, CaseReport}` with **no `source_url`** as a
+pointer out. It is not one: an unresolvable assertion that a study exists was
+authored inside this graph like any other entry, and a reader cannot follow it
+anywhere. By this file's own argument an anchor must come from outside the
+system, so a type label cannot be one. The same bucket also collapsed two
+*different* unresolvable studies into one identity, so the figure
+simultaneously over-counted anchoring and under-counted diversity — **wrong in
+two directions at once, which is worse than simply low.** Resolvable pointers
+and claimed world-contact are now counted and reported separately, and the
+verdict is computed from resolvable pointers only.
 
 *(Measured in passing: the live network holds **two** critiques and **two**
 retractions — the well-depth claim and the environmental-route claim each
