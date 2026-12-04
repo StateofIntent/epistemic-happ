@@ -222,6 +222,66 @@ def probe_completion_is_forced():
     print('     cannot express the alternative the experiment could still show.')
 
 
+def probe_ploidy_refutes_the_fixed_counter():
+    """Fankhauser's polyploid newts, run against rules 1 and 2.
+
+    SOURCED 2026-12-04 (two independent reviews, both citing Fankhauser 1945,
+    J Exp Zool 100:445-455; primary still unread): polyploid salamanders have
+    larger cells and fewer of them, and animal size stays "roughly constant" —
+    kidney tubule diameter is unchanged, and at 5n a tubule circumference is
+    "often spanned by just a single cell".
+
+    THE REFUTATION LANDS ON RULE 2, NOT RULE 1, and the distinction decides
+    what has to change. Rule 1 is the FORM size = unit x count, which is
+    agnostic about which factor is controlled. Rule 2 makes the stopping rule a
+    DIVISION COUNT with a fixed limit — and that predicts polyploids scale with
+    ploidy, measured exactly below. Let the limit adjust as total/unit instead
+    and the same form conserves size exactly. So the form survives and the
+    division-counter stopping rule does not, which is also §11.228's headline.
+    """
+    print('\nPROBE 6 — a fixed division limit predicts polyploids scale with ploidy')
+    def size(unit, limit, T=400.0):
+        return g.run({'t': dict(region='R', limit=limit, r=1.0, unit=unit, start=0.0)},
+                     {'R': 1.0}, T)['t']
+    base = size(1.0, 100.0)
+    for ploidy in (2.0, 3.0, 5.0):
+        check(f'{ploidy:.0f}n with limit FIXED, size/base', size(ploidy, 100.0) / base,
+              ploidy, 1e-9)
+    print('  -> exact multiples of ploidy. Observed: roughly CONSTANT. Rule 2 fails.')
+    print('\n  and the same form conserves size when the COUNT adjusts instead:')
+    for ploidy in (2.0, 3.0, 5.0):
+        check(f'{ploidy:.0f}n with limit = total/unit', size(ploidy, 100.0 / ploidy), 100.0, 0.05)
+    print('  -> rule 1 is untouched; what fails is the limit being a fixed count.')
+
+
+def probe_pool_is_a_rate_not_a_mass():
+    """The escape offered for the newt result is NOT in this model.
+
+    The standing explanation is fixed starting material: a larva is built from
+    one egg's mass, so dividing a fixed mass into bigger cells gives fewer of
+    them and the same total — "the shared-pool mechanism, with the egg as the
+    pool". RULE 5 IS NOT THAT POOL. It sets u = min(u_max, supply/demand) and
+    multiplies a RATE; demand counts dividing units, not mass. So doubling cell
+    size doubles total tissue, measured exactly below.
+
+    A mass-conserving pool would hold the total FIXED. This model has no
+    conserved total anywhere in it, which is item 611's hole — nothing sets a
+    part's division limit — seen from the other side. And the explanation is a
+    stopping rule too: probe 6 shows it requires limit = total/unit, i.e. the
+    organism effectively counting MASS rather than divisions.
+    """
+    print('\nPROBE 7 — rule 5 shares a RATE, so it cannot express a fixed mass budget')
+    mk = lambda u: {
+        'a': dict(region='R', limit=100.0, r=1.0, unit=u, start=0.0),
+        'b': dict(region='R', limit=100.0, r=1.0, unit=u, start=0.0)}
+    base = sum(g.run(mk(1.0), {'R': 1.0}, 400.0).values())
+    for u in (2.0, 5.0, 10.0):
+        total = sum(g.run(mk(u), {'R': 1.0}, 400.0).values())
+        check(f'unit={u:.0f}, fixed supply, total/base', total / base, u, 1e-9)
+    print('  -> total tissue scales 1:1 with unit size. A fixed-MASS pool would hold it')
+    print('     constant, so the model does not contain the escape it is credited with.')
+
+
 def main():
     print(__doc__.split('\n')[0])
     print(f'rules module: {g.__file__}\n')
@@ -231,13 +291,15 @@ def main():
     probe_butterfly_is_robust()
     probe_region_map_is_an_input()
     probe_completion_is_forced()
+    probe_ploidy_refutes_the_fixed_counter()
+    probe_pool_is_a_rate_not_a_mass()
     print()
     if FAILURES:
         print(f'FAILED ({len(FAILURES)}):')
         for f in FAILURES:
             print(f'  - {f}')
         return 1
-    print('All pinned figures and all five probes hold.')
+    print('All pinned figures and all seven probes hold.')
     return 0
 
 
