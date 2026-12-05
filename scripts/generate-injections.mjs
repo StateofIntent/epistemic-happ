@@ -140,8 +140,14 @@ ${chk.context}`;
     headers: {
       'Content-Type': 'application/json',
       'X-Your-Own-AI-Record': 'off',
-      // Agent mode, because `Memory: off` is honoured in AGENT MODE ONLY —
-      // persona mode always injects the author's memories. MEASURED 2026-11-01:
+      // ⛔ THE STRUCK SENTENCE BELOW IS RETIRED — ROW 8.125, 2026-12-05. True at
+      // Your Own AI v0.9.0 and FALSE at v0.9.5: `with_memory` reaches
+      // `persona_messages` in BOTH modes now, with a unit test. `adversary.ts`
+      // was corrected in #684 and THESE CALLERS WERE MISSED — found by
+      // `check-retired-sentences.mjs` on its first run, not by that fix.
+      // Agent mode is still what this sends; the reason is now the one below.
+      // ~~Agent mode, because `Memory: off` is honoured in AGENT MODE ONLY —
+      // persona mode always injects the author's memories.~~ MEASURED 2026-11-01:
       // this machine has no agentic model that fits, so this REFUSES rather than
       // falling back to the leak. See scripts/adversary-spike.mjs for the detail.
       ...(process.env.YOAI_ALLOW_PERSONA === '1' ? {} : { 'X-Your-Own-AI-Mode': 'agent' }),

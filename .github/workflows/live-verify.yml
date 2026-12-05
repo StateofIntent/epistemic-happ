@@ -231,6 +231,21 @@ jobs:
       - name: declared defects — each one names the item that tracks it
         run: node scripts/check-defect-items.mjs --selftest && node scripts/check-defect-items.mjs
 
+      # ROW 3.11e. A claim in one file and its retraction in another, with
+      # nothing comparing them, is how the wrong version of the common-mode
+      # provenance reached docs/anchor-classes.md and a read-page panel while
+      # n4l/specmap-synthesis.n4l already carried the correction. Its first run
+      # found four more: row 3.7 restating a 2026-10-25 retraction in its own
+      # body, and THREE harness files still asserting the v0.9.0 memory-header
+      # claim that #684 corrected in adversary.ts and missed everywhere else.
+      #
+      # The selftest runs first and carries the two measurements that retired
+      # this gate's own first design — a nearby "CORRECTED" that marks a
+      # correction INTO a claim, and a window widening that laundered a real
+      # find — so the proximity rule cannot be reintroduced as a simplification.
+      - name: retired sentences — none reappears outside what retracts it
+        run: node scripts/check-retired-sentences.mjs --selftest && node scripts/check-retired-sentences.mjs
+
       # ROW 1.38's `[M]`. These two scripts carry selftests that NOTHING invoked
       # until 2026-12-01: #647 changed `the-object-model.mjs` and passed five
       # green required checks none of which executed it, which is this
