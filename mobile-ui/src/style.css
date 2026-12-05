@@ -2065,4 +2065,15 @@ button:disabled { opacity: 0.6; cursor: default; }
   display: block;
   width: 14px;
   height: 14px;
+  color: inherit;
+}
+/* The mark is punched OUT of the outline in the page's own background, so it
+   reads on a light and a dark ground without the sigil carrying a colour of
+   its own. 6.23's `[D]` of 2026-11-18 is "no colour"; this honours it. */
+.agent-sigil-mark {
+  fill: var(--bg, Canvas);
+}
+.agent-sigil-ring {
+  stroke: var(--bg, Canvas);
+  stroke-width: 1.3;
 }

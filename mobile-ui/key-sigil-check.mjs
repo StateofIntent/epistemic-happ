@@ -66,7 +66,7 @@ const key = (seed = 0) => {
   // The sigil's bytes are 5, 6 and 7. Moving them must not move the mnemonic.
   // Each is stepped by its own modulus so the cue is guaranteed to change
   // rather than landing on the same bucket.
-  for (const [i, step] of [[5, 1], [6, 1], [7, 1]]) {
+  for (const [i, step] of [[5, 1], [6, 1]]) {
     const m = key(); m[i] = (m[i] + step) % 256;
     check(`byte ${i} does NOT move the mnemonic`, M.keyMnemonic(m) === baseMnem);
     check(`byte ${i} moves the sigil`, JSON.stringify(S.keySigil(m)) !== baseSigil);
@@ -82,26 +82,23 @@ const key = (seed = 0) => {
 
 // --- 2. UNIFORMITY — no modulo bias ---------------------------------------
 {
-  const shapes = new Map(), hues = new Map(), marks = new Map();
+  const shapes = new Map(), marks = new Map();
   for (let v = 0; v < 256; v++) {
-    const b = key(); b[5] = v; b[6] = v; b[7] = v;
+    const b = key(); b[5] = v; b[6] = v;
     const s = S.keySigil(b);
     shapes.set(s.shape, (shapes.get(s.shape) ?? 0) + 1);
-    hues.set(s.hue, (hues.get(s.hue) ?? 0) + 1);
     marks.set(s.mark, (marks.get(s.mark) ?? 0) + 1);
   }
   check('all 8 shapes are reachable', shapes.size === 8);
-  check('all 8 hues are reachable', hues.size === 8);
   check('all 4 marks are reachable', marks.size === 4);
   check('shapes are exactly uniform over a byte (32 each)', [...shapes.values()].every((n) => n === 32));
-  check('hues are exactly uniform over a byte (32 each)', [...hues.values()].every((n) => n === 32));
   check('marks are exactly uniform over a byte (64 each)', [...marks.values()].every((n) => n === 64));
 }
 
 // --- 3. THE REFUSAL, not a fallback ---------------------------------------
 {
-  check('a key too short to index returns null', S.keySigil(new Uint8Array(7)) === null);
-  check('and the boundary length works', S.keySigil(new Uint8Array(8)) !== null);
+  check('a key too short to index returns null', S.keySigil(new Uint8Array(6)) === null);
+  check('and the boundary length works', S.keySigil(new Uint8Array(7)) !== null);
   check('an empty array returns null', S.keySigil(new Uint8Array(0)) === null);
 }
 
@@ -124,6 +121,12 @@ const key = (seed = 0) => {
   check('every sigil is the same height', heights.size === 1);
   check('no sigil carries an opacity that varies with the key',
     new Set(svgs.map((x) => /fill-opacity="([\d.]+)"/.exec(x)?.[1])).size === 1);
+  // 6.23's [D] of 2026-11-18 is "text mnemonic only, NO COLOUR". A hex literal
+  // or a named colour in the output reverses a taken decision by a style edit,
+  // which is the shape of drift this file exists to stop.
+  check('NO COLOUR: no sigil emits a hex literal or a colour keyword',
+    svgs.every((x) => !/#[0-9a-fA-F]{3,8}\b/.test(x) && !/\b(red|blue|green|gold|purple|orange|teal)\b/i.test(x)));
+  check('and the outline is drawn in currentColor', svgs.every((x) => x.includes('fill="currentColor"')));
   // The descriptor exposes no number at all: nothing downstream can sort by it.
   const s = S.keySigil(key(3));
   check('the descriptor carries no numeric field to sort by',
@@ -142,17 +145,40 @@ const key = (seed = 0) => {
     paths.add(/ d="([^"]+)"/.exec(S.sigilSvg(S.keySigil(b)))?.[1]);
   }
   check('all 8 shapes render 8 DIFFERENT outlines', paths.size === 8);
-  check('the sigil is aria-hidden, because the text beside it carries the identity',
-    S.sigilSvg(S.keySigil(key())).includes('aria-hidden="true"'));
+
+  // ⛔ THE ARM THAT ANSWERS THE 2026-11-18 ACCESSIBILITY ARGUMENT. That
+  // decision's ground was that a visual identity needs a text alternative
+  // which would then do the distinguishing work. It does not here, because
+  // the sigil reads bytes the mnemonic never touches -- so the sigil must
+  // carry its OWN text, or a screen-reader user gets fewer bits than a
+  // sighted one, which is an inequality rather than an inconvenience.
+  // ⛔ THE TWO BYTES MUST BE VARIED INDEPENDENTLY, and the first draft of this
+  // arm did not: setting b[5] and b[6] to the same v makes mark = shape mod 4,
+  // because 4 divides 8 — so only 8 of the 32 pairs are ever produced and the
+  // arm failed on its own setup rather than on the code. A test whose inputs
+  // are correlated measures the correlation.
+  const named = new Set();
+  let agree = true;
+  for (let si = 0; si < S.SIGIL_SHAPES.length; si++) {
+    for (let mi = 0; mi < S.SIGIL_MARKS.length; mi++) {
+      const b = key(); b[5] = si; b[6] = mi;
+      const s = S.keySigil(b);
+      named.add(S.sigilText(s));
+      if (!S.sigilSvg(s).includes(`aria-label="${S.sigilText(s)}"`)) agree = false;
+    }
+  }
+  check('every picture carries its own text as the accessible name', agree);
+  check('the text equivalent is as discriminating as the picture: 32 states, 32 names',
+    named.size === S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length);
+  check('the sigil is NOT aria-hidden, because its text is not carried elsewhere',
+    !S.sigilSvg(S.keySigil(key())).includes('aria-hidden'));
 }
 
 // --- 7. THE TABLES ARE FROZEN SHAPES -------------------------------------
 {
   check('8 shapes', S.SIGIL_SHAPES.length === 8);
-  check('8 hues', S.SIGIL_HUES.length === 8);
   check('4 marks', S.SIGIL_MARKS.length === 4);
-  check('every hue is a 6-digit hex', S.SIGIL_HUES.every((h) => /^#[0-9a-f]{6}$/.test(h)));
-  check('no duplicate hues', new Set(S.SIGIL_HUES).size === 8);
+  check('it reads 2 bytes, leaving byte 7 unread for a reversed no-colour [D]', S.SIGIL_BYTES === 2);
   check('no duplicate shapes', new Set(S.SIGIL_SHAPES).size === 8);
   // The first byte is after the tag AND after the mnemonic's two.
   check('SIGIL_FIRST_BYTE is past the mnemonic\'s bytes',
@@ -164,9 +190,9 @@ const key = (seed = 0) => {
   // 16 bits of mnemonic x 8 readable bits of sigil. The header claims 24 bits
   // and ~1 in 16.7 million; this asserts the arithmetic so the prose cannot
   // drift from the code.
-  const readable = S.SIGIL_SHAPES.length * S.SIGIL_HUES.length * S.SIGIL_MARKS.length;
-  check('the sigil has 256 visually distinct states', readable === 256);
-  check('the combined space is 2^24', 65536 * readable === 16777216);
+  const readable = S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length;
+  check('the sigil has 32 distinct states', readable === 32);
+  check('the combined space with the mnemonic is 2^21', 65536 * readable === 2097152);
 }
 
 console.log(`${pass} checks passed, ${fails.length} failed.`);

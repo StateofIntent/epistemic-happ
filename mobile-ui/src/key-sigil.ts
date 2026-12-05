@@ -41,6 +41,29 @@
  *  changing byte 3 or 4 must not move the sigil, and changing 5, 6 or 7 must
  *  not move the mnemonic.
  *
+ *  ⛔ NO COLOUR, AND THAT IS A DECISION ALREADY TAKEN RATHER THAN A TASTE.
+ *  6.23's `[D]` was taken 2026-11-18: "build it, text mnemonic only, no
+ *  colour", and the stated ground was accessibility — a visual identity needs
+ *  a text alternative, and "the text alternative would then be doing the
+ *  distinguishing work, and the visual would be decoration on top of the
+ *  mnemonic". The first draft of this file shipped eight hues and therefore
+ *  contradicted that decision.
+ *
+ *  THE ARGUMENT IS SOUND AGAINST A SIGIL DRAWN FROM THE SAME BYTES, which is
+ *  what it was made against. It does not survive byte independence: a text
+ *  alternative that renders the MNEMONIC's bytes cannot do this sigil's
+ *  distinguishing work, because this reads bytes the mnemonic never touches.
+ *  So the visual is not decoration — but the gap it opens is worse than
+ *  decoration, because a sighted reader would get more discrimination than a
+ *  screen-reader user, which is an inequality rather than an inconvenience.
+ *
+ *  SO THE RESOLUTION ANSWERS THE ORIGINAL ARGUMENT INSTEAD OF ROUTING AROUND
+ *  IT: the shape and mark are NAMED IN TEXT on the element, so the text
+ *  alternative carries exactly the same bits the picture does and nobody is
+ *  behind. Colour is the one cue that cannot be made equal that way for a
+ *  colour-blind reader, so colour stays out and the hue byte stays unread.
+ *  Adding it is a reopened `[D]` and the human's; it would buy 3 more bits.
+ *
  *  ⛔ INVARIANT 1, AND THIS IS WHERE A VISUAL IDENTITY IS DANGEROUS. Prominence
  *  is a comparative signal: size, brightness and saturation are all read as
  *  magnitude, so a sigil set with any of them varying would be a ranking the
@@ -69,9 +92,13 @@
  *  the two bytes `keyMnemonic` reads. Independence is the point; see above. */
 export const SIGIL_FIRST_BYTE = 5;
 
-/** How many bytes it reads. 3 bytes in, 8 readable bits out — the rest of the
- *  entropy is deliberately NOT drawn, because 256 shapes is not a glance. */
-export const SIGIL_BYTES = 3;
+/** How many bytes it reads: 2. Byte 5 is the shape, byte 6 is the mark, and
+ *  BYTE 7 IS DELIBERATELY UNREAD — it is where a hue would go if 6.23's
+ *  no-colour decision is ever reversed, and leaving it unread is what keeps
+ *  that reversal a one-line change rather than a reshuffle of every agent's
+ *  existing shape. 5 readable bits out of 2 bytes in; the rest of the entropy
+ *  is not drawn, because 256 shapes is not a glance. */
+export const SIGIL_BYTES = 2;
 
 /** Index is identity. Do not reorder: a reader associates an outline with an
  *  agent, and reordering reassigns every one of them. Eight outlines, chosen
@@ -82,23 +109,12 @@ export const SIGIL_SHAPES = [
   'pentagon', 'hexagon', 'chevron', 'cross',
 ] as const;
 
-/** Eight categorical hues at one lightness. NOT a scale: there is no first or
- *  last, and a reader who thinks one is "higher" has been misled by the
- *  palette rather than by the protocol. Held at roughly equal perceptual
- *  lightness so none carries more visual weight, and legible on both a light
- *  and a dark ground. Index is identity; do not reorder. */
-export const SIGIL_HUES = [
-  '#3b7fd4', '#c9502f', '#2e8b6b', '#9a5fc0',
-  '#b8862a', '#c0407a', '#4a7f9e', '#6b8f32',
-] as const;
-
 /** Four inner marks. The tie-breaker when shape and hue both collide, and the
  *  third independent byte. `none` is a real option, not an absence. */
 export const SIGIL_MARKS = ['none', 'dot', 'ring', 'bar'] as const;
 
 export interface Sigil {
   shape: (typeof SIGIL_SHAPES)[number];
-  hue: string;
   mark: (typeof SIGIL_MARKS)[number];
 }
 
@@ -118,8 +134,7 @@ export function keySigil(bytes: Uint8Array): Sigil | null {
   if (bytes.length < SIGIL_FIRST_BYTE + SIGIL_BYTES) return null;
   return {
     shape: SIGIL_SHAPES[bytes[SIGIL_FIRST_BYTE] % SIGIL_SHAPES.length],
-    hue: SIGIL_HUES[bytes[SIGIL_FIRST_BYTE + 1] % SIGIL_HUES.length],
-    mark: SIGIL_MARKS[bytes[SIGIL_FIRST_BYTE + 2] % SIGIL_MARKS.length],
+    mark: SIGIL_MARKS[bytes[SIGIL_FIRST_BYTE + 1] % SIGIL_MARKS.length],
   };
 }
 
@@ -140,25 +155,39 @@ function outline(shape: Sigil['shape']): string {
   }
 }
 
-/** The inner mark, drawn in the page's own foreground so it reads on either
- *  theme and carries no hue of its own. */
+/** The inner mark. The outline is now `currentColor`, so the mark is punched
+ *  out of it in the page's BACKGROUND colour rather than drawn on top in the
+ *  foreground — otherwise it would be invisible against the shape it sits in. */
 function markup(mark: Sigil['mark']): string {
   switch (mark) {
-    case 'dot':  return '<circle cx="8" cy="8" r="1.6" fill="currentColor"/>';
-    case 'ring': return '<circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.2"/>';
-    case 'bar':  return '<rect x="5" y="7.1" width="6" height="1.8" rx="0.6" fill="currentColor"/>';
+    case 'dot':  return '<circle cx="8" cy="8" r="1.7" class="agent-sigil-mark"/>';
+    case 'ring': return '<circle cx="8" cy="8" r="2.5" fill="none" class="agent-sigil-ring"/>';
+    case 'bar':  return '<rect x="4.8" y="7" width="6.4" height="2" rx="0.7" class="agent-sigil-mark"/>';
     case 'none':
     default:     return '';
   }
 }
 
+/** The sigil in words, which is what makes it an equal cue rather than a
+ *  sighted reader's advantage. An earlier draft marked the picture
+ *  `aria-hidden` on the ground that "the text beside it already carries the
+ *  identity" — FALSE BY THIS FILE'S OWN DESIGN, since the mnemonic renders
+ *  different bytes. It carried a second bad argument too, that a spoken
+ *  "hexagon" is a cue its user cannot verify: it is verifiable exactly as far
+ *  as the mnemonic is, both being derived from the key by the same client. */
+export function sigilText(sigil: Sigil): string {
+  return sigil.mark === 'none' ? sigil.shape : `${sigil.shape}, ${sigil.mark}`;
+}
+
 /** Inline SVG for a sigil: one fixed size for every agent, because size is a
- *  magnitude and magnitude is a ranking. `aria-hidden` because the mnemonic
- *  and the key beside it already carry the identity in text — a screen reader
- *  announcing "blue hexagon" would add a cue its user cannot verify. */
+ *  magnitude and magnitude is a ranking. Drawn in `currentColor`, so it
+ *  carries no hue of its own and inherits the page's foreground in either
+ *  theme — which is what "no colour" means in practice. The accessible name
+ *  is `sigilText`, so a screen reader gets the same bits the picture does. */
 export function sigilSvg(sigil: Sigil): string {
-  return '<svg class="agent-sigil" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
-    + `<path d="${outline(sigil.shape)}" fill="${sigil.hue}" fill-opacity="0.9"/>`
+  return '<svg class="agent-sigil" width="14" height="14" viewBox="0 0 16 16"'
+    + ` role="img" aria-label="${sigilText(sigil)}" focusable="false">`
+    + `<path d="${outline(sigil.shape)}" fill="currentColor" fill-opacity="0.85"/>`
     + markup(sigil.mark)
     + '</svg>';
 }
