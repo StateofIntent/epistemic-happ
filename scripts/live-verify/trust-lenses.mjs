@@ -331,9 +331,14 @@ async function main() {
     // passing vacuously: a mistyped testid would satisfy "the note is
     // absent at 1 hop" while proving nothing.
     const depthHint = page.locator('[data-testid="lens-depth-hint"]').first();
-    check('the builder states what raising the hop count costs',
+    check('the builder states what raising the hop count costs, and names 0 as direct-only',
       await depthHint.isVisible()
-      && /widens the lens more than the number suggests/i.test(await depthHint.innerText()));
+      && /widens the lens more than the number suggests/i.test(await depthHint.innerText())
+      && /0 hops counts only what your chosen roots attested themselves/i.test(await depthHint.innerText()));
+    // The form must be able to express depth 0 at all: its min was 1, so every
+    // lens a reader could build permitted a transitive hop.
+    check('and the form can express depth 0, which is the only direct-only value',
+      await page.locator('[data-testid="lens-depth"]').first().getAttribute('min') === '0');
 
     await page.locator('[data-testid="lens-apply"]').first().click();
     const lensErr = page.locator('[data-testid="lens-error"]').first();
@@ -354,8 +359,13 @@ async function main() {
       /at least 1 attester/i.test(banner) && /1 hop/i.test(banner));
     check('and says plainly that this is the user\'s question, not a protocol verdict',
       /not the protocol/i.test(banner));
-    check('and at 1 hop it carries no wider-than-it-reads note, because at 1 hop that is false',
-      await page.locator('[data-testid="lens-depth-widened"]').count() === 0);
+    // ⛔ THIS PROBE ASSERTED THE FALSEHOOD AND IS INVERTED, 2026-12-06. It read
+    // "at 1 hop it carries no wider-than-it-reads note, because at 1 hop that
+    // is false" — but `max_depth > 0` recurses, so at 1 the chain already runs
+    // root -> middle -> candidate through a possibly-free edge. The note
+    // belongs at 1. Found upstream (Volume II §11.232), not by this harness.
+    check('at 1 hop the note IS shown, because one hop already widens the lens',
+      await page.locator('[data-testid="lens-depth-widened"]').count() === 1);
 
     // Disclosure is not enough on its own: the unfiltered figures must
     // stay on screen so the lens's effect can be READ OFF, not merely
@@ -449,7 +459,7 @@ async function main() {
     // collapses the banner instead, section 5a will time out rather than
     // fail honestly, and the fix is to clear the lens before reopening.
     // ---------------------------------------------------------------------
-    log('\n=== 5a. Above one hop, the banner says so ===');
+    log('\n=== 5a. At two hops the banner still says the lens is wider than it reads ===');
     await page.locator('[data-testid="lens-toggle"]').first().click();
     await page.waitForSelector('[data-testid="lens-builder"]', { timeout: 20000 });
     await page.locator(`[data-testid="lens-root-checkbox"][data-agent="${b64(agent1.me)}"]`).check();
