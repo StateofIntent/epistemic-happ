@@ -15,9 +15,25 @@ One result arrived three times, in fields that share no methods:
 | economics | real fundamentals determine only **relative prices**; the **price level** needs a nominal anchor from outside the real economy |
 | physics | local laws act on **gradients** and cannot see a uniform shift |
 
-Three independent derivations is the strongest provenance anything in the
-sibling corpus has — stronger than any single proof, because the arrivals
-share no assumptions to be wrong together.
+⛔ **THIS IS ONE FACT IN THREE NOTATIONS, NOT THREE WITNESSES, AND THE
+SENTENCE THAT STOOD HERE SAID OTHERWISE.** It read: *"Three independent
+derivations is the strongest provenance anything in the sibling corpus has —
+stronger than any single proof, because the arrivals share no assumptions to
+be wrong together."* **Corrected 2026-12-05 under H's own remedy 191**, which
+`n4l/ecm-synthesis.n4l` already applies twice to refuse exactly this move —
+*"they are one inequality, so the corroboration fails."*
+
+All three rows are the same mathematical statement: **a readout invariant
+under a uniform shift cannot measure the shift.** Cramér–Rao, monetary
+neutrality and gradient-blindness are that fact in the vocabularies of
+statistics, economics and physics. **Three fields finding it shows REACH — the
+fact is not an artefact of one formalism — and reach is not corroboration.**
+There is one assumption here, not three that could fail independently, so the
+provenance is exactly that of one well-established result.
+
+What the three arrivals do buy is narrower and still worth having: the
+*applicability* is wide, so a reader who distrusts the biological framing can
+check the claim in whichever of the three they already know.
 
 **Every instrument this protocol owns is a contrast.** A critique compares a
 claim with evidence or with another claim. A retraction compares an author's
