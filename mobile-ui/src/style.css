@@ -2049,3 +2049,20 @@ button:disabled { opacity: 0.6; cursor: default; }
   color: var(--text);
   font-weight: 600;
 }
+
+/* ROW 6.23, THIRD REPORT — the visual half of a byline.
+   ONE SIZE FOR EVERY AGENT, and that is an Invariant 1 requirement rather
+   than a style choice: size and weight are read as magnitude, so a sigil set
+   whose members differed in either would be a ranking drawn rather than
+   computed. No hover growth, no emphasis, no ordering. */
+.agent-sigil-holder {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.35em;
+  vertical-align: -0.15em;
+}
+.agent-sigil {
+  display: block;
+  width: 14px;
+  height: 14px;
+}

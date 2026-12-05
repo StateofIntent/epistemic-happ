@@ -28,6 +28,7 @@ import { entryPoint, type AppletSurface, type AppletTarget, type WeaveHost } fro
 import { hostContext, connectAppletHost } from './applet-host';
 import { renderNotesTab, onNotesTabOpened, onNotesTabClosed, type NotesContext } from './notes-ui';
 import { keyMnemonic } from './key-mnemonic';
+import { keySigil, sigilSvg } from './key-sigil';
 import { closestFoundedDomains, foldDomain } from './domain-proximity';
 
 // ============================================================================
@@ -1339,6 +1340,30 @@ function agentLabel(bytes: Uint8Array): string {
   const mnemonic = keyMnemonic(bytes);
   const derived = mnemonic ? `${mnemonic} · ${short(bytes)}` : short(bytes);
   return name ? `${name} · ${derived}` : derived;
+}
+
+/** Puts the agent's sigil in front of a label that has already been written.
+ *
+ *  ROW 6.23, THIRD REPORT. `agentLabel` returns a STRING and fifteen callers
+ *  assign it to `textContent`, so the visual half cannot live inside it. This
+ *  is applied at the three places where the reader's actual question arises —
+ *  "is this the same person as the one above?" — which is a LIST: a claim's
+ *  author, a critique's author and an assessment's assessor. The status line
+ *  and the notices show one agent with nothing to confuse it with, and a cue
+ *  that discriminates nothing is noise.
+ *
+ *  `prepend` rather than a rebuild, because `textContent` has already replaced
+ *  the children by the time this is called and the sigil belongs before the
+ *  words. A key too short to carry a sigil leaves the label exactly as it was:
+ *  `keySigil` returns null and nothing is drawn, which is the same refusal
+ *  `agentLabel` already makes for the mnemonic. */
+function prependSigil(el: HTMLElement, bytes: Uint8Array): void {
+  const sigil = keySigil(bytes);
+  if (!sigil) return;
+  const holder = document.createElement('span');
+  holder.className = 'agent-sigil-holder';
+  holder.innerHTML = sigilSvg(sigil);
+  el.prepend(holder);
 }
 
 
@@ -2708,6 +2733,7 @@ function renderClaimCard(
   const authorBtn = document.createElement('button');
   authorBtn.className = 'author-link';
   authorBtn.textContent = agentLabel(claim.entry.author);
+  prependSigil(authorBtn, claim.entry.author);
   authorBtn.title = 'See what else this agent has claimed';
   authorBtn.onclick = () => {
     activeTab = 'by-author';
@@ -4233,6 +4259,7 @@ function renderAssessmentPanel(claim: DecodedRecord<Claim>): HTMLElement | null 
     by.className = 'link-button assessment-assessor';
     by.dataset.testid = 'assessment-assessor';
     by.textContent = agentLabel(assessment.entry.assessor);
+    prependSigil(by, assessment.entry.assessor);
     by.title = 'Read this agent’s other claims';
     // THE TAB SWITCH WAS MISSING HERE, found 2026-11-11 while giving the
     // critique beside it the same byline (6.18). This read the assessor's
@@ -4397,6 +4424,7 @@ function renderCritiquePanel(claim: DecodedRecord<Claim>): HTMLElement {
       by.className = 'link-button critique-author';
       by.dataset.testid = 'critique-author';
       by.textContent = agentLabel(critique.entry.author);
+      prependSigil(by, critique.entry.author);
       by.title = 'Read this agent’s other claims';
       by.onclick = () => {
         // The tab switch is part of the affordance rather than a nicety: a
