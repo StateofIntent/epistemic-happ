@@ -5915,6 +5915,21 @@ function renderLensBanner(membrane: DecodedRecord<Membrane>, policy: Attestation
     + 'lens would give a different answer, and the unfiltered figures are shown beside it.';
   banner.appendChild(text);
 
+  // Stated only when it is true. At depth 1 the lens means what the
+  // banner above already says; above 1 it is wider than "N hops" reads,
+  // for the reason in renderLensBuilder's depthHint comment.
+  if (depth > 1) {
+    const widened = document.createElement('p');
+    widened.className = 'lens-banner-text';
+    widened.dataset.testid = 'lens-depth-widened';
+    widened.textContent =
+      'Above one hop, a chain may reach an agent through the link every critique creates '
+      + 'automatically, which anyone can make for themselves. This lens is wider than '
+      + `\u201c${depth} hops\u201d suggests, and an agent reached only that way has no vouch `
+      + 'from your roots.';
+    banner.appendChild(widened);
+  }
+
   const clear = document.createElement('button');
   clear.className = 'link-button';
   clear.dataset.testid = 'lens-clear';
@@ -6021,6 +6036,29 @@ function renderLensBuilder(membrane: DecodedRecord<Membrane>): HTMLElement {
   depthLabel.textContent = 'Hops of transitive trust';
   depthLabel.appendChild(depthInput);
   form.appendChild(depthLabel);
+
+  // WHY THIS HINT EXISTS, AND IT IS A CORRECTION TO THE CONTROL ABOVE.
+  // `is_agent_attested`'s walk counts an attester who is "themselves
+  // attested (by either source) by the root set within one fewer hop"
+  // (coordinator lib.rs, direct_attesters_of's DEFINITION comment). The
+  // two sources are an AttestationGrant — tenure-gated and budgeted —
+  // and the SynapticLink that create_critique makes for free. So at 1
+  // hop the lens counts only what the chosen roots did deliberately,
+  // and above 1 the chain may run through the free source, which any
+  // minted key can supply for itself.
+  //
+  // That is a real difference in what the number means, and the field
+  // offered 1 to 5 while saying nothing about it. README.md §4.4 asks
+  // that a user who is filtering can SEE what the filter does; a depth
+  // control whose cost is invisible fails that while still "working".
+  const depthHint = document.createElement('p');
+  depthHint.className = 'hint';
+  depthHint.dataset.testid = 'lens-depth-hint';
+  depthHint.textContent =
+    '1 hop counts only what your chosen roots attested themselves. Above 1, the chain '
+    + 'may also run through the link every critique creates automatically \u2014 which anyone '
+    + 'can make for themselves \u2014 so each extra hop widens the lens more than the number suggests.';
+  form.appendChild(depthHint);
 
   const submit = document.createElement('button');
   submit.type = 'submit';
