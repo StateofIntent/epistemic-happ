@@ -214,6 +214,23 @@ jobs:
       - name: open-work shape — every row has the four columns the parsers need
         run: node scripts/check-open-work-shape.mjs --selftest && node scripts/check-open-work-shape.mjs
 
+      # ROW 1.39. A research document is not a tracked surface: §3.3 of
+      # docs/sybil-cost-and-the-root-set.md declared a defect on 2026-10-25,
+      # its three siblings became items 1.12/1.13/1.14, and it got nothing —
+      # so it was invisible to anyone reading the item list for two months,
+      # and a later review re-derived it as new. THE COUNT MATCHED, which is
+      # why nobody noticed: three defects declared, three items cited, one of
+      # them (1.14) mapping to no section at all. So this gate checks the
+      # MAPPING and the count only as a second arm.
+      #
+      # The selftest runs first and is not decoration: it injects each of the
+      # three arms separately, because the live tree is now GREEN and a
+      # refactor that silenced an arm would otherwise pass unnoticed — and
+      # because the gate prints "NOTHING TO CHECK" rather than OK when no
+      # heading declares a count, a zero-section run cannot read as a pass.
+      - name: declared defects — each one names the item that tracks it
+        run: node scripts/check-defect-items.mjs --selftest && node scripts/check-defect-items.mjs
+
       # ROW 1.38's `[M]`. These two scripts carry selftests that NOTHING invoked
       # until 2026-12-01: #647 changed `the-object-model.mjs` and passed five
       # green required checks none of which executed it, which is this

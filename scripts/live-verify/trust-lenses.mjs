@@ -438,7 +438,7 @@ async function main() {
       /does not pass/i.test(a2After));
 
     // ---------------------------------------------------------------------
-    // ⛔ THE THREE DEPTH PROBES IN THIS FILE HAVE NOT BEEN WATCHED FAILING.
+    // ⛔ THE FOUR DEPTH PROBES IN THIS FILE HAVE NOT BEEN WATCHED FAILING.
     // Every other check here earned its place by being seen to fail (see
     // NEGATIVE EVIDENCE at the top). These were written alongside the UI
     // change they check and no sandbox was available to run them, so they
