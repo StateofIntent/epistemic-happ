@@ -89,6 +89,31 @@
       "quotedIn": [
         "docs/open-work.md"
       ]
+    },
+    {
+      "id": "depths-one-and-zero-equivalent",
+      "text": "None | Some(0) | Some(1) => \"direct attestation only\"",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "dna/coordinator/src/lib.rs",
+        "open-work 1.39a"
+      ],
+      "why": "FALSE for as long as it stood. count_attestations_pure recurses when max_depth > 0, so Some(1) and None (which unwrap_or(1) resolves to 1) count root -> middle -> candidate. Only Some(0) is direct-only. describe_method published the same falsehood into two reads and a unit test enshrined it. Found by the upstream morphogenesis session, Volume II 11.232, which simulated it: 60 of 60 sybils pass at depth 1, 0 at depth 0.",
+      "quotedIn": []
+    },
+    {
+      "id": "one-hop-counts-only-roots",
+      "text": "1 hop counts only what your chosen roots attested themselves",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "mobile-ui/src/main.ts",
+        "open-work 1.39a"
+      ],
+      "why": "Mine, shipped in #685 on 2026-12-05 and false on arrival. At 1 hop the chain already runs root -> middle -> candidate and the middle step may be a free SynapticLink. Written because I read the doc comment instead of the recursion.",
+      "quotedIn": [
+        "docs/open-work.md",
+        "mobile-ui/src/main.ts"
+      ]
     }
   ],
   "_quotedIn": "Files where a retraction legitimately QUOTES the sentence. Enumerated, not inferred: the proximity rule this replaced laundered two live stale claims on its first run (see the gate's header). A new occurrence anywhere else fails; adding a path here is a deliberate line a reviewer sees."

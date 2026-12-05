@@ -5972,15 +5972,17 @@ function renderLensBanner(membrane: DecodedRecord<Membrane>, policy: Attestation
   // Stated only when it is true. At depth 1 the lens means what the
   // banner above already says; above 1 it is wider than "N hops" reads,
   // for the reason in renderLensBuilder's depthHint comment.
-  if (depth > 1) {
+  // ⛔ WAS `depth > 1`. One hop already widens the lens, so the note belongs
+  // at 1 as well — see renderLensBuilder's depthHint comment.
+  if (depth > 0) {
     const widened = document.createElement('p');
     widened.className = 'lens-banner-text';
     widened.dataset.testid = 'lens-depth-widened';
     widened.textContent =
-      'Above one hop, a chain may reach an agent through the link every critique creates '
-      + 'automatically, which anyone can make for themselves. This lens is wider than '
-      + `\u201c${depth} hops\u201d suggests, and an agent reached only that way has no vouch `
-      + 'from your roots.';
+      'At one hop or more, a chain may reach an agent through the link every critique '
+      + 'creates automatically, which anyone can make for themselves. This lens is wider '
+      + `than \u201c${depth} hop${depth === 1 ? '' : 's'}\u201d suggests, and an agent reached `
+      + 'only that way has no vouch from your roots. Set hops to 0 for your roots alone.';
     banner.appendChild(widened);
   }
 
@@ -6082,7 +6084,12 @@ function renderLensBuilder(membrane: DecodedRecord<Membrane>): HTMLElement {
 
   const depthInput = document.createElement('input');
   depthInput.type = 'number';
-  depthInput.min = '1';
+  // ⛔ MIN WAS 1, SO THIS FORM COULD NOT EXPRESS THE ONLY DEPTH THAT MEANS
+  // DIRECT-ONLY. The zome accepts Some(0) and the builder refused to send it,
+  // so every lens a reader could build permitted a transitive hop. Lowered to
+  // 0 on 2026-12-06. The DEFAULT is left at 1: changing it changes what every
+  // existing reader's lens returns, which is the human's call, not a fix.
+  depthInput.min = '0';
   depthInput.max = '5';
   depthInput.value = '1';
   depthInput.dataset.testid = 'lens-depth';
@@ -6096,10 +6103,16 @@ function renderLensBuilder(membrane: DecodedRecord<Membrane>): HTMLElement {
   // attested (by either source) by the root set within one fewer hop"
   // (coordinator lib.rs, direct_attesters_of's DEFINITION comment). The
   // two sources are an AttestationGrant — tenure-gated and budgeted —
-  // and the SynapticLink that create_critique makes for free. So at 1
-  // hop the lens counts only what the chosen roots did deliberately,
-  // and above 1 the chain may run through the free source, which any
-  // minted key can supply for itself.
+  // and the SynapticLink that create_critique makes for free.
+  //
+  // ⛔ CORRECTED 2026-12-06. This said "at 1 hop the lens counts only what
+  // the chosen roots did deliberately, and above 1 the chain may run through
+  // the free source" — FALSE, and I shipped it in #685. `max_depth > 0`
+  // recurses, so AT 1 the chain already runs root -> middle -> candidate and
+  // the middle step may be a free SynapticLink. Only 0 is direct-only. Found
+  // by the upstream morphogenesis session reading the recursion rather than
+  // the doc comment (Volume II §11.232), which also simulated it: 60 of 60
+  // sybils pass at depth 1 and 0 at depth 0.
   //
   // That is a real difference in what the number means, and the field
   // offered 1 to 5 while saying nothing about it. README.md §4.4 asks
@@ -6109,9 +6122,10 @@ function renderLensBuilder(membrane: DecodedRecord<Membrane>): HTMLElement {
   depthHint.className = 'hint';
   depthHint.dataset.testid = 'lens-depth-hint';
   depthHint.textContent =
-    '1 hop counts only what your chosen roots attested themselves. Above 1, the chain '
-    + 'may also run through the link every critique creates automatically \u2014 which anyone '
-    + 'can make for themselves \u2014 so each extra hop widens the lens more than the number suggests.';
+    '0 hops counts only what your chosen roots attested themselves. At 1 \u2014 the default \u2014 '
+    + 'somebody your roots attested also counts as attesting, and that second step accepts the '
+    + 'link every critique creates automatically, which anyone can make for themselves. '
+    + 'So each hop from 1 upward widens the lens more than the number suggests.';
   form.appendChild(depthHint);
 
   const submit = document.createElement('button');
@@ -6144,7 +6158,7 @@ function renderLensBuilder(membrane: DecodedRecord<Membrane>): HTMLElement {
     void applyLens(membrane, {
       require_attestation_from: roots,
       min_attestations: Math.max(1, parseInt(minInput.value, 10) || 1),
-      max_attestation_depth: Math.max(1, parseInt(depthInput.value, 10) || 1),
+      max_attestation_depth: Math.max(0, parseInt(depthInput.value, 10) || 0),
     });
   };
 
