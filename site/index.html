@@ -617,7 +617,33 @@
         <li>
           <strong>Rate limits do not bound identity creation</strong>, and the specification says so.
           Sybil resistance and spam defence are treated as distinct properties, and only the second is
-          addressed.
+          addressed. <strong>It is also not solvable here.</strong> Without a central authority or a
+          cost per account &mdash; and this protocol refuses both &mdash; a sufficiently resourced
+          attacker can always forge enough identities, and the strongest proven guarantee anywhere
+          still admits a bounded number of fake accounts for each real relationship the attacker
+          captures. What the two refusals buy is that no reader shares a default list of trusted
+          contacts, so there is no single set of names to optimise against; what they cost is that
+          nothing automatic protects a reader who has named nobody. A mechanism that is not ruled out
+          is specified and <strong>none of it is built</strong>.
+        </li>
+        <li>
+          <strong>A trust lens at its default setting reaches one step further than &ldquo;direct
+          only&rdquo;</strong>, and until 6 December 2026 three places in this repository said
+          otherwise &mdash; a doc comment, the published description of the method, and a unit test
+          whose own name asserted the equivalence. Somebody outside the project read the recursion
+          instead of the comment and found it. A reader choosing nothing gets a lens where a contact
+          of a contact counts, and that second step accepts a signal any account can make for itself.
+          Set hops to zero for your own contacts alone.
+        </li>
+        <li>
+          <strong>The defence most likely to exclude the people it should protect.</strong> Every
+          mechanism in this family bounds an inward-looking group by its boundary &mdash; so a new,
+          minority or dissenting honest community reaches the outside only through its boundary and
+          looks exactly like an attack until it builds bridges. The one test that separates them
+          &mdash; honest groups are wrong independently, a swarm is wrong together &mdash; works over
+          a usable range and fails where a group follows a shared premise on most of its claims,
+          which is what a heterodox school is. Excluding dissent would be worse than the attack it
+          prevents, and this is the open question the pilot is for.
         </li>
         <li>
           <strong>Erasure is impossible</strong>, which is a legal and ethical cost before it is a
