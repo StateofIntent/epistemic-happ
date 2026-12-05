@@ -318,6 +318,23 @@ async function main() {
     // claiming a filter that filters nothing — a verdict while being none.
     await page.locator('[data-testid="lens-toggle"]').first().click();
     await page.waitForSelector('[data-testid="lens-builder"]', { timeout: 20000 });
+
+    // THE HOP CONTROL'S COST, STATED WHERE IT IS CHOSEN. is_agent_attested
+    // counts an attester who is "themselves attested (by either source) by
+    // the root set within one fewer hop", and one of those two sources is
+    // the SynapticLink create_critique makes for free. So above 1 hop the
+    // lens accepts chains a minted key can build for itself, which is a
+    // different claim from the one the banner's "N hops" reads as. The
+    // field offered 1 to 5 and said nothing about it.
+    //
+    // This PRESENCE arm is what keeps section 3's absence check from
+    // passing vacuously: a mistyped testid would satisfy "the note is
+    // absent at 1 hop" while proving nothing.
+    const depthHint = page.locator('[data-testid="lens-depth-hint"]').first();
+    check('the builder states what raising the hop count costs',
+      await depthHint.isVisible()
+      && /widens the lens more than the number suggests/i.test(await depthHint.innerText()));
+
     await page.locator('[data-testid="lens-apply"]').first().click();
     const lensErr = page.locator('[data-testid="lens-error"]').first();
     check('applying a lens with no roots chosen is refused',
@@ -337,6 +354,8 @@ async function main() {
       /at least 1 attester/i.test(banner) && /1 hop/i.test(banner));
     check('and says plainly that this is the user\'s question, not a protocol verdict',
       /not the protocol/i.test(banner));
+    check('and at 1 hop it carries no wider-than-it-reads note, because at 1 hop that is false',
+      await page.locator('[data-testid="lens-depth-widened"]').count() === 0);
 
     // Disclosure is not enough on its own: the unfiltered figures must
     // stay on screen so the lens's effect can be READ OFF, not merely
@@ -417,6 +436,33 @@ async function main() {
     const a2After = await a2Row.locator('[data-testid="attested-badge"]').innerText();
     check('and the UI does not claim the vouch succeeded',
       /does not pass/i.test(a2After));
+
+    // ---------------------------------------------------------------------
+    // ⛔ THE FOUR DEPTH PROBES IN THIS FILE HAVE NOT BEEN WATCHED FAILING.
+    // Every other check here earned its place by being seen to fail (see
+    // NEGATIVE EVIDENCE at the top). These were written alongside the UI
+    // change they check and no sandbox was available to run them, so they
+    // are unproven in the one way this harness treats as mandatory.
+    //
+    // The specific thing to watch on the first real run: whether clicking
+    // lens-toggle reopens the BUILDER while a lens is already active. If it
+    // collapses the banner instead, section 5a will time out rather than
+    // fail honestly, and the fix is to clear the lens before reopening.
+    // ---------------------------------------------------------------------
+    log('\n=== 5a. Above one hop, the banner says so ===');
+    await page.locator('[data-testid="lens-toggle"]').first().click();
+    await page.waitForSelector('[data-testid="lens-builder"]', { timeout: 20000 });
+    await page.locator(`[data-testid="lens-root-checkbox"][data-agent="${b64(agent1.me)}"]`).check();
+    await page.locator('[data-testid="lens-depth"]').first().fill('2');
+    await page.locator('[data-testid="lens-apply"]').first().click();
+    await page.waitForTimeout(2500);
+
+    const widened = page.locator('[data-testid="lens-depth-widened"]').first();
+    check('a 2-hop lens discloses that a chain may run through the free critique link',
+      await widened.count() === 1
+      && /no vouch\s+from your roots/i.test(await widened.innerText()));
+    check('and the banner still names the depth it was aimed with',
+      /2 hops/i.test(await page.locator('[data-testid="lens-banner"]').first().innerText()));
 
     log('\n=== 6. Removing the lens returns to the neutral read ===');
     await page.locator('[data-testid="lens-clear"]').first().click();

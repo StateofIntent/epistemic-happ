@@ -28,6 +28,8 @@ import { entryPoint, type AppletSurface, type AppletTarget, type WeaveHost } fro
 import { hostContext, connectAppletHost } from './applet-host';
 import { renderNotesTab, onNotesTabOpened, onNotesTabClosed, type NotesContext } from './notes-ui';
 import { keyMnemonic } from './key-mnemonic';
+import { keySigil, sigilSvg } from './key-sigil';
+import { classLabel } from './objection-classes';
 import { closestFoundedDomains, foldDomain } from './domain-proximity';
 
 // ============================================================================
@@ -1339,6 +1341,30 @@ function agentLabel(bytes: Uint8Array): string {
   const mnemonic = keyMnemonic(bytes);
   const derived = mnemonic ? `${mnemonic} · ${short(bytes)}` : short(bytes);
   return name ? `${name} · ${derived}` : derived;
+}
+
+/** Puts the agent's sigil in front of a label that has already been written.
+ *
+ *  ROW 6.23, THIRD REPORT. `agentLabel` returns a STRING and fifteen callers
+ *  assign it to `textContent`, so the visual half cannot live inside it. This
+ *  is applied at the three places where the reader's actual question arises —
+ *  "is this the same person as the one above?" — which is a LIST: a claim's
+ *  author, a critique's author and an assessment's assessor. The status line
+ *  and the notices show one agent with nothing to confuse it with, and a cue
+ *  that discriminates nothing is noise.
+ *
+ *  `prepend` rather than a rebuild, because `textContent` has already replaced
+ *  the children by the time this is called and the sigil belongs before the
+ *  words. A key too short to carry a sigil leaves the label exactly as it was:
+ *  `keySigil` returns null and nothing is drawn, which is the same refusal
+ *  `agentLabel` already makes for the mnemonic. */
+function prependSigil(el: HTMLElement, bytes: Uint8Array): void {
+  const sigil = keySigil(bytes);
+  if (!sigil) return;
+  const holder = document.createElement('span');
+  holder.className = 'agent-sigil-holder';
+  holder.innerHTML = sigilSvg(sigil);
+  el.prepend(holder);
 }
 
 
@@ -2708,6 +2734,7 @@ function renderClaimCard(
   const authorBtn = document.createElement('button');
   authorBtn.className = 'author-link';
   authorBtn.textContent = agentLabel(claim.entry.author);
+  prependSigil(authorBtn, claim.entry.author);
   authorBtn.title = 'See what else this agent has claimed';
   authorBtn.onclick = () => {
     activeTab = 'by-author';
@@ -4233,6 +4260,7 @@ function renderAssessmentPanel(claim: DecodedRecord<Claim>): HTMLElement | null 
     by.className = 'link-button assessment-assessor';
     by.dataset.testid = 'assessment-assessor';
     by.textContent = agentLabel(assessment.entry.assessor);
+    prependSigil(by, assessment.entry.assessor);
     by.title = 'Read this agent’s other claims';
     // THE TAB SWITCH WAS MISSING HERE, found 2026-11-11 while giving the
     // critique beside it the same byline (6.18). This read the assessor's
@@ -4371,7 +4399,32 @@ function renderCritiquePanel(claim: DecodedRecord<Claim>): HTMLElement {
       item.className = 'critique-item';
       const modeLabel = document.createElement('span');
       modeLabel.className = 'critique-mode';
-      modeLabel.textContent = critique.entry.critique_mode;
+      // ROW 3.11b -- THE OBJECTION CLASS, MADE LEGIBLE PER CRITIQUE.
+      //
+      // `species` has been on every Critique since the taxonomy shipped and
+      // was rendered NOWHERE in this UI, so twenty-one critiques of one claim
+      // all read `Methodological` and a reader could not tell one objection
+      // from twenty-one. That is the sybil's whole advantage -- multiplicity
+      // reading as independence -- and the class is already on the entry.
+      //
+      // WHAT IS NOT DONE HERE, because three decisions closed those routes:
+      // no digit and no quantity word on a claim (6.28's shipped bars, held by
+      // `critiqued-flag-ui.mjs`), no class SET on a claim (it would reverse
+      // 6.28's bounded-at-five trade, since species is runtime-extensible),
+      // and NO GROUPING of this list (H's 2026-12-05 decision is collapse
+      // voices and never order content, and `reading-a-thread.mjs` asserts
+      // this list keeps the order the DHT returned it). So the label is
+      // per-item, the order is untouched, and the reader does the clearing.
+      //
+      // An UNRESOLVED species says so rather than reading as absent: those are
+      // different facts and only one is about the critique.
+      const speciesHash = critique.entry.species ? b64(critique.entry.species) : null;
+      const speciesName = speciesHash
+        ? critiqueSpecies.find((sp) => b64(sp.entryHash) === speciesHash)?.entry.name ?? null
+        : null;
+      modeLabel.textContent = classLabel(
+        critique.entry.critique_mode, speciesName, speciesHash !== null,
+      );
       item.appendChild(modeLabel);
 
       // WHO WROTE IT — open-work 6.18, and the words are the pilot's first
@@ -4397,6 +4450,7 @@ function renderCritiquePanel(claim: DecodedRecord<Claim>): HTMLElement {
       by.className = 'link-button critique-author';
       by.dataset.testid = 'critique-author';
       by.textContent = agentLabel(critique.entry.author);
+      prependSigil(by, critique.entry.author);
       by.title = 'Read this agent’s other claims';
       by.onclick = () => {
         // The tab switch is part of the affordance rather than a nicety: a
@@ -5915,6 +5969,21 @@ function renderLensBanner(membrane: DecodedRecord<Membrane>, policy: Attestation
     + 'lens would give a different answer, and the unfiltered figures are shown beside it.';
   banner.appendChild(text);
 
+  // Stated only when it is true. At depth 1 the lens means what the
+  // banner above already says; above 1 it is wider than "N hops" reads,
+  // for the reason in renderLensBuilder's depthHint comment.
+  if (depth > 1) {
+    const widened = document.createElement('p');
+    widened.className = 'lens-banner-text';
+    widened.dataset.testid = 'lens-depth-widened';
+    widened.textContent =
+      'Above one hop, a chain may reach an agent through the link every critique creates '
+      + 'automatically, which anyone can make for themselves. This lens is wider than '
+      + `\u201c${depth} hops\u201d suggests, and an agent reached only that way has no vouch `
+      + 'from your roots.';
+    banner.appendChild(widened);
+  }
+
   const clear = document.createElement('button');
   clear.className = 'link-button';
   clear.dataset.testid = 'lens-clear';
@@ -6021,6 +6090,29 @@ function renderLensBuilder(membrane: DecodedRecord<Membrane>): HTMLElement {
   depthLabel.textContent = 'Hops of transitive trust';
   depthLabel.appendChild(depthInput);
   form.appendChild(depthLabel);
+
+  // WHY THIS HINT EXISTS, AND IT IS A CORRECTION TO THE CONTROL ABOVE.
+  // `is_agent_attested`'s walk counts an attester who is "themselves
+  // attested (by either source) by the root set within one fewer hop"
+  // (coordinator lib.rs, direct_attesters_of's DEFINITION comment). The
+  // two sources are an AttestationGrant — tenure-gated and budgeted —
+  // and the SynapticLink that create_critique makes for free. So at 1
+  // hop the lens counts only what the chosen roots did deliberately,
+  // and above 1 the chain may run through the free source, which any
+  // minted key can supply for itself.
+  //
+  // That is a real difference in what the number means, and the field
+  // offered 1 to 5 while saying nothing about it. README.md §4.4 asks
+  // that a user who is filtering can SEE what the filter does; a depth
+  // control whose cost is invisible fails that while still "working".
+  const depthHint = document.createElement('p');
+  depthHint.className = 'hint';
+  depthHint.dataset.testid = 'lens-depth-hint';
+  depthHint.textContent =
+    '1 hop counts only what your chosen roots attested themselves. Above 1, the chain '
+    + 'may also run through the link every critique creates automatically \u2014 which anyone '
+    + 'can make for themselves \u2014 so each extra hop widens the lens more than the number suggests.';
+  form.appendChild(depthHint);
 
   const submit = document.createElement('button');
   submit.type = 'submit';

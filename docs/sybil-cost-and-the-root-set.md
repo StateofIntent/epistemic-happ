@@ -169,6 +169,9 @@ This is defensible as "engaged with" and indefensible as "vouches for",
 and the field is named `direct_attesters_of`. It also means the cheapest
 way to accumulate attestation is to attract criticism.
 
+**Recorded as open-work 1.13**, which closed on 2026-10-26 by writing the
+union down where its costs are claimed rather than where it happens.
+
 ### 3.3 One root-member critique promotes a sybil to a valid attester
 
 `count_attestations_pure` counts an attester if it is in `roots`, **or**,
@@ -183,6 +186,14 @@ sybil*, which is the single most likely interaction between them. The
 bound that saves this from being unlimited is
 `MAX_ATTESTATION_SEARCH_NODES = 100` and the depth parameter, not anything
 about cost.
+
+**Recorded as open-work 1.39 — and only on 2026-12-05, two months late.**
+This section had no item while §3.1 and §3.2 had one each, so it was
+invisible to anyone reading the item list, and a later review re-derived it
+and reported it as new. The count of defects matched the count of items
+cited by row 3.7, which is precisely why nobody noticed: 1.14 maps to no
+section here, and this section mapped to nothing. `check-defect-items.mjs`
+exists because of this paragraph.
 
 ---
 

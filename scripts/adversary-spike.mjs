@@ -165,8 +165,13 @@ async function askLocal(draft) {
     // their own memories must not be mixed into the call. Documented at
     // docs.yourownai.net/external-apps/connect.
     'X-Your-Own-AI-Record': 'off',
-    // CORRECTED AGAIN 2026-11-01, by the same maintainer and by that page:
-    // `Memory: off` IS HONOURED IN AGENT MODE ONLY — "persona mode always
+    // CORRECTED AGAIN 2026-11-01, by the same maintainer and by that page —
+    // ⛔ AND THAT CORRECTION IS ITSELF RETIRED, ROW 8.125, 2026-12-05: true at
+    // Your Own AI v0.9.0, FALSE at v0.9.5, where `with_memory` reaches
+    // `persona_messages` in both modes. The word CORRECTED here marks a
+    // correction INTO this claim, not out of it, which is exactly why
+    // `check-retired-sentences.mjs` does not use nearby words as permission.
+    // ~~`Memory: off` IS HONOURED IN AGENT MODE ONLY~~ — "persona mode always
     // includes memory". Sent against the plain `<name>` variant, which is what
     // this script picked until today, it is a NO-OP, and the author's memories
     // WERE mixed into every call — the exact property the paragraph above

@@ -1,0 +1,95 @@
+{
+  "_why": "Open-work 3.11e. Sentences this tree has RETRACTED, each with where. A claim in one file and its retraction in another, with nothing comparing them, is how the wrong version of the common-mode provenance travelled into docs/anchor-classes.md and a read-page panel while n4l/specmap-synthesis.n4l already carried the correction. This registry plus scripts/check-retired-sentences.mjs turns 'the record already had the answer' into something that catches the next case instead of a reviewer catching it.",
+  "_marked": "A retired sentence may still APPEAR — a retraction has to quote what it retracts, and every occurrence in this tree today is of that kind. The gate therefore fails only on an occurrence with no retraction marker near it. Marking it is the author's job and is what makes the difference legible to a reader too.",
+  "sentences": [
+    {
+      "id": "three-independent-derivations",
+      "text": "strongest provenance anything in the sibling corpus has",
+      "retiredOn": "2026-12-05",
+      "retractedIn": [
+        "docs/anchor-classes.md",
+        "docs/open-work.md row 8.123",
+        "open-work 3.11d"
+      ],
+      "why": "Remedy 191: Cramer-Rao, monetary neutrality and gradient-blindness are ONE FACT IN THREE NOTATIONS, not three witnesses. Three fields finding it shows reach, not corroboration. n4l/specmap-synthesis.n4l:109 already said so.",
+      "quotedIn": [
+        "docs/anchor-classes.md"
+      ]
+    },
+    {
+      "id": "thousand-minted-keys",
+      "text": "a thousand minted keys buy nothing",
+      "retiredOn": "2026-10-25",
+      "retractedIn": [
+        "docs/sybil-cost-and-the-root-set.md",
+        "dna/coordinator/src/lib.rs",
+        "open-work 3.7, 1.13"
+      ],
+      "why": "direct_attesters_of UNIONS the tenure-gated source with a free one, and a union costs what its cheapest member costs. A thousand minted keys buy a thousand attesters.",
+      "quotedIn": [
+        "dna/coordinator/src/lib.rs",
+        "docs/open-work.md",
+        "docs/sybil-cost-and-the-root-set.md",
+        "scripts/check-retired-sentences.mjs"
+      ]
+    },
+    {
+      "id": "memory-header-agent-mode-only",
+      "text": "is honoured in agent mode ONLY",
+      "retiredOn": "2026-12-05",
+      "retractedIn": [
+        "mobile-ui/src/adversary.ts",
+        "open-work 8.125"
+      ],
+      "why": "True at Your Own AI v0.9.0 and false at v0.9.5: with_memory is passed to persona_messages in BOTH modes. We measured right and Eric changed it.",
+      "quotedIn": [
+        "docs/open-work.md",
+        "scripts/adversary-spike.mjs",
+        "scripts/check-prose-claims.mjs",
+        "scripts/check-retired-sentences.mjs",
+        "scripts/generate-injections.mjs"
+      ]
+    },
+    {
+      "id": "min-attestations-from-anyone",
+      "text": "distinct attesters, just from anyone",
+      "retiredOn": "2026-10-25",
+      "retractedIn": [
+        "dna/coordinator/src/lib.rs AttestationPolicy",
+        "docs/sybil-cost-and-the-root-set.md",
+        "open-work 1.12"
+      ],
+      "why": "require_attestation_from: None makes is_agent_attested return true for everyone and min_attestations is never read. The lens is inert by design.",
+      "quotedIn": [
+        "dna/coordinator/src/lib.rs",
+        "docs/open-work.md",
+        "docs/sybil-cost-and-the-root-set.md"
+      ]
+    },
+    {
+      "id": "fix-is-understood-to-be-a-lens",
+      "text": "the right shape of a fix is understood to be a read-layer lens",
+      "retiredOn": "2026-10-26",
+      "retractedIn": [
+        "SECURITY.md",
+        "open-work 1.14"
+      ],
+      "why": "Written before 7.12 built it, so it told readers a protection was hypothetical while it shipped. SECURITY.md now says WAS understood, in the past tense, which is why the retired form no longer appears.",
+      "quotedIn": []
+    },
+    {
+      "id": "sybil-literature-does-not-state-it",
+      "text": "the sybil literature does not state",
+      "retiredOn": "2026-12-05",
+      "retractedIn": [
+        "open-work 3.11c",
+        "open-work 3.11d"
+      ],
+      "why": "Mechanism design states it as false-name-proofness (Conitzer, WINE 2008, verified). The biology reached the condition independently; the literature already had it. Registered though it only ever appeared in an unsent draft, because the draft was nearly sent twice.",
+      "quotedIn": [
+        "docs/open-work.md"
+      ]
+    }
+  ],
+  "_quotedIn": "Files where a retraction legitimately QUOTES the sentence. Enumerated, not inferred: the proximity rule this replaced laundered two live stale claims on its first run (see the gate's header). A new occurrence anywhere else fails; adding a path here is a deliberate line a reviewer sees."
+}
