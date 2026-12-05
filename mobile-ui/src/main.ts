@@ -29,6 +29,7 @@ import { hostContext, connectAppletHost } from './applet-host';
 import { renderNotesTab, onNotesTabOpened, onNotesTabClosed, type NotesContext } from './notes-ui';
 import { keyMnemonic } from './key-mnemonic';
 import { keySigil, sigilSvg } from './key-sigil';
+import { classLabel } from './objection-classes';
 import { closestFoundedDomains, foldDomain } from './domain-proximity';
 
 // ============================================================================
@@ -4398,7 +4399,32 @@ function renderCritiquePanel(claim: DecodedRecord<Claim>): HTMLElement {
       item.className = 'critique-item';
       const modeLabel = document.createElement('span');
       modeLabel.className = 'critique-mode';
-      modeLabel.textContent = critique.entry.critique_mode;
+      // ROW 3.11b -- THE OBJECTION CLASS, MADE LEGIBLE PER CRITIQUE.
+      //
+      // `species` has been on every Critique since the taxonomy shipped and
+      // was rendered NOWHERE in this UI, so twenty-one critiques of one claim
+      // all read `Methodological` and a reader could not tell one objection
+      // from twenty-one. That is the sybil's whole advantage -- multiplicity
+      // reading as independence -- and the class is already on the entry.
+      //
+      // WHAT IS NOT DONE HERE, because three decisions closed those routes:
+      // no digit and no quantity word on a claim (6.28's shipped bars, held by
+      // `critiqued-flag-ui.mjs`), no class SET on a claim (it would reverse
+      // 6.28's bounded-at-five trade, since species is runtime-extensible),
+      // and NO GROUPING of this list (H's 2026-12-05 decision is collapse
+      // voices and never order content, and `reading-a-thread.mjs` asserts
+      // this list keeps the order the DHT returned it). So the label is
+      // per-item, the order is untouched, and the reader does the clearing.
+      //
+      // An UNRESOLVED species says so rather than reading as absent: those are
+      // different facts and only one is about the critique.
+      const speciesHash = critique.entry.species ? b64(critique.entry.species) : null;
+      const speciesName = speciesHash
+        ? critiqueSpecies.find((sp) => b64(sp.entryHash) === speciesHash)?.entry.name ?? null
+        : null;
+      modeLabel.textContent = classLabel(
+        critique.entry.critique_mode, speciesName, speciesHash !== null,
+      );
       item.appendChild(modeLabel);
 
       // WHO WROTE IT — open-work 6.18, and the words are the pilot's first
