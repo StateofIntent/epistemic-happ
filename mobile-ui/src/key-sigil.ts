@@ -41,9 +41,9 @@
  *  changing byte 3 or 4 must not move the sigil, and changing 5, 6 or 7 must
  *  not move the mnemonic.
  *
- *  ⛔ NO COLOUR, AND THAT IS A DECISION ALREADY TAKEN RATHER THAN A TASTE.
- *  6.23's `[D]` was taken 2026-11-18: "build it, text mnemonic only, no
- *  colour", and the stated ground was accessibility — a visual identity needs
+ *  ⛔ COLOUR IS IN, AND IT REVERSES A DECISION RATHER THAN IGNORING ONE.
+ *  6.23's `[D]` of 2026-11-18 was "build it, text mnemonic only, no colour",
+ *  and the stated ground was accessibility — a visual identity needs
  *  a text alternative, and "the text alternative would then be doing the
  *  distinguishing work, and the visual would be decoration on top of the
  *  mnemonic". The first draft of this file shipped eight hues and therefore
@@ -58,11 +58,33 @@
  *  screen-reader user, which is an inequality rather than an inconvenience.
  *
  *  SO THE RESOLUTION ANSWERS THE ORIGINAL ARGUMENT INSTEAD OF ROUTING AROUND
- *  IT: the shape and mark are NAMED IN TEXT on the element, so the text
- *  alternative carries exactly the same bits the picture does and nobody is
- *  behind. Colour is the one cue that cannot be made equal that way for a
- *  colour-blind reader, so colour stays out and the hue byte stays unread.
- *  Adding it is a reopened `[D]` and the human's; it would buy 3 more bits.
+ *  IT: every cue is NAMED IN TEXT on the element, so a screen-reader user gets
+ *  exactly the bits the picture carries and is not behind at all.
+ *
+ *  ⛔ THE REVERSAL WAS TAKEN BY H 2026-12-05 — read byte 7 as a hue — AND IT
+ *  FORCED A CONFLICT INTO THE OPEN THAT THE EARLIER DECISION HAD NOT HAD TO
+ *  FACE. The two requirements on a hue set here are incompatible on one
+ *  channel:
+ *
+ *    Invariant 1 wants EQUAL LIGHTNESS, because lightness reads as magnitude
+ *    and a palette with a light member and a dark one is a ranking drawn.
+ *
+ *    Colour-blind safety is achieved largely THROUGH lightness, because
+ *    lightness is the channel a dichromat retains. The canonical safe
+ *    palettes (Okabe-Ito) vary it deliberately.
+ *
+ *  They cannot both be had from hue. Invariant 1 is structural here and
+ *  accessibility is not negotiable either, so the conflict is resolved by
+ *  NOT ASKING HUE TO CARRY IT: the eight hues sit at one luminance (0.300,
+ *  spread under 0.2%, asserted by `key-sigil-check.mjs` rather than promised
+ *  here), and the COLOUR-BLIND-SAFE CHANNEL IS SHAPE AND MARK, which are not
+ *  colour at all and already carry 5 bits.
+ *
+ *  WHAT THAT MEANS FOR A READER, STATED PLAINLY: a dichromat reads 21 bits
+ *  (16 mnemonic + 5 shape and mark) and everyone else reads 24. Nobody is
+ *  below the 21 that shipped before this change, so it is additive for some
+ *  readers and neutral for the rest — not an equal gain, and not a loss to
+ *  anyone. A screen-reader user reads 24, because the hue is named.
  *
  *  ⛔ INVARIANT 1, AND THIS IS WHERE A VISUAL IDENTITY IS DANGEROUS. Prominence
  *  is a comparative signal: size, brightness and saturation are all read as
@@ -92,13 +114,13 @@
  *  the two bytes `keyMnemonic` reads. Independence is the point; see above. */
 export const SIGIL_FIRST_BYTE = 5;
 
-/** How many bytes it reads: 2. Byte 5 is the shape, byte 6 is the mark, and
- *  BYTE 7 IS DELIBERATELY UNREAD — it is where a hue would go if 6.23's
- *  no-colour decision is ever reversed, and leaving it unread is what keeps
- *  that reversal a one-line change rather than a reshuffle of every agent's
- *  existing shape. 5 readable bits out of 2 bytes in; the rest of the entropy
- *  is not drawn, because 256 shapes is not a glance. */
-export const SIGIL_BYTES = 2;
+/** How many bytes it reads: 3. Byte 5 is the shape, byte 6 is the mark, byte 7
+ *  is the hue. Leaving byte 7 unread in the previous version is what made this
+ *  reversal a one-line change instead of a reshuffle of every agent's existing
+ *  shape — which is the argument for parking a byte rather than repacking.
+ *  8 readable bits out of 3 bytes in; the rest of the entropy is not drawn,
+ *  because 256 shapes is not a glance. */
+export const SIGIL_BYTES = 3;
 
 /** Index is identity. Do not reorder: a reader associates an outline with an
  *  agent, and reordering reassigns every one of them. Eight outlines, chosen
@@ -113,9 +135,41 @@ export const SIGIL_SHAPES = [
  *  third independent byte. `none` is a real option, not an absence. */
 export const SIGIL_MARKS = ['none', 'dot', 'ring', 'bar'] as const;
 
+/** Eight hues at ONE LUMINANCE — 0.300 by the WCAG relative-luminance
+ *  formula, spread under 0.2%, which `key-sigil-check.mjs` computes rather
+ *  than trusting. That equality IS the Invariant 1 mechanism: a palette whose
+ *  members differ in lightness is a magnitude, and a magnitude is a ranking.
+ *  They were SOLVED for rather than chosen by eye — eight hues evenly spaced
+ *  round the circle, each bisected to the target luminance.
+ *
+ *  THEY CROWD IN THE GREENS AND THAT IS NOT FIXABLE HERE. Human luminance
+ *  sensitivity peaks around green, so any equal-luminance set of eight is
+ *  closer together there than elsewhere. Spreading them would mean varying
+ *  lightness, which is the thing Invariant 1 refuses. Shape and mark are the
+ *  channel that carries a reader who cannot separate them.
+ *
+ *  Index is identity; do not reorder, and do not "improve" a value without
+ *  re-solving it for the same luminance. */
+export const SIGIL_HUES = [
+  '#f96363', '#b69021', '#74a246', '#51a667',
+  '#55a1a1', '#7291ee', '#b37ceb', '#d672bd',
+] as const;
+
+/** One plain word per hue, for the accessible name. Deliberately NOT drawn
+ *  from the kind of vocabulary `key-mnemonic.ts`'s blocklist refuses — a
+ *  mnemonic that reads as a person's name asserts an identity, and these are
+ *  describing a picture rather than naming an agent, so the bar is lower but
+ *  the words are still plain. Index tracks SIGIL_HUES. */
+export const SIGIL_HUE_NAMES = [
+  'red', 'olive', 'green', 'emerald',
+  'teal', 'blue', 'violet', 'magenta',
+] as const;
+
 export interface Sigil {
   shape: (typeof SIGIL_SHAPES)[number];
   mark: (typeof SIGIL_MARKS)[number];
+  hue: string;
+  hueName: (typeof SIGIL_HUE_NAMES)[number];
 }
 
 /** The sigil for an agent key, or `null` if the bytes cannot carry one.
@@ -132,9 +186,12 @@ export interface Sigil {
  *  eventually learn and mistake for meaning. */
 export function keySigil(bytes: Uint8Array): Sigil | null {
   if (bytes.length < SIGIL_FIRST_BYTE + SIGIL_BYTES) return null;
+  const h = bytes[SIGIL_FIRST_BYTE + 2] % SIGIL_HUES.length;
   return {
     shape: SIGIL_SHAPES[bytes[SIGIL_FIRST_BYTE] % SIGIL_SHAPES.length],
     mark: SIGIL_MARKS[bytes[SIGIL_FIRST_BYTE + 1] % SIGIL_MARKS.length],
+    hue: SIGIL_HUES[h],
+    hueName: SIGIL_HUE_NAMES[h],
   };
 }
 
@@ -176,18 +233,19 @@ function markup(mark: Sigil['mark']): string {
  *  "hexagon" is a cue its user cannot verify: it is verifiable exactly as far
  *  as the mnemonic is, both being derived from the key by the same client. */
 export function sigilText(sigil: Sigil): string {
-  return sigil.mark === 'none' ? sigil.shape : `${sigil.shape}, ${sigil.mark}`;
+  const base = `${sigil.hueName} ${sigil.shape}`;
+  return sigil.mark === 'none' ? base : `${base}, ${sigil.mark}`;
 }
 
 /** Inline SVG for a sigil: one fixed size for every agent, because size is a
- *  magnitude and magnitude is a ranking. Drawn in `currentColor`, so it
- *  carries no hue of its own and inherits the page's foreground in either
- *  theme — which is what "no colour" means in practice. The accessible name
- *  is `sigilText`, so a screen reader gets the same bits the picture does. */
+ *  magnitude and magnitude is a ranking. The hue is a FILL and never a
+ *  lightness or an opacity, both of which would read as magnitude. The
+ *  accessible name is `sigilText`, so a screen reader gets all eight bits the
+ *  picture carries. */
 export function sigilSvg(sigil: Sigil): string {
   return '<svg class="agent-sigil" width="14" height="14" viewBox="0 0 16 16"'
     + ` role="img" aria-label="${sigilText(sigil)}" focusable="false">`
-    + `<path d="${outline(sigil.shape)}" fill="currentColor" fill-opacity="0.85"/>`
+    + `<path d="${outline(sigil.shape)}" fill="${sigil.hue}"/>`
     + markup(sigil.mark)
     + '</svg>';
 }

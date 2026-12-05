@@ -66,7 +66,7 @@ const key = (seed = 0) => {
   // The sigil's bytes are 5, 6 and 7. Moving them must not move the mnemonic.
   // Each is stepped by its own modulus so the cue is guaranteed to change
   // rather than landing on the same bucket.
-  for (const [i, step] of [[5, 1], [6, 1]]) {
+  for (const [i, step] of [[5, 1], [6, 1], [7, 1]]) {
     const m = key(); m[i] = (m[i] + step) % 256;
     check(`byte ${i} does NOT move the mnemonic`, M.keyMnemonic(m) === baseMnem);
     check(`byte ${i} moves the sigil`, JSON.stringify(S.keySigil(m)) !== baseSigil);
@@ -82,23 +82,26 @@ const key = (seed = 0) => {
 
 // --- 2. UNIFORMITY — no modulo bias ---------------------------------------
 {
-  const shapes = new Map(), marks = new Map();
+  const shapes = new Map(), marks = new Map(), hues = new Map();
   for (let v = 0; v < 256; v++) {
-    const b = key(); b[5] = v; b[6] = v;
+    const b = key(); b[5] = v; b[6] = v; b[7] = v;
     const s = S.keySigil(b);
     shapes.set(s.shape, (shapes.get(s.shape) ?? 0) + 1);
     marks.set(s.mark, (marks.get(s.mark) ?? 0) + 1);
+    hues.set(s.hue, (hues.get(s.hue) ?? 0) + 1);
   }
   check('all 8 shapes are reachable', shapes.size === 8);
   check('all 4 marks are reachable', marks.size === 4);
+  check('all 8 hues are reachable', hues.size === 8);
   check('shapes are exactly uniform over a byte (32 each)', [...shapes.values()].every((n) => n === 32));
   check('marks are exactly uniform over a byte (64 each)', [...marks.values()].every((n) => n === 64));
+  check('hues are exactly uniform over a byte (32 each)', [...hues.values()].every((n) => n === 32));
 }
 
 // --- 3. THE REFUSAL, not a fallback ---------------------------------------
 {
-  check('a key too short to index returns null', S.keySigil(new Uint8Array(6)) === null);
-  check('and the boundary length works', S.keySigil(new Uint8Array(7)) !== null);
+  check('a key too short to index returns null', S.keySigil(new Uint8Array(7)) === null);
+  check('and the boundary length works', S.keySigil(new Uint8Array(8)) !== null);
   check('an empty array returns null', S.keySigil(new Uint8Array(0)) === null);
 }
 
@@ -121,12 +124,25 @@ const key = (seed = 0) => {
   check('every sigil is the same height', heights.size === 1);
   check('no sigil carries an opacity that varies with the key',
     new Set(svgs.map((x) => /fill-opacity="([\d.]+)"/.exec(x)?.[1])).size === 1);
-  // 6.23's [D] of 2026-11-18 is "text mnemonic only, NO COLOUR". A hex literal
-  // or a named colour in the output reverses a taken decision by a style edit,
-  // which is the shape of drift this file exists to stop.
-  check('NO COLOUR: no sigil emits a hex literal or a colour keyword',
-    svgs.every((x) => !/#[0-9a-fA-F]{3,8}\b/.test(x) && !/\b(red|blue|green|gold|purple|orange|teal)\b/i.test(x)));
-  check('and the outline is drawn in currentColor', svgs.every((x) => x.includes('fill="currentColor"')));
+  // ⛔ THE ARM THAT REPLACED "NO COLOUR", 2026-12-05. The reversal was taken
+  // by H, so hue is now expected rather than forbidden -- and the Invariant 1
+  // protection moves from "there is no colour" to "no colour is LIGHTER than
+  // another", because lightness is the channel that reads as magnitude. This
+  // is COMPUTED here rather than promised in the module's prose, which is the
+  // difference between a constraint and a comment.
+  const srgbToLin = (c) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
+  };
+  const lums = S.SIGIL_HUES.map(luminance);
+  const spread = Math.max(...lums) / Math.min(...lums);
+  check(`every hue sits at one luminance, so none reads as higher (spread ${spread.toFixed(4)} <= 1.02)`,
+    spread <= 1.02);
+  check('and that luminance is mid-range, so each reads on a light and a dark ground',
+    lums.every((l) => l > 0.18 && l < 0.45));
+  check('the hue is a FILL and never an opacity or a lightness',
+    svgs.every((x) => !/fill-opacity/.test(x)));
   // The descriptor exposes no number at all: nothing downstream can sort by it.
   const s = S.keySigil(key(3));
   check('the descriptor carries no numeric field to sort by',
@@ -161,15 +177,31 @@ const key = (seed = 0) => {
   let agree = true;
   for (let si = 0; si < S.SIGIL_SHAPES.length; si++) {
     for (let mi = 0; mi < S.SIGIL_MARKS.length; mi++) {
-      const b = key(); b[5] = si; b[6] = mi;
-      const s = S.keySigil(b);
-      named.add(S.sigilText(s));
-      if (!S.sigilSvg(s).includes(`aria-label="${S.sigilText(s)}"`)) agree = false;
+      for (let hi = 0; hi < S.SIGIL_HUES.length; hi++) {
+        const b = key(); b[5] = si; b[6] = mi; b[7] = hi;
+        const s = S.keySigil(b);
+        named.add(S.sigilText(s));
+        if (!S.sigilSvg(s).includes(`aria-label="${S.sigilText(s)}"`)) agree = false;
+      }
     }
   }
   check('every picture carries its own text as the accessible name', agree);
-  check('the text equivalent is as discriminating as the picture: 32 states, 32 names',
-    named.size === S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length);
+  check('the text equivalent is as discriminating as the picture: 256 states, 256 names',
+    named.size === S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length * S.SIGIL_HUES.length);
+  // ⛔ THE ONE INEQUALITY THIS DESIGN CANNOT REMOVE, ASSERTED SO IT STAYS TRUE.
+  // A dichromat reads the page visually, so naming the hue does not reach
+  // them. Their floor is shape and mark, which must stay independent of hue --
+  // if a shape were ever derived from the hue byte, that floor would collapse
+  // from 32 states to 8 and nobody would see it happen.
+  const floor = new Set();
+  for (let si = 0; si < S.SIGIL_SHAPES.length; si++) {
+    for (let mi = 0; mi < S.SIGIL_MARKS.length; mi++) {
+      const b = key(); b[5] = si; b[6] = mi; b[7] = 3;
+      const s = S.keySigil(b);
+      floor.add(`${s.shape}/${s.mark}`);
+    }
+  }
+  check('the colour-free floor is 32 states, so a dichromat keeps 5 bits', floor.size === 32);
   check('the sigil is NOT aria-hidden, because its text is not carried elsewhere',
     !S.sigilSvg(S.keySigil(key())).includes('aria-hidden'));
 }
@@ -178,7 +210,12 @@ const key = (seed = 0) => {
 {
   check('8 shapes', S.SIGIL_SHAPES.length === 8);
   check('4 marks', S.SIGIL_MARKS.length === 4);
-  check('it reads 2 bytes, leaving byte 7 unread for a reversed no-colour [D]', S.SIGIL_BYTES === 2);
+  check('8 hues', S.SIGIL_HUES.length === 8);
+  check('one name per hue, in step', S.SIGIL_HUE_NAMES.length === S.SIGIL_HUES.length);
+  check('no duplicate hues', new Set(S.SIGIL_HUES).size === 8);
+  check('no duplicate hue names', new Set(S.SIGIL_HUE_NAMES).size === 8);
+  check('every hue is a 6-digit hex', S.SIGIL_HUES.every((h) => /^#[0-9a-f]{6}$/.test(h)));
+  check('it reads 3 bytes now that byte 7 is the hue', S.SIGIL_BYTES === 3);
   check('no duplicate shapes', new Set(S.SIGIL_SHAPES).size === 8);
   // The first byte is after the tag AND after the mnemonic's two.
   check('SIGIL_FIRST_BYTE is past the mnemonic\'s bytes',
@@ -190,9 +227,11 @@ const key = (seed = 0) => {
   // 16 bits of mnemonic x 8 readable bits of sigil. The header claims 24 bits
   // and ~1 in 16.7 million; this asserts the arithmetic so the prose cannot
   // drift from the code.
-  const readable = S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length;
-  check('the sigil has 32 distinct states', readable === 32);
-  check('the combined space with the mnemonic is 2^21', 65536 * readable === 2097152);
+  const readable = S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length * S.SIGIL_HUES.length;
+  check('the sigil has 256 distinct states', readable === 256);
+  check('the combined space with the mnemonic is 2^24', 65536 * readable === 16777216);
+  check('and the colour-free subset is 2^21, which is what a dichromat reads',
+    65536 * S.SIGIL_SHAPES.length * S.SIGIL_MARKS.length === 2097152);
 }
 
 console.log(`${pass} checks passed, ${fails.length} failed.`);
