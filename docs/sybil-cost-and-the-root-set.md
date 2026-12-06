@@ -325,3 +325,66 @@ leftover.
 free-identity flood is an adversary model; an invited cohort is not one.
 §3.1 matters sooner than the rest, because it is the one place the
 documents currently promise a protection that is not applied.
+
+---
+
+## 8. The flow bound, derived — the mathematical half of item 616
+
+§4 asserts that making keys buys nothing: a swarm's weight is capped by the
+honest links it captures, not by how many fake keys it splits into. That rests
+on a **flow bound**. The bound was **derived upstream (Volume II §11.243(1))**
+and matched the simulation that varied swarm size from 10 to 600 to 1.000; it
+is recorded here so it is derived *in the repository* rather than carried as an
+imported heading. **This closes the mathematical half of item 616. The empirical
+half — testing it on the happ's real graph — stays open.**
+
+**Setup.** Personalized PageRank from a reader's roots `R`:
+
+> `π = α·e_R + (1−α)·π·P`
+
+`P` moves weight along out-edges. Let `S` be any set of accounts containing
+**none** of the reader's roots, so `e_R(S) = 0`.
+
+**Derivation.** Sum the equation over `S`:
+
+> `π(S) = (1−α)·[ in(S) + Σ_{u∈S} π(u)·P(u,S) ]`
+> `in(S) = Σ_{u∉S} π(u)·P(u,S)` — the weight entering `S` from outside it.
+
+Each `u` in `S` has `P(u,S) ≤ 1` (a row of `P` sums to 1, and `S` is a subset),
+so `Σ_{u∈S} π(u)·P(u,S) ≤ Σ_{u∈S} π(u) = π(S)`. Therefore:
+
+> `π(S) ≤ (1−α)·[ in(S) + π(S) ]`  ⇒  **`π(S) ≤ ((1−α)/α)·in(S)`**
+
+Equality holds **exactly when no member of `S` links outside `S`** — which is
+the case the simulation measured, and why it matched to 1.000.
+
+**Why that is "making keys buys nothing."** Take `S` to be a swarm of fake keys
+holding none of the reader's roots. `in(S)` is the weight arriving over the
+swarm's **attack edges** — links from honest accounts the attacker captured.
+The swarm's total weight is bounded by `((1−α)/α)·in(S)`, which **does not
+mention `|S|`.** Splitting one identity into a thousand adds members to `S` and
+not one unit to `in(S)`: the bound is unchanged, which is the 10-to-600 result
+with its reason attached. **What costs something is `in(S)` — the captured
+honest links — exactly §4's conclusion.**
+
+### 8.1 The one default that would quietly break it — accounts with no outgoing links
+
+A **dangling** account has no out-edges, and PageRank must send its weight
+somewhere. The bound holds under one convention and fails under the other:
+
+- **Returned to the roots** (dangling weight redistributed to `e_R`, as the
+  simulations did): a dangling node *inside* `S` sends nothing into `S` — its
+  weight leaves for the roots, which only lowers `π(S)`; a dangling node
+  *outside* `S` sends nothing to `S` either, because `e_R(S) = 0`. **The bound
+  holds unchanged.**
+- **Spread uniformly over all `N` nodes** (standard PageRank's default): every
+  dangling node sends a share `|S|/N` of its weight into `S`, so the swarm gains
+  weight **in proportion to its size**. **Splitting-neutrality fails.**
+
+**`[M]` Implementation requirement, for step 3 (building the reader-relative
+share):** weight from accounts with no outgoing links **must return to the
+reader's roots, never be spread across the network** — and many PageRank
+libraries spread it uniformly by default. The build must carry a test that
+makes a swarm of dangling accounts and confirms **its weight does not grow with
+its size.** It is the one place an ordinary default choice silently breaks the
+bound this whole document rests on.
