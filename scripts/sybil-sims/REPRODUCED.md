@@ -1,0 +1,36 @@
+# Reproduced in the repository — 2026-12-06
+
+The five scripts in this directory are the sybil simulations behind Volume II
+§11.236/§11.243/§11.247/§11.248/§11.252, sent by the collaborator. Until today
+their results were `[U]` — run upstream, not here. This records running them in
+this repository, on **networkx 3.7 + numpy 2.5.5 + scipy 1.18.1** (an isolated
+venv; nothing installed into the system Python). Every script is byte-identical
+to the sent original and was read in full first: all are pure seeded networkx
+graph simulations — no file, network, or subprocess access.
+
+**Why this matters:** running someone's script re-executes their code; it does
+not independently prove the number. What it does prove is that the claimed
+figures are what these scripts actually produce, which is the half that was
+missing. Independent re-derivation is a separate, stronger step; the flow
+bound's math half is derived in `docs/sybil-cost-and-the-root-set.md` §8.
+
+| script | § | claimed (README) | reproduced here | match |
+|---|---|---|---|---|
+| `ppr.py` | 11.243(1) | swarm π = ((1−α)/α)·Σπ(u)/outdeg(u), unchanged for swarm 10/60/600 | **ratio 1.000 at every g (1,2,4,8) and every swarm size 10/60/600** | exact |
+| `overlap.py` | 11.252 | carry-over 32/54/77/94/100% at 0/3/5/8/10 shared roots | **0.32 / 0.54 / 0.77 / 0.94 / 1.0** | exact |
+| `niche.py` | 11.247 | ≈0.99 voice per random recruit at α=0.15 (theory 0.94); targeted ≈3× | **random per-edge 0.99; targeted g=1 = 2.99 (≈3×)** | exact |
+| `hostdiv.py` | 11.248 | targeting at reader A loses 66–79% of its advantage in reader B's lens | **79% (g=1), 68% (g=4), 66% (g=8)** | exact |
+| `indep.py` | 11.236 | naive independence = 59 at all g; dominator grouping collapses at g=2; disjoint routes κ ≤ g | *running — slow by its own README note (g≥6); result appended on completion* | pending |
+
+**Corroboration worth noting:** `ppr.py`'s ratio = 1.000 is the flow bound whose
+derivation landed in `docs/sybil-cost-and-the-root-set.md` §8 the same day — the
+simulation and the proof agree, which is what "derived and checked numerically"
+means.
+
+**Still `[U]`, unchanged by this:** all five use synthetic random graphs with no
+hubs. Heavy-tailed graphs are item 637 (a small change to the same scripts), and
+a real-user root-overlap number is the pilot. Reproducing the scripts does not
+touch either.
+
+**To re-run:** `python3 <script>.py` with networkx (pagerank needs numpy+scipy).
+`indep.py`'s g≥6 rows are slow; the recorded table stops at g=4.
