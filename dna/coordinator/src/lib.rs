@@ -4774,6 +4774,134 @@ where
     Ok(count)
 }
 
+/// Dangling-weight policy for `conserved_share_pure`. ITEM 614 / §8.1 of
+/// docs/sybil-cost-and-the-root-set.md: a node with no out-edges must send its
+/// weight back to the reader's roots, NEVER spread it uniformly. `Uniform`
+/// exists ONLY so the selftest can prove it breaks splitting-neutrality;
+/// production is always `ToRoots`.
+///
+/// `#[allow(dead_code)]`: the pure core and this enum are exercised by the
+/// selftests and awaited by the HDK extern that materialises the real graph
+/// and calls them — step 3 part 2. Without the extern the non-test build has
+/// no caller, hence the allow until part 2 wires it.
+#[allow(dead_code)]
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum DanglingMode {
+    ToRoots,
+    Uniform,
+}
+
+/// THE READER-RELATIVE CONSERVED SHARE — personalized PageRank from `roots`
+/// over the attestation graph, weight teleporting to the roots and DANGLING
+/// weight returning to them (§8.1). This is the continuous generalization of
+/// `count_attestations_pure`'s boolean check and the mechanism the sybil work
+/// decided on 2026-12-05 and had not built (open-work 3.11l). It is a SHARE
+/// that weights voices (Invariant 1 / open-work 1.39: it never gates and never
+/// orders a feed) and it is conserved: total share is 1, independent of how
+/// an attacker splits identities (the flow bound, derived at
+/// docs/sybil-cost-and-the-root-set.md §8: π(S) ≤ ((1−α)/α)·in(S)).
+///
+/// Pure for unit testing, dependency-injected exactly like
+/// `count_attestations_pure`: `out_attests(u)` returns whom `u` attests (the
+/// u→v edges along which weight flows), and the HDK wrapper materialises that
+/// from the real links before calling this. `alpha` is the restart/teleport
+/// probability (the derivation's α). Returns the share of every node in
+/// `nodes`; an empty root set means no lens, so it returns an empty map.
+///
+/// ⛔ THE DANGLING RULE IS LOAD-BEARING. Standard PageRank spreads a dangling
+/// node's weight uniformly over all nodes; under that rule a swarm of dangling
+/// accounts gains weight in proportion to its size and splitting-neutrality
+/// fails. The selftest `conserved_share_dangling_swarm_*` proves ToRoots is
+/// size-invariant and Uniform is not, so the choice cannot silently regress.
+#[allow(dead_code)]
+fn conserved_share_pure<F>(
+    roots: &[AgentPubKey],
+    nodes: &[AgentPubKey],
+    alpha: f64,
+    out_attests: &F,
+    dangling: DanglingMode,
+    max_iter: usize,
+    tol: f64,
+) -> HashMap<AgentPubKey, f64>
+where
+    F: Fn(&AgentPubKey) -> Vec<AgentPubKey>,
+{
+    let n = nodes.len();
+    if n == 0 {
+        return HashMap::new();
+    }
+    let idx: HashMap<&AgentPubKey, usize> =
+        nodes.iter().enumerate().map(|(i, a)| (a, i)).collect();
+
+    // Out-edges restricted to `nodes`, self-edges dropped (1.27: self never
+    // attests self; and a self-loop would let a node bank its own weight).
+    let mut outs: Vec<Vec<usize>> = vec![Vec::new(); n];
+    for (i, a) in nodes.iter().enumerate() {
+        for v in out_attests(a) {
+            if let Some(&j) = idx.get(&v) {
+                if j != i {
+                    outs[i].push(j);
+                }
+            }
+        }
+    }
+
+    // Personalization e_R: uniform over the roots that are present. No root in
+    // `nodes` means no lens — return empty rather than inventing a uniform one.
+    let root_idx: Vec<usize> = roots.iter().filter_map(|r| idx.get(r).copied()).collect();
+    if root_idx.is_empty() {
+        return HashMap::new();
+    }
+    let er = 1.0 / root_idx.len() as f64;
+    let mut e = vec![0f64; n];
+    for &ri in &root_idx {
+        e[ri] = er;
+    }
+    let uniform = 1.0 / n as f64;
+
+    let mut pi = e.clone();
+    for _ in 0..max_iter {
+        let mut next = vec![0f64; n];
+        // Teleport (restart) to the roots.
+        for i in 0..n {
+            next[i] += alpha * e[i];
+        }
+        // Dangling weight — the (1−α) share of it — returns to the roots
+        // (ToRoots) or spreads uniformly (Uniform, selftest only).
+        let dangling_mass: f64 = (0..n).filter(|&i| outs[i].is_empty()).map(|i| pi[i]).sum();
+        let redist = (1.0 - alpha) * dangling_mass;
+        match dangling {
+            DanglingMode::ToRoots => {
+                for i in 0..n {
+                    next[i] += redist * e[i];
+                }
+            }
+            DanglingMode::Uniform => {
+                for i in 0..n {
+                    next[i] += redist * uniform;
+                }
+            }
+        }
+        // Follow links: each non-dangling node sends its (1−α) share, split
+        // evenly, to whom it attests.
+        for i in 0..n {
+            if outs[i].is_empty() {
+                continue;
+            }
+            let share = (1.0 - alpha) * pi[i] / outs[i].len() as f64;
+            for &j in &outs[i] {
+                next[j] += share;
+            }
+        }
+        let diff: f64 = (0..n).map(|i| (next[i] - pi[i]).abs()).sum();
+        pi = next;
+        if diff < tol {
+            break;
+        }
+    }
+    nodes.iter().enumerate().map(|(i, a)| (a.clone(), pi[i])).collect()
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct IsAgentAttestedPayload {
     pub candidate: AgentPubKey,
@@ -7156,6 +7284,90 @@ mod tests {
         }
         assert_eq!(pass_d1_gated, 0, "gated-only recursion refuses the ungated middle hop");
     }
+
+    // ── conserved_share_pure: the reader-relative conserved share (step 3) ──
+    //
+    // A fixture out-edge graph: edges are (attester_seed -> attested_seed), i.e.
+    // weight flows attester -> attested, the direction ppr.py uses.
+    fn fixture_out_edges(edges: &[(u8, u8)]) -> impl Fn(&AgentPubKey) -> Vec<AgentPubKey> {
+        let mut g: std::collections::HashMap<AgentPubKey, Vec<AgentPubKey>> =
+            std::collections::HashMap::new();
+        for &(u, v) in edges {
+            g.entry(fixture_agent(u)).or_default().push(fixture_agent(v));
+        }
+        move |a: &AgentPubKey| g.get(a).cloned().unwrap_or_default()
+    }
+
+    #[test]
+    fn conserved_share_flow_bound_holds_with_equality_for_an_internal_swarm() {
+        // root(1) -> middle(2); middle -> sybil s0(10); the sybils 10,11,12 form
+        // a clique (attest each other) and link NOWHERE outside S. The flow
+        // bound π(S) ≤ ((1−α)/α)·in(S) holds with EQUALITY when S links nowhere
+        // out (docs/sybil-cost-and-the-root-set.md §8), so the ratio is ~1.
+        let root = fixture_agent(1);
+        let edges = vec![
+            (1, 2),                       // root attests middle
+            (2, 10),                      // middle attests s0  (the attack edge)
+            (10, 11), (11, 10),           // sybil clique, internal only
+            (10, 12), (12, 10), (11, 12), (12, 11),
+        ];
+        let nodes: Vec<AgentPubKey> = [1u8, 2, 10, 11, 12].iter().map(|&b| fixture_agent(b)).collect();
+        let out = fixture_out_edges(&edges);
+        let alpha = 0.15;
+        let share = conserved_share_pure(&[root], &nodes, alpha, &out, DanglingMode::ToRoots, 1000, 1e-12);
+
+        let s: f64 = [10u8, 11, 12].iter().map(|&b| share[&fixture_agent(b)]).sum();
+        // in(S): weight entering S over the one attack edge middle(2)->s0(10),
+        // = π(middle)/outdeg(middle); middle has one out-edge.
+        let in_s = share[&fixture_agent(2)] / 1.0;
+        let bound = (1.0 - alpha) / alpha * in_s;
+        assert!((s / bound - 1.0).abs() < 1e-6, "flow bound not tight: s={} bound={}", s, bound);
+    }
+
+    #[test]
+    fn conserved_share_dangling_swarm_is_size_invariant_to_roots_and_grows_uniform() {
+        // §8.1, NON-OPTIONAL. root(1) -> middle(2); middle attests K DANGLING
+        // sybils (no out-edges). ToRoots: total sybil share is invariant to K
+        // (splitting the middle's one vote across more sybils gives each less,
+        // total constant). Uniform: it grows with K (the sybils' own weight
+        // recirculates to them), which is the rule §8.1 forbids.
+        let root = fixture_agent(1);
+        let total_sybil = |k: u8, mode: DanglingMode| -> f64 {
+            let mut edges = vec![(1u8, 2u8)];
+            for s in 0..k { edges.push((2u8, 100u8 + s)); } // middle attests each sybil
+            let out = fixture_out_edges(&edges);
+            let mut nodes: Vec<AgentPubKey> = vec![fixture_agent(1), fixture_agent(2)];
+            for s in 0..k { nodes.push(fixture_agent(100 + s)); }
+            let share = conserved_share_pure(&[root.clone()], &nodes, 0.15, &out, mode, 2000, 1e-12);
+            (0..k).map(|s| share[&fixture_agent(100 + s)]).sum()
+        };
+        let roots_10 = total_sybil(10, DanglingMode::ToRoots);
+        let roots_60 = total_sybil(60, DanglingMode::ToRoots);
+        assert!((roots_10 - roots_60).abs() < 1e-9,
+            "ToRoots must be size-invariant: K=10 {} vs K=60 {}", roots_10, roots_60);
+
+        let uni_10 = total_sybil(10, DanglingMode::Uniform);
+        let uni_60 = total_sybil(60, DanglingMode::Uniform);
+        // Uniform GROWS with size and hands the swarm a large share (it
+        // captured ~60% here at K=10, ~70% at K=60) — ToRoots keeps it small
+        // and flat. That gap is exactly why §8.1 forbids Uniform.
+        assert!(uni_60 > uni_10, "Uniform must grow with swarm size: K=10 {} vs K=60 {}", uni_10, uni_60);
+        assert!(uni_10 > roots_10 * 2.0,
+            "Uniform hands the dangling swarm far more share than ToRoots: uniform {} vs roots {}", uni_10, roots_10);
+    }
+
+    #[test]
+    fn conserved_share_is_empty_without_roots_and_sums_to_one_with_them() {
+        let out = fixture_out_edges(&[(1, 2), (2, 3)]);
+        let nodes: Vec<AgentPubKey> = [1u8, 2, 3].iter().map(|&b| fixture_agent(b)).collect();
+        // No roots -> no lens -> empty.
+        assert!(conserved_share_pure(&[], &nodes, 0.15, &out, DanglingMode::ToRoots, 100, 1e-12).is_empty());
+        // With a root, the shares are a conserved distribution summing to 1.
+        let share = conserved_share_pure(&[fixture_agent(1)], &nodes, 0.15, &out, DanglingMode::ToRoots, 1000, 1e-12);
+        let total: f64 = share.values().sum();
+        assert!((total - 1.0).abs() < 1e-9, "share must be conserved (sum 1), got {}", total);
+    }
+
 
     #[test]
     fn count_attestations_direct_root_attester_counts() {
