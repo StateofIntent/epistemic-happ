@@ -110,6 +110,21 @@
 # reader agreeing with itself, and it is not the same as N4L accepting the
 # file.** Stated rather than elided, because the alternative is a header that
 # names an authority it never consulted.
+# RE-CHECKED 2026-12-07 AFTER A THIRD VOLUME II REVISION. Volume II grew to
+# 44,918 words, §11.209-§11.279, items to 665 — roughly double the 2026-12-04
+# import — and `ecm-to-n4l.mjs` now parses it at 127 of 145 headings (the
+# 7-of-96 total loss is long gone; the id floor passes). The corpus is now
+# 1,348 headings, 852 with ids, 2,432 edges, 672 distinct cited sections. The
+# growth is again ENTIRELY Volume II and Volume I did not move. The regeneration
+# was PURELY ADDITIVE — the diff's only deletions were the header count-lines
+# themselves, so no node a `$ecm_*` alias addresses was removed and nothing
+# dangles. ⛔ MOST OF §11.231-§11.258 and §11.277-§11.279 are this tree's OWN
+# sybil work written back into the source, already carried as open-work rows
+# 3.11k-3.11q, 8.126 and 8.127 and the @e_s_* nodes below; the genuinely new
+# BIOLOGY of this revision is §11.260 (the genome has no length dimension),
+# §11.261 (references need a slow timescale or conservation) and §11.276
+# (Levin's definition of life as the internal sybil problem), folded in as the
+# last three nodes of this file.
 # ============================================================================
 
 - biology
@@ -135,6 +150,7 @@
      "                (evidence note) "AND VOLUME II IS WIRING ITSELF UP AS IT GROWS, WHICH IS THE ONE TREND HERE THAT IS NOT ARITHMETIC: II->II went 47 to 102 while II->I went only 4 to 5, so outbound edges per Volume II section rose 0.65 to 0.94 against Volume I's steady 3.17. The volume is starting to cite itself rather than only inherit, which is what a volume becoming self-supporting looks like. I->II remains 0 and always will: a closed volume cannot cite forward."
      "                (evidence note) "THE GAP DID NOT WIDEN, THE DOCUMENT AROUND IT DID: the same 14 references into §11.204-§11.208 plus §11.175c, now 15 of 141 rather than 15 of 102. So the fraction improved for a reason that is not an improvement, and the numerator is the figure to watch."
      "                (evidence note) "NEW IN THIS REVISION AND IT BREAKS A PARSING ASSUMPTION: Volume II now cites OTHER DOCUMENTS by § number — Hegel's Encyclopedia §§424-437, §250, §241, from the philosophy sections §11.236-§11.245. The generator's citation pattern cannot tell an internal § from an external one. It is harmless to the edge graph because unresolvable references are filtered out, and it is NOT harmless to an audit: a dangling-reference check over § references will report external citations as missing internal sections. Measured here by hand because a first pass of exactly that audit did report them, and three of its 18 unresolvable references were Hegel."
+     "                (corrected by) "REMEASURED 2026-12-07 AFTER A THIRD VOLUME II REVISION: 839 ids became 852, 2,407 edges became 2,432, 1,335 headings became 1,348, 661 distinct cited sections became 672. The growth is again ENTIRELY Volume II — 114 ids became 127, from 132 headings to 145 — and Volume I did not move by one section for the third consecutive pass. The regeneration was purely additive and ZERO aliases dangle: the only lines the diff removed were the three header count-lines, so no cited node was deleted."
 
 @e_v_corrections "Only 36 sections carry a retraction or a correction, and the RATE FELL as the document grew" (measured as) "12 sections carry RETRACTED or WITHDRAWN, 29 carry CORRECTED, AMENDED or RESTATED, 36 carry either — at most 5.0% of the 725 identified sections, against 39 of 685 and 5.7% one revision earlier"
      "                (evidence note) "Low for a document this size, and the reason is visible in the structure rather than in the rate: corrections here are not confined to the section that was wrong. They are issued from later sections that cite back, which is what $e_a_retrospective.1 measures."
@@ -532,3 +548,21 @@
      "                (in volume) "II, §11.250"
      "                (concludes) "Not one character of the expression moves. The application sharpened what clause 4 IS -- a no-back-channel condition statable in directed information -- without supplying the witness the ledger lacks. A cross-domain transfer that changed the source negative would have been evidence the negative was never load-bearing."
      "                (evidence note) "AND THE CLAUSE-NUMBERING HAZARD IS RESOLVED BY NAMING RATHER THAN RENUMBERING, per remedy 193 and item 632: the last two clauses are the AIM clause (own extent) and the SCOPE clause (any motile animal). This tree has mis-numbered a clause twice and no gate can catch it, so the names are the fix."
+
+@e_s_genomeNoLength "THE GENOME HAS NO LENGTH DIMENSION — clause 1 read from the regulator's own units" (in volume) "II, §11.260"
+     "                (measured as) "Gene regulation is built from rates [1/time], concentrations [amount/volume] and Hill coefficients/counts [dimensionless]. From these you can form times, ratios and counts but NO LENGTH. A length appears only when physics supplies a diffusivity D [length^2/time], giving the morphogen decay length lambda = sqrt(D/k), a molecular size, ultimately a0."
+     "                (holds because) "it DERIVES the three regimes the record already carried: below ~1.6 um physics hands over a length (molecular rulers); to ~1 mm diffusion coordinates; above that the genome has only time and counts, so size = a fixed cell size x a count, genome supplying the counter and physics the unit."
+     "                (concludes) "This is the dimensional form of docs/open-work.md row 8.127's corrected unit chain and reaches it WITHOUT the ploidy test: cell size is the organism's adjustable unit built on a molecular scale, not itself exogenous. A regulator made of rates and counts cannot emit a length — the same reason the happ's conserved share is dimensionless until multiplied by an exogenous unit."
+     "                (has open question) "item 643: in synthetic gene circuits, outputs with dimension of length should move with physical parameters (diffusivity, cell size) and not with regulatory ones (promoter strength, rate ratios); counts and proportions the reverse. A wet-lab test, unrunnable here. The GRN framing (Davidson, toggle-switch/repressilator, Noble, Oyama, Whitehead) is recalled by the source and carried as [U]."
+
+@e_s_movingTarget "A REFERENCE SURVIVES A COUPLED MEASURER-AND-MEASURED ONLY BY CHANGING SLOWLY OR BY BEING CONSERVED" (in volume) "II, §11.261"
+     "                (measured as) "Self-rewiring circuits and gene<->environment niche construction are adaptive (co-evolutionary) networks (Gross & Blasius 2008): dynamics ON the graph and dynamics OF the graph feed back, so measured and measurer keep swapping roles and nothing in a pure moving target can be a reference. Two things rescue one: timescale separation (a slow variable is a fixed reference for a fast one — adiabatic elimination / Haken's slaving) and conserved invariants (what a process conserves does not move inside it — the boundary lemma, $e_s_sybilverdict's clause-4 reading, and the happ's conserved flow)."
+     "                (holds because) "clause 4 becomes WINDOW-DEPENDENT: I(measured -> reference) <= epsilon over the measurement window, epsilon shrinking as tau_measurement/tau_reference shrinks. Within a lifetime genome, tissue and environment are coupled too tightly for any to be a ruler; across generations the genome is the slow variable, so selection can check size against what worked a generation later."
+     "                (concludes) "DESIGN RULE FOR THE HAPP: rate-limit root changes (item 645). The happ's reference is slow roots plus a conserved flow; roots that changed as fast as attestations would lose their status as a reference — the same reason the flash-attack work batches reinforcement by epoch (open-work 3.11n). Per-session root SAMPLING (§11.254) varies which roots are drawn, not the set, so it is safe under this rule."
+     "                (has open question) "item 644: epsilon as a function of the timescale ratio is untested, biology and happ alike. And item 630 is sharpened — precision should fall as tau_environment -> tau_generation (niche construction dragging the environment's clock toward the organism's); §11.264 finds the identical law in history, where instability rises as tau_generation/tau_environment -> 1 and Braudel's longue duree is adiabatic elimination."
+
+@e_s_levinLife "LEVIN'S DEFINITION OF LIFE IS THE SYBIL PROBLEM SOLVED FROM INSIDE — named by an outside source" (in volume) "II, §11.276"
+     "                (measured as) "Levin (X, 6-7 Dec 2026, replying to Joscha Bach): life is a spectrum of systems that self-assemble under metabolic scarcity (coarse-graining and memory reinterpretation, committing to sense-making over fidelity) and SCALE UP the competencies of their parts into a new being with top-down control. To scale up, the whole must stop any part multiplying its own say — conserved shares, boundaries pricing growth, heterotypic signals, immune reporters — and cancer is the failure."
+     "                (concludes) "External corroboration of row 8.127's cancer=sybil identity, from someone not reasoning about sybils. And consciousness as 'the effort of propagating a compelling story to your subsystems to keep them aligned' reads as Promise Theory: under no-imposition a whole cannot COMMAND its parts, only offer promises they accept — the same no-imposition that makes the happ refuse a canonical measure (Invariant 1) and refuse to promise on another's behalf (Invariant 2). Cancer is parts that stop accepting the story."
+     "                (evidence note) "⛔ item 664: the reply drafts' biological examples are recalled and need sources ready before anything goes OUT. This is coherence (remedy 204), not a new predictive claim — its worth is that an outside definition of life independently reaches the internal-sybil framing. Row 8.127 remains the load-bearing statement of the identity; §11.259's units argument (whatever comes through the Platonic interface carries pattern and proportion, not scale) meets it from the other side."
+
