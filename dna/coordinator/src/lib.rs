@@ -5029,6 +5029,12 @@ struct BoundedShare {
     /// share may be UNDERSTATED. Empty unless the graph exceeded the cap AND
     /// even the routes did not fit — the honest-minority distortion case.
     understated: HashSet<AgentPubKey>,
+    /// Total share mass that pruning rerouted to the roots. By the monotonicity
+    /// of personalised PageRank this is the UPPER BOUND on how much any one
+    /// requested candidate's share can be OVERSTATED relative to the unpruned
+    /// graph — swarm candidates included (open-work 3.11q). Zero when nothing
+    /// was pruned.
+    pruned_mass: f64,
     converged: bool,
     coverage_incomplete: bool,
 }
@@ -5124,9 +5130,12 @@ fn bounded_conserved_share(
 
     let mut coverage_incomplete = hit_ceiling;
     let mut understated: HashSet<AgentPubKey> = HashSet::new();
+    let mut pruned_mass = 0.0f64;
     if node_set.len() > cap {
         coverage_incomplete = true;
-        // Approximate pass to rank OFF-ROUTE nodes by weight.
+        let pre_prune: Vec<AgentPubKey> = node_set.clone();
+        // Approximate pass to rank OFF-ROUTE nodes by weight AND to estimate the
+        // mass that the drop reroutes to the roots.
         let approx = conserved_share_pure(roots, &node_set, alpha, &out_closure, DanglingMode::ToRoots, 20, 1e-6);
         let forced: HashSet<AgentPubKey> = route
             .iter()
@@ -5174,6 +5183,15 @@ fn bounded_conserved_share(
                 understated.insert(c.clone());
             }
         }
+        // The overstatement bound: the approx weight of every node that was
+        // dropped. That weight is what returns to the roots, and no candidate
+        // can gain more than it.
+        let kept_now: HashSet<AgentPubKey> = node_set.iter().cloned().collect();
+        pruned_mass = pre_prune
+            .iter()
+            .filter(|a| !kept_now.contains(*a))
+            .map(|a| approx.shares.get(a).copied().unwrap_or(0.0))
+            .sum();
     }
 
     let res = conserved_share_pure(roots, &node_set, alpha, &out_closure, DanglingMode::ToRoots, SHARE_MAX_ITER, SHARE_TOL);
@@ -5181,6 +5199,7 @@ fn bounded_conserved_share(
         shares: res.shares,
         reachable,
         understated,
+        pruned_mass,
         converged: res.converged,
         coverage_incomplete,
     }
@@ -5206,9 +5225,12 @@ pub struct CandidateShare {
     pub agent: AgentPubKey,
     pub share: f64,
     pub has_gated_path: bool,
-    /// A node on this candidate's root->candidate route was pruned, so the
-    /// share may be UNDERSTATED (open-work 631: the honest-minority case). A
-    /// reader must treat this as "possibly low", never as the true figure.
+    /// A node on THIS candidate's root->candidate route was pruned (only when
+    /// even the routes exceed the cap), so its share may be UNDERSTATED
+    /// (open-work 631: the honest-minority case). Distinct from the normal
+    /// pruning case, where every share may be OVERSTATED by at most
+    /// `ConservedShareReport.pruned_mass`. A reader must treat a true value as
+    /// "possibly low", never as the true figure.
     pub may_be_understated: bool,
 }
 
@@ -5221,6 +5243,11 @@ pub struct ConservedShareReport {
     /// item-641 follow-up). A reader should treat a true value as "this lens is
     /// partial", never as a verdict.
     pub coverage_incomplete: bool,
+    /// Share mass pruning rerouted to the roots. When `coverage_incomplete` is
+    /// true, EVERY share may be overstated by at most this (personalised
+    /// PageRank is monotone and mass-conserving, so the reroute can only inflate
+    /// — swarm candidates included, open-work 3.11q). Zero when nothing pruned.
+    pub pruned_mass: f64,
 }
 
 /// THE reader-relative conserved share, exposed. Gated edges only. Never gates
@@ -5235,7 +5262,7 @@ pub fn get_conserved_share(payload: GetConservedSharePayload) -> ExternResult<Co
     }
     // No roots means no lens (same rule as is_agent_attested / the share core).
     if payload.roots.is_empty() {
-        return Ok(ConservedShareReport { shares: Vec::new(), converged: true, coverage_incomplete: false });
+        return Ok(ConservedShareReport { shares: Vec::new(), converged: true, coverage_incomplete: false, pruned_mass: 0.0 });
     }
     let membrane_hash = membrane_entry_hash(payload.membrane)?;
     // The whole GATED edge set in ONE query: AttestationGrant links, each
@@ -5263,7 +5290,12 @@ pub fn get_conserved_share(payload: GetConservedSharePayload) -> ExternResult<Co
             may_be_understated: b.understated.contains(c),
         })
         .collect();
-    Ok(ConservedShareReport { shares, converged: b.converged, coverage_incomplete: b.coverage_incomplete })
+    Ok(ConservedShareReport {
+        shares,
+        converged: b.converged,
+        coverage_incomplete: b.coverage_incomplete,
+        pruned_mass: b.pruned_mass,
+    })
 }
 
 // ============================================================================
@@ -7840,6 +7872,44 @@ mod tests {
         let flagged = bounded_conserved_share(&roots, &[cand.clone()], &map, 0.15, 3, SHARE_REACH_CEILING);
         assert!(flagged.understated.contains(&cand),
             "when the route itself is pruned, the candidate must be flagged understated");
+    }
+
+    #[test]
+    fn bounded_share_pruning_overstates_every_candidate_within_pruned_mass() {
+        // open-work 3.11q's monotonicity-with-bound theorem. Pruning off-route
+        // nodes reroutes their weight to the roots, which can only INFLATE every
+        // requested candidate — honest AND sybil — never just the honest one.
+        // The inflation is bounded by the total rerouted mass, so each
+        // candidate's pruned share lies in [base, base + pruned_mass].
+        //   honest A: root(1) -> 2 -> 3
+        //   sybil  B: root(1) -> 50 -> 5   (shares the seed 50 with the swarm)
+        //   swarm:   50 -> {1000..1200} DANGLING (sinks, not ancestors of 5, so
+        //            prunable; their weight returns to the roots under §8.1).
+        let mut edges = vec![(1u32, 2u32), (2, 3), (1, 50), (50, 5)];
+        for sy in 1000u32..1200 {
+            edges.push((50, sy)); // dangling: no back-edge, so not on any route
+        }
+        let map = fixture_map(&edges);
+        let roots = vec![fixture_agent_n(1)];
+        let honest = fixture_agent_n(3);
+        let sybil = fixture_agent_n(5);
+        let cands = vec![honest.clone(), sybil.clone()];
+
+        let base = bounded_conserved_share(&roots, &cands, &map, 0.15, MAX_SHARE_NODES, SHARE_REACH_CEILING);
+        assert!(base.pruned_mass.abs() < 1e-12, "no pruning at the full cap, so pruned_mass is zero");
+
+        // cap 8: routes {1,2,3,50,5} (5) fit, so this is the NORMAL pruning case;
+        // the dangling swarm is pruned and pruned_mass > 0.
+        let pr = bounded_conserved_share(&roots, &cands, &map, 0.15, 8, SHARE_REACH_CEILING);
+        assert!(pr.coverage_incomplete && pr.pruned_mass > 0.0, "the dangling swarm must be pruned, mass > 0");
+        assert!(pr.understated.is_empty(), "routes fit, so no candidate is understated — the OTHER direction");
+        for c in [&honest, &sybil] {
+            let b = base.shares[c];
+            let a = pr.shares[c];
+            assert!(a >= b - 1e-9, "pruning is monotone up: base={} pruned={}", b, a);
+            assert!(a <= b + pr.pruned_mass + 1e-9,
+                "overstatement must be bounded by pruned_mass: base={} pruned={} mass={}", b, a, pr.pruned_mass);
+        }
     }
 
 

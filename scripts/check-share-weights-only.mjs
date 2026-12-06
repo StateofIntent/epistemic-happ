@@ -36,7 +36,7 @@ const SRC = new URL('../dna/coordinator/src/lib.rs', import.meta.url).pathname;
 
 const ALLOWED = {
   CandidateShare: new Set(['agent', 'share', 'has_gated_path', 'may_be_understated']),
-  ConservedShareReport: new Set(['shares', 'converged', 'coverage_incomplete']),
+  ConservedShareReport: new Set(['shares', 'converged', 'coverage_incomplete', 'pruned_mass']),
 };
 const ORDER_WORDS = /^(rank|order|index|position|sort|priority|ordinal|seq|sequence)/i;
 const VISIBILITY_WORDS = /(visib|hidden|^shown$|^show$|suppress|^mute$|^block$|^filter$|dedup|collapse)/i;
