@@ -1120,7 +1120,13 @@ const CLAUSES = [
     coFailsWith: 'nothing — clauses 1, 3 and 6 co-fail with nothing at all',
     note: 'and it is a THEOREM rather than an observation (Ledger.3 clause 0): scaling weight is '
       + 'additive under multiplication, so weight-0 generators generate only weight-0 elements and '
-      + 'no composition of dimensionless local rules yields a dimensional quantity at any depth',
+      + 'no composition of dimensionless local rules yields a dimensional quantity at any depth. '
+      + 'CORROBORATED 2026-12-07 FROM THE GENOME SIDE (§11.260, row 8.128): gene regulation is built '
+      + 'only from rates [1/time], concentrations [amount/volume] and dimensionless counts / Hill '
+      + 'coefficients, from which one can form times, ratios and counts but no LENGTH — a length '
+      + 'enters only when physics supplies a diffusivity D, giving λ = √(D/k), ultimately a₀. The '
+      + 'dimensional theorem reached a second way, from the regulator own units and without the '
+      + 'ploidy test',
   },
   {
     n: 2, home: 'form', geometric: true, status: 'TRIVIAL', irreducible: true,
@@ -1276,7 +1282,14 @@ const CLAUSES = [
       + 'conclusive at every wider one (already recorded, as row 8.79), and a pass at the WIDEST is '
       + 'conclusive at every narrower one — which is the usable half, and which collapses the '
       + 'lineage question and the population escape into ONE question, because at the widest reach '
-      + 'only the constants pass clause 4 and they fail clause 2',
+      + 'only the constants pass clause 4 and they fail clause 2. '
+      + 'REFINED 2026-12-07 (§11.261, row 8.129): under a COUPLED measurer-and-measured this clause '
+      + 'is window-dependent — I(measured→reference) ≤ ε over the measurement window, ε shrinking as '
+      + 'τ_measurement / τ_reference. A reference is exogenous to the extent it changes more slowly '
+      + 'than what it measures (adiabatic elimination) or is conserved by the loop (the boundary '
+      + 'lemma, §11.250); biology gets size exogeneity from the slow timescale of GENERATIONS, and '
+      + 'the happ gets it from slow roots plus a conserved flow — whence the design rule to '
+      + 'rate-limit root changes (item 645)',
   },
   {
     n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,
