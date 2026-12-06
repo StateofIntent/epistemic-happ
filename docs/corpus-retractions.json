@@ -412,6 +412,42 @@
       "verdict": "absent"
     },
     {
+      "key": "the-default-the-lens-recommendation-was-wrong",
+      "volume": "II",
+      "section": "11.251",
+      "marker": "was wrong",
+      "text": "the default-the-lens recommendation was wrong",
+      "verdict": "absent",
+      "reason": "§11.251 narrows it rather than endorsing it: the recommendation-was-wrong verdict applies to the shared ROOT LIST only, and defaulting depth to 0 (item 614) STANDS. So the unqualified wording is retracted and this tree has never written it. If it ever appears unqualified, this gate goes red."
+    },
+    {
+      "key": "anonymous-neutral-rules",
+      "volume": "II",
+      "section": "11.252",
+      "marker": "retracted",
+      "text": "anonymous, neutral rules",
+      "verdict": "registered",
+      "registryId": "conitzer-anonymous-neutral-comma"
+    },
+    {
+      "key": "none-of-the-sources-draws-the-conclusion",
+      "volume": "II",
+      "section": "11.252",
+      "marker": "withdrawn",
+      "text": "none of the sources draws the conclusion",
+      "verdict": "registered",
+      "registryId": "sybil-none-of-the-sources-draws-the-conclusion"
+    },
+    {
+      "key": "the-remedy-in-the-summary-was-wrong",
+      "volume": "II",
+      "section": "11.253",
+      "marker": "was wrong",
+      "text": "The remedy in the summary was wrong",
+      "verdict": "registered",
+      "registryId": "friedman-resnick-remedy-in-the-summary-was-wrong"
+    },
+    {
       "key": "none-found-against-x",
       "volume": "II",
       "section": "6",
