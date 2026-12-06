@@ -126,7 +126,8 @@
       ],
       "why": "Conitzer's conditions are NEUTRALITY plus ANONYMITY-PROOFNESS -- the latter being its own defined term, false-name-proof plus voluntary participation, NOT the anonymity axiom. Registered on the second reappearance: it was retracted upstream, then written again in open-work 3.11g hours after this very gate shipped, because a retraction nobody registers is a retraction the gate cannot see.",
       "quotedIn": [
-        "docs/open-work.md"
+        "docs/open-work.md",
+        "scripts/import-retired-sentences.mjs"
       ]
     },
     {
@@ -154,7 +155,74 @@
       "why": "THE SAME RETRACTION AS conitzer-anonymous-and-neutral, IN THE SPELLING THE SOURCE ACTUALLY USED. Registered minutes after the hyphenated one, because registering only the hyphenation I happened to have written is mode 1 of open-work 3.11h committed inside the fix for mode 1: the retracted wording upstream is unhyphenated, which is the form a future draft is most likely to reach for. A registry keyed to how the error was spelled last time does not guard against how it will be spelled next time.",
       "quotedIn": [
         "docs/open-work.md",
-        "docs/funding/stacc-biology-transfer-HELD.md"
+        "docs/funding/stacc-biology-transfer-HELD.md",
+        "scripts/import-retired-sentences.mjs"
+      ]
+    },
+    {
+      "id": "partition-bound-is-beaten",
+      "text": "beats the partition bound",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.42b, pointing at §11.43c",
+        "n4l/ecm-findings.n4l @ecm_11_42b"
+      ],
+      "why": "FRAMING RETRACTED (§11.43c): the phrase imports an isotropy assumption the data contradicts. CV_V/3 is the value each dimension would carry only if all three had equal CVs and were perfectly correlated, and the measured common correlation is about 0.36, so CV_V/3 is a benchmark and not a bound. The model-free statement — CV_L < CV_W < CV_T, measured on the same organs — carries the result and should be read in its place. Found by scripts/import-retired-sentences.mjs on its first run, not by memory.",
+      "quotedIn": [
+        "n4l/ecm-findings.n4l"
+      ]
+    },
+    {
+      "id": "one-exogenous-yields-only-a-cap",
+      "text": "one exogenous → a cap, never a target",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.66e, pointing at §11.70d",
+        "n4l/ecm-findings.n4l @ecm_11_66e"
+      ],
+      "why": "PARTIALLY CORRECTED (§11.70d): the three-valued predicate's middle row is wrong as written. Where the endogenous half is transiently negligible the quantity becomes fully exogenous and serves as a measurement, and pre-dawn the frictional term vanishes. The two non-regulable lengths stand; the claim that one-exogenous yields only caps does not. ⛔ This wording is also one of the three clause numberings the biology work keeps colliding — see docs/open-work.md on the three-valued predicate. Found by scripts/import-retired-sentences.mjs.",
+      "quotedIn": [
+        "n4l/ecm-findings.n4l"
+      ]
+    },
+    {
+      "id": "barn-owl-is-the-fastest-neural-timing",
+      "text": "the fastest neural timing known",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §12.1e, pointing at §11.73a",
+        "n4l/ecm-findings.n4l @ecm_11_73a"
+      ],
+      "why": "CORRECTED (§11.73a): the functional timing floor was set at ~10 microseconds on the stated belief that barn owl interaural timing was the fastest known. Gymnarchus niloticus resolves phase disparities behaviourally to ~100 nanoseconds, so the table was wrong by two orders of magnitude and every acoustic figure in the document descended from the wrong floor. Found by scripts/import-retired-sentences.mjs.",
+      "quotedIn": [
+        "n4l/ecm-findings.n4l"
+      ]
+    },
+    {
+      "id": "no-depositional-drug-class",
+      "text": "There is no depositional drug class, anywhere, for any tissue",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §12.1",
+        "docs/positional-information-and-what-this-protocol-borrows.md"
+      ],
+      "why": "A universal with approved counterexamples: teriparatide, abaloparatide and romosozumab are approved osteoanabolic agents. The repository already carried the refutation beside the claim, which is why the only occurrence here is a legitimate one — and is also why the registry needed feeding from the corpus rather than from memory, since nothing had registered it. Found by scripts/import-retired-sentences.mjs.",
+      "quotedIn": [
+        "docs/positional-information-and-what-this-protocol-borrows.md"
+      ]
+    },
+    {
+      "id": "conitzer-escape-neither-anonymous-nor-neutral",
+      "text": "neither anonymous nor neutral",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.234(5), remedy 201",
+        "open-work 3.11c",
+        "open-work 3.11i"
+      ],
+      "why": "§11.234(5): the draft's wording was wrong. Neutrality is a condition on permuting the ALTERNATIVES and reader-relative weighting does not touch it, so the claim broke one hypothesis rather than two. The hypothesis actually dropped is the treatment of votes as interchangeable, which puts the design outside the theorem's scope rather than beyond it. ⛔ THE REGISTRY ALREADY HELD THIS RETRACTION UNDER MY OWN PHRASING AND NOT THE SOURCE'S — conitzer-escape-breaks-two-hypotheses registers the words I wrote in the row, so the form a future draft would most likely reach for was unguarded. That is the third time one fix registered my spelling instead of the retracted one, and scripts/import-retired-sentences.mjs found it rather than a reader.",
+      "quotedIn": [
+        "docs/open-work.md"
       ]
     }
   ],

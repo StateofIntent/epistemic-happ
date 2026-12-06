@@ -386,9 +386,29 @@ whether the benefit can be had in the hot-swappable compartment.
 The sharpest result in the transcript is a precision that is never consulted.
 The mouse PSM holds its cell-cycle duration to **CV = 0.02** — the tightest
 duration in the embryo, against 0.19 in the tailbud — immediately upstream of a
-ratio at CV 0.13 and a size that is not specified at all. `[Q]` *"The clock's
+ratio at CV 0.13 and ~~a size that is not specified at all~~. `[Q]` *"The clock's
 precision is not degraded on the way to space — **it is simply never
 consulted**."*
+
+> **⛔ THE STRUCK CLAUSE IS RETRACTED AT THE SOURCE, AND THE RETRACTION IS
+> QUOTED BACK RATHER THAN THE SENTENCE REWRITTEN.** `[Q]` §11.96: *"NOT
+> SPECIFIED AT ALL" IS WRONG.* **Somite AP length is specified to CV 0.13 at
+> formation and actively corrected to 0.08 within ~1 hour**, by relaxation
+> toward a dimensionless aspect ratio — so the 40% fall along the axis is **a
+> moving target, not an absent one**, and this reading *"read a changing mean
+> as no mean"*. The CV 0.13 above is **the length's own**, not a separate
+> ratio's.
+>
+> **§6's conclusion is weakened, not withdrawn.** `[Q]` *"The
+> magnitude/dimension split survives in weakened form: the duration is
+> specified to 5.16 bits and the length to 2.94, a gap of 2.2 bits rather than
+> a difference in kind."* The clock still carries 2.2 bits more than the length
+> it produces, so a precision that exceeds what is made from it stands; **a
+> precision consulted by nothing does not.**
+>
+> `[V]` **Found by `scripts/import-retired-sentences.mjs` on its first run,
+> 2026-12-06 — eight days after this paragraph was written, and by the
+> importer rather than by a reader.** Open-work 3.11i and 3.11j.
 
 **That is row 8.54's finding stated as a general law, five days after this
 repository found its own instance**: `get_standing` walked two levels of

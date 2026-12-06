@@ -246,6 +246,22 @@ jobs:
       - name: retired sentences — none reappears outside what retracts it
         run: node scripts/check-retired-sentences.mjs --selftest && node scripts/check-retired-sentences.mjs
 
+      # ROW 3.11i, which is 3.11h(a). The gate above can only enforce what the
+      # registry holds, and the registry was hand-written by the same process
+      # that makes the error — so on 2026-12-06 it was green while a retracted
+      # upstream sentence sat in open-work, unregistered because nobody
+      # remembered it. This arm checks the record of the corpus's OWN retraction
+      # markers instead: every candidate carries a verdict, an unclassified one
+      # is red, and `absent` and `defect` are each asserted in both directions,
+      # so a wording this tree has never written goes red the day it appears and
+      # a declared defect goes red the day its occurrence is gone.
+      #
+      # ⛔ `--check` ONLY. The arm that reads the upstream volumes runs locally:
+      # they are outside this tree, revised in place, and deliberately not
+      # reproduced here, so CI reads the committed record and no source.
+      - name: corpus retractions — the registry covers what the corpus marks
+        run: node scripts/import-retired-sentences.mjs --selftest && node scripts/import-retired-sentences.mjs --check
+
       # ROW 1.38's `[M]`. These two scripts carry selftests that NOTHING invoked
       # until 2026-12-01: #647 changed `the-object-model.mjs` and passed five
       # green required checks none of which executed it, which is this

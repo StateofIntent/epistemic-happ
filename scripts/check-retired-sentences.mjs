@@ -45,6 +45,9 @@
 // adding one is a deliberate line in a diff a reviewer sees, and the check
 // does no guessing about what a nearby word means.
 //
+// THE FILE SET IS `scripts/lib/tree-files.mjs`, shared with the importer that
+// feeds this registry — see that module's header for why it is not copied.
+//
 // TWO EXCLUSIONS, BOTH PRINCIPLED, BOTH NAMED — `check-stale-blockers.mjs`
 // carries "a single deliberate self-exclusion" and says it is the only one, so
 // these are stated rather than quietly applied:
@@ -74,14 +77,10 @@
 //   node scripts/check-retired-sentences.mjs --selftest   both arms observed
 // ============================================================================
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { treeFiles } from './lib/tree-files.mjs';
 
 const REGISTRY = 'docs/retired-sentences.json';
-const ROOTS = ['docs', 'n4l', 'site', 'scripts', 'mobile-ui/src', 'dna/coordinator/src', 'dna/integrity/src'];
-const LOOSE = ['README.md', 'SPEC.md', 'SECURITY.md', 'READINESS.md', 'CONTRIBUTING.md', 'INSTALL.md'];
-const SKIP_DIRS = new Set(['node_modules', 'target', 'dist', '.git', 'funding']);
-const EXTS = ['.md', '.n4l', '.ts', '.rs', '.html', '.mjs', '.json', '.txt'];
 
 /** Occurrences of `needle` in `text` that are NOT at an allowed location.
  *  `allowed` is the registry's `quotedIn` list for this sentence: paths where
@@ -98,20 +97,6 @@ export function disallowedOccurrences(text, needle, file, allowed) {
     i = hay.indexOf(n, i + 1);
   }
   return out;
-}
-
-function walk(dir, acc) {
-  let entries;
-  try { entries = readdirSync(dir); } catch { return acc; }
-  for (const name of entries) {
-    if (SKIP_DIRS.has(name)) continue;
-    const p = join(dir, name);
-    let st;
-    try { st = statSync(p); } catch { continue; }
-    if (st.isDirectory()) walk(p, acc);
-    else if (EXTS.some((e) => name.endsWith(e))) acc.push(p);
-  }
-  return acc;
 }
 
 if (process.argv.includes('--selftest')) {
@@ -152,8 +137,9 @@ if (process.argv.includes('--selftest')) {
 }
 
 const reg = JSON.parse(readFileSync(REGISTRY, 'utf8')).sentences;
-const files = [...new Set([...ROOTS.flatMap((r) => walk(r, [])), ...LOOSE])]
-  .filter((f) => relative('.', f) !== REGISTRY);
+// The two files this gate OWNS are excluded: each holds retired text by
+// definition, so scanning them reports every entry as a hit forever.
+const files = treeFiles([REGISTRY, 'docs/corpus-retractions.json']);
 
 let scanned = 0;
 let allowed = 0;
