@@ -141,6 +141,18 @@ jobs:
       - name: ci-scope — the docs-only gate cannot clear a diff that touches code
         run: node scripts/check-ci-scope.mjs
 
+      # The reader-relative conserved share (open-work 1.39) collapses VOICES
+      # only — it weights how much a voice counts, it never orders a feed and
+      # never hides content. This enforces that mechanically: the result types
+      # may carry a weight and nothing that reads as an order or a visibility
+      # flag, and nothing in the coordinator consumes the share as an input. A
+      # comment asserting 1.39 is not enforcement; the day a `rank` field or a
+      # feed-sort-by-share is added, this is what goes red.
+      - name: share-weights-only — the conserved share cannot order or hide (1.39)
+        run: |
+          node scripts/check-share-weights-only.mjs --selftest
+          node scripts/check-share-weights-only.mjs
+
       # SEVENTH IN THE FAMILY, AND THE SECOND THAT GUARDS A GREEN RATHER THAN A
       # RED. `replay.mjs` reports "0 failed, 0 skipped" and a line reading
       # "N of N" for every type it is ASKED about — and its per-type loop
