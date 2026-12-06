@@ -417,8 +417,8 @@
       "section": "11.251",
       "marker": "was wrong",
       "text": "the default-the-lens recommendation was wrong",
-      "verdict": "absent",
-      "reason": "§11.251 narrows it rather than endorsing it: the recommendation-was-wrong verdict applies to the shared ROOT LIST only, and defaulting depth to 0 (item 614) STANDS. So the unqualified wording is retracted and this tree has never written it. If it ever appears unqualified, this gate goes red."
+      "verdict": "registered",
+      "registryId": "default-the-lens-recommendation-overbroad"
     },
     {
       "key": "anonymous-neutral-rules",

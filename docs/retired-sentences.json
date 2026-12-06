@@ -260,6 +260,19 @@
       "quotedIn": [
         "n4l/ecm-synthesis.n4l"
       ]
+    },
+    {
+      "id": "default-the-lens-recommendation-overbroad",
+      "text": "the default-the-lens recommendation was wrong",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.251 smaller points",
+        "open-work 3.11m"
+      ],
+      "why": "§11.251 NARROWS this: the recommendation-was-wrong verdict applies to the shared ROOT LIST only, while defaulting DEPTH to 0 (item 614) STANDS. So the UNQUALIFIED wording overstates. Registered on its first appearance rather than kept as `absent`, because row 3.11m quotes it in the course of recording that narrowing — a legitimate quotation-in-correction — and the corpus-retraction gate's absent-both-directions arm correctly went red the moment it appeared. This is the gate working: a wording I had declared this tree would never write appeared, in a row I wrote.",
+      "quotedIn": [
+        "docs/open-work.md"
+      ]
     }
   ],
   "_quotedIn": "Files where a retraction legitimately QUOTES the sentence. Enumerated, not inferred: the proximity rule this replaced laundered two live stale claims on its first run (see the gate's header). A new occurrence anywhere else fails; adding a path here is a deliberate line a reviewer sees."
