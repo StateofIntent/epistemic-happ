@@ -36,3 +36,26 @@ touch either.
 
 **To re-run:** `python3 <script>.py` with networkx (pagerank needs numpy+scipy).
 `indep.py`'s g≥6 rows are slow; the recorded table stops at g=4.
+
+## Robustness — re-run on seeds 5–9 (graphs the scripts never saw)
+
+Not a replay: the same five scripts on **seeds 5–9** instead of 0–4 (scratch
+copies, `range(5)`→`range(5,10)`; the landed scripts are untouched). This
+separates what is structural from what is a property of one graph batch.
+
+**Held exactly — these are structural, not sampled:**
+- `ppr`: ratio **1.000** at every g and swarm size, identical to seeds 0–4 (the flow bound is an algebraic identity, so no graph moves it).
+- `niche`: per-edge price ~0.94 random / ~3× targeted at α=0.15 — same ballpark, theory 0.94.
+- `indep`: naive **59** at all g; lineage/dominator grouping collapses at g=2; disjoint **κ ≤ g** (1.0/2.0/3.0/3.8/5.6/7.4); honest pass 0.88.
+
+**Shifted — direction robust, magnitude seed-dependent:**
+- `overlap`: zero-overlap carry-over **0.32 (seeds 0–4) → 0.41 (seeds 5–9)**; still monotonic 0→100% as shared roots go 0→10.
+- `hostdiv`: cross-lens advantage lost **66–79% → 54–60%**.
+
+**So the README's "32%" and "66–79%" are one seed batch, not constants.** The
+structural guarantees (flow bound, κ ≤ g, price) reproduce to the digit on new
+graphs; the *statistical* carry-over figures are a property of the sampled
+graph and move with the seed. Both are still synthetic random graphs with no
+hubs — heavy-tailed (item 637) is where they would move most, and the honest
+figure for the carry-over residual is "roughly a third to 40% at zero overlap,"
+not a single number.
