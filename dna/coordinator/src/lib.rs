@@ -4774,6 +4774,17 @@ where
     Ok(count)
 }
 
+/// Result of `conserved_share_pure`: the per-node shares plus whether the
+/// power iteration converged and in how many steps. ITEM-614-REVIEW FIX 4:
+/// a caller must be able to see a non-converged (iteration-capped) result
+/// rather than get a silent, unconverged vector.
+#[allow(dead_code)]
+struct ConservedShareResult {
+    shares: HashMap<AgentPubKey, f64>,
+    converged: bool,
+    iterations: usize,
+}
+
 /// Dangling-weight policy for `conserved_share_pure`. ITEM 614 / §8.1 of
 /// docs/sybil-cost-and-the-root-set.md: a node with no out-edges must send its
 /// weight back to the reader's roots, NEVER spread it uniformly. `Uniform`
@@ -4822,35 +4833,51 @@ fn conserved_share_pure<F>(
     dangling: DanglingMode,
     max_iter: usize,
     tol: f64,
-) -> HashMap<AgentPubKey, f64>
+) -> ConservedShareResult
 where
     F: Fn(&AgentPubKey) -> Vec<AgentPubKey>,
 {
+    let empty = || ConservedShareResult { shares: HashMap::new(), converged: true, iterations: 0 };
     let n = nodes.len();
     if n == 0 {
-        return HashMap::new();
+        return empty();
     }
     let idx: HashMap<&AgentPubKey, usize> =
         nodes.iter().enumerate().map(|(i, a)| (a, i)).collect();
 
-    // Out-edges restricted to `nodes`, self-edges dropped (1.27: self never
-    // attests self; and a self-loop would let a node bank its own weight).
-    let mut outs: Vec<Vec<usize>> = vec![Vec::new(); n];
+    // Per node: its TRUE out-degree and which targets are IN the bounded set.
+    //
+    // ⛔ ITEM-614-REVIEW FIXES 1 + 2 (the order is load-bearing): take the full
+    // target list, DEDUPE it (a SynapticLink and an AttestationGrant to one
+    // target is one edge, not two — fix 2), THEN count the true out-degree,
+    // THEN split in-set from outside. Dividing each node's (1−α) share by its
+    // TRUE degree — not its in-set count — and sending the portion aimed OUTSIDE
+    // the bounded set to the roots (fix 1, handled with dangling below) is what
+    // keeps the flow bound π(S) ≤ ((1−α)/α)·Σ π(u)/outdeg(u) intact once part 2
+    // bounds the graph. Truncating to in-set targets would shrink the
+    // denominator and hand an in-set sybil the whole share of an account that
+    // vouches mostly outside the set — loosening the bound exactly where the
+    // bounding happens. Self-edges are dropped (1.27).
+    let mut in_targets: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut true_outdeg: Vec<usize> = vec![0usize; n];
     for (i, a) in nodes.iter().enumerate() {
+        let mut seen: HashSet<AgentPubKey> = HashSet::new();
         for v in out_attests(a) {
+            if &v == a || !seen.insert(v.clone()) {
+                continue;
+            }
+            true_outdeg[i] += 1;
             if let Some(&j) = idx.get(&v) {
-                if j != i {
-                    outs[i].push(j);
-                }
+                in_targets[i].push(j);
             }
         }
     }
 
-    // Personalization e_R: uniform over the roots that are present. No root in
-    // `nodes` means no lens — return empty rather than inventing a uniform one.
+    // Personalization e_R: uniform over the roots present. No root in `nodes`
+    // means no lens — return empty rather than inventing a uniform one.
     let root_idx: Vec<usize> = roots.iter().filter_map(|r| idx.get(r).copied()).collect();
     if root_idx.is_empty() {
-        return HashMap::new();
+        return empty();
     }
     let er = 1.0 / root_idx.len() as f64;
     let mut e = vec![0f64; n];
@@ -4860,46 +4887,57 @@ where
     let uniform = 1.0 / n as f64;
 
     let mut pi = e.clone();
+    let mut converged = false;
+    let mut iterations = 0usize;
     for _ in 0..max_iter {
+        iterations += 1;
         let mut next = vec![0f64; n];
-        // Teleport (restart) to the roots.
         for i in 0..n {
-            next[i] += alpha * e[i];
+            next[i] += alpha * e[i]; // teleport (restart) to the roots
         }
-        // Dangling weight — the (1−α) share of it — returns to the roots
-        // (ToRoots) or spreads uniformly (Uniform, selftest only).
-        let dangling_mass: f64 = (0..n).filter(|&i| outs[i].is_empty()).map(|i| pi[i]).sum();
-        let redist = (1.0 - alpha) * dangling_mass;
+        // Weight that returns to the roots: the whole (1−α) share of a dangling
+        // node (true out-degree 0), PLUS the portion of every other node's
+        // share aimed at targets OUTSIDE the bounded set (fix 1).
+        let mut to_roots = 0.0f64;
+        for i in 0..n {
+            if true_outdeg[i] == 0 {
+                to_roots += (1.0 - alpha) * pi[i];
+                continue;
+            }
+            let per = (1.0 - alpha) * pi[i] / true_outdeg[i] as f64;
+            for &j in &in_targets[i] {
+                next[j] += per;
+            }
+            let outside = true_outdeg[i] - in_targets[i].len();
+            to_roots += per * outside as f64;
+        }
+        // ⛔ SIDE EFFECT, STATED SO IT IS NOT LATER CALLED A BUG: routing
+        // outside-set weight to the roots slightly INFLATES the roots' own
+        // share when the bounded set is small. That is conservative with
+        // respect to sybils — the roots are honest by construction — but it
+        // means shares from a small bounded set DIFFER from global personalized
+        // PageRank, and the two must not be compared as if equal.
         match dangling {
             DanglingMode::ToRoots => {
                 for i in 0..n {
-                    next[i] += redist * e[i];
+                    next[i] += to_roots * e[i];
                 }
             }
             DanglingMode::Uniform => {
                 for i in 0..n {
-                    next[i] += redist * uniform;
+                    next[i] += to_roots * uniform;
                 }
-            }
-        }
-        // Follow links: each non-dangling node sends its (1−α) share, split
-        // evenly, to whom it attests.
-        for i in 0..n {
-            if outs[i].is_empty() {
-                continue;
-            }
-            let share = (1.0 - alpha) * pi[i] / outs[i].len() as f64;
-            for &j in &outs[i] {
-                next[j] += share;
             }
         }
         let diff: f64 = (0..n).map(|i| (next[i] - pi[i]).abs()).sum();
         pi = next;
         if diff < tol {
+            converged = true;
             break;
         }
     }
-    nodes.iter().enumerate().map(|(i, a)| (a.clone(), pi[i])).collect()
+    let shares = nodes.iter().enumerate().map(|(i, a)| (a.clone(), pi[i])).collect();
+    ConservedShareResult { shares, converged, iterations }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -7314,7 +7352,7 @@ mod tests {
         let nodes: Vec<AgentPubKey> = [1u8, 2, 10, 11, 12].iter().map(|&b| fixture_agent(b)).collect();
         let out = fixture_out_edges(&edges);
         let alpha = 0.15;
-        let share = conserved_share_pure(&[root], &nodes, alpha, &out, DanglingMode::ToRoots, 1000, 1e-12);
+        let share = conserved_share_pure(&[root], &nodes, alpha, &out, DanglingMode::ToRoots, 1000, 1e-12).shares;
 
         let s: f64 = [10u8, 11, 12].iter().map(|&b| share[&fixture_agent(b)]).sum();
         // in(S): weight entering S over the one attack edge middle(2)->s0(10),
@@ -7338,7 +7376,7 @@ mod tests {
             let out = fixture_out_edges(&edges);
             let mut nodes: Vec<AgentPubKey> = vec![fixture_agent(1), fixture_agent(2)];
             for s in 0..k { nodes.push(fixture_agent(100 + s)); }
-            let share = conserved_share_pure(&[root.clone()], &nodes, 0.15, &out, mode, 2000, 1e-12);
+            let share = conserved_share_pure(&[root.clone()], &nodes, 0.15, &out, mode, 2000, 1e-12).shares;
             (0..k).map(|s| share[&fixture_agent(100 + s)]).sum()
         };
         let roots_10 = total_sybil(10, DanglingMode::ToRoots);
@@ -7361,11 +7399,59 @@ mod tests {
         let out = fixture_out_edges(&[(1, 2), (2, 3)]);
         let nodes: Vec<AgentPubKey> = [1u8, 2, 3].iter().map(|&b| fixture_agent(b)).collect();
         // No roots -> no lens -> empty.
-        assert!(conserved_share_pure(&[], &nodes, 0.15, &out, DanglingMode::ToRoots, 100, 1e-12).is_empty());
+        assert!(conserved_share_pure(&[], &nodes, 0.15, &out, DanglingMode::ToRoots, 100, 1e-12).shares.is_empty());
         // With a root, the shares are a conserved distribution summing to 1.
-        let share = conserved_share_pure(&[fixture_agent(1)], &nodes, 0.15, &out, DanglingMode::ToRoots, 1000, 1e-12);
-        let total: f64 = share.values().sum();
+        let res = conserved_share_pure(&[fixture_agent(1)], &nodes, 0.15, &out, DanglingMode::ToRoots, 1000, 1e-12);
+        assert!(res.converged, "power iteration should converge");
+        let total: f64 = res.shares.values().sum();
         assert!((total - 1.0).abs() < 1e-9, "share must be conserved (sum 1), got {}", total);
+    }
+
+    #[test]
+    fn conserved_share_truncation_gives_an_in_set_sybil_only_its_true_degree_share() {
+        // ITEM-614-REVIEW FIX 1. Root A attests 10 accounts: ONE in-set sybil S
+        // and NINE outside the bounded set. A's TRUE out-degree is 10, so S must
+        // receive A's (1−α)/10 share, NOT A's whole out-flow. S is dangling (no
+        // out-edges) and not a root, so its steady-state share is exactly its
+        // inflow: π(S) = (1−α)·π(A)/10. (Without the fix — dividing by the in-set
+        // count of 1 — S would get ten times that.)
+        let a = fixture_agent(1);
+        let s_node = fixture_agent(2);
+        let mut edges = vec![(1u8, 2u8)]; // A -> S (in set)
+        for o in 100u8..109 { edges.push((1u8, o)); } // A -> 9 outside nodes
+        let out = fixture_out_edges(&edges);
+        let nodes = vec![a.clone(), s_node.clone()]; // outside nodes NOT included
+        let alpha = 0.15;
+        let share = conserved_share_pure(&[a.clone()], &nodes, alpha, &out, DanglingMode::ToRoots, 2000, 1e-13).shares;
+        let expected = (1.0 - alpha) * share[&a] / 10.0;
+        assert!((share[&s_node] - expected).abs() < 1e-9,
+            "sybil must get A's true-degree share (1/10): got {}, expected {}", share[&s_node], expected);
+    }
+
+    #[test]
+    fn conserved_share_flow_bound_survives_truncation_by_true_out_degree() {
+        // ITEM-614-REVIEW FIX 1, the property part 2 depends on. The internal
+        // swarm as before, but the attack-link account middle(2) ALSO attests
+        // three nodes OUTSIDE the bounded set, so its true out-degree is 4. The
+        // flow bound must still hold using the TRUE out-degree:
+        // π(S) ≤ ((1−α)/α)·π(middle)/4. Truncation that divided by the in-set
+        // degree (1) would blow this bound.
+        let root = fixture_agent(1);
+        let mut edges = vec![
+            (1, 2),                     // root -> middle
+            (2, 10),                    // middle -> s0 (in-set attack edge)
+            (10, 11), (11, 10),         // sybil clique, internal only
+            (10, 12), (12, 10), (11, 12), (12, 11),
+        ];
+        for o in 200u8..203 { edges.push((2u8, o)); } // middle -> 3 OUTSIDE nodes
+        let out = fixture_out_edges(&edges);
+        let nodes: Vec<AgentPubKey> = [1u8, 2, 10, 11, 12].iter().map(|&b| fixture_agent(b)).collect();
+        let alpha = 0.15;
+        let share = conserved_share_pure(&[root], &nodes, alpha, &out, DanglingMode::ToRoots, 2000, 1e-13).shares;
+        let s: f64 = [10u8, 11, 12].iter().map(|&b| share[&fixture_agent(b)]).sum();
+        let true_outdeg_middle = 4.0; // s0 + three outside
+        let bound = (1.0 - alpha) / alpha * (share[&fixture_agent(2)] / true_outdeg_middle);
+        assert!(s <= bound + 1e-9, "flow bound broken under truncation: s={} bound={}", s, bound);
     }
 
 
