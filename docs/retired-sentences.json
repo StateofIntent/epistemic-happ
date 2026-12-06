@@ -114,6 +114,48 @@
         "docs/open-work.md",
         "mobile-ui/src/main.ts"
       ]
+    },
+    {
+      "id": "conitzer-anonymous-and-neutral",
+      "text": "anonymous-and-neutral",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.234(4), remedy 201",
+        "open-work 3.11c",
+        "open-work 3.11g"
+      ],
+      "why": "Conitzer's conditions are NEUTRALITY plus ANONYMITY-PROOFNESS -- the latter being its own defined term, false-name-proof plus voluntary participation, NOT the anonymity axiom. Registered on the second reappearance: it was retracted upstream, then written again in open-work 3.11g hours after this very gate shipped, because a retraction nobody registers is a retraction the gate cannot see.",
+      "quotedIn": [
+        "docs/open-work.md"
+      ]
+    },
+    {
+      "id": "conitzer-escape-breaks-two-hypotheses",
+      "text": "ROOT SET IS NEITHER",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.234(5), remedy 201",
+        "open-work 3.11c"
+      ],
+      "why": "The escape argument claimed to break two of Conitzer's hypotheses and breaks one. Neutrality is a condition on permuting ALTERNATIVES and reader-relative weighting does not touch it; the hypothesis actually dropped is the treatment of votes as interchangeable. An escape from a theorem is only as good as the account of which hypothesis it drops.",
+      "quotedIn": [
+        "docs/open-work.md"
+      ]
+    },
+    {
+      "id": "conitzer-anonymous-and-neutral-unhyphenated",
+      "text": "anonymous and neutral",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.234(4), remedy 201",
+        "open-work 3.11c",
+        "open-work 3.11h"
+      ],
+      "why": "THE SAME RETRACTION AS conitzer-anonymous-and-neutral, IN THE SPELLING THE SOURCE ACTUALLY USED. Registered minutes after the hyphenated one, because registering only the hyphenation I happened to have written is mode 1 of open-work 3.11h committed inside the fix for mode 1: the retracted wording upstream is unhyphenated, which is the form a future draft is most likely to reach for. A registry keyed to how the error was spelled last time does not guard against how it will be spelled next time.",
+      "quotedIn": [
+        "docs/open-work.md",
+        "docs/funding/stacc-biology-transfer-HELD.md"
+      ]
     }
   ],
   "_quotedIn": "Files where a retraction legitimately QUOTES the sentence. Enumerated, not inferred: the proximity rule this replaced laundered two live stale claims on its first run (see the gate's header). A new occurrence anywhere else fails; adding a path here is a deliberate line a reviewer sees."
