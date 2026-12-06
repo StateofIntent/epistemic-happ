@@ -224,6 +224,55 @@
       "quotedIn": [
         "docs/open-work.md"
       ]
+    },
+    {
+      "id": "conitzer-anonymous-neutral-comma",
+      "text": "anonymous, neutral rules",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.252, recording the SECOND recurrence after §11.234",
+        "item 625, remedy 203"
+      ],
+      "why": "⛔ A THIRD SPELLING OF THE SAME RETRACTION, AND THE SOURCE PRODUCED IT. The registry already holds anonymous-and-neutral (my hyphenation) and anonymous and neutral (the form §11.234 retracted); §11.252 writes the comma form while recording that the retracted wording RECURRED downstream — my recurrence, logged upstream as evidence for the retired-sentences list itself. This is the plainest possible demonstration that a registry keyed to how the error was spelled last time does not guard against how it will be spelled next time, and it is the reason the registry is now fed by scripts/import-retired-sentences.mjs rather than typed.",
+      "quotedIn": []
+    },
+    {
+      "id": "sybil-none-of-the-sources-draws-the-conclusion",
+      "text": "none of the sources draws the conclusion",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.252",
+        "open-work 3.11g, corrected",
+        "open-work 3.11h as failure mode 2"
+      ],
+      "why": "⛔⛔ THIS IS THE GATE'S MEASURED SECOND FAILURE MODE, AND THE CORPUS HAS NOW CLOSED THIS INSTANCE OF IT. sybil-literature-does-not-state-it was registered on 2026-12-05; hours later I wrote this rewording of the same novelty claim and the gate stayed green, because it matches no registered string. §11.252 now withdraws the reworded form explicitly — cold start in reputation systems is a studied area, cf. items 568 and 572 — so the wording is registrable in the source's own spelling. Mode 2 in general still needs semantics and must not be attempted (row 8.117); what this shows is that feeding the registry from the corpus catches rewordings the registry could not, whenever upstream has written them down. Novelty is four withdrawn now.",
+      "quotedIn": []
+    },
+    {
+      "id": "friedman-resnick-remedy-in-the-summary-was-wrong",
+      "text": "The remedy in the summary was wrong",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.253(i), correcting PR #687",
+        "n4l/ecm-synthesis.n4l"
+      ],
+      "why": "MY OWN CORRECTION, OVERCORRECTED BY THE SOURCE. PR #687 recorded that the at-abstract summary's remedy claim was wrong; §11.253(i) says that overcorrects, because the summary DID list both of the paper's two options — costly, and once-in-a-lifetime identifiers. What it actually missed is that the once-in-a-lifetime option is MONEY-FREE AND NEEDS A TRUSTED ISSUER, which is Douceur's first branch: the free-but-unreplaceable identifier does not escape the dichotomy, it selects the certifier horn. The occurrence in n4l/ecm-synthesis.n4l is the note that carries the correction and quotes what it corrects.",
+      "quotedIn": [
+        "n4l/ecm-synthesis.n4l"
+      ]
+    },
+    {
+      "id": "default-the-lens-recommendation-overbroad",
+      "text": "the default-the-lens recommendation was wrong",
+      "retiredOn": "2026-12-06",
+      "retractedIn": [
+        "ECM synthesis §11.251 smaller points",
+        "open-work 3.11m"
+      ],
+      "why": "§11.251 NARROWS this: the recommendation-was-wrong verdict applies to the shared ROOT LIST only, while defaulting DEPTH to 0 (item 614) STANDS. So the UNQUALIFIED wording overstates. Registered on its first appearance rather than kept as `absent`, because row 3.11m quotes it in the course of recording that narrowing — a legitimate quotation-in-correction — and the corpus-retraction gate's absent-both-directions arm correctly went red the moment it appeared. This is the gate working: a wording I had declared this tree would never write appeared, in a row I wrote.",
+      "quotedIn": [
+        "docs/open-work.md"
+      ]
     }
   ],
   "_quotedIn": "Files where a retraction legitimately QUOTES the sentence. Enumerated, not inferred: the proximity rule this replaced laundered two live stale claims on its first run (see the gate's header). A new occurrence anywhere else fails; adding a path here is a deliberate line a reviewer sees."
