@@ -285,7 +285,7 @@ leftover.
   problem and should not be bundled.
 - **(3) Social-graph topology.** Not a separate candidate. It *is* the root
   set plus `max_attestation_depth`, and §3.3 is its cost: depth is an
-  amplifier, not a defence. Recommend depth default stays at 1.
+  amplifier, not a defence. ⛔ **CORRECTED 2026-12-06 (item 614): the default is now **0** (direct-only), not 1.** §11.232 measured 60 of 60 sybils passing at the depth-1 default and 0 at depth 0; a transitive hop is the reader's explicit opt-in, and walking GATED edges only on that hop is item 614's unbuilt second half.
 - **(4) Hardware attestation / biometrics / state ID.** 3.7's verdict
   stands and §4 strengthens it: these are oracles in costume, a default
   breaks Invariant 1 (SPEC §7's first Invariant 1 note), and a personhood record is permanent

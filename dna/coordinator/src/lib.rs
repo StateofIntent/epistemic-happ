@@ -4601,23 +4601,27 @@ pub struct AttestationPolicy {
     /// `roots` directly; otherwise, **when `max_depth > 0`, it recurses with
     /// `max_depth - 1`**. So:
     ///
-    /// - `Some(0)` — no recursion. Only the roots' own attestations count.
-    ///   **This is the only value that means "direct attestation only".**
-    /// - `Some(1)` and `None` — ONE recursion, so **root → middle → candidate
-    ///   counts.** That is one hop of transitivity, not none.
-    /// - `None` resolves to 1 (`unwrap_or(1)` at the call site), so **the
-    ///   DEFAULT permits a transitive hop.**
+    /// - `Some(0)` and `None` — no recursion. Only the roots' own
+    ///   attestations count. **Both mean "direct attestation only", and as of
+    ///   item 614 `None` resolves here (`unwrap_or(0)` at the call site).**
+    /// - `Some(1)` — ONE recursion, so **root → middle → candidate counts.**
+    ///   One hop of transitivity, which a reader must now opt into explicitly.
+    /// - **The DEFAULT is direct attestation only.** A transitive hop is the
+    ///   reader's choice, never the protocol's.
     ///
-    /// Why it matters more than a wording slip: the hop may run through the
-    /// FREE source. `direct_attesters_of` unions AttestationGrant with the
-    /// `SynapticLink` that `create_critique` makes for nothing, so at the
-    /// default one minted key attested by one root-attested key counts — and
-    /// a root member critiquing a sybil is the likeliest way that happens
+    /// Why an opted-in hop is still unsafe: it may run through the FREE
+    /// source. `direct_attesters_of` unions AttestationGrant with the
+    /// `SynapticLink` that `create_critique` makes for nothing, so a
+    /// transitive hop lets one minted key attested by one root-attested key
+    /// count. Making opt-in depth safe is item 614's SECOND half — walk GATED
+    /// edges only on the recursion — and is NOT YET BUILT
     /// (`docs/sybil-cost-and-the-root-set.md` §3.3).
     ///
-    /// ⛔ **Whether the default should become `Some(0)` is NOT settled here.**
-    /// It changes what every existing caller's read returns, so it is the
-    /// human's; this comment only stops the code lying about what it does.
+    /// ⛔ **SETTLED 2026-12-06, item 614: the default IS `0` (direct-only).**
+    /// §11.232 measured 60 of 60 sybils passing at the old default of 1 and 0
+    /// at depth 0. The change is coordinator-only (read layer), so no DNA hash
+    /// moves and every existing caller now gets the safe read by default; a
+    /// reader wanting a transitive hop sets `Some(1)`.
     ///
     /// Ignored when require_attestation_from is None, since without a
     /// root set there's nothing to be a bounded number of hops away from.
@@ -4779,7 +4783,7 @@ pub fn is_agent_attested(payload: IsAgentAttestedPayload) -> ExternResult<bool> 
         return Ok(true);
     };
     let membrane_hash = membrane_entry_hash(payload.membrane)?;
-    let max_depth = payload.policy.max_attestation_depth.unwrap_or(1);
+    let max_depth = payload.policy.max_attestation_depth.unwrap_or(0);  // item 614: default is DIRECT-ONLY
     let mut visited = HashSet::new();
     let count = count_attestations_pure(
         &payload.candidate,
@@ -5860,16 +5864,15 @@ fn describe_method(
             // DOES rather than echoing a number whose three forms a critic
             // would have to know are equivalent.
             match p.max_attestation_depth {
-                // ⛔ `None | Some(0) | Some(1)` ALL mapped to "direct
-                // attestation only" here, and two of the three were false.
-                // This string is rendered into published reads, so the
-                // protocol was publishing an untrue description of its own
-                // method — item 1.12's exact shape, found again by the
-                // upstream session (Volume II §11.232) and corrected
-                // 2026-12-06. `None` resolves to 1 at the call site, so it
-                // belongs with Some(1) and not with Some(0).
-                Some(0) => "direct attestation only".to_string(),
-                None | Some(1) => "one hop of transitive attestation".to_string(),
+                // As of item 614 (2026-12-06) the call site resolves `None`
+                // with `unwrap_or(0)`, so `None` now means DIRECT-ONLY and
+                // belongs with `Some(0)`; only an explicit `Some(1)` opts into
+                // a transitive hop. (Before 614 `None` resolved to 1 and was
+                // grouped with `Some(1)`; before 2026-12-06 all three were
+                // falsely collapsed to "direct only" — item 1.12's shape,
+                // Volume II §11.232.)
+                None | Some(0) => "direct attestation only".to_string(),
+                Some(1) => "one hop of transitive attestation".to_string(),
                 Some(d) => format!("up to {} hops of transitive attestation", d),
             },
             match &p.require_attestation_from {
@@ -6764,15 +6767,16 @@ mod tests {
     }
 
     #[test]
-    fn describe_method_separates_depth_0_from_the_default_because_they_differ() {
+    fn describe_method_default_now_reads_as_direct_only_item_614() {
         // ⛔ THIS TEST ENSHRINED A FALSEHOOD AND IS THE STRONGEST FORM THE
         // DEFECT TOOK. It was called
         // `describe_method_collapses_the_three_equivalent_depths_into_one_statement`
         // and asserted that None, Some(0) and Some(1) all render as "direct
         // attestation only" — its own name asserting an equivalence that
-        // `count_attestations_pure` does not have. Some(1) and None recurse
-        // once, so root → middle → candidate counts; only Some(0) does not
-        // recurse. Corrected 2026-12-06 after the upstream session read the
+        // `count_attestations_pure` does not have. Some(1) recurses once, so
+        // root → middle → candidate counts; Some(0) does not, and (item 614,
+        // below) None now resolves to 0 and so does not either. Corrected
+        // 2026-12-06 after the upstream session read the
         // recursion instead of the comment (Volume II §11.232).
         //
         // A GREEN TEST IS WHY THIS SURVIVED. It passed on every change for
@@ -6791,20 +6795,20 @@ mod tests {
             max_attestation_depth: depth,
         }), &None);
 
-        // Only Some(0) is direct-only, and it must not claim a hop.
-        let zero = lens(Some(0u8));
-        assert!(zero.contains("direct attestation only"), "depth 0 gave {}", zero);
-        assert!(!zero.contains("hop"), "depth 0 claimed a hop: {}", zero);
-
-        // None and Some(1) are the SAME as each other and DIFFERENT from 0,
-        // because `unwrap_or(1)` makes None resolve to one recursion.
-        for depth in [None, Some(1u8)] {
+        // ITEM 614 (2026-12-06): the call site now resolves None with
+        // unwrap_or(0), so None and Some(0) are the SAME — both direct-only,
+        // neither claiming a hop. (Before 614 this test asserted None == Some(1).)
+        for depth in [None, Some(0u8)] {
             let m = lens(depth);
-            assert!(m.contains("one hop of transitive attestation"), "depth {:?} gave {}", depth, m);
-            assert!(!m.contains("direct attestation only"), "depth {:?} still claims direct-only: {}", depth, m);
+            assert!(m.contains("direct attestation only"), "depth {:?} gave {}", depth, m);
+            assert!(!m.contains("hop"), "depth {:?} claimed a hop: {}", depth, m);
         }
-        assert_eq!(lens(None), lens(Some(1u8)), "None must describe itself as 1 does");
-        assert_ne!(lens(Some(0u8)), lens(Some(1u8)), "0 and 1 must not describe themselves alike");
+        // Some(1) is now the opt-in transitive hop and must differ from the default.
+        let one = lens(Some(1u8));
+        assert!(one.contains("one hop of transitive attestation"), "depth 1 gave {}", one);
+        assert!(!one.contains("direct attestation only"), "depth 1 still claims direct-only: {}", one);
+        assert_eq!(lens(None), lens(Some(0u8)), "None must now describe itself as 0 does (item 614)");
+        assert_ne!(lens(None), lens(Some(1u8)), "the default (0) and an opted-in hop (1) must not read alike");
         let m = describe_method(&Some(AttestationPolicy {
             require_attestation_from: Some(vec![fixture_agent(1)]),
             min_attestations: 2,

@@ -5960,7 +5960,7 @@ function renderLensBanner(membrane: DecodedRecord<Membrane>, policy: Attestation
   const text = document.createElement('p');
   text.className = 'lens-banner-text';
   const roots = policy.require_attestation_from?.length ?? 0;
-  const depth = policy.max_attestation_depth ?? 1;
+  const depth = policy.max_attestation_depth ?? 0;  // item 614: default is direct-only (0 hops)
   text.textContent =
     `Your trust lens is applied: at least ${policy.min_attestations} attester`
     + `${policy.min_attestations === 1 ? '' : 's'} from ${roots} chosen root`
