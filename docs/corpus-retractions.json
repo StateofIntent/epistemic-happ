@@ -1,0 +1,431 @@
+{
+  "_why": "Open-work 3.11i, and it exists because docs/retired-sentences.json was hand-written by the same process that makes the error. On 2026-12-06 the gate that reads that registry was green while a retracted upstream sentence sat in docs/open-work.md, because nobody had transcribed the retraction. These candidates are lifted from the upstream corpus's OWN retraction markers by scripts/import-retired-sentences.mjs, in the source's own spelling, so the registry's contents stop depending on what I remember.",
+  "_how": "Extraction is mechanical and the verdicts are not. A sentence that retracts wording A in favour of wording B quotes both, and nothing in its shape says which is which, so the importer supplies the questions and a reviewer answers them. An unclassified candidate is RED. See the script's header for the five verdicts and what each one asserts about this tree.",
+  "_source": "The two upstream volumes, which this repository deliberately does not hold or name. `section` is the section the MARKER was found in, which is not always the section that establishes the correction — §11.42b records a retraction pointing at §11.43c — and a section id is used rather than a line number because the source is revised in place and line numbers rot.",
+  "importedOn": "2026-12-06",
+  "markers": [
+    "withdrawn",
+    "withdraw",
+    "retracted",
+    "retract",
+    "was wrong",
+    "is wrong",
+    "misstatement",
+    "misstated",
+    "no longer stands"
+  ],
+  "candidates": [
+    {
+      "key": "five-now-and-the-fifth-explains-the-clause-rather-than-deriv",
+      "volume": "I",
+      "section": "Ledger.0",
+      "marker": "retracted",
+      "text": "**FIVE NOW, AND THE FIFTH EXPLAINS THE CLAUSE RATHER THAN DERIVING IT (§11.114).**",
+      "verdict": "absent"
+    },
+    {
+      "key": "and-the-two-structural-obstructions-are-not-simultaneous-but",
+      "volume": "I",
+      "section": "Ledger.0",
+      "marker": "withdrawn",
+      "text": "And the two structural obstructions are not simultaneous but a partition by scale (§11.84a)",
+      "verdict": "absent"
+    },
+    {
+      "key": "so-the-single-missing-capability-is-a-clock-not-a-ruler-11-7",
+      "volume": "I",
+      "section": "Ledger.2",
+      "marker": "withdrawn",
+      "text": "So the single missing capability is a clock, not a ruler (§11.72d)",
+      "verdict": "absent"
+    },
+    {
+      "key": "active-locomotion-with-paired-appendages-requires-matched-pa",
+      "volume": "I",
+      "section": "11.3",
+      "marker": "retracted",
+      "text": "active locomotion with paired appendages requires matched paired appendages,",
+      "verdict": "absent"
+    },
+    {
+      "key": "must-be-accumulation-based",
+      "volume": "I",
+      "section": "11.5c",
+      "marker": "is wrong",
+      "text": "must be accumulation-based",
+      "verdict": "defect",
+      "reason": "Retracted inside §11.5c itself: the dilution half holds and the accumulation half is wrong, because §11.5d identifies pool depletion, where the tally is the number of surviving progenitors and there is no dynamic-range ceiling at all. The occurrence in docs/a-withdrawal-reversed-and-a-gate-that-is-a-sequence.md is a correction quoting what it corrects. The one in n4l/ecm-findings.n4l is NOT: @ecm_11_5c carries the retracted half as its (concludes) text with (has verdict) \"standing\", because the generator's verdict detector matches five UPPERCASE markers and this section retracts itself in lowercase prose. Not registered yet, because registering it would turn the generated file red before the generator is fixed, which is row 3.11j.",
+      "row": "3.11j"
+    },
+    {
+      "key": "beats-the-partition-bound",
+      "volume": "I",
+      "section": "11.42b",
+      "marker": "retracted",
+      "text": "beats the partition bound",
+      "verdict": "registered",
+      "registryId": "partition-bound-is-beaten"
+    },
+    {
+      "key": "nothing-has-nanosecond-timing",
+      "volume": "I",
+      "section": "11.53a",
+      "marker": "was wrong",
+      "text": "nothing has nanosecond timing,",
+      "verdict": "absent"
+    },
+    {
+      "key": "one-exogenous-a-cap-never-a-target",
+      "volume": "I",
+      "section": "11.66e",
+      "marker": "is wrong",
+      "text": "one exogenous → a cap, never a target",
+      "verdict": "registered",
+      "registryId": "one-exogenous-yields-only-a-cap"
+    },
+    {
+      "key": "not-specified-at-all",
+      "volume": "I",
+      "section": "11.86b",
+      "marker": "is wrong",
+      "text": "NOT SPECIFIED AT ALL",
+      "verdict": "defect",
+      "reason": "\"NOT SPECIFIED AT ALL\" IS WRONG (§11.96): somite AP length is specified to CV 0.13 at formation and actively corrected to 0.08 within about an hour, so the 40% fall along the axis is a moving target rather than an absent one. The magnitude/dimension split survives in weakened form — the duration is specified to 5.16 bits and the length to 2.94, a gap of 2.2 bits rather than a difference in kind. The hand-written occurrence in docs/the-size-route-is-found-and-it-turns-out-to-be-the-wall.md is corrected under this row's PR. The one in n4l/specmap-findings.n4l is generated from the specification map and needs the same verdict repair as row 3.11j's, which is why this is not registered yet.",
+      "row": "3.11j"
+    },
+    {
+      "key": "the-6-m-span-cap-is-not-a-ruler-limit-at-all",
+      "volume": "I",
+      "section": "11.87c",
+      "marker": "withdrawn",
+      "text": "the 6 µm span cap is not a ruler limit at all,",
+      "verdict": "absent"
+    },
+    {
+      "key": "11-63a-s-100-nm-ceiling-is-withdrawn",
+      "volume": "I",
+      "section": "11.87c",
+      "marker": "withdrawn",
+      "text": "§11.63a's ~100 nm ceiling is withdrawn.",
+      "verdict": "absent"
+    },
+    {
+      "key": "molecular-references-cap-at-100-nm-and-each-level-creates-ne",
+      "volume": "I",
+      "section": "11.87c",
+      "marker": "withdrawn",
+      "text": "molecular references cap at ~100 nm, and each level creates new ones — *count × quantum*.",
+      "verdict": "absent"
+    },
+    {
+      "key": "the-instruction-exists-it-is-locally-executable-and-it-retur",
+      "volume": "I",
+      "section": "11.98b",
+      "marker": "is wrong",
+      "text": "the instruction exists, it is locally executable, and it returns a dimensionless answer, because the addresses that make it executable are themselves weight-0.",
+      "verdict": "absent"
+    },
+    {
+      "key": "jointly-unsatisfiable-by-definition",
+      "volume": "I",
+      "section": "11.108a",
+      "marker": "withdrawn",
+      "text": "jointly unsatisfiable by definition",
+      "verdict": "absent"
+    },
+    {
+      "key": "a-standard-in-the-wrong-decade",
+      "volume": "I",
+      "section": "11.108d",
+      "marker": "withdrawn",
+      "text": "a standard in the wrong decade",
+      "verdict": "absent"
+    },
+    {
+      "key": "the-literature-on-determinate-versus-indeterminate-growth-ex",
+      "volume": "I",
+      "section": "11.115",
+      "marker": "retracted",
+      "text": "The literature on determinate versus indeterminate growth exists and this document has never entered it",
+      "verdict": "absent"
+    },
+    {
+      "key": "the-sharpest-form-the-negative-has-taken-in-440-000-words",
+      "volume": "I",
+      "section": "11.115",
+      "marker": "withdrawn",
+      "text": "the sharpest form the negative has taken in 440,000 words",
+      "verdict": "absent"
+    },
+    {
+      "key": "exists-and-this-document-has-never-entered-it-which-ledger-6",
+      "volume": "I",
+      "section": "11.116",
+      "marker": "retracted",
+      "text": "exists and this document has never entered it, which Ledger.6 would show as a missing domain.",
+      "verdict": "absent"
+    },
+    {
+      "key": "if-the-correlation-fails-the-fifth-convergence-on-the-motili",
+      "volume": "I",
+      "section": "11.117",
+      "marker": "retracted",
+      "text": "if the correlation fails, the fifth convergence on the motility clause fails with it.",
+      "verdict": "absent"
+    },
+    {
+      "key": "seven-cells-examined-seven-different-failures",
+      "volume": "I",
+      "section": "11.132",
+      "marker": "is wrong",
+      "text": "seven cells examined, seven different failures.",
+      "verdict": "absent"
+    },
+    {
+      "key": "sustained-4-6-h-static-loading-may-be-close-to-the-worst-way",
+      "volume": "I",
+      "section": "12.1",
+      "marker": "retracted",
+      "text": "Sustained 4–6 h static loading may be close to the worst way to dose a mechanical stimulus",
+      "verdict": "absent"
+    },
+    {
+      "key": "the-count-route-to-absolute-size-has-no-biological-carrier",
+      "volume": "I",
+      "section": "12.1",
+      "marker": "retracted",
+      "text": "The count route to absolute size has no biological carrier",
+      "verdict": "absent"
+    },
+    {
+      "key": "no-depositional-lineage-in-dense-fibrous-and-most-soft-conne",
+      "volume": "I",
+      "section": "12.1",
+      "marker": "retracted",
+      "text": "No depositional lineage in dense fibrous **and most soft connective** tissue",
+      "verdict": "absent"
+    },
+    {
+      "key": "there-is-no-depositional-drug-class-anywhere-for-any-tissue",
+      "volume": "I",
+      "section": "12.1",
+      "marker": "retracted",
+      "text": "There is no depositional drug class, anywhere, for any tissue",
+      "verdict": "registered",
+      "registryId": "no-depositional-drug-class"
+    },
+    {
+      "key": "my-premise-is-wrong-but-my-conclusion-is-fine",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "is wrong",
+      "text": "my premise is wrong but my conclusion is fine",
+      "verdict": "absent"
+    },
+    {
+      "key": "this-document-has-never-entered-the-determinacy-literature",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "withdrawn",
+      "text": "This document has never entered the determinacy literature",
+      "verdict": "absent"
+    },
+    {
+      "key": "is-every-locally-readable-quantity-intensive",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "retract",
+      "text": "is every locally-readable quantity intensive?",
+      "verdict": "absent"
+    },
+    {
+      "key": "a-one-parameter-model-fitted-to-a-single-point-and-reported-",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "retracted",
+      "text": "a one-parameter model fitted to a single point and reported as a prediction",
+      "verdict": "absent"
+    },
+    {
+      "key": "a-scale-free-field-that-biology-does-not-use-would-be-an-une",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "was wrong",
+      "text": "a scale-free field that biology does *not* use would be an unexploited route of exactly the kind item 303 sought",
+      "verdict": "absent"
+    },
+    {
+      "key": "the-fastest-neural-timing-known",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "was wrong",
+      "text": "the fastest neural timing known",
+      "verdict": "registered",
+      "registryId": "barn-owl-is-the-fastest-neural-timing"
+    },
+    {
+      "key": "improves-to-well-under-a-millimetre",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "withdrawn",
+      "text": "improves to well under a millimetre,",
+      "verdict": "absent"
+    },
+    {
+      "key": "sharpens-considerably",
+      "volume": "I",
+      "section": "12.1e",
+      "marker": "withdrawn",
+      "text": "sharpens considerably",
+      "verdict": "absent"
+    },
+    {
+      "key": "i-m-recalling-the-saltation-figures-rather-than-having-retri",
+      "volume": "I",
+      "section": "12.1z",
+      "marker": "was wrong",
+      "text": "I'm recalling the saltation figures rather than having retrieved them, so the magnitudes need confirming",
+      "verdict": "absent"
+    },
+    {
+      "key": "sufficient-for-tumor-initiation-and-necessary-for-tumor-main",
+      "volume": "I",
+      "section": "13",
+      "marker": "withdraw",
+      "text": "sufficient for tumor initiation and **necessary for tumor maintenance**",
+      "verdict": "absent"
+    },
+    {
+      "key": "effectively-no-longer-experiences-stretch",
+      "volume": "I",
+      "section": "13",
+      "marker": "is wrong",
+      "text": "effectively no longer experiences 'stretch'",
+      "verdict": "absent"
+    },
+    {
+      "key": "may-behave-as-repressive-elements",
+      "volume": "I",
+      "section": "13",
+      "marker": "was wrong",
+      "text": "may behave as repressive elements.",
+      "verdict": "absent"
+    },
+    {
+      "key": "is-governed-by-different-cellular-mechanisms",
+      "volume": "I",
+      "section": "13",
+      "marker": "was wrong",
+      "text": "is governed by different cellular mechanisms",
+      "verdict": "absent"
+    },
+    {
+      "key": "increase-in-cell-volume-is-the-most-likely-engine-of-longitu",
+      "volume": "I",
+      "section": "13",
+      "marker": "was wrong",
+      "text": "increase in cell volume is the most likely engine of longitudinal growth.",
+      "verdict": "absent"
+    },
+    {
+      "key": "slowness-is-the-scarce-property",
+      "volume": "I",
+      "section": "13",
+      "marker": "withdrawn",
+      "text": "slowness is the scarce property",
+      "verdict": "absent"
+    },
+    {
+      "key": "return-zero-hits-in-470-000-words-the-clause-on-which-the-en",
+      "volume": "I",
+      "section": "13",
+      "marker": "is wrong",
+      "text": "return zero hits in 470,000 words: the clause on which the entire negative's truth depends had no number.** And Ledger.6's *",
+      "verdict": "absent"
+    },
+    {
+      "key": "the-clause-the-model-records-as-failing-only-2-of-18-and-the",
+      "volume": "II",
+      "section": "11.210d",
+      "marker": "withdrawn",
+      "text": "the clause the model records as failing only 2 of 18 and therefore carrying no signal,",
+      "verdict": "absent"
+    },
+    {
+      "key": "excludes-five-instances",
+      "volume": "II",
+      "section": "11.210d",
+      "marker": "withdrawn",
+      "text": "excludes five instances",
+      "verdict": "absent"
+    },
+    {
+      "key": "best-candidate-held-out-by-the-weakest-axis",
+      "volume": "II",
+      "section": "11.210d",
+      "marker": "withdrawn",
+      "text": "best candidate held out by the weakest axis",
+      "verdict": "absent"
+    },
+    {
+      "key": "a-thousand-minted-keys-buy-nothing",
+      "volume": "II",
+      "section": "11.232",
+      "marker": "retracted",
+      "text": "a thousand minted keys buy nothing",
+      "verdict": "registered",
+      "registryId": "thousand-minted-keys"
+    },
+    {
+      "key": "a-set-union-costs-what-its-cheapest-member-costs",
+      "volume": "II",
+      "section": "11.232",
+      "marker": "retracted",
+      "text": "a set union costs what its cheapest member costs",
+      "verdict": "replacement",
+      "reason": "The sentence that carries this quotes BOTH wordings: the retracted one is \"a thousand minted keys buy nothing\" and this is the replacement the repo's own sybil-cost document states. It is live and correct, so nothing here is retracted."
+    },
+    {
+      "key": "anonymous-and-neutral-rules",
+      "volume": "II",
+      "section": "11.234",
+      "marker": "misstatement",
+      "text": "anonymous and neutral rules",
+      "verdict": "registered",
+      "registryId": "conitzer-anonymous-and-neutral-unhyphenated"
+    },
+    {
+      "key": "neither-anonymous-nor-neutral",
+      "volume": "II",
+      "section": "11.234",
+      "marker": "was wrong",
+      "text": "neither anonymous nor neutral",
+      "verdict": "registered",
+      "registryId": "conitzer-escape-neither-anonymous-nor-neutral"
+    },
+    {
+      "key": "the-closest-formal-hegelian-account",
+      "volume": "II",
+      "section": "11.237",
+      "marker": "withdrawn",
+      "text": "The closest formal Hegelian account",
+      "verdict": "absent"
+    },
+    {
+      "key": "none-found-against-x",
+      "volume": "II",
+      "section": "6",
+      "marker": "withdrawn",
+      "text": "none found against X",
+      "verdict": "absent"
+    },
+    {
+      "key": "nothing-in-the-organism-checks-size-against-a-target",
+      "volume": "II",
+      "section": "6",
+      "marker": "withdrawn",
+      "text": "Nothing in the organism checks size against a target",
+      "verdict": "absent"
+    }
+  ]
+}
