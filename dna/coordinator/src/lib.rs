@@ -4601,23 +4601,27 @@ pub struct AttestationPolicy {
     /// `roots` directly; otherwise, **when `max_depth > 0`, it recurses with
     /// `max_depth - 1`**. So:
     ///
-    /// - `Some(0)` — no recursion. Only the roots' own attestations count.
-    ///   **This is the only value that means "direct attestation only".**
-    /// - `Some(1)` and `None` — ONE recursion, so **root → middle → candidate
-    ///   counts.** That is one hop of transitivity, not none.
-    /// - `None` resolves to 1 (`unwrap_or(1)` at the call site), so **the
-    ///   DEFAULT permits a transitive hop.**
+    /// - `Some(0)` and `None` — no recursion. Only the roots' own
+    ///   attestations count. **Both mean "direct attestation only", and as of
+    ///   item 614 `None` resolves here (`unwrap_or(0)` at the call site).**
+    /// - `Some(1)` — ONE recursion, so **root → middle → candidate counts.**
+    ///   One hop of transitivity, which a reader must now opt into explicitly.
+    /// - **The DEFAULT is direct attestation only.** A transitive hop is the
+    ///   reader's choice, never the protocol's.
     ///
-    /// Why it matters more than a wording slip: the hop may run through the
-    /// FREE source. `direct_attesters_of` unions AttestationGrant with the
-    /// `SynapticLink` that `create_critique` makes for nothing, so at the
-    /// default one minted key attested by one root-attested key counts — and
-    /// a root member critiquing a sybil is the likeliest way that happens
+    /// Why an opted-in hop is still unsafe: it may run through the FREE
+    /// source. `direct_attesters_of` unions AttestationGrant with the
+    /// `SynapticLink` that `create_critique` makes for nothing, so a
+    /// transitive hop lets one minted key attested by one root-attested key
+    /// count. Making opt-in depth safe is item 614's SECOND half — walk GATED
+    /// edges only on the recursion — and is NOT YET BUILT
     /// (`docs/sybil-cost-and-the-root-set.md` §3.3).
     ///
-    /// ⛔ **Whether the default should become `Some(0)` is NOT settled here.**
-    /// It changes what every existing caller's read returns, so it is the
-    /// human's; this comment only stops the code lying about what it does.
+    /// ⛔ **SETTLED 2026-12-06, item 614: the default IS `0` (direct-only).**
+    /// §11.232 measured 60 of 60 sybils passing at the old default of 1 and 0
+    /// at depth 0. The change is coordinator-only (read layer), so no DNA hash
+    /// moves and every existing caller now gets the safe read by default; a
+    /// reader wanting a transitive hop sets `Some(1)`.
     ///
     /// Ignored when require_attestation_from is None, since without a
     /// root set there's nothing to be a bounded number of hops away from.
@@ -4676,22 +4680,39 @@ fn direct_attesters_of(agent: &AgentPubKey, membrane: &EntryHash) -> ExternResul
         }
     }
 
-    // Source 2: AttestationGrant-derived — explicit, tenure-gated (at
-    // creation time — see the integrity zome), budget-limited vouching,
-    // scoped to this specific membrane (AttestationGrant's base).
+    // Source 2: AttestationGrant-derived — the GATED source, factored into
+    // `gated_attesters_of` (item 614) because the transitive walk follows ONLY
+    // this source past the first hop; here it is unioned with Source 1 for the
+    // direct (depth-0) membership check.
+    for granter in gated_attesters_of(agent, membrane)? {
+        if !attesters.contains(&granter) {
+            attesters.push(granter);
+        }
+    }
+
+    Ok(attesters)
+}
+
+/// AttestationGrant-derived attesters of `agent` within `membrane` — the GATED
+/// source (tenure- and budget-limited at creation, membrane-scoped). ITEM 614:
+/// the transitive attestation walk follows ONLY gated edges past the first hop,
+/// because a free SynapticLink edge at a second hop accepts a signal any account
+/// can make for itself — §11.232 measured 0 sybils passing when only gated edges
+/// are walked. `direct_attesters_of` unions this with the free SynapticLink
+/// source for the direct (depth-0) membership check.
+fn gated_attesters_of(agent: &AgentPubKey, membrane: &EntryHash) -> ExternResult<Vec<AgentPubKey>> {
+    let mut attesters: Vec<AgentPubKey> = Vec::new();
     let grant_links = get_links(LinkQuery::try_new(membrane.clone(), LinkTypes::AttestationGrant)?, GetStrategy::Network)?;
     for link in grant_links {
         if let Ok(candidate) = AgentPubKey::try_from(link.target.clone()) {
-            // `&link.author != agent` is 1.27's exclusion. A grant an agent
-            // wrote for themselves would otherwise count, and the integrity
-            // zome has no reason to refuse one: its checks are tenure, budget
-            // and authorship, none of which a self-grant violates.
+            // 1.27's self-exclusion: a self-grant would otherwise count, and the
+            // integrity zome has no reason to refuse one (tenure, budget,
+            // authorship are all it checks).
             if &candidate == agent && &link.author != agent && !attesters.contains(&link.author) {
                 attesters.push(link.author);
             }
         }
     }
-
     Ok(attesters)
 }
 
@@ -4704,15 +4725,17 @@ fn direct_attesters_of(agent: &AgentPubKey, membrane: &EntryHash) -> ExternResul
 /// guard (an agent already being checked can't also count as their own
 /// attester through some indirect path back to themselves) and the
 /// global visit-count cap.
-fn count_attestations_pure<F>(
+fn count_attestations_pure<F, G>(
     candidate: &AgentPubKey,
     roots: &[AgentPubKey],
     max_depth: u8,
     direct_attesters: &F,
+    gated_attesters: &G,
     visited: &mut HashSet<AgentPubKey>,
 ) -> ExternResult<usize>
 where
     F: Fn(&AgentPubKey) -> ExternResult<Vec<AgentPubKey>>,
+    G: Fn(&AgentPubKey) -> ExternResult<Vec<AgentPubKey>>,
 {
     if visited.contains(candidate) || visited.len() >= MAX_ATTESTATION_SEARCH_NODES {
         return Ok(0);
@@ -4737,8 +4760,12 @@ where
         if roots.contains(attester) {
             count += 1;
         } else if max_depth > 0 {
+            // ITEM 614 (b): past the first hop, follow GATED edges ONLY. The
+            // recursion hands `gated_attesters` as BOTH sources, so every
+            // deeper level is gated — a free SynapticLink edge at a second hop
+            // accepts a signal any account can make for itself (§11.232).
             let transitively_attested =
-                count_attestations_pure(attester, roots, max_depth - 1, direct_attesters, visited)?;
+                count_attestations_pure(attester, roots, max_depth - 1, gated_attesters, gated_attesters, visited)?;
             if transitively_attested > 0 {
                 count += 1;
             }
@@ -4779,13 +4806,14 @@ pub fn is_agent_attested(payload: IsAgentAttestedPayload) -> ExternResult<bool> 
         return Ok(true);
     };
     let membrane_hash = membrane_entry_hash(payload.membrane)?;
-    let max_depth = payload.policy.max_attestation_depth.unwrap_or(1);
+    let max_depth = payload.policy.max_attestation_depth.unwrap_or(0);  // item 614: default is DIRECT-ONLY
     let mut visited = HashSet::new();
     let count = count_attestations_pure(
         &payload.candidate,
         roots,
         max_depth,
         &|agent: &AgentPubKey| direct_attesters_of(agent, &membrane_hash),
+        &|agent: &AgentPubKey| gated_attesters_of(agent, &membrane_hash),
         &mut visited,
     )?;
     Ok(count >= payload.policy.min_attestations)
@@ -5860,16 +5888,15 @@ fn describe_method(
             // DOES rather than echoing a number whose three forms a critic
             // would have to know are equivalent.
             match p.max_attestation_depth {
-                // ⛔ `None | Some(0) | Some(1)` ALL mapped to "direct
-                // attestation only" here, and two of the three were false.
-                // This string is rendered into published reads, so the
-                // protocol was publishing an untrue description of its own
-                // method — item 1.12's exact shape, found again by the
-                // upstream session (Volume II §11.232) and corrected
-                // 2026-12-06. `None` resolves to 1 at the call site, so it
-                // belongs with Some(1) and not with Some(0).
-                Some(0) => "direct attestation only".to_string(),
-                None | Some(1) => "one hop of transitive attestation".to_string(),
+                // As of item 614 (2026-12-06) the call site resolves `None`
+                // with `unwrap_or(0)`, so `None` now means DIRECT-ONLY and
+                // belongs with `Some(0)`; only an explicit `Some(1)` opts into
+                // a transitive hop. (Before 614 `None` resolved to 1 and was
+                // grouped with `Some(1)`; before 2026-12-06 all three were
+                // falsely collapsed to "direct only" — item 1.12's shape,
+                // Volume II §11.232.)
+                None | Some(0) => "direct attestation only".to_string(),
+                Some(1) => "one hop of transitive attestation".to_string(),
                 Some(d) => format!("up to {} hops of transitive attestation", d),
             },
             match &p.require_attestation_from {
@@ -6764,15 +6791,16 @@ mod tests {
     }
 
     #[test]
-    fn describe_method_separates_depth_0_from_the_default_because_they_differ() {
+    fn describe_method_default_now_reads_as_direct_only_item_614() {
         // ⛔ THIS TEST ENSHRINED A FALSEHOOD AND IS THE STRONGEST FORM THE
         // DEFECT TOOK. It was called
         // `describe_method_collapses_the_three_equivalent_depths_into_one_statement`
         // and asserted that None, Some(0) and Some(1) all render as "direct
         // attestation only" — its own name asserting an equivalence that
-        // `count_attestations_pure` does not have. Some(1) and None recurse
-        // once, so root → middle → candidate counts; only Some(0) does not
-        // recurse. Corrected 2026-12-06 after the upstream session read the
+        // `count_attestations_pure` does not have. Some(1) recurses once, so
+        // root → middle → candidate counts; Some(0) does not, and (item 614,
+        // below) None now resolves to 0 and so does not either. Corrected
+        // 2026-12-06 after the upstream session read the
         // recursion instead of the comment (Volume II §11.232).
         //
         // A GREEN TEST IS WHY THIS SURVIVED. It passed on every change for
@@ -6791,20 +6819,20 @@ mod tests {
             max_attestation_depth: depth,
         }), &None);
 
-        // Only Some(0) is direct-only, and it must not claim a hop.
-        let zero = lens(Some(0u8));
-        assert!(zero.contains("direct attestation only"), "depth 0 gave {}", zero);
-        assert!(!zero.contains("hop"), "depth 0 claimed a hop: {}", zero);
-
-        // None and Some(1) are the SAME as each other and DIFFERENT from 0,
-        // because `unwrap_or(1)` makes None resolve to one recursion.
-        for depth in [None, Some(1u8)] {
+        // ITEM 614 (2026-12-06): the call site now resolves None with
+        // unwrap_or(0), so None and Some(0) are the SAME — both direct-only,
+        // neither claiming a hop. (Before 614 this test asserted None == Some(1).)
+        for depth in [None, Some(0u8)] {
             let m = lens(depth);
-            assert!(m.contains("one hop of transitive attestation"), "depth {:?} gave {}", depth, m);
-            assert!(!m.contains("direct attestation only"), "depth {:?} still claims direct-only: {}", depth, m);
+            assert!(m.contains("direct attestation only"), "depth {:?} gave {}", depth, m);
+            assert!(!m.contains("hop"), "depth {:?} claimed a hop: {}", depth, m);
         }
-        assert_eq!(lens(None), lens(Some(1u8)), "None must describe itself as 1 does");
-        assert_ne!(lens(Some(0u8)), lens(Some(1u8)), "0 and 1 must not describe themselves alike");
+        // Some(1) is now the opt-in transitive hop and must differ from the default.
+        let one = lens(Some(1u8));
+        assert!(one.contains("one hop of transitive attestation"), "depth 1 gave {}", one);
+        assert!(!one.contains("direct attestation only"), "depth 1 still claims direct-only: {}", one);
+        assert_eq!(lens(None), lens(Some(0u8)), "None must now describe itself as 0 does (item 614)");
+        assert_ne!(lens(None), lens(Some(1u8)), "the default (0) and an opted-in hop (1) must not read alike");
         let m = describe_method(&Some(AttestationPolicy {
             require_attestation_from: Some(vec![fixture_agent(1)]),
             min_attestations: 2,
@@ -7066,13 +7094,77 @@ mod tests {
     }
 
     #[test]
+    fn item_614_sixty_sybils_through_one_ungated_middle_pass_at_depth_1_and_none_at_depth_0_or_gated() {
+        // §11.232 MADE CHECKABLE. A reader roots on `root`. One `middle` is
+        // attested by `root` through an UNGATED (free SynapticLink) edge;
+        // `middle` then attests 60 sybils. This proves (a) default depth 0 and
+        // (b) gated-only walking EACH close the hole on their own.
+        let root = fixture_agent(1);
+        let sybils: Vec<AgentPubKey> = (100u8..160).map(fixture_agent).collect();
+        assert_eq!(sybils.len(), 60);
+
+        // MIXED: every edge. root(1)->middle(2) is ungated; middle attests each
+        // sybil; and a lone sybil attests a candidate(201) directly.
+        let mut mixed_edges: Vec<(u8, u8)> = vec![(1, 2)];
+        for sy in 100u8..160 { mixed_edges.push((2, sy)); }
+        mixed_edges.push((200, 201));
+        let mixed = fixture_attestation_graph(&mixed_edges);
+
+        // GATED: the free root->middle edge is ABSENT because it is not gated,
+        // so the middle has no gated attester.
+        let mut gated_edges: Vec<(u8, u8)> = Vec::new();
+        for sy in 100u8..160 { gated_edges.push((2, sy)); }
+        let gated = fixture_attestation_graph(&gated_edges);
+
+        // (1) depth 1 with mixed edges = THE OLD DEFAULT: all 60 pass.
+        let mut pass_d1_mixed = 0;
+        for sy in &sybils {
+            let mut v = HashSet::new();
+            if count_attestations_pure(sy, &[root.clone()], 1, &mixed, &mixed, &mut v).unwrap() >= 1 {
+                pass_d1_mixed += 1;
+            }
+        }
+        assert_eq!(pass_d1_mixed, 60, "old default (depth 1, mixed edges) lets all 60 through");
+
+        // (2) depth 0 = THE NEW DEFAULT (item 614 a): none pass. Only a root's
+        // OWN direct attestation counts, so a sybil attesting a candidate
+        // directly does not — the hole does not just move.
+        let mut pass_d0 = 0;
+        for sy in &sybils {
+            let mut v = HashSet::new();
+            if count_attestations_pure(sy, &[root.clone()], 0, &mixed, &mixed, &mut v).unwrap() >= 1 {
+                pass_d0 += 1;
+            }
+        }
+        assert_eq!(pass_d0, 0, "depth 0 counts only a root's own direct attestation");
+        let mut v = HashSet::new();
+        assert_eq!(
+            count_attestations_pure(&fixture_agent(201), &[root.clone()], 0, &mixed, &mixed, &mut v).unwrap(),
+            0,
+            "a sybil attesting a candidate directly is not a root, so depth 0 must not count it",
+        );
+
+        // (3) depth 1 with GATED-ONLY walking (item 614 b): none pass, because
+        // the middle's attestation from the root is ungated and the recursion
+        // refuses it.
+        let mut pass_d1_gated = 0;
+        for sy in &sybils {
+            let mut v = HashSet::new();
+            if count_attestations_pure(sy, &[root.clone()], 1, &mixed, &gated, &mut v).unwrap() >= 1 {
+                pass_d1_gated += 1;
+            }
+        }
+        assert_eq!(pass_d1_gated, 0, "gated-only recursion refuses the ungated middle hop");
+    }
+
+    #[test]
     fn count_attestations_direct_root_attester_counts() {
         let root = fixture_agent(1);
         let candidate = fixture_agent(2);
         let lookup = fixture_attestation_graph(&[(1, 2)]); // root(1) attests candidate(2)
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 1);
     }
 
@@ -7084,7 +7176,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[(99, 2)]); // stranger, not root, attests candidate
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 0);
         let _ = stranger; // named for clarity in the test above, not asserted on directly
     }
@@ -7100,7 +7192,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[(1, 2), (2, 3)]);
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root], 1, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root], 1, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 1);
         let _ = middle;
     }
@@ -7116,7 +7208,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[(1, 2), (2, 3)]);
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 0);
     }
 
@@ -7130,7 +7222,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[(1, 2), (2, 1)]); // A attests B, B attests A
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&b, &[a.clone()], 5, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&b, &[a.clone()], 5, &lookup, &lookup, &mut visited).unwrap();
         // b is directly attested by a, which IS the root — counts once,
         // and the walk terminates instead of hanging.
         assert_eq!(count, 1);
@@ -7144,7 +7236,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[(1, 3), (2, 3)]);
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root_a, root_b], 0, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root_a, root_b], 0, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 2);
     }
 
@@ -7165,7 +7257,7 @@ mod tests {
         let candidate = fixture_agent(1);
         let lookup = fixture_attestation_graph(&[(1, 1)]);
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[candidate.clone()], 0, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[candidate.clone()], 0, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 0, "an agent cannot attest themselves, even from inside the root set");
     }
 
@@ -7179,7 +7271,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[(1, 1), (2, 1)]);
         let mut visited = HashSet::new();
         let count = count_attestations_pure(
-            &candidate, &[candidate.clone(), other_root], 0, &lookup, &mut visited,
+            &candidate, &[candidate.clone(), other_root], 0, &lookup, &lookup, &mut visited,
         ).unwrap();
         assert_eq!(count, 1, "only the genuine voucher counts, so a 2-attester bar is not cleared");
     }
@@ -7193,7 +7285,7 @@ mod tests {
         let root = fixture_agent(2);
         let lookup = fixture_attestation_graph(&[(2, 1), (1, 1)]);
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root], 0, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 1, "the genuine attester still counts with a self-link present");
     }
 
@@ -7204,7 +7296,7 @@ mod tests {
         let lookup = fixture_attestation_graph(&[]); // empty graph
 
         let mut visited = HashSet::new();
-        let count = count_attestations_pure(&candidate, &[root], 3, &lookup, &mut visited).unwrap();
+        let count = count_attestations_pure(&candidate, &[root], 3, &lookup, &lookup, &mut visited).unwrap();
         assert_eq!(count, 0);
     }
 
