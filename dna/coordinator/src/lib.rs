@@ -4986,6 +4986,287 @@ pub fn is_agent_attested(payload: IsAgentAttestedPayload) -> ExternResult<bool> 
 }
 
 // ============================================================================
+// THE READER-RELATIVE CONSERVED SHARE — the extern (step 3 part 2).
+//
+// get_conserved_share computes `conserved_share_pure` over the GATED edge set
+// (AttestationGrant links, item 614's rule: free SynapticLink edges never enter
+// the share, or the depth-1 hole reappears in it). The whole gated edge set is
+// ONE get_links query on the membrane — author (granter) -> target (grantee) —
+// so there is no breadth-limited frontier for a swarm to flood.
+//
+// ⛔ WHY NOT COMPUTE THE WHOLE MEMBRANE AND FAIL AT A CAP. tenure+budget is
+// per-identity (open-work 3.11l), so a tenured swarm needs ONE honest grant to
+// become root-reachable and then grows the GRAPH (not its weight) by granting
+// each other. Failing loud at a node cap would then be an attacker-flippable
+// off-switch for every reader's lens. So the cost must track WEIGHT, not graph
+// size: compute over the reader-REACHABLE subgraph, and if it still exceeds the
+// cap, PRUNE the lowest-weight nodes (never fail) — safe because fix 1 routes a
+// pruned node's flow to the roots, and a swarm's weight is flow-bounded, so
+// pruning drops swarm nodes before any honest candidate.
+//
+// ⛔ v1 IS PILOT-ONLY. Two things MUST land before the membrane opens beyond
+// invited participants (open-work row records this and gates it): (a) local
+// push (Andersen-Chung-Lang 2006) so cost is bounded by tolerance not a cap at
+// all; (b) multi-base fetch (item 641) — fetching every grant from one membrane
+// base is the §11.257 eclipse target, and `coverage_incomplete` is the flag for
+// too-few-authorities. For 15 known people neither attack is realistic and the
+// reachable graph never approaches the cap, so pruning is a safety net here.
+
+const MAX_SHARE_NODES: usize = 2000;
+/// Reachability collection ceiling — independent of the prune cap. The pilot's
+/// reachable graph is far below this; a swarm that inflated reachability past it
+/// would set `coverage_incomplete`. ⛔ This bounded walk is the v1 stand-in for
+/// local push (item: before the membrane opens beyond invited participants).
+const SHARE_REACH_CEILING: usize = 50_000;
+const SHARE_MAX_ITER: usize = 200;
+const SHARE_TOL: f64 = 1e-9;
+const SHARE_ALPHA_DEFAULT: f64 = 0.15;
+
+struct BoundedShare {
+    shares: HashMap<AgentPubKey, f64>,
+    reachable: HashSet<AgentPubKey>,
+    /// Candidates whose root->candidate route lost a node to pruning, so their
+    /// share may be UNDERSTATED. Empty unless the graph exceeded the cap AND
+    /// even the routes did not fit — the honest-minority distortion case.
+    understated: HashSet<AgentPubKey>,
+    converged: bool,
+    coverage_incomplete: bool,
+}
+
+/// Compute the conserved share over the reader-REACHABLE part of the gated
+/// graph, pruning by weight but PRESERVING ROOT->CANDIDATE ROUTES. Pure (takes
+/// the gated out-edge map directly), so reachability, route-preservation,
+/// pruning and never-fail are unit-tested without a conductor.
+///
+/// ⛔ WHY ROUTES, NOT JUST CANDIDATES (open-work 631's exclusion risk): an
+/// honest minority connects to the roots through a FEW LOW-WEIGHT intermediate
+/// accounts, which are exactly what weight-pruning drops first — leaving the
+/// candidate's route broken and its share silently understated, while a swarm
+/// attached through a well-placed recruit survives. So the nodes on any
+/// root->candidate path are kept unprunable; only off-route nodes are pruned by
+/// weight. If even the routes exceed the cap, the affected candidates are
+/// FLAGGED (`understated`), never quietly reduced.
+fn bounded_conserved_share(
+    roots: &[AgentPubKey],
+    candidates: &[AgentPubKey],
+    out_edges: &HashMap<AgentPubKey, Vec<AgentPubKey>>,
+    alpha: f64,
+    cap: usize,
+    collect_ceiling: usize,
+) -> BoundedShare {
+    // Forward reachability from the roots over gated out-edges. The ceiling is
+    // NOT the prune cap: reachability must find the honest candidate's route
+    // even when a swarm inflates the graph, or the flood attack just moves from
+    // the prune into reachability (it did, the first time this was written).
+    let mut reachable: HashSet<AgentPubKey> = HashSet::new();
+    let mut frontier: Vec<AgentPubKey> = roots.to_vec();
+    let mut hit_ceiling = false;
+    while let Some(u) = frontier.pop() {
+        if reachable.contains(&u) {
+            continue;
+        }
+        if reachable.len() >= collect_ceiling {
+            hit_ceiling = true;
+            break;
+        }
+        reachable.insert(u.clone());
+        if let Some(outs) = out_edges.get(&u) {
+            for v in outs {
+                if !reachable.contains(v) {
+                    frontier.push(v.clone());
+                }
+            }
+        }
+    }
+
+    // Route nodes = reachable nodes that can REACH a candidate (ancestors of
+    // candidates, within the reachable set), plus the roots and candidates
+    // themselves. Computed by a reverse walk from the candidates.
+    let mut reverse: HashMap<AgentPubKey, Vec<AgentPubKey>> = HashMap::new();
+    for (u, outs) in out_edges {
+        if !reachable.contains(u) {
+            continue;
+        }
+        for v in outs {
+            if reachable.contains(v) {
+                reverse.entry(v.clone()).or_default().push(u.clone());
+            }
+        }
+    }
+    let mut route: HashSet<AgentPubKey> = HashSet::new();
+    let mut rfrontier: Vec<AgentPubKey> = candidates.iter().filter(|c| reachable.contains(*c)).cloned().collect();
+    while let Some(v) = rfrontier.pop() {
+        if route.contains(&v) {
+            continue;
+        }
+        route.insert(v.clone());
+        if let Some(ins) = reverse.get(&v) {
+            for u in ins {
+                if !route.contains(u) {
+                    rfrontier.push(u.clone());
+                }
+            }
+        }
+    }
+    for r in roots {
+        route.insert(r.clone());
+    }
+
+    // Node set = reachable ∪ candidates (candidates forced in, so an unreachable
+    // one is reported as no-gated-path rather than silently absent).
+    let mut node_set: Vec<AgentPubKey> = reachable.iter().cloned().collect();
+    for c in candidates {
+        if !reachable.contains(c) {
+            node_set.push(c.clone());
+        }
+    }
+    let out_closure = |a: &AgentPubKey| out_edges.get(a).cloned().unwrap_or_default();
+
+    let mut coverage_incomplete = hit_ceiling;
+    let mut understated: HashSet<AgentPubKey> = HashSet::new();
+    if node_set.len() > cap {
+        coverage_incomplete = true;
+        // Approximate pass to rank OFF-ROUTE nodes by weight.
+        let approx = conserved_share_pure(roots, &node_set, alpha, &out_closure, DanglingMode::ToRoots, 20, 1e-6);
+        let forced: HashSet<AgentPubKey> = route
+            .iter()
+            .chain(roots.iter())
+            .chain(candidates.iter())
+            .cloned()
+            .collect();
+        if forced.len() <= cap {
+            // Routes fit: keep them all, fill the rest with top-weight off-route
+            // nodes. No candidate's route is broken.
+            let mut kept: Vec<AgentPubKey> = forced.iter().cloned().collect();
+            let mut off_route: Vec<AgentPubKey> =
+                node_set.iter().filter(|a| !forced.contains(*a)).cloned().collect();
+            off_route.sort_by(|a, b| {
+                let wa = approx.shares.get(a).copied().unwrap_or(0.0);
+                let wb = approx.shares.get(b).copied().unwrap_or(0.0);
+                wb.partial_cmp(&wa).unwrap_or(std::cmp::Ordering::Equal)
+            });
+            for a in off_route.into_iter().take(cap - forced.len()) {
+                kept.push(a);
+            }
+            node_set = kept;
+        } else {
+            // Degenerate: even the routes exceed the cap. Keep the top-weight
+            // routes (always roots + candidates) and FLAG every candidate whose
+            // route may have lost a node — never a silently reduced share.
+            let mut ranked: Vec<AgentPubKey> = forced.iter().cloned().collect();
+            ranked.sort_by(|a, b| {
+                let wa = approx.shares.get(a).copied().unwrap_or(0.0);
+                let wb = approx.shares.get(b).copied().unwrap_or(0.0);
+                wb.partial_cmp(&wa).unwrap_or(std::cmp::Ordering::Equal)
+            });
+            let keep_always: HashSet<AgentPubKey> = roots.iter().chain(candidates.iter()).cloned().collect();
+            let mut kept: Vec<AgentPubKey> = ranked.iter().take(cap).cloned().collect();
+            let kept_set: HashSet<AgentPubKey> = kept.iter().cloned().collect();
+            for k in &keep_always {
+                if !kept_set.contains(k) {
+                    kept.push(k.clone());
+                }
+            }
+            node_set = kept;
+            // A route node was dropped, so every requested candidate's share may
+            // be understated — flag conservatively.
+            for c in candidates {
+                understated.insert(c.clone());
+            }
+        }
+    }
+
+    let res = conserved_share_pure(roots, &node_set, alpha, &out_closure, DanglingMode::ToRoots, SHARE_MAX_ITER, SHARE_TOL);
+    BoundedShare {
+        shares: res.shares,
+        reachable,
+        understated,
+        converged: res.converged,
+        coverage_incomplete,
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GetConservedSharePayload {
+    pub membrane: AnyDhtHash,
+    /// The reader's own root set — the anchor the share flows from.
+    pub roots: Vec<AgentPubKey>,
+    /// Agents to score.
+    pub candidates: Vec<AgentPubKey>,
+    /// Restart probability α ∈ (0,1); defaults to 0.15.
+    pub alpha: Option<f64>,
+}
+
+/// One candidate's share. ⛔ WEIGHT ONLY — open-work 1.39: the share weights a
+/// voice, it never orders a feed and never hides content. This struct therefore
+/// carries NO rank, no sort index and no visibility flag; `has_gated_path`
+/// distinguishes "no gated path from the roots" from a genuine zero.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CandidateShare {
+    pub agent: AgentPubKey,
+    pub share: f64,
+    pub has_gated_path: bool,
+    /// A node on this candidate's root->candidate route was pruned, so the
+    /// share may be UNDERSTATED (open-work 631: the honest-minority case). A
+    /// reader must treat this as "possibly low", never as the true figure.
+    pub may_be_understated: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ConservedShareReport {
+    pub shares: Vec<CandidateShare>,
+    pub converged: bool,
+    /// The reachable graph was pruned to fit the cap, or too few independent
+    /// authorities answered (v1 sets this on pruning; the authority side is the
+    /// item-641 follow-up). A reader should treat a true value as "this lens is
+    /// partial", never as a verdict.
+    pub coverage_incomplete: bool,
+}
+
+/// THE reader-relative conserved share, exposed. Gated edges only. Never gates
+/// or orders — returns weights for the caller to use under Invariant 1 / 1.39.
+#[hdk_extern]
+pub fn get_conserved_share(payload: GetConservedSharePayload) -> ExternResult<ConservedShareReport> {
+    let alpha = payload.alpha.unwrap_or(SHARE_ALPHA_DEFAULT);
+    if !(alpha > 0.0 && alpha < 1.0) {
+        return Err(wasm_error!(WasmErrorInner::Guest(format!(
+            "alpha must be in (0,1), got {}", alpha
+        ))));
+    }
+    // No roots means no lens (same rule as is_agent_attested / the share core).
+    if payload.roots.is_empty() {
+        return Ok(ConservedShareReport { shares: Vec::new(), converged: true, coverage_incomplete: false });
+    }
+    let membrane_hash = membrane_entry_hash(payload.membrane)?;
+    // The whole GATED edge set in ONE query: AttestationGrant links, each
+    // author (granter) -> target (grantee).
+    let grant_links = get_links(
+        LinkQuery::try_new(membrane_hash, LinkTypes::AttestationGrant)?,
+        GetStrategy::Network,
+    )?;
+    let mut out_edges: HashMap<AgentPubKey, Vec<AgentPubKey>> = HashMap::new();
+    for link in grant_links {
+        if let Ok(target) = AgentPubKey::try_from(link.target.clone()) {
+            if link.author != target {
+                out_edges.entry(link.author).or_default().push(target);
+            }
+        }
+    }
+    let b = bounded_conserved_share(&payload.roots, &payload.candidates, &out_edges, alpha, MAX_SHARE_NODES, SHARE_REACH_CEILING);
+    let shares = payload
+        .candidates
+        .iter()
+        .map(|c| CandidateShare {
+            agent: c.clone(),
+            share: b.shares.get(c).copied().unwrap_or(0.0),
+            has_gated_path: b.reachable.contains(c),
+            may_be_understated: b.understated.contains(c),
+        })
+        .collect();
+    Ok(ConservedShareReport { shares, converged: b.converged, coverage_incomplete: b.coverage_incomplete })
+}
+
+// ============================================================================
 // DISCOURSE HEALTH
 // ============================================================================
 
@@ -7452,6 +7733,113 @@ mod tests {
         let true_outdeg_middle = 4.0; // s0 + three outside
         let bound = (1.0 - alpha) / alpha * (share[&fixture_agent(2)] / true_outdeg_middle);
         assert!(s <= bound + 1e-9, "flow bound broken under truncation: s={} bound={}", s, bound);
+    }
+
+    // ── bounded_conserved_share: the extern's reachable-scope + route-preserving
+    //    prune (step 3 part 2). u32 agents, because the swarms exceed 256. ──
+    fn fixture_agent_n(seed: u32) -> AgentPubKey {
+        let mut raw = vec![0u8; 36];
+        raw[0..4].copy_from_slice(&seed.to_le_bytes());
+        AgentPubKey::from_raw_36(raw)
+    }
+    fn fixture_map(edges: &[(u32, u32)]) -> std::collections::HashMap<AgentPubKey, Vec<AgentPubKey>> {
+        let mut g: std::collections::HashMap<AgentPubKey, Vec<AgentPubKey>> = std::collections::HashMap::new();
+        for &(u, v) in edges {
+            g.entry(fixture_agent_n(u)).or_default().push(fixture_agent_n(v));
+        }
+        g
+    }
+
+    #[test]
+    fn bounded_share_500_swarm_under_cap_does_not_evict_honest_two_hop_candidate() {
+        // The whole graph fits under the real cap, so NOTHING is pruned: this
+        // checks the share computation itself is not fooled by a 500-node swarm.
+        // root(1) -> middle(2) -> candidate(3) [honest 2-hop]; root also attests
+        // a swarm seed(50) that fans out to 500 internal sybils.
+        let mut edges = vec![(1u32, 2u32), (2, 3), (1, 50)];
+        for sy in 1000u32..1500 {
+            edges.push((50, sy));
+            edges.push((sy, 50)); // internal clique back-edges, never outside S
+        }
+        let map = fixture_map(&edges);
+        let roots = vec![fixture_agent_n(1)];
+        let cand = fixture_agent_n(3);
+        let b = bounded_conserved_share(&roots, &[cand.clone()], &map, 0.15, MAX_SHARE_NODES, SHARE_REACH_CEILING);
+        assert!(!b.coverage_incomplete, "503 nodes < cap: no pruning expected");
+        assert!(b.reachable.contains(&cand), "honest candidate must be reachable");
+        let cand_share = b.shares[&cand];
+        let swarm_member = b.shares[&fixture_agent_n(1000)];
+        assert!(cand_share > 0.0, "honest candidate must get positive share");
+        assert!(cand_share > swarm_member * 10.0,
+            "the 500-swarm must not out-weigh the honest 2-hop candidate: cand={} swarm-member={}",
+            cand_share, swarm_member);
+        assert!(!b.understated.contains(&cand), "nothing pruned, so nothing understated");
+    }
+
+    #[test]
+    fn bounded_share_swarm_past_the_cap_prunes_and_never_fails() {
+        // A tiny cap forces pruning. The honest candidate's route {1,2,3} fits,
+        // so it is force-kept: the computation RETURNS (never a global failure),
+        // flags coverage_incomplete, and the honest candidate keeps its share.
+        let mut edges = vec![(1u32, 2u32), (2, 3), (1, 50)];
+        for sy in 1000u32..1300 {
+            edges.push((50, sy));
+            edges.push((sy, 50));
+        }
+        let map = fixture_map(&edges);
+        let roots = vec![fixture_agent_n(1)];
+        let cand = fixture_agent_n(3);
+        let b = bounded_conserved_share(&roots, &[cand.clone()], &map, 0.15, 10, SHARE_REACH_CEILING);
+        assert!(b.coverage_incomplete, "a 300-swarm past cap 10 must flag coverage_incomplete");
+        assert!(b.reachable.contains(&cand), "honest candidate still reachable after pruning");
+        assert!(b.shares.get(&cand).copied().unwrap_or(0.0) > 0.0,
+            "honest candidate must keep a share through pruning, not vanish");
+        assert!(!b.understated.contains(&cand),
+            "the route {{1,2,3}} fit under the cap, so this candidate is NOT understated");
+    }
+
+    #[test]
+    fn bounded_share_route_preservation_protects_an_honest_minority_through_low_weight_bridges() {
+        // open-work 631's exclusion risk, back through pruning. An honest
+        // minority reaches the roots through a THIN CHAIN of low-weight bridge
+        // accounts (1 -> 10 -> 11 -> 12 -> candidate 13), while a swarm attaches
+        // through a WELL-PLACED, high-weight recruit (1 -> 50 -> 200 sybils).
+        // Naive top-weight pruning would drop the deep bridges 11,12 — higher-
+        // weight recruit/swarm survive — and the candidate's route breaks, so it
+        // reads far too low. Route preservation keeps {1,10,11,12,13} and the
+        // candidate's share is never REDUCED by pruning (it rises here: the
+        // swarm's weight returns to the roots and flows down the honest chain).
+        // This is a theorem, not luck: any node whose removal could cut the
+        // candidate's inflow is an ANCESTOR of the candidate, hence on the route,
+        // hence preserved — so only weight-competitors are ever pruned.
+        let mut edges = vec![(1u32, 10u32), (10, 11), (11, 12), (12, 13), (1, 50)];
+        for sy in 1000u32..1200 {
+            edges.push((50, sy));
+            edges.push((sy, 50));
+        }
+        let map = fixture_map(&edges);
+        let roots = vec![fixture_agent_n(1)];
+        let cand = fixture_agent_n(13);
+
+        // Baseline: no pruning.
+        let base = bounded_conserved_share(&roots, &[cand.clone()], &map, 0.15, MAX_SHARE_NODES, SHARE_REACH_CEILING);
+        let base_share = base.shares[&cand];
+        assert!(base_share > 0.0);
+
+        // cap 6: the route {1,10,11,12,13} (5) fits, +1 off-route. The share is
+        // never reduced, and the candidate is NOT flagged understated.
+        let pruned = bounded_conserved_share(&roots, &[cand.clone()], &map, 0.15, 6, SHARE_REACH_CEILING);
+        assert!(pruned.coverage_incomplete, "cap 6 vs ~207 nodes must prune");
+        assert!(!pruned.understated.contains(&cand), "route fit, so not understated");
+        assert!(pruned.shares[&cand] >= base_share - 1e-9,
+            "route preservation must never REDUCE the honest minority's share through pruning: base={} pruned={}",
+            base_share, pruned.shares[&cand]);
+
+        // cap 3: even the route (5) cannot fit. Then the candidate is FLAGGED
+        // understated — never a silently reduced number.
+        let flagged = bounded_conserved_share(&roots, &[cand.clone()], &map, 0.15, 3, SHARE_REACH_CEILING);
+        assert!(flagged.understated.contains(&cand),
+            "when the route itself is pruned, the candidate must be flagged understated");
     }
 
 

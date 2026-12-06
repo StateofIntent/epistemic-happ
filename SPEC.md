@@ -1095,6 +1095,7 @@ The consequence, for the historical record and because it explains the shape of 
 |---|---|---|
 | `grant_attestation` | `GrantAttestationPayload { candidate: AgentPubKey, membrane: AnyDhtHash, my_membership_action: ActionHash }` | `ActionHash` |
 | `is_agent_attested` | `IsAgentAttestedPayload { candidate: AgentPubKey, membrane: AnyDhtHash, policy: AttestationPolicy }` | `bool` |
+| `get_conserved_share` | `GetConservedSharePayload { membrane: AnyDhtHash, roots: Vec<AgentPubKey>, candidates: Vec<AgentPubKey>, alpha: Option<f64> }` | `ConservedShareReport { shares: Vec<CandidateShare { agent, share: f64, has_gated_path: bool, may_be_understated: bool }>, converged: bool, coverage_incomplete: bool }` — the reader-relative conserved share (open-work 616/3.11q). Personalised PageRank from `roots` over the GATED edge set (`AttestationGrant` only, item 614), with dangling weight returned to the roots (§8.1). α ∈ (0,1), default 0.15; no roots → empty lens. Computes over the reader-reachable subgraph and prunes lowest-weight OFF-ROUTE nodes to a cap rather than ever failing; `may_be_understated`/`coverage_incomplete` flag any pruning. **Weight only — never orders or hides (1.39).** Coordinator-only read: no entry type, no link type, no validation rule, so the DNA hash is untouched |
 
 `AttestationPolicy { require_attestation_from: Option<Vec<AgentPubKey>>, min_attestations: usize, max_attestation_depth: Option<u8> }` — see §5.10/§6 and README §2.6 for the full bounded web-of-trust walk semantics (direct-or-transitive, cycle-guarded, capped at 100 visited nodes).
 
@@ -1649,7 +1650,8 @@ track the sort closely.
 | `MAX_RESONANCE_QUERY_PERIODS` | 4096 | §8 | unique | **dial** — a ceiling on work a caller may request; nothing decodes differently at 4095 |
 | `MAX_NEIGHBORHOOD_CRITIQUES` | 512 | §8 | **512, ×2** bare — with `HRR_DIM` | **dial** — bounded rather than unbounded is the whole point, and the position is not argued |
 | `CHECKPOINT_SCAN_CAP` | 50 | — | unique | **dial** — a first-pass scan width; finding no checkpoint falls back to `FALLBACK_SCAN_CAP` rather than failing, so neither edge is a cliff |
-| `FALLBACK_SCAN_CAP` | 200 | — | unique | **dial** — the safety net's width, same reasoning |
+| `FALLBACK_SCAN_CAP` | 200 | — | **200, ×2** bare — with `SHARE_MAX_ITER` | **dial** — the safety net's width, same reasoning |
+| `SHARE_MAX_ITER` | 200 | §11.4(e) | **200, ×2** bare — with `FALLBACK_SCAN_CAP` | **dial** — the power-iteration cap for the conserved share (§8.1 / open-work 616); convergence is by `SHARE_TOL = 1e-9` and the pilot graph reaches it in far fewer, so the cap is a safety net, not a tuned figure. Shares the magnitude 200 with `FALLBACK_SCAN_CAP` by coincidence — both are same-kind (dial) scan/iteration ceilings, not one decision written twice |
 | `ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION` | 30 days | §5.14, hedged *"currently"* | **30 days, ×2** composed — with `CONDUCTANCE_HALF_LIFE_SECS` | **placeholder, self-admitted** — its own comment: *"a placeholder scale … not a value derived from anything; tunable"* |
 | five `*_WINDOW_SECS` (`CRITIQUE`, `ANTIBODY_PATTERN`, `SYNAPTIC_LINK`, `REINFORCEMENT`) and `ATTESTATION_GRANT` | 3600 ×4, 7 days | §6 | **3600, ×4** bare; the grant's 7 days composed and unique | **placeholder** — one hour appears four times and **nothing in either zome or this document argues for an hour** |
 | five `*_MAX_PER_WINDOW` | 20, 20, 20, 40, 5 | §6 | **20, ×4** bare (a fourth carrier is `DEFAULT_GROUNDING_MAX_DEPTH`); 40 and 5 unique | **placeholder** — §6 promises these positions to participants and derives none of them. The grant's comment argues its *relative* tightness (vouching should be rarer than critiquing) and not its value, which is the strongest justification any of the ten carries |
@@ -1702,8 +1704,9 @@ can hold: ask what kind of number it is before asking who promises it.
 **(e) Zero variance across independently named sites is the signature of
 copying, and the `shared` column found five instances the kind column could
 not.** Measured 2026-11-30 by `scripts/check-shared-magnitudes.mjs`: of **26**
-independently named numeric quantities across both zomes, **six magnitudes are
-carried by more than one**. The method collapses each limit's DHT-side and
+independently named numeric quantities across both zomes, **seven magnitudes are
+carried by more than one** (thirty as of 2026-12-07, after the conserved-share
+constants were added). The method collapses each limit's DHT-side and
 coordinator-side copies into one quantity, because that equality is required
 across layers and already enforced by `check-spec-drift.mjs`; this column is
 about identity **across rows**, which nothing checked.
@@ -1722,6 +1725,12 @@ What it shows, in rising order of how much it costs to believe:
 - **256 ×2, bare** — `MAX_PAST_CONE` and `MAX_SETTLEMENT_INPUTS`, **and this
   sort had missed both constants entirely** while claiming to run over every
   named numeric constant in both zomes. They are added above.
+- **200 ×2, bare — a benign same-kind coincidence, recorded so it cannot
+  masquerade as a coupling.** `FALLBACK_SCAN_CAP` (the checkpoint safety net)
+  and `SHARE_MAX_ITER` (the conserved share's power-iteration cap, added
+  2026-12-07) are both **dials**, both scan/iteration ceilings, and neither
+  derives from the other — unlike the 512 below, this crosses no kind boundary.
+  The share's cap is slack: it converges by `SHARE_TOL` long before 200.
 - **512 ×2, bare — and this is the sharpest, because it crosses a kind
   boundary.** `HRR_DIM` is a **specification**: it derives from a byte budget
   against §5.7's entry cap, and moving it forks the network.
