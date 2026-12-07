@@ -1314,9 +1314,18 @@ const CLAUSES = [
       + 'the only protection); selection open-boundary slowness (the 89-generation rule, item 677). '
       + 'With §11.287: clauses 3 ∧ 4 jointly demand a causal diode at the skin — readable from '
       + 'inside, unmovable from inside — and anything inside is reachable while anything fully '
-      + 'outside is common-mode invisible, which is the same emptiness read causally. The theorem\'s '
-      + 'lemmas are simulation-verified UPSTREAM only (diode.py, unlanded) — their figures are not '
-      + 'citable past row 8.134 until that lands somewhere versioned',
+      + 'outside is common-mode invisible, which is the same emptiness read causally. '
+      + 'THE SIMS ARE NOW LANDED AND REPRODUCED (2026-12-08, scripts/sybil-sims/, REPRODUCED.md): '
+      + 'diode.py gives the stiffness ratio 0.51/0.045/0.0055 (coupling cancels) and the K=0 bare '
+      + 'counter running away exponentially (the saddle); recip2.py the response symmetry to 0.2%; '
+      + 'attractor2.py the basin-rate=U″ to 1.5%. So last session\'s "diode.py unlanded, figures not '
+      + 'citable past row 8.134" caveat is WITHDRAWN — the figures are now shown to be what the code '
+      + 'produces (reproduction, not independent re-derivation). '
+      + 'AND THE POSITIVE COMPLEMENT ARRIVED (§11.295, row 8.135): the Digital Reference Principle — '
+      + 'internal references exist IFF the quantity is digital. The ∄ is the half of it that bites, '
+      + 'because a length is analog and uncheckable; form (topology, identity, order) is dimensionless '
+      + 'and CAN be registered, which is why the genome exists and why regeneration restores shape but '
+      + 'not absolute size. The emptiness this clause names is size-specific, not reference-general',
   },
   {
     n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,
