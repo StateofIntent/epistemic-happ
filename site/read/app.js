@@ -1,6 +1,12 @@
-// The read-only surface. Fetches through /api/ on this same origin, decodes
-// msgpack locally, renders. It can do nothing else: every write extern is
-// refused by the gateway, by the proxy and by HTTP method.
+// The read-only surface. Tries the live gateway on /api/ first; when that is
+// unreachable — which is ALWAYS, on the public static deployment, because
+// GitHub Pages serves files and proxies nothing — it falls back to
+// data/snapshot.json, a corpus export made by
+// scripts/publish/export-read-snapshot.mjs, and SAYS SO with the export
+// timestamp. A static page that reads as live costs more credibility than a
+// visible timestamp ever will. It can write nothing either way: every write
+// extern is refused by the gateway, by the proxy and by HTTP method, and the
+// snapshot is a file.
 import { decode } from './msgpack.js';
 
 const DNA = new URLSearchParams(location.search).get('dna')
@@ -21,7 +27,7 @@ const ZOME = 'epistemic_coordinator';
 // beyond a domain name. `encodeURIComponent` is what makes a trailing `=`
 // survive the query string.
 const b64url = (s) => btoa(JSON.stringify(s)).replace(/\+/g, '-').replace(/\//g, '_');
-const hash = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const hashB64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function call(fn, payload) {
   const q = payload === undefined ? '' : `?payload=${encodeURIComponent(b64url(payload))}`;
@@ -40,39 +46,61 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-function renderClaim(row, extras) {
+// One view shape for both data paths. Live records are converted into it;
+// the snapshot already is it.
+function viewOfRecord(row, extras) {
   const e = entryOf(row);
+  return {
+    hash: hashB64(Uint8Array.from(entryHash(row))),
+    content: e.content,
+    confidence: e.confidence,
+    domain: e.domain,
+    tags: e.semantic_tags ?? [],
+    critiques: extras.critiques.map((c) => {
+      const ct = entryOf(c);
+      return { mode: String(ct.mode ?? ct.critique_mode ?? 'critique'), content: ct.content ?? '' };
+    }),
+    retractions: extras.retractions.map((r) => {
+      const rt = entryOf(r);
+      return { reason: rt.reason ?? rt.content ?? '' };
+    }),
+  };
+}
+
+function renderClaim(v) {
   const card = el('article', 'claim');
+  // The entry hash is the permalink identity: stable across deploys, derived
+  // from content, and already what the protocol uses to address the claim.
+  card.id = v.hash;
 
-  const tags = e.semantic_tags ?? [];
-  if (tags.includes('federation-import')) card.classList.add('imported');
+  if (v.tags.includes('federation-import')) card.classList.add('imported');
 
-  card.append(el('p', 'content', e.content));
+  const content = el('p', 'content', v.content);
+  const anchor = el('a', 'permalink', '¶');
+  anchor.href = `#${v.hash}`;
+  anchor.title = 'link to this claim';
+  content.prepend(anchor);
+  card.append(content);
 
   const meta = el('p', 'meta');
-  meta.append(el('span', 'conf', `${e.confidence} confidence`));
+  meta.append(el('span', 'conf', `${v.confidence} confidence`));
   meta.append(el('span', 'sep', ' · '));
-  meta.append(el('span', 'dom', e.domain));
+  meta.append(el('span', 'dom', v.domain));
   card.append(meta);
 
-  const { critiques, retractions } = extras;
-  if (retractions.length) {
-    for (const r of retractions) {
-      const rt = entryOf(r);
-      const box = el('div', 'retracted');
-      box.append(el('strong', null, 'Retracted by its author'));
-      box.append(el('p', null, rt.reason ?? rt.content ?? ''));
-      card.append(box);
-    }
+  for (const r of v.retractions) {
+    const box = el('div', 'retracted');
+    box.append(el('strong', null, 'Retracted by its author'));
+    box.append(el('p', null, r.reason));
+    card.append(box);
   }
 
-  if (critiques.length) {
+  if (v.critiques.length) {
     const list = el('div', 'critiques');
-    for (const c of critiques) {
-      const ct = entryOf(c);
+    for (const c of v.critiques) {
       const row2 = el('div', 'critique');
-      row2.append(el('span', 'mode', String(ct.mode ?? ct.critique_mode ?? 'critique').toUpperCase()));
-      row2.append(el('p', null, ct.content ?? ''));
+      row2.append(el('span', 'mode', c.mode.toUpperCase()));
+      row2.append(el('p', null, c.content));
       list.append(row2);
     }
     card.append(list);
@@ -81,13 +109,37 @@ function renderClaim(row, extras) {
     card.append(el('p', 'empty', 'No responses recorded. Reading leaves no record, so this is not agreement.'));
   }
 
-  if (tags.length) {
+  if (v.tags.length) {
     const t = el('p', 'tags');
-    for (const tag of tags) t.append(el('span', 'tag', tag));
+    for (const tag of v.tags) t.append(el('span', 'tag', tag));
     card.append(t);
   }
   return card;
 }
+
+function renderAll(views, statusText, sourceNote) {
+  const status = document.getElementById('status');
+  const out = document.getElementById('claims');
+  out.replaceChildren(...views.map(renderClaim));
+  status.textContent = statusText;
+  const src = document.getElementById('source');
+  if (src && sourceNote) { src.textContent = sourceNote; src.hidden = false; }
+  document.getElementById('nocount').hidden = false;
+  // A permalinked arrival lands on its claim; done after render because the
+  // browser's own hash-scroll ran before the cards existed.
+  if (location.hash.length > 1) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) { target.scrollIntoView(); target.classList.add('linked'); }
+  }
+}
+
+const statusLine = (views) => {
+  const nCrit = views.reduce((a, v) => a + v.critiques.length, 0);
+  const nRet = views.reduce((a, v) => a + v.retractions.length, 0);
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  return [n(views.length, 'claim', 'claims'), n(nCrit, 'critique', 'critiques'),
+    n(nRet, 'retraction', 'retractions'), `domain ${DOMAIN}`].join(' · ');
+};
 
 async function main() {
   const status = document.getElementById('status');
@@ -95,8 +147,6 @@ async function main() {
   try {
     status.textContent = 'reading…';
     const claims = await call('get_claims_by_domain', DOMAIN);
-
-    // Critiques and retractions are per-claim reads; do them in parallel.
     const extras = await Promise.all(claims.map(async (row) => {
       const h = entryHash(row);
       const [critiques, retractions] = await Promise.all([
@@ -105,21 +155,32 @@ async function main() {
       ]);
       return { critiques, retractions };
     }));
-
-    out.replaceChildren(...claims.map((row, i) => renderClaim(row, extras[i])));
-    renderAnchors(claims, extras); // async; the panel fails closed on its own
-
-    const nCrit = extras.reduce((a, x) => a + x.critiques.length, 0);
-    const nRet = extras.reduce((a, x) => a + x.retractions.length, 0);
-    const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-    status.textContent = [n(claims.length, 'claim', 'claims'), n(nCrit, 'critique', 'critiques'),
-      n(nRet, 'retraction', 'retractions'), `domain ${DOMAIN}`].join(' · ');
-    document.getElementById('nocount').hidden = false;
-  } catch (err) {
-    status.textContent = '';
-    out.replaceChildren(el('p', 'error',
-      `Could not read: ${err.message}. The conductor or the gateway may not be running — `
-      + 'which is a different thing from there being nothing to read.'));
+    const views = claims.map((row, i) => viewOfRecord(row, extras[i]));
+    renderAll(views, `${statusLine(views)} · live read`);
+    renderAnchorsLive(claims, extras); // async; the panel fails closed on its own
+  } catch {
+    // The live path is unreachable — on the public static deployment, always.
+    // Fall back to the exported snapshot and date it.
+    try {
+      const res = await fetch('data/snapshot.json');
+      if (!res.ok) throw new Error(`snapshot: ${res.status}`);
+      const snap = await res.json();
+      const when = (snap.exported_at ?? '').slice(0, 10) || 'an unrecorded date';
+      renderAll(
+        snap.claims,
+        `${statusLine(snap.claims)} · static snapshot`,
+        `This is a static snapshot of the network, exported ${when}. A live read needs a running `
+        + 'conductor, which this static host does not have — anything published since the export '
+        + 'date is not shown here.',
+      );
+      renderAnchorsFromData(snap.anchors);
+      renderLensState(snap);
+    } catch (err) {
+      status.textContent = '';
+      out.replaceChildren(el('p', 'error',
+        `Could not read: ${err.message}. Neither the live gateway nor the exported snapshot `
+        + 'answered — which is a different thing from there being nothing to read.'));
+    }
   }
 }
 
@@ -143,15 +204,55 @@ async function main() {
 // the verdict is three-valued on purpose: outward pointers that all resolve
 // to ONE source are not diversification, they are a peg to a single foreign
 // system's level, bias included — the common mode outsourced, not removed.
-async function renderAnchors(claims, extras) {
+//
+// The static path renders the SAME panel from numbers the exporter computed
+// with the same classification — a type label is still not an anchor there.
+function renderAnchorsFromData(a) {
+  const slot = document.getElementById('anchors');
+  if (!slot || !a) return;
+  const line = (k, v) => {
+    const row = el('div', 'anchor-row');
+    row.append(el('span', 'anchor-k', k), el('span', 'anchor-v', v));
+    return row;
+  };
+  const head = el('h2', null, 'What anchors this discourse');
+  const rows = [
+    line('contrasts (critiques + retractions)', String(a.contrasts)),
+    line('evidence resolved', `${a.evidence_resolved} of ${a.evidence_total}`),
+    line('resolvable pointers out', `${a.outward}, to ${a.hosts.length} distinct host${a.hosts.length === 1 ? '' : 's'}`
+      + (a.hosts.length ? ` (${a.hosts.join(', ')})` : '')),
+    line('claimed world-contact, unresolvable', `${a.claimed_world_contact} — not counted as anchors`),
+    line('membranes (enforced constitutions)', String(a.membranes)),
+  ];
+  const why = el('p', 'anchor-why');
+  if (a.verdict === 'unanchored') {
+    why.textContent = 'Everything above the line is a comparison between entries on this network. '
+      + 'A comparison cannot carry what every entry shares — that is a theorem, derived '
+      + 'independently in statistics, economics and physics — so with no pointer out of the '
+      + 'graph and no membrane, whether this discourse tracks anything is not measurable from '
+      + 'here. Not a low score: the absence of the quantity a score would claim to be.';
+  } else if (a.verdict === 'single-peg') {
+    why.textContent = `Every resolvable pointer out of this graph goes to one host (${a.hosts[0]}), `
+      + 'so the discourse inherits that host’s level and its bias whole. A single peg is the '
+      + 'shared part outsourced, not removed — and if that host belongs to this project, the '
+      + 'peg is circular and anchors nothing at all.';
+  } else {
+    why.textContent = 'The level of this discourse hangs from the external sources named above — '
+      + 'it is as grounded as they are, and no more. Everything else on this page is a '
+      + 'comparison between entries, and comparisons cannot carry what all entries share: '
+      + 'that is a theorem, derived independently in statistics, economics and physics, and '
+      + 'it is the reason the footer’s “no score” is a refusal, not a gap.';
+  }
+  slot.replaceChildren(head, ...rows, el('p', 'anchor-verdict', `verdict: ${a.verdict}`), why);
+  slot.hidden = false;
+}
+
+async function renderAnchorsLive(claims, extras) {
   const slot = document.getElementById('anchors');
   if (!slot) return;
-  const say = (...nodes) => { slot.replaceChildren(...nodes); slot.hidden = false; };
   try {
     const membranes = await call('get_membranes', null);
-
-    // Evidence hashes from the claims AND their critiques, deduplicated.
-    const hashes = new Map(); // key -> number[]
+    const hashes = new Map();
     const harvest = (entry) => {
       for (const h of (entry?.evidence_hashes ?? [])) {
         const arr = Array.from(h);
@@ -187,49 +288,55 @@ async function renderAnchors(claims, extras) {
         claimed += 1;
       }
     }
-
     const contrasts = extras.reduce((a, x) => a + x.critiques.length + x.retractions.length, 0);
-    const verdict = outward === 0 ? 'unanchored' : sources.size === 1 ? 'single-peg' : 'pegged';
-    const line = (k, v) => {
-      const row = el('div', 'anchor-row');
-      row.append(el('span', 'anchor-k', k), el('span', 'anchor-v', v));
-      return row;
-    };
-    const head = el('h2', null, 'What anchors this discourse');
-    const rows = [
-      line('contrasts (critiques + retractions)', String(contrasts)),
-      line('evidence resolved', `${resolved} of ${hashes.size}`),
-      line('resolvable pointers out', `${outward}, to ${sources.size} distinct host${sources.size === 1 ? '' : 's'}`
-        + (sources.size ? ` (${[...sources].join(', ')})` : '')),
-      line('claimed world-contact, unresolvable', `${claimed} — not counted as anchors`),
-      line('membranes (enforced constitutions)', String(membranes.length)),
-    ];
-    const why = el('p', 'anchor-why');
-    if (verdict === 'unanchored') {
-      why.textContent = 'Everything above the line is a comparison between entries on this network. '
-        + 'A comparison cannot carry what every entry shares — that is a theorem, derived '
-        + 'independently in statistics, economics and physics — so with no pointer out of the '
-        + 'graph and no membrane, whether this discourse tracks anything is not measurable from '
-        + 'here. Not a low score: the absence of the quantity a score would claim to be.';
-    } else if (verdict === 'single-peg') {
-      why.textContent = `Every resolvable pointer out of this graph goes to one host (${[...sources][0]}), `
-        + 'so the discourse inherits that host’s level and its bias whole. A single peg is the '
-        + 'shared part outsourced, not removed — and if that host belongs to this project, the '
-        + 'peg is circular and anchors nothing at all.';
-    } else {
-      why.textContent = 'The level of this discourse hangs from the external sources named above — '
-        + 'it is as grounded as they are, and no more. Everything else on this page is a '
-        + 'comparison between entries, and comparisons cannot carry what all entries share: '
-        + 'that is a theorem, derived independently in statistics, economics and physics, and '
-        + 'it is the reason the footer’s “no score” is a refusal, not a gap.';
-    }
-    say(head, ...rows, el('p', 'anchor-verdict', `verdict: ${verdict}`), why);
+    renderAnchorsFromData({
+      contrasts,
+      evidence_resolved: resolved,
+      evidence_total: hashes.size,
+      outward,
+      hosts: [...sources],
+      claimed_world_contact: claimed,
+      membranes: membranes.length,
+      verdict: outward === 0 ? 'unanchored' : sources.size === 1 ? 'single-peg' : 'pegged',
+    });
   } catch (err) {
-    say(el('p', 'anchor-why',
+    slot.replaceChildren(el('p', 'anchor-why',
       'This panel could not read enough to determine what anchors the discourse '
       + `(${err.message}). That is different from there being no anchors, and the `
       + 'panel refuses to render the reassuring version of a failed read.'));
+    slot.hidden = false;
   }
+}
+
+// THE LENS STATE — what per-reader weighing would show today, said plainly
+// instead of simulated. The product's central act is that two readers with
+// different chosen roots see the same claim with different weight; that act
+// has nothing to operate on until the recognition graph has vouches in it,
+// and this panel says which of those states the network is in rather than
+// rendering a demo that looks like data. The vouch count is PROVED when it
+// can be (zero members of the one membrane means no possible granter, by the
+// 30-day tenure rule) and declared unknown when it cannot — never guessed.
+function renderLensState(snap) {
+  const slot = document.getElementById('lens');
+  if (!slot || !snap.vouches) return;
+  const head = el('h2', null, 'Why there is no weight column yet');
+  const p = el('p', 'lens-why');
+  const v = snap.vouches;
+  if (v.count === 0) {
+    p.textContent = 'This protocol weighs voices per reader: your chosen roots vouch, vouches '
+      + 'carry a conserved share, and the same claim can weigh differently through different '
+      + 'readers’ lenses. That column is absent here because this network has no vouches '
+      + `to weigh yet — ${snap.members} members have joined its one membrane, and a vouch `
+      + 'requires thirty days of membership first, so zero members proves zero vouches rather '
+      + 'than assuming it. A weight column computed from an empty graph would be decoration '
+      + 'pretending to be measurement, which is the one thing this page must never do.';
+  } else {
+    p.textContent = 'This protocol weighs voices per reader, through vouches from the reader’s '
+      + `chosen roots. Whether this network holds vouches could not be determined at export time `
+      + `(${v.proof}), so no weight column is shown — unknown is rendered as unknown, not as zero.`;
+  }
+  slot.replaceChildren(head, p);
+  slot.hidden = false;
 }
 
 // THE DISCLOSURE'S LAST SENTENCE IS A FACT ABOUT THE RUNNING PROCESS, so it is
@@ -238,7 +345,9 @@ async function renderAnchors(claims, extras) {
 // behind a tunnel. The server answers /disclosure.json with whichever is true,
 // and this renders the matching sentence. On a failure it says the UNKNOWN
 // case -- never the reassuring one -- because a page that cannot tell whether
-// it is exposed must not imply that it is not.
+// it is exposed must not imply that it is not. On the static deployment there
+// is no /disclosure.json and no gateway behind the page at all, so the
+// unknown-case sentence is the true one there too.
 async function renderDisclosure() {
   const slot = document.getElementById('tunnel');
   if (!slot) return;
