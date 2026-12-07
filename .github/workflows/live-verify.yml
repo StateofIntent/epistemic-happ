@@ -323,6 +323,15 @@ jobs:
       - name: anchor audit — all three verdicts reachable, unresolved stays unresolved
         run: node scripts/pilot-node/anchor-audit.mjs --selftest
 
+      # The throne-watch (3.11g/3.11m/item 671). A pure function over reader
+      # root sets — no conductor, so it runs here: every alarm observed both
+      # firing and not firing, and the exact Nakamoto search shown beating its
+      # greedy fallback. The live measurement over a real pilot's reported root
+      # sets is hand-run, like verify.mjs, because the roots are reader-local
+      # payloads and never on the DHT.
+      - name: throne-watch — reference concentration, each alarm reachable
+        run: node scripts/pilot-node/root-set-metrics.mjs --selftest
+
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs
 
