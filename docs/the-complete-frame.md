@@ -90,8 +90,15 @@ down. This is the single most load-bearing distinction in the clause algebra.)
 individuation) pair exogenous → a fixed length; with **exactly one** → a **cap**,
 not a setpoint; with **neither** → nothing. The gravitational head `ρg` is the
 witness: it passes every clause but scope (6), is occupied by vascular land
-plants, and yields a *cap* of 122–130 m against the tallest measured Sequoia at
-112.7 m — one exogenous factor, hence a ceiling and not a target.
+plants, and yields a *cap* of 122–130 m against the tallest measured living
+tree, **Hyperion at 116.07 m** (measured 2019; the 112.7 m Sequoia of Koch et
+al. 2004 was the record when this witness was first stated) — one exogenous
+factor, hence a ceiling and not a target. **The twenty-year update is a passed
+re-test, not a correction to route around:** the three-valued predicate says one
+exogenous factor gives a cap organisms press toward without crossing, and two
+decades of further searching found a taller tree that still sits under the cap
+(the margin tightened from ~9–17 m to ~6–14 m), which is exactly what pressing
+toward a ceiling looks like.
 
 ---
 
@@ -127,7 +134,14 @@ for the coarse-graining map and never for the torsor.
 The theorems now form one descent, from a physics statement about any closed
 system down to the design rules the happ runs on.
 
-### 3.1 The No-Closed-Reference Theorem — the capstone [proven; lemmas measured]
+### 3.1 The No-Closed-Reference Theorem — the capstone [proven conditional on D1–D6; lemmas measured]
+
+*Two assumptions are labelled inside the proof, not hidden by the tag: the
+**genericity lemma** (nonvanishing path-covariances in the agent's component)
+and the **Gaussian small-ρ step** in the window inequality. Item 684 is the
+open residue — a quantum/Kubo, field-theoretic treatment that would tighten
+`n ≥ A²/ε⁴`. "Proven conditional on its stated conditions" is a strong claim;
+billed flat as `[proven]` it would invite exactly one hostile reading.*
 
 *§11.293–§11.294, item 676. The ∄ derived rather than observed.*
 
@@ -212,6 +226,32 @@ three slopes:** within-tissue-class 0.98 (γ≈0.02, gates ~constant), cross-tis
 0.53 (γ≈0.47, half-compensation), cross-species ≈0 (γ≈1.00). **Peto's paradox is
 γ → 1.** [`slopes.py` reproduces γ 0/0.47/1.00 → slopes 1.000/0.531/−0.001.]
 
+**`p` factors into three movers plus `N` (rounds 4–5).** The source table's
+paired rows (same tissue, same `N`) measure `p` directly, and it is not one
+quantity but three: **environmental write-rate** (×5.8–18 — smoking, HCV,
+HPV-16), **gate dosage** (×10.4–10⁴ — FAP, Lynch, the NER condition), and
+**register head start** — a germline hit that pre-completes a multistage step,
+an *exponent* change `k → k−1`, not a `p` multiplier (FAP's onset decades
+earlier, larger multiplier at smaller baseline). The HCV pair was reclassified
+onto the `N` axis (regeneration cycles raise realised divisions). **The two
+columns the tissue table's own misses forced — environmental write-rate
+(melanoma) and gate/register structure (lymphocytes) — turn out to be `p`'s
+measured factors**, which is a forced amendment behaving like structure rather
+than a patch.
+
+**A pre-registered falsifier fired and was honoured (rounds 5–7) — the strongest
+evidence the ledger is not theatre.** The clean register/budget *class*
+dichotomy predicted that a `p`-multiplier should not shift onset like a head
+start. The MMR hit-number fit broke it: MMR-deficient cancers fit ≈5
+rate-limiting events against sporadic ≈7, a `p`-multiplier shifting the
+exponent. **Amendment:** the two classes become a **continuum with a collapse
+rule** — a strong enough fidelity multiplier de-rate-limits downstream steps,
+lowering the effective exponent — with the threshold bracketed between the
+10⁰–10¹ band (Doll & Peto 1978: dose multiplies level, duration carries the 4.5
+exponent) and 10²–10³ (MMR loss measured at 215–225× genome-wide). Grading then
+**paused by declaration**, with three paywall/curation-blocked cells parked
+with explicit unblock conditions rather than quietly dropped.
+
 ---
 
 ## 4. The same ladder, read on the recognition graph
@@ -231,11 +271,14 @@ The happ's mechanisms are these theorems instantiated on the attestation graph.
   Personalised PageRank is linear in the personalisation vector → carry-over of a
   targeting advantage between two readers is **exactly linear in their root
   overlap** (the 32/54/77/94/100 % table is a corollary), and per-session root
-  sampling is unbiased.
-- **Superadditivity** [proven, §11.292]. A score over conserved shares resists
-  splitting **iff** it is superadditive; any strictly concave transform (√, log)
-  is subadditive and exploitable. (The complete boundary on what may touch a
-  share before combining.)
+  sampling is unbiased. (The theorem fixes the *curve*; the ~50 % alarm the pilot
+  draws across it is a policy placement, not a derived point — see §6.)
+- **Superadditivity** [characterization stated, §11.292; proof one page, item
+  678]. A score over conserved shares resists splitting **iff** it is
+  superadditive; any strictly concave transform (√, log) is subadditive and
+  exploitable. (The complete boundary on what may touch a share before
+  combining — the forward direction is checked arithmetically, the full iff is
+  stated with its proof carried as item 678, not reproduced here.)
 - **The common-mode theorem** [proven, §11.219; built as the anchor audit]. A
   readout built from contrasts is blind to what every reading shares. A
   back-channel injects a shared component, so it **cannot be detected from inside
@@ -294,12 +337,17 @@ with the theorem citation deleted.
 
 **Biology** (graded in `falsifier-ledger.md`; a cell moves only by citing a
 source or a run, and misses are never deleted):
-- [measured] lens ≈ zero primary cancer (boundary pricing, ~18,000 ocular
-  specimens, tumours only after the capsule is breached); osteosarcoma timed to
-  the counting window; liver mass-without-shape (feedback); lymphoma at the
-  licensed-editing loci; teratomas as the only tumours that run development.
-- [measured] **Peto's paradox is γ → 1** (Vincze 2022: body mass explains 0.78 %
-  of cancer-mortality variance across 191 species).
+- [MATCHED-AT-SOURCE — checked against published data this round] lens ≈ zero
+  primary cancer (boundary pricing, ~18,000 ocular specimens, animal lens tumours
+  only after the capsule is breached); and **Peto's paradox is γ → 1** (Vincze
+  2022: body mass explains 0.78 % of cancer-mortality variance across 191
+  species).
+- [MATCHED — established/textbook grade, not a fresh at-source check] osteosarcoma
+  timed to the counting window; liver mass-without-shape (feedback); lymphoma at
+  the licensed-editing loci; teratomas as the only tumours that run development.
+  *(The ledger keeps these two grades apart on purpose — MATCHED-AT-SOURCE is a
+  datum pulled this round; MATCHED is stable literature — and collapsing them
+  into one "matched at source" line was grade inflation.)*
 - [open] the ploidy dichotomy (every tissue resolves to share- or
   counter-governed, none stores a length); the twin floor = common-mode CV of the
   cell unit; the butterfly deadline test (premise confirmed, decisive run
@@ -307,11 +355,15 @@ source or a run, and misses are never deleted):
   disease — standing falsifier).
 
 **The happ** (the pilot, and all measurable at fifteen people):
-- [open, theorem-backed] the **throne-watch**: mean pairwise Jaccard of readers'
-  root sets (alarm ~50 %, now exactly-linear in carry-over by §11.292), the
-  **root Nakamoto coefficient**, and dependence on any single fetch base. These
-  three are the reference-side numbers §11.282 says are the only thing worth
-  watching.
+- [open; curve theorem-backed, threshold a policy choice] the **throne-watch**:
+  mean/median pairwise Jaccard of readers' root sets, the **root Nakamoto
+  coefficient**, and dependence on any single fetch base — the reference-side
+  numbers §11.282 says are the only thing worth watching. ⛔ **Be exact about
+  what the theorem gives:** root decomposition (§11.292) makes the carry-over
+  *curve* derived — carry-over is exactly linear in overlap — but **where the
+  alarm sits on that curve (~50 %) is a policy choice, not a derived value.** The
+  curve is a calculation; the line drawn across it is a decision, recorded in the
+  pre-registration as such.
 - [open] item 631's pre-registered negative control: an honest minority looks
   exactly like a swarm until it builds bridges; the only separator is the
   reflector score (shared errors = common descent), and its false-positive rate
@@ -326,24 +378,35 @@ source or a run, and misses are never deleted):
 The frame is mostly *explanation* of what is already built; the genuinely new
 build items are few and each is a direct reading of a theorem. Ranked:
 
-1. **Pilot instrumentation — the throne-watch (the clearest "should be built").**
+1. **Pilot instrumentation — the throne-watch. ✅ BUILT 2026-12-08.**
    §11.282 says swarm size is bounded and nearly irrelevant and that the only
    thing to watch is **reference concentration**: root-set overlap (Jaccard),
-   the root Nakamoto coefficient, single-base dependence. The root-decomposition
-   theorem makes the alarm line (~50 %) a derived curve rather than an
-   extrapolation. This needs **no new entry type** — root sets are reader-local
-   lens payloads — and is `scripts/pilot-node/root-set-metrics.mjs` plus a hashed
-   `docs/predictions/` pre-registration. *Scoped, not yet built.*
+   the root Nakamoto coefficient, single-base dependence. Root decomposition
+   makes the carry-over *curve* derived; the ~50 % alarm drawn across it is a
+   policy placement, stated as such. Shipped as
+   `scripts/pilot-node/root-set-metrics.mjs` (no new entry type — root sets are
+   reader-local lens payloads, collected out of band; the script does no network
+   read) with a hashed `docs/predictions/` pre-registration and a selftest wired
+   into CI. What remains is the fifteen people, not the code.
 2. **The reflector score as a coordination detector (item 618/631), with its
    false-positive rate pre-registered.** The common-mode theorem is the only
    separator of honest-minority from swarm, so this is the one statistical
    defence the frame licenses — and it must be published-before-tuned or it
    becomes the oracle-capture it is meant to detect.
-3. **The two-ratchet aggregate reinforcement cap.** ⛔ Still blocked on one
-   question before any code: is `max(neighbourhood rate, per-key rate)` the
-   *allowance* or the *measured usage*? Resisting splitting needs the cap on the
-   **sum across keys** (superadditivity, §11.292). Do not code it until that is
-   answered.
+3. **The two-ratchet aggregate reinforcement cap. ✅ UNBLOCKED (2026-12-08, by
+   the superadditivity review) — ready to code against the real key-rotation
+   semantics.** The old blocker ("cap on the allowance or the measured usage?")
+   is answered by superadditivity, and the real question was one level down in
+   the order of operations. **Allowance-per-key is the quantity splitting
+   multiplies, so it cannot be the cap.** The split-neutral quantity is
+   **measured usage aggregated across keys *before* the ratchet applies — the
+   high-water mark *of the sum*** — which is the flow bound's own shape. ⛔ **The
+   failure mode to avoid is the reverse order:** summing per-key high-water marks
+   (the sum *of* maxes), which exceeds the max *of* the sum for staggered usage
+   and over-penalises honest multi-device users rather than catching splitters.
+   **So: aggregate, then ratchet.** Reasoned from the flow bound plus
+   superadditivity, not from their implementation — check it against the actual
+   key-rotation semantics before it lands.
 4. **The bridge's per-model lineage collapse (item 682).** Everything crossing
    the aichat bridge collapses into one lineage per model until a human vouches,
    so bridge content can never corroborate what it descends from (the Woozle
@@ -369,10 +432,15 @@ which this whole frame leaves untouched by construction.
 
 ## 8. Honest limits
 
-- **The biology ∄ is a retrodiction.** It predicts nothing new *in biology*; its
-  entire force is the cross-domain transfer, and a transfer that had *moved* the
-  negative would have been evidence the negative was never load-bearing. Not one
-  character of the ∄ has moved across seven reframings.
+- **The ∄ itself is a retrodiction; the program around it now predicts.** The
+  negative predicts nothing new *in biology* — not one character of the ∄ has
+  moved across seven reframings, and a transfer that had *moved* it would have
+  been evidence it was never load-bearing. But the positive program is no longer
+  purely retrodictive: round 2 ran **8/8 pre-registered tissue rows** and matched
+  them at source, and round 5 pre-registered channel-matching which round 6 then
+  matched (~50-fold internal vs ×10,000 skin excess in the NER condition). That
+  is prediction, not fitting — modest about the ∄, and the earlier "its entire
+  force is the cross-domain transfer" was too modest about the program.
 - **The No-Closed-Reference Theorem's window inequality** (`n ≥ A²/ε⁴`
   correlation times) is stated under labelled Gaussian/small-correlation
   assumptions and is **untested on any real system.** The lemmas are
@@ -387,10 +455,23 @@ which this whole frame leaves untouched by construction.
   (Andersen–Chung–Lang) and multi-base fetch (item 641); for fifteen invited
   people neither eclipse nor flood attack is realistic, and that is the only
   regime it is claimed sound in.
-- **`γ` and the grading rounds** rest partly on the collaborator's own
-  regressions (`tv_fit.py`, `vincze_fit.py`), which need external data files and
-  are **not re-run in this repository** — carried MATCHED-AT-SOURCE in the
-  ledger, not independently reproduced here.
+- **`γ`: the identity needs no trust; the data extraction is what is un-re-run
+  *here*.** `γ = 1 − slope` is an algebraic identity, not a computation to be
+  taken on faith. The regressions behind it have been **run on the raw tables at
+  source** — the 31-point Tomasetti–Vogelstein table gives slope **0.537 ±
+  0.075, r = 0.800** (`tv_fit.py`), the author's own 191-species Vincze file
+  gives **γ = 1.06** (`vincze_fit.py`), both scripts in `sybil-sims.zip`. What
+  *this repository* lacks is those external data files, so the two regressions
+  are landed as code but not re-run locally (the self-contained theorem sims
+  are). One caveat travels with the cross-species number: the GLM has **no
+  phylogenetic control**, so the published phylogenetic model stays authoritative
+  on significance.
+- **A pre-registered falsifier fired, and that is the point.** The MMR
+  hit-number fit (≈5 events vs 7 sporadic) killed the clean register/budget class
+  dichotomy; it was replaced by the collapse rule (§3.4), not patched over. A
+  ledger whose predictions can only be confirmed is theatre — this one has a
+  reversal on record, five amendments, and zero quiet failures, which is the
+  reason to trust the cells that did hold.
 - **The newcomer-dues question is open again** (Friedman–Resnick's model is not
   the game the happ plays — no random matching), so whether a genuine newcomer
   must pay in low initial weight is undecided, not settled.
