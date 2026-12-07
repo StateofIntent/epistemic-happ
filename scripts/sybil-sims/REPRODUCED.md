@@ -59,3 +59,38 @@ graph and move with the seed. Both are still synthetic random graphs with no
 hubs — heavy-tailed (item 637) is where they would move most, and the honest
 figure for the carry-over residual is "roughly a third to 40% at zero overlap,"
 not a single number.
+
+---
+
+## 2026-12-08 — the size-ledger / theorem sims reproduced
+
+Four self-contained Langevin/regression sims arrived with Volume II's grading
+rounds (the `sybil-sims (2)` set). Run here on **numpy 2.5.5** in an isolated
+venv (nothing installed into system Python); read in full first — pure seeded
+numpy, no file/network/subprocess access. **`diode.py` was the one Volume II
+§11.294 named as living only in an upstream scratchpad, so its figures were
+"not citable past the row" (row 8.134). It is now in the tree and reproduced,
+which lifts that caveat.**
+
+| script | § | claimed | reproduced here | match |
+|---|---|---|---|---|
+| diode.py | §11.293 L2 | stiffness ratio 0.51 / 0.045 / 0.0055 at K=1/10/100 (coupling cancels) | **0.5108 / 0.0454 / 0.0055** | ✓ to the digit |
+| diode.py | §11.293 L4 | K=0 bare counter is a saddle, runs away (stronger than linear drift) | drift −1.0e3 → −2.6e4 → **−2.95e7** super-linear blow-up | ✓ (the saddle) |
+| recip2.py | §11.294 L2\* | response symmetry to 0.2%; ratios 1.0019, 1.0021 across seeds | **1.0019, 1.0021** (seeds 3, 11) | ✓ exact |
+| attractor2.py | §11.296 | rate = U″ to 1.5% over 16×; recovery time ×17 (critical slowing) | **1.46–1.47%**; 0.49 → 8.21 (×16.7) | ✓ |
+| slopes.py | §11.303 | γ 0/0.47/1.00 → slopes 1.000/0.531/−0.001 | **1.000 / 0.531 / −0.001** | ✓ exact |
+
+**The two regressions are NOT reproduced here — they need external data the
+collaborator holds:** `tv_fit.py` wants the 2015 public transcription of the
+31-point Tomasetti–Vogelstein table; `vincze_fit.py` wants
+`SupplementaryData.xls` from the Vincze 2022 repository. Their results
+(slope 0.537 ± 0.075; cross-species γ = 1.06; diet surviving the clade control)
+are the collaborator's own regressions, carried as MATCHED-AT-SOURCE in
+`falsifier-ledger.md`, not re-run in this repository. The code is landed so the
+next person with the data files can run them; the figures stay the
+collaborator's until then.
+
+**Same discipline as the graph sims above:** running a script re-executes its
+author's code, it does not independently prove the number. What it proves is
+that the cited figures are what these scripts produce — the half that was
+missing while `diode.py` lived in a scratchpad.
