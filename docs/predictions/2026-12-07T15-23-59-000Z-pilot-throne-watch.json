@@ -1,0 +1,33 @@
+{
+  "schema": "pilot-throne-watch/prediction@1",
+  "written_at": "2026-12-07T15:23:59.000Z",
+  "git_head": "1e247abd6667067a043c9386050f3f235ae7a574",
+  "instrument": "scripts/pilot-node/root-set-metrics.mjs",
+  "what_it_measures": "reference concentration in the pilot readers' chosen lens root sets, collected out of band (lens roots are reader-local AttestationPolicy.require_attestation_from payloads, never stored entries), computed over three numbers: pairwise Jaccard overlap, max single-root concentration, and the root Nakamoto coefficient",
+  "why_pre_registered": "3.11g: pre-registered so it can fail. 631's discipline: the method and its thresholds are fixed and hashed before any pilot data exists, so a later alarm cannot be a tuned result. Changing a threshold is a decision recorded as a new prediction file, never an edit to this one.",
+  "thresholds_fixed_before_data": {
+    "jaccard_median_alarm": 0.5,
+    "single_root_concentration_alarm": 0.5,
+    "nakamoto_warn_at_or_below": 3
+  },
+  "the_prediction": {
+    "statement": "Fifteen pilot participants who know each other will converge on overlapping roots, and the MEDIAN pairwise Jaccard of their root sets will exceed one half.",
+    "theorem_backing": "the root-decomposition theorem (Volume II §11.292) makes carry-over of a targeting advantage EXACTLY linear in root overlap, so a median above a half means most of an attack's advantage carries between most readers — the ~50% alarm line is a derived curve, not an extrapolation from the N=300 simulation.",
+    "what_a_pass_would_mean": "if the median comes in at or below a half — fifteen people who know each other ending up with genuinely independent roots — the whole bounded-resistance family is stronger in practice than its proofs require, and the defaults question drops in priority.",
+    "what_a_fail_would_mean": "a median above a half confirms that host monoculture is the first-order risk and makes the defaults question (item 674: every shared default is a residual throne) first-order."
+  },
+  "secondary_predictions": {
+    "single_root_concentration": "a product onboarding list or a single suggested arbiter will show up as one key in a majority of lenses (concentration > 50%) — 3.11m's single-enclave-arbiter case.",
+    "nakamoto": "the root Nakamoto coefficient will be small (≤ 3) if and only if a handful of roots reach a majority of lenses; watching it fall toward 1 is watching a central authority re-form on the reference side (§11.282)."
+  },
+  "does_not_predict": [
+    "anything about swarm size — §11.282's result is that the measured side is bounded by the flow bound and nearly irrelevant; this instrument watches the reference side only",
+    "the cost to a sybil of reaching a root (§11.234(5), still unmeasured by anyone)",
+    "whether any particular root is honest — it measures concentration, never worth; by Invariant 1 it computes no score over people"
+  ],
+  "honest_limits": [
+    "the alarm lines are thresholds on a continuous quantity; a median at 0.49 vs 0.51 is not a cliff, and the report prints the figure so a reader judges the margin",
+    "input is self-reported root sets assembled by the organiser, so it is only as faithful as that collection — the instrument does no network read and cannot (the roots are not on the DHT by design)",
+    "15 participants is a small sample; the median over 105 pairs is stable but a single highly-connected participant moves the concentration and Nakamoto numbers, which is why all three are reported, not one"
+  ]
+}
