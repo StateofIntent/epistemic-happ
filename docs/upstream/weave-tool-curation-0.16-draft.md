@@ -57,7 +57,7 @@ together across breaking versions.
 
 ```
 First release packaged as a Weave Tool, for Moss 0.16 (@theweave/api
-0.7.0-rc.5, @holochain/client 0.21.2, Holochain 0.7). New network: this is the
+0.7.0-rc.5, @holochain/client 0.21.0 (overridden tree-wide; 0.21.1+ breaks against the 0.7.0 conductor), Holochain 0.7). New network: this is the
 first Tool-distributed line, compatible with no earlier distribution's DHT.
 ```
 
