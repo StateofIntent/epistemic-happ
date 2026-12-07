@@ -977,6 +977,18 @@ const power = (rho, n, alpha = 0.05) => {
 // CANONICITY, and canonicity is what clause 4 demands. The other six describe
 // what kind of object would have to exist; only clause 4 denies it.
 //
+// AND AS OF 2026-12-07 THE DENIAL IS DERIVED, NOT ONLY OBSERVED (§11.293-
+// §11.294, row 8.134): the no-closed-reference theorem — references are
+// donated, or they are not references — makes the cross-scale regress a
+// corollary. The empirical ledger found no internal size reference at any
+// level; the theorem says a finite closed system cannot hold one, because
+// every internal guard is degradable, every active gate is horizon-limited by
+// its free-energy budget, and the recursion over guards terminates only at a
+// constant of physics or an open boundary. The status below is unchanged by
+// this — no clause moved — but the QUESTION the battery aims at is now a
+// theorem's instance rather than a census's tally. See CLAUSES[n:4] for the
+// survivor classification and the citability limit on the upstream simulation.
+//
 // So the question this table answers is whether the test battery is aimed at
 // the clause that does the work. It is computed, not asserted.
 // FOUR GROUPS, NOT THREE, and the regrouping is a correction to an earlier
@@ -1289,7 +1301,22 @@ const CLAUSES = [
       + 'than what it measures (adiabatic elimination) or is conserved by the loop (the boundary '
       + 'lemma, §11.250); biology gets size exogeneity from the slow timescale of GENERATIONS, and '
       + 'the happ gets it from slow roots plus a conserved flow — whence the design rule to '
-      + 'rate-limit root changes (item 645)',
+      + 'rate-limit root changes (item 645). '
+      + 'DERIVED 2026-12-07 (§11.293-§11.294, row 8.134): the no-closed-reference theorem makes this '
+      + 'clause\'s emptiness a COROLLARY rather than a census. In a finite closed energy-based system '
+      + 'any internal quantity is disconnected (unreadable), reachable (this clause fails at some '
+      + 'reach within the free-energy budget), or protected by the constants alone — DONATED. The '
+      + 'constants of one closure are the states of the next, so the regress terminates only at '
+      + 'physics or at open boundaries, and biology contains no level at which it halts internally. '
+      + 'The survivor classification is thereby derived, not assembled: a₀ a case-3 constant; the egg '
+      + 'temporal donation; the division counter a gated integrator expiring at evolutionary reach '
+      + '(a bare counter in reciprocal contact is a SADDLE — gated increments at Landauer cost are '
+      + 'the only protection); selection open-boundary slowness (the 89-generation rule, item 677). '
+      + 'With §11.287: clauses 3 ∧ 4 jointly demand a causal diode at the skin — readable from '
+      + 'inside, unmovable from inside — and anything inside is reachable while anything fully '
+      + 'outside is common-mode invisible, which is the same emptiness read causally. The theorem\'s '
+      + 'lemmas are simulation-verified UPSTREAM only (diode.py, unlanded) — their figures are not '
+      + 'citable past row 8.134 until that lands somewhere versioned',
   },
   {
     n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,
