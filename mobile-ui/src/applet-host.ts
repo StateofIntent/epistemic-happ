@@ -7,9 +7,30 @@
 // all. A dependency that makes untouched code untestable is the coupling this
 // integration is supposed to avoid.
 //
-// Installed at `0.7.0-dev.5` — a DEV PRERELEASE, and the same class of risk
-// open-work 6.10 measured when it routed around Your Own AI: a surface that
-// moves under you. Isolated here so the cost of it moving is one file.
+// Installed at `0.7.0-rc.5` — bumped from `0.7.0-dev.5` on 2026-12-07 (row
+// 1.40 step b) as one careful pass: EVERY member this file and `applet.ts`
+// cite was re-read off the installed rc.5 dist and every moved line number
+// re-cited. The surface survived the dev→rc jump intact; the two additions
+// are backwards-compatible (`sendRemoteSignal` gained optional `toAgents`,
+// `getAssetInfo` gained optional `recordInfo`). Still a PRERELEASE — the same
+// class of risk open-work 6.10 measured when it routed around Your Own AI: a
+// surface that moves under you. Isolated here so the cost of it moving is one
+// file.
+//
+// WHICH HOST THIS VERSION SPEAKS TO, measured at the Moss source rather than
+// inferred (row 1.40 step a): Moss `main` ships `libs/api` at exactly
+// 0.7.0-rc.5, and its protocol constant is `WEAVE_PROTOCOL_VERSION = '0.16'`
+// (`shared/types/src/const.ts`, single source of truth on the 0.16 line, rc.9
+// as of 2026-12-03). The CURRENT STABLE Moss, v0.15.8, hardcodes
+// `weave_protocol_version: '0.15'` in `src/main/index.ts:1642` and pairs with
+// the 0.6.x api line — so this rc.5 integration targets the IMMINENT 0.16
+// Moss, not the 0.15 stable. The protocol version reaches this library at
+// runtime through `window.__WEAVE_PROTOCOL_VERSION__` (injected by the host's
+// applet-iframe, `iframes/applet-iframe/src/index.ts:450` at v0.15.8); the
+// literal '0.12' in api.js is only the OUTSIDE-A-HOST fallback, so weave-URL
+// construction follows whatever host injects — the version that must match
+// the host is THIS PACKAGE's iframe/postMessage contract, which is what the
+// bump realigns.
 //
 // MEASURED, NOT ASSUMED, AND RE-MEASURED WHEN THE VIEW LANDED. Installing it
 // took `node_modules` from 70M to 161M and added 2,726 bytes to the shipped
@@ -192,7 +213,7 @@ export async function connectAppletHost(
     if (surface === 'standalone') return null;
 
     // The cross-group arm carries NO `appletClient` — it hands a MAP of other
-    // applets' clients instead (`types.d.ts:196`). There is nothing for this
+    // applets' clients instead (`types.d.ts:199`). There is nothing for this
     // UI to connect to there, and reading `appletClient` off it would be
     // `undefined` passed into a `callZome` and a runtime error on the first
     // read. Declined explicitly rather than by accident.
@@ -221,7 +242,7 @@ function buildHost(client: WeaveClient, surface: AppletSurface): WeaveHost {
   const appletView = info.type === 'applet-view' ? info : null;
 
   return {
-    // `groupProfiles` is on `RenderInfo` itself (`types.d.ts:186`), not behind
+    // `groupProfiles` is on `RenderInfo` itself (`types.d.ts:189`), not behind
     // a call — and its own doc comment says it is NON-EXHAUSTIVE, because a
     // federated applet may be shared with groups this agent is not in. So the
     // first name is a label and never a membership claim, which is why
@@ -243,7 +264,7 @@ function buildHost(client: WeaveClient, surface: AppletSurface): WeaveHost {
       return { ref, target: view.wal.hrl[1] };
     },
 
-    // `client.assets.userSelectAsset(from?)` (`api.d.ts:84`) — on the `assets`
+    // `client.assets.userSelectAsset(from?)` (`api.d.ts:87`) — on the `assets`
     // sub-namespace, not on the client, and it resolves `undefined` on cancel.
     // `'pocket'` is the library's own default and is passed explicitly so the
     // default moving does not change what this UI offers.
@@ -276,7 +297,7 @@ function buildHost(client: WeaveClient, surface: AppletSurface): WeaveHost {
           icon_src: undefined,
           // 'low', AND THIS IS THE SUB-DECISION THE ROW DID NOT ANTICIPATE.
           // `urgency` is mandatory and is a three-level ranking whose levels
-          // are delivery channels (types.d.ts:62-66): 'low' reaches Moss's
+          // are delivery channels (types.d.ts:61-65): 'low' reaches Moss's
           // Activity Feed, 'medium' ADDS A DOT TO THE SYSTEM TRAY, and 'high'
           // additionally fires an OS notification.
           //
@@ -397,7 +418,7 @@ function buildHost(client: WeaveClient, surface: AppletSurface): WeaveHost {
     },
 
     // THE MANDATORY ONE. `resolve`, `reject` and `cancel` are passed INTO the
-    // creatable view by the host (`types.d.ts:122-136`) and its dialog stays
+    // creatable view by the host (`types.d.ts:121-138`) and its dialog stays
     // open until one of them is called. A view that forgets does not fail —
     // it hangs, in somebody else's UI, which is the worst available outcome
     // and the reason this is a required method rather than an optional one.
