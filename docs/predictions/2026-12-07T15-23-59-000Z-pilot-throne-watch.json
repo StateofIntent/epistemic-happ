@@ -12,7 +12,7 @@
   },
   "the_prediction": {
     "statement": "Fifteen pilot participants who know each other will converge on overlapping roots, and the MEDIAN pairwise Jaccard of their root sets will exceed one half.",
-    "theorem_backing": "the root-decomposition theorem (Volume II §11.292) makes carry-over of a targeting advantage EXACTLY linear in root overlap, so a median above a half means most of an attack's advantage carries between most readers — the ~50% alarm line is a derived curve, not an extrapolation from the N=300 simulation.",
+    "theorem_backing": "the root-decomposition theorem (Volume II §11.292) makes the carry-over CURVE derived — carry-over of a targeting advantage is exactly linear in root overlap, not an extrapolation from the N=300 simulation — so a median above a half means most of an attack's advantage carries between most readers. WHERE the alarm sits on that curve (~50%) is a POLICY PLACEMENT, not a derived value: the curve is a calculation, the line drawn across it is a decision, fixed here before data. (This sentence was tightened 2026-12-08 after review flagged that calling the alarm line itself 'derived' conflated the curve with the threshold; the threshold value is unchanged, so falsifiability is unaffected.)",
     "what_a_pass_would_mean": "if the median comes in at or below a half — fifteen people who know each other ending up with genuinely independent roots — the whole bounded-resistance family is stronger in practice than its proofs require, and the defaults question drops in priority.",
     "what_a_fail_would_mean": "a median above a half confirms that host monoculture is the first-order risk and makes the defaults question (item 674: every shared default is a residual throne) first-order."
   },

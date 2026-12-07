@@ -13,10 +13,12 @@
 //
 //   1. PAIRWISE JACCARD OVERLAP of readers' root sets — the Red Queen
 //      inbreeding coefficient (§11.288). The root-decomposition theorem
-//      (§11.292) makes carry-over EXACTLY linear in overlap, so the ~50%
-//      alarm line is a derived curve, not an extrapolation. The PRE-REGISTERED
-//      failure (3.11g): fifteen people who know each other converge, and the
-//      MEDIAN pairwise overlap exceeds half.
+//      (§11.292) makes the carry-over CURVE derived — carry-over is EXACTLY
+//      linear in overlap — but WHERE the ~50% alarm sits on that curve is a
+//      POLICY placement, not a derived value (the curve is a calculation; the
+//      threshold is a decision). The PRE-REGISTERED failure (3.11g): fifteen
+//      people who know each other converge, and the MEDIAN pairwise overlap
+//      exceeds half.
 //   2. MAX SINGLE-ROOT CONCENTRATION (3.11m) — the largest share of readers
 //      whose lens roots on any one key. A single arbiter in a majority of
 //      lenses is the dictator §11.272 condition (1) warns about.
