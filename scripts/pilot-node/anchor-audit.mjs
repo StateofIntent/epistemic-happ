@@ -286,9 +286,16 @@ async function selftest() {
   // from there being no anchors" — so the detector was flagging the honest
   // sentence as the dishonest one. It now asks whether a verdict element was
   // emitted at all, which cannot be satisfied by prose.)
+  // (The page split its panel in two when it gained the static-snapshot path:
+  // renderAnchorsLive computes from the gateway and DELEGATES its success
+  // path to renderAnchorsFromData, which renders precomputed numbers. The
+  // probe therefore extracts from renderAnchorsFromData onward so the
+  // delegate is in scope, and drives renderAnchorsLive — the arm whose reads
+  // can fail. This probe is what caught the rename: it failed CI on #718 with
+  // "renderAnchors is not defined", which is the gate doing its job.)
   try {
     const src = readFileSync(new URL('../../site/read/app.js', import.meta.url), 'utf8');
-    const body = src.slice(src.indexOf('async function renderAnchors'), src.indexOf('// THE DISCLOSURE'));
+    const body = src.slice(src.indexOf('function renderAnchorsFromData'), src.indexOf('// THE DISCLOSURE'));
     for (const failOn of ['get_membranes', 'get_evidence']) {
       const slot = { hidden: true, children: [], replaceChildren(...n) { this.children = n; } };
       globalThis.document = { getElementById: (id) => (id === 'anchors' ? slot : null) };
@@ -296,7 +303,7 @@ async function selftest() {
       globalThis.entryOf = () => ({ evidence_hashes: [[1, 2, 3]] });
       globalThis.call = async (f) => { if (f === failOn) throw new Error('simulated read failure'); return []; };
       // eslint-disable-next-line no-new-func
-      await new Function(`${body}; return renderAnchors;`)()([{}], [{ critiques: [], retractions: [] }]);
+      await new Function(`${body}; return renderAnchorsLive;`)()([{}], [{ critiques: [], retractions: [] }]);
       const has = (c) => slot.children.some((n) => (n.cls ?? '') === c);
       probe(`panel emits no verdict when ${failOn} fails`, has('anchor-verdict'), false);
       probe(`panel emits no figures when ${failOn} fails`, has('anchor-row'), false);
