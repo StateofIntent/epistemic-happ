@@ -63,3 +63,6 @@ footer p{max-width:44rem}
   padding:1rem 1.1rem;background:var(--card)}
 #lens h2{font-size:1.02rem;margin:0 0 .6rem}
 .lens-why{margin:.2rem 0 0;font-size:.88rem;color:var(--mute);max-width:44rem}
+.waitlist{border-left:3px solid var(--accent);padding-left:.7rem}
+.waitlist strong{color:var(--ink)}
+.waitlist a{color:var(--accent)}
