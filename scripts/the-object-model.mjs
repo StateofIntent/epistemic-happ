@@ -1331,9 +1331,12 @@ const CLAUSES = [
     n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,
     text: 'in any motile animal',
     excludes: 'ρg — THE SOLE CLAUSE EXCLUDING THE GRAVITATIONAL HEAD, WHICH PASSES ALL SIX OTHERS. '
-      + 'That route is OCCUPIED, by vascular land plants: Δψ/(ρg) = 122-130 m against a tallest '
-      + 'measured Sequoia of 112.7 m. Motility kills it because the route needs fixed orientation '
-      + 'relative to g and a density contrast with the surroundings',
+      + 'That route is OCCUPIED, by vascular land plants: Δψ/(ρg) = 122-130 m against the tallest '
+      + 'measured living tree, Hyperion at 116.07 m (2019; the 112.7 m Sequoia of Koch 2004 was the '
+      + 'record when this was first stated — the update is a PASSED RE-TEST: one exogenous factor '
+      + 'gives a CAP organisms press toward without crossing, and twenty more years of searching '
+      + 'found a taller tree still under it, margin ~6-14 m). Motility kills it because the route '
+      + 'needs fixed orientation relative to g and a density contrast with the surroundings',
     coFailsWith: 'nothing — clauses 1, 3 and 6 co-fail with nothing at all',
     note: 'AND IT IS NEVER REFERRED TO BY NUMBER IN 470,000 WORDS — the source greps clauses 1-7 and '
       + 'gets 3, 9, 6, 57, 7, ZERO, 17. The one clause excluding the one mechanism that otherwise '
