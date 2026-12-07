@@ -53,3 +53,13 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;
   color:var(--mute);font-size:.85rem}
 footer p{max-width:44rem}
 .disclose strong{color:var(--ink)}
+.source{color:var(--mute);font-size:.85rem;max-width:44rem;border-left:3px solid var(--line);
+  padding-left:.7rem;margin-top:.4rem}
+.permalink{color:var(--mute);text-decoration:none;font-size:.85rem;margin-right:.45rem;
+  opacity:.45}
+.permalink:hover{opacity:1;color:var(--accent)}
+.claim.linked{border-color:var(--accent)}
+#lens{margin-top:2.2rem;border:1px solid var(--line);border-radius:10px;
+  padding:1rem 1.1rem;background:var(--card)}
+#lens h2{font-size:1.02rem;margin:0 0 .6rem}
+.lens-why{margin:.2rem 0 0;font-size:.88rem;color:var(--mute);max-width:44rem}

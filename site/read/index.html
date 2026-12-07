@@ -14,9 +14,17 @@
       name their replacements. Nothing on this page can write anything.
     </p>
     <p id="status" class="status">loading…</p>
+    <!-- Filled only on the snapshot path: the export date and what that means.
+         A static page that reads as live would be a lie of omission. -->
+    <p id="source" class="source" hidden></p>
   </header>
 
   <main id="claims" aria-live="polite"></main>
+
+  <!-- Filled by renderLensState() on the snapshot path: why there is no
+       weight column, with the vouch count proved or declared unknown —
+       never guessed, never simulated. -->
+  <section id="lens" hidden aria-live="polite"></section>
 
   <!-- Filled by renderAnchors() in app.js, and hidden until it has something
        true to say. It fails CLOSED like the tunnel disclosure below: a failed
