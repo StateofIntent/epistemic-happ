@@ -388,3 +388,44 @@ libraries spread it uniformly by default. The build must carry a test that
 makes a swarm of dangling accounts and confirms **its weight does not grow with
 its size.** It is the one place an ordinary default choice silently breaks the
 bound this whole document rests on.
+
+## 9. The root-decomposition theorem — carry-over is exactly linear in overlap (added 2026-12-07, item 680)
+
+§8 bounds what a swarm can hold; this section says exactly how much of a
+targeting advantage travels **between readers**. It was derived upstream
+(Volume II §11.292, theorem 1) after the overlap table had already been
+measured; it is recorded here, per item 680, so the derivation lives in the
+repository beside the bound it completes.
+
+**Theorem (root decomposition).** Personalized PageRank is **linear in the
+personalization vector**: `π = α·e_R·(I − (1−α)P)⁻¹`. Hence PPR from a k-root
+set `A` is exactly the mean of the k single-root PPRs:
+
+> `π_A = (1/k) · Σ_{i∈A} π⁽ⁱ⁾`
+
+**Corollary 1 (carry-over is linear in overlap).** If reader B shares `m` of
+reader A's `k` roots, then for any target set `S`:
+
+> `π_B(S) = (m/k)·(mean over shared roots) + (1−m/k)·(mean over fresh roots)`
+
+— the shared component carries over at **exactly** `m/k`. The measured table
+(32 / 54 / 77 / 94 / 100% carry-over at 0 / 3 / 5 / 8 / 10 shared roots of 10,
+§11.252, reproduced in `scripts/sybil-sims/`) is this corollary observed before
+it was derived: the trend was never an artifact of the N=300 graphs, and the
+~50% Jaccard alarm line sits on a derived curve rather than an extrapolated
+one. The non-zero intercept (32% at zero shared roots) is the
+reader-independent out-degree component, which the theorem isolates as the
+"fresh roots" term — it does not come through the shared roots and no root
+diversity removes it.
+
+**Corollary 2 (per-session sampling is unbiased).** A reader who samples a
+random subset of their roots each session has expected weight equal to the
+full-set weight — linearity again. The moving-target design (§11.254) costs
+nothing in expectation.
+
+**Companion (superadditivity characterization, item 678, proof upstream):** a
+scoring function over conserved shares **resists splitting iff it is
+superadditive**. Nonnegative-coefficient polynomials qualify; any strictly
+concave component (√, log) is subadditive and exploitable. This upgrades the
+no-concave-transform rule (open-work 3.11r(2)) from one forbidden case to the
+complete boundary of what may touch a share before combining.
