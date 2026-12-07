@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@holochain/client": "0.21.0",
-    "@theweave/api": "^0.7.0-dev.5"
+    "@holochain/client": "0.21.2",
+    "@theweave/api": "^0.7.0-rc.5"
   },
   "devDependencies": {
     "playwright": "^1.62.1",

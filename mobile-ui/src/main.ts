@@ -8814,7 +8814,7 @@ function renderNewClaimTab(): HTMLElement {
       // THE RESOLVE HALF OF THE `creatable` SURFACE (open-work 1.28), and the
       // one place in this handler that knows the hash. Moss opened a dialog
       // asking for a claim; it stays open until `resolve`, `reject` or
-      // `cancel` is called (`types.d.ts:122-136`), so a publish that did not
+      // `cancel` is called (`types.d.ts:121-138`), so a publish that did not
       // call it would leave the host hanging on a claim that is already on
       // the chain — success, presented as a hang.
       //
@@ -9033,7 +9033,7 @@ async function loadAppletAsset(at: AppletTarget | null): Promise<void> {
  *
  *  THE CANCEL BUTTON IS NOT A COURTESY. `AppletView`'s creatable arm hands the
  *  view `resolve`, `reject` and `cancel`, and the host's dialog stays open
- *  until one of them is called (`types.d.ts:122-136`). A form with no cancel
+ *  until one of them is called (`types.d.ts:121-138`). A form with no cancel
  *  leaves a user who changed their mind holding a modal they cannot close,
  *  inside an application that is not ours — a hang rather than an error, which
  *  is the worse of the two. The resolve half is in the publish handler, where

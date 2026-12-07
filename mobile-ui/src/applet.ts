@@ -122,7 +122,7 @@ export function looksLikeWal(ref: unknown): boolean {
 }
 
 /** The versionless string form of a WAL, offered by the host as `stringifyHrl`
- *  (`hrl://<dnaB64>/<targetB64>`, api.js:138) and as `stringifyWal` (msgpack of
+ *  (`hrl://<dnaB64>/<targetB64>`, api.js:78) and as `stringifyWal` (msgpack of
  *  `{hrl, context}`, base64, carrying no version at all).
  *
  *  Recorded here because the rule above is easy to over-read as *nothing from
@@ -187,7 +187,7 @@ export type Creatable = typeof CREATABLES[number];
 /** What Moss needs in order to put those in its own create menu:
  *  `AppletServices.creatables` is `Record<CreatableName, CreatableType>`, and
  *  `CreatableType` is `{ label, icon_src, width?, height? }` — read off
- *  `types.d.ts:142`, not the documentation.
+ *  `types.d.ts:143`, not the documentation.
  *
  *  `icon_src` is deliberately an EMPTY STRING rather than a data URI or a
  *  path. A path would resolve against whatever origin the host chose for this
@@ -207,11 +207,11 @@ export const CREATABLE_TYPES: Record<Creatable, {
 // THE NAMES IN THIS PROJECT'S NOTES WERE DOC-DERIVED AND THE SOURCE DISAGREES.
 // Open-work 1.28 states the constraint as "`MossPrivilege`/`MossRole` may gate
 // what the UI SHOWS and must never gate who may PUBLISH". Both names are real
-// (`types.d.ts:588` and `:600`) but neither is what a Tool is handed. The
+// (`types.d.ts:601` and `:613`) but neither is what a Tool is handed. The
 // client exposes exactly one accountability surface:
 //
 //     myAccountabilitiesPerGroup: () => Promise<[DnaHash, MossAccountability[]][]>
-//     MossAccountability = { role: MossRole, ... }         // types.d.ts:618
+//     MossAccountability = { role: MossRole, ... }         // types.d.ts:631
 //
 // — per GROUP, asynchronous, and plural. That shape matters for the rule
 // below: there is no single "my role", so any code asking "am I allowed" has
@@ -329,7 +329,7 @@ export function hrlFromHostWal(
  *  the point of this revision:
  *
  *    - `pickAsset` was declared as a host method. There is none. The real one
- *      is `client.assets.userSelectAsset(from?)` (api.d.ts:84), returns
+ *      is `client.assets.userSelectAsset(from?)` (api.d.ts:87), returns
  *      `WAL | undefined` not an HRL, and takes a source — `'pocket'`,
  *      `'search'`, `'create'`, `'pocket-no-create'`. The adapter converts and
  *      `hrlFromHostWal` is the conversion.
@@ -516,7 +516,7 @@ export function entryPoint(ctx: HostContext): 'standalone' | 'applet' {
  *  standalone.
  *
  *  THIS NUMBER EXISTS BECAUSE `connect()` CAN NEVER RESOLVE, which is measured
- *  rather than feared. `api.js:189`:
+ *  rather than feared. `api.js:188`:
  *
  *      static async connect(appletServices) {
  *        if (window.__WEAVE_RENDER_INFO__) { ...; return WeaveClient.fromHost(); }
