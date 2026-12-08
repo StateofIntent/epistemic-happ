@@ -350,6 +350,17 @@ jobs:
       - name: reflector-watch — exogenous-only filter, FPR arms, power floor
         run: node scripts/pilot-node/reflector-watch.mjs --selftest
 
+      # The flash-attack sim (3.11n's pre-registered run, row 3.11v). Only
+      # the SELFTEST gates: it pins the JS mirror of decay_factor and the
+      # two-ratchet admission to the same values the Rust unit tests pin, so
+      # a zome formula change turns this red instead of letting the sim
+      # silently measure a mechanism that no longer exists. The measurement
+      # itself is a report (exit 0 with its predictions restated), hand-run,
+      # because a refuted prediction indicts row 3.11n — a finding, never a
+      # CI failure.
+      - name: flash-attack sim — the mirror stays pinned to the Rust model
+        run: node scripts/flash-attack-sim.mjs --selftest
+
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs
 
