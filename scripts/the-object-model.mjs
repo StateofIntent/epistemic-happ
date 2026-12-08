@@ -1325,7 +1325,24 @@ const CLAUSES = [
       + 'internal references exist IFF the quantity is digital. The ∄ is the half of it that bites, '
       + 'because a length is analog and uncheckable; form (topology, identity, order) is dimensionless '
       + 'and CAN be registered, which is why the genome exists and why regeneration restores shape but '
-      + 'not absolute size. The emptiness this clause names is size-specific, not reference-general',
+      + 'not absolute size. The emptiness this clause names is size-specific, not reference-general. '
+      + 'AMENDED 2026-12-09 (§11.331, item 729, row 8.139): the digital advantage is REPAIRABILITY, '
+      + 'NOT immunity — transcription-associated mutagenesis means reading DNA does disturb it (rate ∝ '
+      + 'transcription rate; disabling repair raises it), so Lemma 2* (every read disturbs) now has a '
+      + 'digital instance. Whether a read REWRITES depends on the gate guarding the store: copy-check-'
+      + 'repair for digital, a prediction-error gate for synaptic memory, basin depth for attractors — '
+      + 'all three Lemma 4\'s gated integrator in different materials, and the time-symmetric '
+      + '"every recall reconfigures" position is falsified by that gating. '
+      + 'AND THE POSITIVE ACCOUNT HAS A SHAPE NOW (§11.316-§11.334, row 8.138): the Digital Reference '
+      + 'Principle one level deeper — organisms store an ADDRESS (small, digital, dimensionless) into a '
+      + 'discrete MENU of forms supplied by physics or ancestry; shapes come from the menu (free), '
+      + 'sizes from budgets (supplied), the genome an address book not a blueprint. A convergence '
+      + 'program measures what is donated as C = −log2 P(match | validated generative null); four '
+      + 'regions mapped (leaf spirals ~0 bits over a packing null; metabolic exponents; hallucinated '
+      + 'geometry; planarian heads). The menu is a least-action landscape (stochastic path integral; '
+      + 'frequency ∝ exp(−barrier/perturbation); row 8.140). Three-bin check: forms relatives have / '
+      + 'generic-menu-only (two-headed planarians, occupied) / NEITHER — the only home for information '
+      + 'beyond physics, programs and ancestry, and it is EMPTY, which is the frame\'s standing falsifier',
   },
   {
     n: 6, home: 'scope', geometric: false, status: 'required', irreducible: true,

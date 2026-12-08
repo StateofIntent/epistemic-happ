@@ -197,9 +197,17 @@ for (const src of SOURCES) {
     if (!m) continue;
     const title = m[2].trim();
     const { id, marked } = idOf(title);
+    // A CROSS-REFERENCE STUB IS NOT A SECTION. When content is relocated (e.g.
+    // §11.312 moved to Part 5A, Theory of Mind), the source keeps the old
+    // heading as a pointer — "*moved to …*" — so cross-references still
+    // resolve, which means the SAME §id appears twice. The content-bearing
+    // copy is authoritative; the stub carries no findings. Null its id so it
+    // is neither emitted nor counted as a duplicate collision. Same posture as
+    // the furniture skip: a heading with no body of its own is not a section.
+    const isMovedStub = /\*?\bmoved to\b/i.test(title);
     here.push({
       line: i, depth: m[1].length, title, volume: src.volume, body: [],
-      id: src.markerRequired && !marked ? null : id,
+      id: (src.markerRequired && !marked) || isMovedStub ? null : id,
     });
   }
   for (let s = 0; s < here.length; s += 1) {
