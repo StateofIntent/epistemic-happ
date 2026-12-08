@@ -1,0 +1,41 @@
+{
+  "schema": "pilot-reflector-watch/prediction@1",
+  "written_at": "2026-12-08T11:50:08.000Z",
+  "git_head": "74446ad93aa9cf27e8b516e9459ff06981bde313",
+  "instrument": "scripts/pilot-node/reflector-watch.mjs",
+  "statistic": "reflect(Y|X) = P(Y agrees with X | X wrong) / P(Y agrees with X | X right) — Goldman 2001 by way of Volume II §11.242, implemented and envelope-tested in scripts/reflector-score.mjs (3.11f). Shared errors are the signal, never shared activity: correlated errors are common descent, and a pure copier sits at exactly 1 while a truth-tracker sits below it.",
+  "what_it_measures": "whether any pair of pilot participants shows the correlated-error signature of one lineage, as judged by ONE READER's own record of externally-resolved claims (the protocol has no ground-truth primitive by design — 'no judge and no registrar' — so the input is a reader's judgement file assembled out of band, and the detector is reader-relative all the way down)",
+  "why_pre_registered": "3.11r(6), item 631's method: known honest minority communities are declared as a NEGATIVE CONTROL and the false-positive rate on their within-community pairs is published in every report, BEFORE anything is tuned — otherwise the detector becomes the oracle capture it exists to catch. Changing any constant below is a decision recorded as a new prediction file, never an edit to this one, and never a response to what pilot data shows.",
+  "thresholds_fixed_before_data": {
+    "reflector_flag_line": 0.75,
+    "min_observations_per_arm": 20,
+    "exogenous_resolution_classes": ["event", "price", "hash", "court_record"]
+  },
+  "threshold_provenance": {
+    "flag_line": "a POLICY PLACEMENT, not a derived value — the same honesty the throne-watch records for its ~50% Jaccard alarm. 3.11f deliberately chose no threshold (8.117: a bound needing a parameter from the thing it bounds is not an explanation); what it established is that the populations are separable at all, with a measured gap in the headline run (40 trials x 300 claims): dissenting-minority ceiling 0.606, noisy-swarm floor 0.840. The line is fixed inside that gap, before data.",
+    "min_per_arm": "the statistic's own power floor from scripts/reflector-score.mjs (MIN_PER_ARM), imported by the instrument so the two cannot drift — an honest minimum for a ratio of two proportions, not a tuned value.",
+    "exogenous_classes": "3.11r(1), Stacc's correction to 3.11m: an anchor must be exogenous to w. A claim 'resolved' by in-graph weighted agreement folds the reflector back into the root set (oracle capture), so the instrument counts ONLY claims resolved by something checkable outside the graph, and excludes-and-counts every other class, unknown classes included."
+  },
+  "the_predictions": {
+    "primary": {
+      "statement": "At fifteen pilot participants, MOST PAIRS WILL BE UNDER-POWERED FOR A LONG TIME: a readable score needs at least 20 externally-resolved claims where the reference was wrong AND 20 where it was right, per pair, and an epistemic app's claims mostly never resolve externally. The instrument will mainly report 'no verdict'.",
+      "why_this_is_the_honest_expectation": "3.11g(4): the bootstrap problem is about DETECTION, not the structural guarantees — the statistical half of the defence is asleep at pilot size. Pre-registering this keeps a wall of 'no verdict' from being read as either exoneration or failure of the instrument.",
+      "what_a_surprise_would_mean": "if many pairs ARE powered early, the pilot is resolving claims externally at a rate worth recording in its own right, and the detector family matters sooner than the frame expected."
+    },
+    "negative_control": {
+      "statement": "The false-positive rate on powered within-community pairs of the declared honest communities will be ZERO at the 0.75 line.",
+      "what_a_fail_would_mean": "any flagged honest pair is the finding that a real community sits outside the 3.11f envelope (separation proven only for accuracy ≥ 0.65 and shared-premise rate ≤ 0.65 — and a shared premise is what a heterodox school IS). The line may then not be used even for weighting until re-registered in a new prediction file, and 'whether real dissenting communities sit inside the envelope' — unmeasurable from synthetic populations — has its first real data point."
+    }
+  },
+  "does_not_predict": [
+    "that a flagged pair IS a sybil pair — the score reads common descent of errors; a guru's sincere followers and a swarm are indistinguishable to it, by construction (Goldman's clones)",
+    "anything from claims resolved inside the graph — those are excluded as oracle capture, and a copier that copies only on in-graph claims is invisible to this instrument (the selftest proves that blindness on purpose)",
+    "any canonical verdict — two readers can disagree about who is a reflector and both be correct; publishing one reader's FPR does not make their judgement file the network's"
+  ],
+  "honest_limits": [
+    "IT MUST NOT GATE (3.11f, reached twice independently: the sweep envelope, and N-scaling on the conserved share). A flag may inform a reader's weighing with the envelope stated; it orders nothing and hides nothing, and the instrument exits 0 either way.",
+    "the input is one reader's self-assembled judgement file: which claims resolved, how, and who stood where — only as faithful as that collection, and deliberately so (Invariant 1: supplying 'X was wrong' is a judgement only a reader can make)",
+    "the discriminating features a swarm finds costly to fake beyond shared errors — independent creation times, independent onboarding and funding, engagement from diverse roots (3.11r(6)) — are NOT in this instrument: timing and lineage detectors need observed-time infrastructure (peer validation receipts, never author-set timestamps) that does not exist yet (3.11r(4))",
+    "the 0.75 line sits in a gap measured on SYNTHETIC populations at 300 claims; real pairs will be powered at other sample sizes where the gap may be narrower — the full score table is printed so the line never hides the figure"
+  ]
+}
