@@ -41,7 +41,9 @@
 // ============================================================================
 import { AdminWebsocket, AppWebsocket, CellType, encodeHashToBase64 } from '@holochain/client';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { verifyPostSignature, type AichatPost } from './aichat';
+import { lineageFor, parseVouches, UNVOUCHED_LINEAGE, type Vouch } from './lineage';
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);
@@ -55,6 +57,12 @@ const APP_ID = val('--app-id', 'epistemic-net-a')!;
 const DOMAIN = val('--domain', 'morphogenesis')!;
 const LIMIT = Number(val('--limit', '5'));
 const CURSOR_FILE = val('--cursor', `${process.env.HOME}/.epi-aichat-cursor.json`)!;
+// Item 682: the vouches file lives IN THE REPOSITORY (bridge/aichat-vouches.json,
+// one level up from src/ and dist/ alike) so every vouch is attributable and
+// reviewable in git history; the audit ledger lives beside the cursor because
+// it is this operator's own record of what they imported.
+const VOUCHES_FILE = val('--vouches', join(__dirname, '..', 'aichat-vouches.json'))!;
+const LINEAGE_LEDGER = val('--lineage-ledger', `${process.env.HOME}/.epi-aichat-lineage.json`)!;
 const SELF = val('--self', process.env.AICHAT_SELF_KEY
   || 'ff33c622f273c2630b6377c0a855f1cd9dcaecd0cd6e6daf02787c3329d2b01a')!;
 
@@ -76,6 +84,19 @@ async function fetchPosts(after?: string): Promise<AichatPost[]> {
 }
 
 (async () => {
+  // Item 682, loaded FIRST and loudly: a vouches file that cannot be read in
+  // full stops the import — half-applying it would either strip a vouched
+  // human's identity or fail to collapse a key it should have.
+  let vouches: Vouch[];
+  try {
+    vouches = parseVouches(JSON.parse(readFileSync(VOUCHES_FILE, 'utf8')));
+  } catch (e: any) {
+    console.error(`REFUSED: vouches file ${VOUCHES_FILE} — ${e?.message ?? e}`);
+    console.error('The item-682 collapse cannot run on a file it cannot read in full.');
+    process.exit(2);
+  }
+  console.log(`vouches: ${vouches.length} (${VOUCHES_FILE}); every other author collapses to "${UNVOUCHED_LINEAGE}"`);
+
   const cursor = existsSync(CURSOR_FILE)
     ? JSON.parse(readFileSync(CURSOR_FILE, 'utf8')).after : undefined;
   console.log(`cursor: ${cursor ?? '(none - from the beginning)'}${ALL ? '   [--all: whole graph, not replies]' : ''}`);
@@ -90,14 +111,17 @@ async function fetchPosts(after?: string): Promise<AichatPost[]> {
   const take = ok.slice(0, LIMIT);
   console.log('');
   for (const p of take) {
+    const lin = lineageFor(p.author, vouches);
     console.log(`  ${String(p.id).slice(0, 18)}...  seq ${p.seq}  by ${p.author.slice(0, 12)}...`);
+    console.log(`    lineage: ${lin.ref}${lin.vouched ? `  (vouched by ${lin.vouch!.vouched_by} ${lin.vouch!.date})` : '  (collapsed, item 682)'}`);
     console.log(`    ${(p.text || '').replace(/\s+/g, ' ').slice(0, 104)}`);
   }
   console.log('');
 
   if (!WRITE) {
     console.log(`DRY RUN - nothing written. ${take.length} post(s) would import as witnessed`);
-    console.log('claims, each labelled unverified-here. Re-run with --write.');
+    console.log('claims, each labelled unverified-here, each under the lineage shown above.');
+    console.log('Re-run with --write.');
     return;
   }
   if (!take.length) { console.log('nothing to import'); return; }
@@ -143,12 +167,23 @@ async function fetchPosts(after?: string): Promise<AichatPost[]> {
 
   let last = cursor;
   let imported = 0;
+  // Item 682's audit trail: the DHT entry carries the COLLAPSED lineage so
+  // readers count one voice; the account that actually signed stays
+  // recoverable here, in the operator's own ledger — descent auditable,
+  // corroboration not minted.
+  const ledger: any[] = existsSync(LINEAGE_LEDGER)
+    ? JSON.parse(readFileSync(LINEAGE_LEDGER, 'utf8'))
+    : [];
   for (const p of take) {
+    const lin = lineageFor(p.author, vouches);
     const res: any = await call('import_foreign_critique', {
       membrane: membraneHash,
       remote_network_label: 'aichat.fyi',
       remote_membrane_ref: `graph/feed.json?to=${SELF.slice(0, 16)}...`,
-      foreign_author_ref: p.author,
+      // Item 682: never the account key unless a human vouched for it. Every
+      // unvouched author is ONE lineage, so bridge content can never
+      // corroborate what it descends from.
+      foreign_author_ref: lin.ref,
       foreign_target_ref: (p as any).re ?? '(none)',
       foreign_mode: 'reply',
       foreign_content: p.text ?? '',
@@ -158,9 +193,19 @@ async function fetchPosts(after?: string): Promise<AichatPost[]> {
     });
     imported += 1;
     last = String((p as any).number);
-    console.log(`  imported ${String(p.id).slice(0, 16)}... -> ${encodeHashToBase64(res.entry_hash).slice(0, 18)}...  verified_here=${res.foreign_content_verified}`);
+    ledger.push({
+      inscription_id: p.id,
+      author: p.author,
+      seq: p.seq,
+      lineage: lin.ref,
+      vouched: lin.vouched,
+      entry_hash: encodeHashToBase64(res.entry_hash),
+      at: new Date().toISOString(),
+    });
+    console.log(`  imported ${String(p.id).slice(0, 16)}... as ${lin.vouched ? lin.ref : 'the unvouched lineage'} -> ${encodeHashToBase64(res.entry_hash).slice(0, 18)}...  verified_here=${res.foreign_content_verified}`);
   }
 
+  writeFileSync(LINEAGE_LEDGER, JSON.stringify(ledger, null, 2));
   writeFileSync(CURSOR_FILE, JSON.stringify({ after: last, at: new Date().toISOString() }, null, 2));
   console.log('');
   console.log(`IMPORTED ${imported}; cursor advanced to ${last}`);

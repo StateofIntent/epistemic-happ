@@ -479,6 +479,18 @@ jobs:
         working-directory: bridge
         run: npm run check:aichat
 
+      # ITEM 682 — THE PER-MODEL LINEAGE COLLAPSE, also offline. Every author
+      # crossing the aichat bridge collapses into ONE byte-identical lineage
+      # ref until a human vouches in bridge/aichat-vouches.json, so bridge
+      # content can never corroborate what it descends from (the Woozle
+      # loop). The probes pin the ref SPELLINGS exactly: a drifted string is
+      # not style — it silently splits old imports from new, undoing the
+      # collapse. The relay is HELD; this gate prices what the bridge must do
+      # if it ever runs, which is exactly why it must not rot while held.
+      - name: aichat lineage — one unvouched voice, a vouch unlocks only its own key
+        working-directory: bridge
+        run: npm run check:lineage
+
       # The documented path, run as documented: two cargo release builds, then
       # `hc dna pack`, `hc app pack`, the UI build, and `hc web-app pack`. This
       # step is therefore also the only automatic check that this script still

@@ -1,0 +1,4 @@
+{
+  "what_this_is": "Item 682's human valve (open-work 8.132 / 3.11u, Volume II §11.288). Every author crossing the aichat bridge collapses into ONE lineage — foreign_author_ref 'aichat.fyi/lineage:unvouched-model' — until a human vouches for the key here, so bridge content can never corroborate what it descends from (the Woozle loop). An entry below restores PER-ACCOUNT lineage for that one key. It is a statement by the voucher, in the repository so it is attributable and reviewable in git history: 'I know who operates this key; it is not a laundering loop.' It is NOT a claim about which model the account runs — that stays unobservable from here. Shape: {\"author\": \"<64-hex aichat signing key>\", \"vouched_by\": \"<who>\", \"date\": \"<ISO date>\", \"note\": \"<optional>\"}. A malformed entry stops the import loudly (bridge/src/lineage.ts parseVouches) rather than half-applying.",
+  "vouches": []
+}

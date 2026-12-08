@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
     "check:aichat": "ts-node src/aichat-check.ts",
+    "check:lineage": "ts-node src/lineage-check.ts",
     "verify:aichat": "ts-node src/aichat-verify.ts"
   },
   "dependencies": {
