@@ -903,7 +903,10 @@ pub fn reinforce_synaptic_link(synaptic_link_action: ActionHash) -> ExternResult
 // value — LinkTags can't be mutated once written. What actually matters
 // over time is computed here, at read time, from two decaying
 // contributions: the base conductance decaying since the link's own
-// creation, plus one decaying contribution per Reinforcement event.
+// creation, plus one decaying contribution per ADMITTED Reinforcement
+// event — admitted under the per-epoch aggregate cap below, the
+// object-keyed half of the two-ratchet (see THE TWO-RATCHET AGGREGATE
+// CAP at the constants).
 // This is the biologically-grounded resolution to "a synapse whose
 // activity is uncorrelated with anything downstream loses conductance
 // and is eventually pruned" — not a firing gate (nothing here prevents
@@ -923,6 +926,60 @@ pub fn reinforce_synaptic_link(synaptic_link_action: ActionHash) -> ExternResult
 /// what changed about it and what deliberately did not.
 const CONDUCTANCE_HALF_LIFE_SECS: f64 = 30.0 * 24.0 * 3600.0; // 30 days
 const REINFORCE_WEIGHT: f32 = 1.0; // comparable to typical initial conductance
+
+// ============================================================================
+// THE TWO-RATCHET AGGREGATE CAP — open-work 3.11r(3)/3.11n, the B01 shape.
+//
+// The validation-side cap (REINFORCEMENT_MAX_PER_WINDOW, 40/hr) is PER KEY by
+// Holochain's own data model: DHT validation is deterministic over the
+// author's own source chain plus specific fetched records, so "how many
+// Reinforcements exist on this target across all authors" is a question
+// validation structurally cannot ask. A swarm of N keys therefore lands 40N
+// events per hour on one link, fresh keys are free, key updates are the
+// conductor's plumbing (left permitted in the integrity zome, deliberately),
+// and Reinforcement requires no membership — so NO per-key quantity can bound
+// the inflow. The verified defect, 3.11r(3).
+//
+// The fix is the other ratchet: a cap keyed on the OBJECT, applied at read
+// time to the AGGREGATE — all Reinforcement events on the link, every author
+// together, bucketed by epoch BEFORE the cap is applied. Aggregate, then
+// ratchet: the capped quantity is the per-epoch SUM across keys, never a
+// per-key allowance (which splitting multiplies) and never a sum of per-key
+// maxes (which over-penalises honest multi-device users whose usage is
+// staggered — the sum of maxes exceeds the max of the sum). Splitting one
+// actor into N keys cannot grow the admitted count, because authorship is
+// never consulted: the bucket fills in timestamp order whoever wrote the
+// events. This is EIP-8429's pair — "the fast global ratchet catches the
+// split bundle, the slow originator ratchet catches the return visit" — with
+// validation's per-key cap as the slow half and this as the fast half.
+//
+// ROBUST TO AUTHOR-SET TIMESTAMPS, which matters because a link's timestamp
+// is its CreateLink action's own: the cap and the decay read the SAME
+// timestamp, so backdating an event moves it into an older epoch where that
+// epoch's cap still binds AND decay discounts it harder, and future-dating is
+// clamped into the current epoch, whose cap it shares. Total adversarial
+// inflow visible to any reader is bounded by roughly
+// CAP_PER_EPOCH x (half_life / epoch) / ln 2 — independent of key count,
+// the flow bound's own shape. A fixed-window bucket can admit up to 2x the
+// cap in a burst that straddles one epoch boundary; that constant is
+// accepted for the same reason fixed-window rate limiters accept it — the
+// bound is what matters, not its constant factor.
+//
+// THE DEFAULTS ARE THE ACTOR-SIDE ALLOWANCE, deliberately: one link can
+// absorb no more weight-bearing reinforcement per hour than ONE key is
+// permitted to emit, so the object-keyed cap equals exactly what a single
+// honest participant could always have done alone. Both are reader-overridable
+// through ConductancePolicy (the row 3.1 doctrine: a threshold turning a
+// signal into a decision is a promise and needs an agent behind it); changing
+// the DEFAULTS is a recorded decision, not a tuning.
+//
+// WHAT THIS DOES NOT DO: it does not forbid self-reinforcement or discount
+// insider activity — that is h's "only activity outsiders engage with"
+// constraint (item 636, 3.11n's amplification finding), a separate build.
+// It bounds the RATE a split cannot reduce; it does not judge the source.
+// ============================================================================
+const REINFORCEMENT_EPOCH_SECS_DEFAULT: i64 = REINFORCEMENT_WINDOW_SECS; // 3600 — one actor-ratchet window
+const REINFORCEMENT_CAP_PER_EPOCH_DEFAULT: usize = REINFORCEMENT_MAX_PER_WINDOW; // 40 — one key's full allowance
 
 // ============================================================================
 // CONDUCTANCE HALF-LIFE, AND WHO PROMISES IT — READINESS item 10.
@@ -995,7 +1052,15 @@ fn decay_factor(elapsed_secs: f64, half_life_secs: f64) -> f32 {
 /// Pure core of effective-conductance computation — no host calls, so
 /// it's directly unit-testable (see the tests below). Timestamps are
 /// Unix seconds, matching what Timestamp::as_seconds_and_nanos().0
-/// already gives every other timestamp use in this file.
+/// already gives every other timestamp use in this file. Applies the
+/// protocol-default two-ratchet aggregate cap; a reader promising their
+/// own epoch or cap goes through the ratcheted core below via
+/// ConductancePolicy. `#[cfg(test)]` because every production caller
+/// reaches the core through `effective_conductance_with_lens`, which
+/// always has a concrete epoch and cap in hand — this default-parameter
+/// form exists so the tests that PIN the default behaviour read as
+/// statements about the defaults rather than as parameter lists.
+#[cfg(test)]
 fn compute_effective_conductance(
     base_conductance: f32,
     created_at_secs: i64,
@@ -1003,9 +1068,59 @@ fn compute_effective_conductance(
     now_secs: i64,
     half_life_secs: f64,
 ) -> f32 {
+    compute_effective_conductance_ratcheted(
+        base_conductance,
+        created_at_secs,
+        reinforcement_timestamps_secs,
+        now_secs,
+        half_life_secs,
+        REINFORCEMENT_EPOCH_SECS_DEFAULT,
+        REINFORCEMENT_CAP_PER_EPOCH_DEFAULT,
+    )
+}
+
+/// The ratcheted core — see THE TWO-RATCHET AGGREGATE CAP above. Events are
+/// clamped to `now` (future-dating lands in the current epoch and shares its
+/// cap), bucketed by absolute epoch, and admitted oldest-first until the
+/// epoch's cap is spent; admission never consults authorship, which is what
+/// makes the cap a property of the AGGREGATE a split cannot reduce. With
+/// every bucket under the cap the result is identical to the un-ratcheted
+/// sum, so an honest link's conductance is untouched.
+///
+/// `epoch_secs <= 0` is not an epoch (division by zero, or a bucket that
+/// grows with time) and clamps to the default, the same posture as
+/// `decay_factor`'s half-life clamp. `cap_per_epoch == 0` is left meaningful:
+/// a reader promising it is saying "count no reinforcement at all — the
+/// decayed base is my whole lens", which is a coherent forgetting schedule,
+/// not a degenerate one.
+fn compute_effective_conductance_ratcheted(
+    base_conductance: f32,
+    created_at_secs: i64,
+    reinforcement_timestamps_secs: &[i64],
+    now_secs: i64,
+    half_life_secs: f64,
+    epoch_secs: i64,
+    cap_per_epoch: usize,
+) -> f32 {
+    let epoch = if epoch_secs > 0 { epoch_secs } else { REINFORCEMENT_EPOCH_SECS_DEFAULT };
     let mut total = base_conductance * decay_factor((now_secs - created_at_secs) as f64, half_life_secs);
-    for &t in reinforcement_timestamps_secs {
-        total += REINFORCE_WEIGHT * decay_factor((now_secs - t) as f64, half_life_secs);
+    let mut admitted_ts: Vec<i64> = reinforcement_timestamps_secs
+        .iter()
+        .map(|&t| t.min(now_secs))
+        .collect();
+    admitted_ts.sort_unstable();
+    let mut current_bucket: Option<i64> = None;
+    let mut admitted_in_bucket: usize = 0;
+    for t in admitted_ts {
+        let bucket = t.div_euclid(epoch);
+        if current_bucket != Some(bucket) {
+            current_bucket = Some(bucket);
+            admitted_in_bucket = 0;
+        }
+        if admitted_in_bucket < cap_per_epoch {
+            total += REINFORCE_WEIGHT * decay_factor((now_secs - t) as f64, half_life_secs);
+            admitted_in_bucket += 1;
+        }
     }
     total
 }
@@ -1022,9 +1137,28 @@ pub fn get_effective_conductance(synaptic_link_action: ActionHash) -> ExternResu
 /// The same read with the half-life named by whoever is reading. Not an extern:
 /// see CONDUCTANCE HALF-LIFE above on why the published signature stays as it
 /// is, and `ConductancePolicy::half_life_secs` for the path a caller uses.
+/// Runs the protocol-default two-ratchet cap; a reader's own epoch/cap promise
+/// arrives through `effective_conductance_with_lens` below.
 fn effective_conductance_with_half_life(
     synaptic_link_action: ActionHash,
     half_life_secs: f64,
+) -> ExternResult<f32> {
+    effective_conductance_with_lens(
+        synaptic_link_action,
+        half_life_secs,
+        REINFORCEMENT_EPOCH_SECS_DEFAULT,
+        REINFORCEMENT_CAP_PER_EPOCH_DEFAULT,
+    )
+}
+
+/// The full reader lens: half-life, reinforcement epoch and per-epoch cap all
+/// named by whoever is reading (or the protocol defaults where they promised
+/// none) — see `ConductancePolicy` for what promising each one means.
+fn effective_conductance_with_lens(
+    synaptic_link_action: ActionHash,
+    half_life_secs: f64,
+    reinforcement_epoch_secs: i64,
+    reinforcement_cap_per_epoch: usize,
 ) -> ExternResult<f32> {
     let record = must_get_valid_record(synaptic_link_action.clone())?;
     let link_action = record.action();
@@ -1055,12 +1189,14 @@ fn effective_conductance_with_half_life(
 
     let now_secs = sys_time()?.as_seconds_and_nanos().0;
 
-    Ok(compute_effective_conductance(
+    Ok(compute_effective_conductance_ratcheted(
         base_conductance,
         created_at_secs,
         &reinforcement_timestamps,
         now_secs,
         half_life_secs,
+        reinforcement_epoch_secs,
+        reinforcement_cap_per_epoch,
     ))
 }
 
@@ -5320,8 +5456,9 @@ pub fn get_conserved_share(payload: GetConservedSharePayload) -> ExternResult<Co
 pub struct ConductancePolicy {
     /// A critique is only counted if its SynapticLink's read-time
     /// effective conductance (base conductance decayed since creation,
-    /// plus one decaying contribution per Reinforcement — see
-    /// get_effective_conductance) is at least this. A critique with no
+    /// plus one decaying contribution per Reinforcement ADMITTED under the
+    /// per-epoch aggregate cap — see get_effective_conductance and THE
+    /// TWO-RATCHET AGGREGATE CAP) is at least this. A critique with no
     /// discoverable SynapticLink at all (should not happen in practice —
     /// create_critique always makes one — but handled defensively) is
     /// treated as conductance 0.0, i.e. excluded by any positive
@@ -5357,6 +5494,31 @@ pub struct ConductancePolicy {
     /// rejects an aggregate read over a field a caller may not have meant to
     /// set — a worse failure than a documented fallback.
     pub half_life_secs: Option<u64>,
+
+    /// The epoch, in seconds, this reader buckets Reinforcement events into
+    /// before the per-epoch aggregate cap applies — the object-keyed half of
+    /// the two-ratchet (see THE TWO-RATCHET AGGREGATE CAP above). `None` is
+    /// the protocol default (one hour, the actor-ratchet's own window).
+    /// Supplying it is the same kind of promise as `half_life_secs`: *"for
+    /// what I am about to count, reinforcement inflow is rate-limited on this
+    /// schedule."* Zero is not an epoch and clamps to the default, exactly as
+    /// a zero half-life does. `#[serde(default)]` so payloads written before
+    /// this field existed still deserialize — absent means default, which is
+    /// also what `None` means.
+    #[serde(default)]
+    pub reinforcement_epoch_secs: Option<u64>,
+
+    /// The most Reinforcement events per epoch — summed across ALL authors,
+    /// never per key — that this reader lets contribute conductance to one
+    /// link. `None` is the protocol default (40, one key's full validation
+    /// allowance: a link can absorb no more per hour than one honest key
+    /// could always emit alone). `Some(0)` is meaningful, not degenerate: it
+    /// promises "count no reinforcement at all — the decayed base is my whole
+    /// lens." Events past the cap stay on the DHT and in every record read;
+    /// only their read-time conductance contribution is declined — a lens,
+    /// not a deletion (Invariants #6 and #9).
+    #[serde(default)]
+    pub reinforcement_cap_per_epoch: Option<u32>,
 }
 
 /// The effective conductance of the SynapticLink create_critique made
@@ -5370,6 +5532,8 @@ fn critique_effective_conductance(
     critique: &Critique,
     critique_action: &ActionHash,
     half_life_secs: f64,
+    reinforcement_epoch_secs: i64,
+    reinforcement_cap_per_epoch: usize,
 ) -> ExternResult<f32> {
     let base: AnyDhtHash = match AnyDhtHash::try_from(critique.target.clone()) {
         Ok(hash) => hash,
@@ -5380,7 +5544,12 @@ fn critique_effective_conductance(
         target_action: critique_action.clone(),
     })?;
     match synaptic_link_action {
-        Some(link_action) => effective_conductance_with_half_life(link_action, half_life_secs),
+        Some(link_action) => effective_conductance_with_lens(
+            link_action,
+            half_life_secs,
+            reinforcement_epoch_secs,
+            reinforcement_cap_per_epoch,
+        ),
         None => Ok(0.0),
     }
 }
@@ -5600,14 +5769,30 @@ pub fn get_discourse_health(payload: GetDiscourseHealthPayload) -> ExternResult<
                 }
 
                 if let Some(ref policy) = payload.conductance_policy {
-                    // The half-life this READER promised, or the default when
-                    // they promised none — see ConductancePolicy.
+                    // The half-life, reinforcement epoch and per-epoch cap
+                    // this READER promised, or the defaults when they
+                    // promised none — see ConductancePolicy. A zero epoch
+                    // clamps inside the ratcheted core, the same way a zero
+                    // half-life clamps inside decay_factor.
                     let half_life = policy
                         .half_life_secs
                         .map(|s| s as f64)
                         .unwrap_or(CONDUCTANCE_HALF_LIFE_SECS);
-                    let effective =
-                        critique_effective_conductance(&critique, record.action_address(), half_life)?;
+                    let epoch = policy
+                        .reinforcement_epoch_secs
+                        .map(|s| s as i64)
+                        .unwrap_or(REINFORCEMENT_EPOCH_SECS_DEFAULT);
+                    let cap = policy
+                        .reinforcement_cap_per_epoch
+                        .map(|c| c as usize)
+                        .unwrap_or(REINFORCEMENT_CAP_PER_EPOCH_DEFAULT);
+                    let effective = critique_effective_conductance(
+                        &critique,
+                        record.action_address(),
+                        half_life,
+                        epoch,
+                        cap,
+                    )?;
                     if effective < policy.min_effective_conductance {
                         continue;
                     }
@@ -6387,11 +6572,19 @@ fn describe_method(
     match conductance {
         None => parts.push("no conductance lens (no decay threshold applied)".to_string()),
         Some(p) => parts.push(format!(
-            "conductance lens: minimum effective conductance {}, half-life {}",
+            "conductance lens: minimum effective conductance {}, half-life {}, reinforcement ratchet {}",
             p.min_effective_conductance,
             match p.half_life_secs {
                 None => "protocol default (30 days)".to_string(),
                 Some(s) => format!("{}s as promised by this reader", s),
+            },
+            match (p.reinforcement_cap_per_epoch, p.reinforcement_epoch_secs) {
+                (None, None) => "protocol default (40 per hour, aggregate)".to_string(),
+                (cap, epoch) => format!(
+                    "{} per {} as promised by this reader",
+                    cap.map(|c| c.to_string()).unwrap_or_else(|| "default 40".to_string()),
+                    epoch.map(|e| format!("{}s", e)).unwrap_or_else(|| "default 3600s".to_string()),
+                ),
             },
         )),
     }
@@ -7260,13 +7453,38 @@ mod tests {
         let m = describe_method(&None, &Some(ConductancePolicy {
             min_effective_conductance: 0.5,
             half_life_secs: Some(604_800),
+            reinforcement_epoch_secs: None,
+            reinforcement_cap_per_epoch: None,
         }));
         assert!(m.contains("604800s as promised by this reader"), "got {}", m);
         let d = describe_method(&None, &Some(ConductancePolicy {
             min_effective_conductance: 0.5,
             half_life_secs: None,
+            reinforcement_epoch_secs: None,
+            reinforcement_cap_per_epoch: None,
         }));
         assert!(d.contains("protocol default (30 days)"), "got {}", d);
+    }
+
+    #[test]
+    fn describe_method_states_the_reinforcement_ratchet_the_reader_promised() {
+        // The two-ratchet cap is a lens the same way the half-life is: two
+        // readings of the same membrane legitimately differ by it, so a
+        // reading that hid which ratchet produced it would be unfalsifiable.
+        let def = describe_method(&None, &Some(ConductancePolicy {
+            min_effective_conductance: 0.5,
+            half_life_secs: None,
+            reinforcement_epoch_secs: None,
+            reinforcement_cap_per_epoch: None,
+        }));
+        assert!(def.contains("reinforcement ratchet protocol default (40 per hour, aggregate)"), "got {}", def);
+        let own = describe_method(&None, &Some(ConductancePolicy {
+            min_effective_conductance: 0.5,
+            half_life_secs: None,
+            reinforcement_epoch_secs: Some(600),
+            reinforcement_cap_per_epoch: Some(5),
+        }));
+        assert!(own.contains("5 per 600s as promised by this reader"), "got {}", own);
     }
 
     #[test]
@@ -7550,6 +7768,155 @@ mod tests {
         let one = compute_effective_conductance(base, created_at, &[now - 1], now, HALF_LIFE);
         let three = compute_effective_conductance(base, created_at, &[now - 1, now - 2, now - 3], now, HALF_LIFE);
         assert!(three > one, "more recent reinforcements should sum to a higher value than one alone");
+    }
+
+    // ── THE TWO-RATCHET AGGREGATE CAP (open-work 3.11r(3)/3.11n) ──────────
+    // The property under test in each arm is stated in the name; the attack
+    // every arm prices is one actor split across N free keys, so authorship
+    // never appears below — the cap must bind on timestamps alone.
+
+    const EPOCH: i64 = REINFORCEMENT_EPOCH_SECS_DEFAULT;
+    const CAP: usize = REINFORCEMENT_CAP_PER_EPOCH_DEFAULT;
+
+    /// `n` events inside the single epoch containing `at` (spread one second
+    /// apart, staying inside the bucket).
+    fn burst(at: i64, n: usize) -> Vec<i64> {
+        let bucket_start = at.div_euclid(EPOCH) * EPOCH;
+        (0..n as i64).map(|i| bucket_start + (i % (EPOCH - 1)).max(0) + 1).collect()
+    }
+
+    #[test]
+    fn aggregate_cap_is_split_neutral_ten_keys_worth_counts_as_one_cap() {
+        // The defect this exists for: N keys x 40/hr land 40N events on one
+        // link. Aggregated-then-ratcheted, 10 keys' worth in one epoch is
+        // worth exactly what the cap admits — the same as one key's worth.
+        let now: i64 = EPOCH * 100;
+        let swarm = compute_effective_conductance(0.0, 0, &burst(now - 10, CAP * 10), now, HALF_LIFE);
+        let one_key = compute_effective_conductance(0.0, 0, &burst(now - 10, CAP), now, HALF_LIFE);
+        assert!(
+            (swarm - one_key).abs() < 0.001,
+            "400 same-epoch events must be worth exactly the cap's 40: swarm {} vs one key {}",
+            swarm, one_key
+        );
+    }
+
+    #[test]
+    fn under_the_cap_the_ratchet_changes_nothing() {
+        // The honest case is untouched: with every epoch bucket under the
+        // cap, the ratcheted sum IS the old unbounded sum. Computed against
+        // the explicit per-event formula rather than a remembered value.
+        let now: i64 = EPOCH * 100;
+        let ts: Vec<i64> = (0..10).map(|i| now - 100 - i * 7).collect();
+        let got = compute_effective_conductance(0.5, 0, &ts, now, HALF_LIFE);
+        let mut want = 0.5 * decay_factor(now as f64, HALF_LIFE);
+        for &t in &ts {
+            want += REINFORCE_WEIGHT * decay_factor((now - t) as f64, HALF_LIFE);
+        }
+        assert!((got - want).abs() < 0.0001, "under the cap: got {} want {}", got, want);
+    }
+
+    #[test]
+    fn staggered_multi_device_usage_is_never_over_penalised() {
+        // The review's named failure mode was the reverse order — summing
+        // per-key maxes — which over-penalises honest multi-device users
+        // whose usage is staggered. Here two devices' events across three
+        // epochs, each epoch under the cap: every event must count.
+        let now: i64 = EPOCH * 100;
+        let mut ts = Vec::new();
+        for e in 1..=3 {
+            ts.extend(burst(now - e * EPOCH, 3)); // device one
+            ts.extend(burst(now - e * EPOCH, 2)); // device two, same epochs
+        }
+        let got = compute_effective_conductance(0.0, 0, &ts, now, HALF_LIFE);
+        let mut want = 0.0;
+        for &t in &ts {
+            want += REINFORCE_WEIGHT * decay_factor((now - t) as f64, HALF_LIFE);
+        }
+        assert!((got - want).abs() < 0.0001, "staggered honest usage must be untouched: got {} want {}", got, want);
+    }
+
+    #[test]
+    fn backdating_cannot_beat_the_cap_and_pays_decay_for_trying() {
+        // Author-set timestamps are the one lever the attacker holds. Spreading
+        // 400 events across ten PAST epochs admits at most 40 per epoch, and
+        // every admitted event is discounted by the decay its claimed age
+        // earns — so the backdated spread is worth no more than ten honest
+        // epochs, and strictly less than the cap undecayed at now.
+        let now: i64 = EPOCH * 100;
+        let mut spread = Vec::new();
+        for e in 1..=10 {
+            spread.extend(burst(now - e * EPOCH, CAP)); // 40 per past epoch = 400 total
+        }
+        let got = compute_effective_conductance(0.0, 0, &spread, now, HALF_LIFE);
+        let mut honest_ten_epochs = 0.0;
+        for e in 1..=10i64 {
+            honest_ten_epochs += CAP as f32
+                * REINFORCE_WEIGHT
+                * decay_factor(((e - 1) * EPOCH) as f64, HALF_LIFE); // generous: each epoch at its newest edge
+        }
+        assert!(got <= honest_ten_epochs, "backdated spread {} must not beat its honest-epochs bound {}", got, honest_ten_epochs);
+        let undecayed_now = compute_effective_conductance(0.0, 0, &burst(now - 10, CAP * 10), now, HALF_LIFE);
+        assert!(got < undecayed_now * 10.0, "and the whole 400 is bounded, not merely re-bucketed");
+    }
+
+    #[test]
+    fn future_dating_clamps_into_the_current_epoch_and_shares_its_cap() {
+        // decay_factor already clamps elapsed <= 0 to 1.0, so a future-dated
+        // event cannot earn MORE weight than a present one; the ratchet also
+        // clamps its BUCKET to now's epoch, so 80 future events compete for
+        // the same 40 admissions as present ones instead of opening a fresh
+        // future bucket.
+        let now: i64 = EPOCH * 100 + 500;
+        let future: Vec<i64> = (0..CAP as i64 * 2).map(|i| now + 10_000 + i).collect();
+        let got = compute_effective_conductance(0.0, 0, &future, now, HALF_LIFE);
+        let cap_at_full_weight = CAP as f32 * REINFORCE_WEIGHT;
+        assert!(
+            (got - cap_at_full_weight).abs() < 0.001,
+            "80 future-dated events must be worth exactly the current epoch's 40 at weight 1.0, got {}",
+            got
+        );
+    }
+
+    #[test]
+    fn a_reader_promising_cap_zero_gets_the_decayed_base_alone() {
+        // Some(0) is a meaningful promise — "count no reinforcement at all" —
+        // not a degenerate input; see ConductancePolicy.
+        let now: i64 = EPOCH * 100;
+        let got = compute_effective_conductance_ratcheted(
+            1.0, 0, &burst(now - 10, 25), now, HALF_LIFE, EPOCH, 0,
+        );
+        let base_only = 1.0 * decay_factor(now as f64, HALF_LIFE);
+        assert!((got - base_only).abs() < 0.0001, "cap 0 must leave the decayed base alone: got {} want {}", got, base_only);
+    }
+
+    #[test]
+    fn a_zero_epoch_clamps_to_the_default_like_a_zero_half_life() {
+        let now: i64 = EPOCH * 100;
+        let ts = burst(now - 10, CAP * 3);
+        let clamped = compute_effective_conductance_ratcheted(0.0, 0, &ts, now, HALF_LIFE, 0, CAP);
+        let default_epoch = compute_effective_conductance_ratcheted(0.0, 0, &ts, now, HALF_LIFE, EPOCH, CAP);
+        assert!((clamped - default_epoch).abs() < 0.0001, "epoch 0 is not an epoch and must clamp: {} vs {}", clamped, default_epoch);
+    }
+
+    #[test]
+    fn admission_is_oldest_first_within_an_epoch() {
+        // The bucket's budget is consumed in arrival order, like the rate
+        // limiter it is — and oldest-first is also the conservative choice:
+        // the admitted events are the MOST decayed ones, so an attacker
+        // cannot steer admission toward their freshest writes by flooding.
+        let now: i64 = EPOCH * 100;
+        let bucket_start = (now - 10).div_euclid(EPOCH) * EPOCH;
+        // CAP old events at the epoch's start, then one newer event.
+        let mut ts: Vec<i64> = (0..CAP as i64).map(|i| bucket_start + 1 + i).collect();
+        let newest = bucket_start + EPOCH - 1;
+        ts.push(newest);
+        let got = compute_effective_conductance(0.0, 0, &ts, now, HALF_LIFE);
+        let mut want = 0.0;
+        for i in 0..CAP as i64 {
+            want += REINFORCE_WEIGHT * decay_factor((now - (bucket_start + 1 + i)) as f64, HALF_LIFE);
+        }
+        // The newest event found the bucket full and was declined.
+        assert!((got - want).abs() < 0.0001, "the newest event must be the one declined: got {} want {}", got, want);
     }
 
     // --- count_attestations_pure -----------------------------------------
