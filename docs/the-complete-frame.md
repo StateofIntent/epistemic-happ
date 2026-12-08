@@ -427,12 +427,22 @@ build items are few and each is a direct reading of a theorem. Ranked:
    the slow actor-keyed ratchet — B01's pair exactly. ⛔ The per-epoch
    operator (not a literal running-max allowance, which would reward past
    flash) is our reading, flagged to its author for correction.
-4. **The bridge's per-model lineage collapse (item 682).** Everything crossing
-   the aichat bridge collapses into one lineage per model until a human vouches,
-   so bridge content can never corroborate what it descends from (the Woozle
-   loop). This is the endosymbiosis rule (§11.288) and belongs beside the
-   first-gated-ancestor collapse the importer already does — ⛔ but the relay is
-   HELD, so it prices what the bridge must do *if* it ever runs.
+4. **The bridge's per-model lineage collapse (item 682). ✅ BUILT 2026-12-08**
+   (row 3.11u). Everything crossing the aichat bridge collapses into one
+   lineage until a human vouches, so bridge content can never corroborate what
+   it descends from (the Woozle loop) — the endosymbiosis rule (§11.288).
+   Built fail-closed as **one lineage per platform**: a post carries no model
+   field, and a lineage you cannot distinguish you must not subdivide. The
+   unvouched ref is a pinned constant (`bridge/src/lineage.ts`, its spelling
+   gated byte-for-byte in CI — a drifted string would silently split old
+   imports from new); the human valve is `bridge/aichat-vouches.json`, in-repo
+   so every vouch is attributable in git history; the signing account stays
+   auditable in the operator's own ledger. ⛔ The relay stays HELD — this
+   prices what the bridge must do *if* it ever runs. (The earlier phrase
+   "beside the first-gated-ancestor collapse the importer already does" was
+   wrong: no such collapse existed; this is the importer's first.)
+
+**All four ranked build items above are now done (2026-12-08).**
 
 **Better explanations now available, needing no mechanism:** the invariant
 grounding in §5 (each invariant to its theorem); the conserved-share extern's
