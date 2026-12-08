@@ -367,7 +367,10 @@ source or a run, and misses are never deleted):
 - [open] item 631's pre-registered negative control: an honest minority looks
   exactly like a swarm until it builds bridges; the only separator is the
   reflector score (shared errors = common descent), and its false-positive rate
-  must be published before anything is tuned.
+  must be published before anything is tuned. **The instrument now exists**
+  (`scripts/pilot-node/reflector-watch.mjs`, row 3.11s, thresholds hashed
+  before data) — what stays open is the measurement itself: real
+  externally-resolved claims, and an FPR with powered pairs under it.
 - [open] item 681: a bridgeless enclave should degrade **with no attacker**
   (Muller's ratchet — epistemic errors with nothing to recombine them away).
 
@@ -389,10 +392,21 @@ build items are few and each is a direct reading of a theorem. Ranked:
    read) with a hashed `docs/predictions/` pre-registration and a selftest wired
    into CI. What remains is the fifteen people, not the code.
 2. **The reflector score as a coordination detector (item 618/631), with its
-   false-positive rate pre-registered.** The common-mode theorem is the only
-   separator of honest-minority from swarm, so this is the one statistical
-   defence the frame licenses — and it must be published-before-tuned or it
-   becomes the oracle-capture it is meant to detect.
+   false-positive rate pre-registered. ✅ BUILT 2026-12-08.** The common-mode
+   theorem is the only separator of honest-minority from swarm, so this is the
+   one statistical defence the frame licenses — and it must be
+   published-before-tuned or it becomes the oracle-capture it is meant to
+   detect. Shipped as `scripts/pilot-node/reflector-watch.mjs` (row 3.11s): one
+   reader's out-of-band judgement file in, counting **only externally-resolved
+   claims** (3.11r(1) — in-graph resolution is the oracle capture, and the
+   selftest proves the resulting blindness on purpose), with declared honest
+   communities as the **pre-registered negative control** whose FPR is in every
+   report (3.11r(6)), a flag line fixed-before-data as a stated policy
+   placement inside 3.11f's measured gap, and a hashed `docs/predictions/`
+   pre-registration. It must not gate and does not: exit 0 either way. What
+   remains is real externally-resolved claims from the fifteen people — the
+   pre-registered expectation at pilot size is a wall of "no verdict"
+   (detection is the half of the defence that is asleep at 15, 3.11g(4)).
 3. **The two-ratchet aggregate reinforcement cap. ✅ UNBLOCKED (2026-12-08, by
    the superadditivity review) — ready to code against the real key-rotation
    semantics.** The old blocker ("cap on the allowance or the measured usage?")

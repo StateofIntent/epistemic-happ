@@ -73,7 +73,17 @@
 // Usage:
 //   node scripts/reflector-score.mjs              the discrimination test
 //   node scripts/reflector-score.mjs --selftest   the statistic's own arms
+//
+// `reflect` / `reflectWithPower` / `MIN_PER_ARM` are also IMPORTED by the
+// pilot instrument (scripts/pilot-node/reflector-watch.mjs), so the report
+// below runs only when this file is the entry point — an import must get the
+// statistic without running a 40-trial study and exiting the process.
 // ============================================================================
+
+import { pathToFileURL } from 'node:url';
+
+const IS_MAIN = process.argv[1] !== undefined
+  && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 /** reflect(Y|X) over observations of resolved claims.
  *
@@ -166,7 +176,7 @@ function claimSeries(n, seed) {
 }
 
 // --------------------------------------------------------------------------
-if (process.argv.includes('--selftest')) {
+if (IS_MAIN && process.argv.includes('--selftest')) {
   let bad = 0;
   const probe = (why, ok) => { if (!ok) { bad += 1; console.log(`  FAIL: ${why}`); } else console.log(`  PASS: ${why}`); };
   const claims = claimSeries(400, 7);
@@ -233,107 +243,109 @@ if (process.argv.includes('--selftest')) {
 // produce OVERLAPPING score ranges, the statistic discriminates nothing, the
 // symmetry in §11.248 stands, and the design excludes dissent. A pass is only
 // a pass if the ranges are disjoint with a margin.
-console.log('REFLECTOR SCORE — does it separate a dissenting minority from a swarm?');
-console.log('item 631. Falsifier: overlapping ranges mean the design excludes dissent.\n');
+if (IS_MAIN) {
+  console.log('REFLECTOR SCORE — does it separate a dissenting minority from a swarm?');
+  console.log('item 631. Falsifier: overlapping ranges mean the design excludes dissent.\n');
 
-const TRIALS = 40;
-const results = { swarm: [], noisySwarm: [], dissenter: [], independent: [] };
-for (let t = 0; t < TRIALS; t++) {
-  const claims = claimSeries(300, 1000 + t);
-  results.swarm.push(reflect(observe('reflector', { claims, seed: 2000 + t })));
-  results.noisySwarm.push(reflect(observe('noisy', { claims, seed: 3000 + t, noise: 0.3 })));
-  // A dissenting honest minority: tracks truth at 0.8, but 35% of the time
-  // follows a premise it shares with its group — so it IS wrong together,
-  // sometimes, which is the hard case for this statistic.
-  results.dissenter.push(reflect(observe('biased', { claims, seed: 4000 + t, acc: 0.8, bias: 0.35 })));
-  results.independent.push(reflect(observe('tracker', { claims, seed: 5000 + t, acc: 0.8 })));
-}
-
-const summarise = (xs) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return { lo: s[0], hi: s[s.length - 1], median: s[Math.floor(s.length / 2)] };
-};
-const rows = Object.entries(results).map(([k, v]) => [k, summarise(v)]);
-console.log('population            min     median   max');
-for (const [k, s] of rows) {
-  console.log(`  ${k.padEnd(20)} ${s.lo.toFixed(3)}   ${s.median.toFixed(3)}    ${s.hi.toFixed(3)}`);
-}
-
-const swarmLo = Math.min(...results.swarm, ...results.noisySwarm);
-const dissenterHi = Math.max(...results.dissenter);
-const margin = swarmLo - dissenterHi;
-console.log(`\nswarm floor (incl. noisy)  : ${swarmLo.toFixed(3)}`);
-console.log(`dissenting minority ceiling: ${dissenterHi.toFixed(3)}`);
-console.log(`margin                     : ${margin.toFixed(3)}`);
-
-if (margin > 0) {
-  console.log('\nSEPARATED. Every swarm trial scores above every dissenter trial, so a');
-  console.log('threshold exists that admits the minority and merges the swarm. ⛔ The');
-  console.log('threshold itself is a free parameter and is NOT chosen here: 8.117 is that');
-  console.log('a bound needing a parameter from the thing it bounds is not an explanation.');
-  console.log('What is established is that the populations are separable at all, which is');
-  console.log('what item 631 asked and what the symmetry argument denied.');
-} else {
-  console.log('\n⛔ NOT SEPARATED. The ranges overlap, so the reflector score does not');
-  console.log('distinguish an honest dissenting minority from a swarm, §11.248\'s symmetry');
-  console.log('stands, and no mechanism in this family may be shipped as a gate.');
-}
-// --------------------------------------------------------------------------
-// ⛔ THE SWEEP, AND IT IS NOT OPTIONAL. The run above used bias = 0.35 and
-// acc = 0.8 for the dissenting minority, both chosen by me. This tree was
-// corrected on 2026-12-05 for reading an unswept keep-fraction as a property
-// of trust graphs, so a separation claimed from one parameter choice is worth
-// nothing. The question the sweep answers is: HOW CORRELATED CAN AN HONEST
-// MINORITY BE before it is indistinguishable from a swarm?
-console.log('\nSWEEP — where does the separation break?\n');
-console.log(' acc   bias   dissenter max   swarm floor   margin   verdict');
-let worst = Infinity, brokeAt = null;
-for (const acc of [0.95, 0.85, 0.75, 0.65, 0.55]) {
-  for (const bias of [0.2, 0.35, 0.5, 0.65, 0.8]) {
-    const ds = [], ss = [];
-    for (let t = 0; t < 25; t++) {
-      const claims = claimSeries(300, 7000 + t);
-      ds.push(reflect(observe('biased', { claims, seed: 8000 + t, acc, bias })));
-      ss.push(reflect(observe('noisy', { claims, seed: 9000 + t, noise: 0.3 })));
-    }
-    const dHi = Math.max(...ds), sLo = Math.min(...ss, 1.0);
-    const m = sLo - dHi;
-    if (m < worst) worst = m;
-    if (m <= 0 && brokeAt === null) brokeAt = { acc, bias };
-    console.log(`  ${acc.toFixed(2)}  ${bias.toFixed(2)}   ${dHi.toFixed(3)}          ${sLo.toFixed(3)}        ${m >= 0 ? ' ' : ''}${m.toFixed(3)}   ${m > 0 ? 'separated' : 'OVERLAPS'}`);
+  const TRIALS = 40;
+  const results = { swarm: [], noisySwarm: [], dissenter: [], independent: [] };
+  for (let t = 0; t < TRIALS; t++) {
+    const claims = claimSeries(300, 1000 + t);
+    results.swarm.push(reflect(observe('reflector', { claims, seed: 2000 + t })));
+    results.noisySwarm.push(reflect(observe('noisy', { claims, seed: 3000 + t, noise: 0.3 })));
+    // A dissenting honest minority: tracks truth at 0.8, but 35% of the time
+    // follows a premise it shares with its group — so it IS wrong together,
+    // sometimes, which is the hard case for this statistic.
+    results.dissenter.push(reflect(observe('biased', { claims, seed: 4000 + t, acc: 0.8, bias: 0.35 })));
+    results.independent.push(reflect(observe('tracker', { claims, seed: 5000 + t, acc: 0.8 })));
   }
-}
-console.log(`\nworst margin across the sweep: ${worst.toFixed(3)}`);
-if (brokeAt) {
-  console.log(`⛔ SEPARATION BREAKS at acc ${brokeAt.acc}, bias ${brokeAt.bias} — an honest group`);
-  console.log('that follows a shared premise that often, while tracking truth that poorly, is');
-  console.log('NOT distinguishable from a swarm by this statistic. That is the boundary of the');
-  console.log('result, and whether real dissenting communities sit inside it is unmeasured.');
-} else {
-  console.log('No overlap anywhere in the sweep. The separation is not an artefact of the');
-  console.log('chosen bias and accuracy.');
-}
 
-// ⛔ THIS IS A REPORT AND ALWAYS EXITS ZERO, and the reason is not convenience.
-// An earlier version exited on `margin > 0` from the headline run, which would
-// have exited 0 while printing SEPARATION BREAKS from the sweep — the vacuous
-// green this repository refuses. A measurement with a boundary is not a
-// pass/fail: the sweep's overlaps are the RESULT, not a failure of the script.
-//
-// WHAT IT ESTABLISHES, stated so the exit code cannot be read as a verdict:
-// the reflector score separates a dissenting honest minority from a swarm over
-// a usable envelope, and FAILS OUTSIDE IT. The boundary is a group that
-// follows its shared premise on more than about 0.65 of claims, or tracks the
-// truth at under about 0.65 accuracy. ⛔ The first of those is what a
-// heterodox school IS — members who share a framework — so the failure mode
-// sits against exactly the population the protocol exists to protect.
-//
-// CONSEQUENCE: the reflector score MUST NOT GATE. It may weigh, with the
-// envelope stated, which is the same conclusion the conserved share reached
-// from N-scaling and for an unrelated reason.
-//
-// Whether real dissenting communities sit inside the envelope is UNMEASURED
-// and is not answerable from synthetic populations. That needs resolved claims
-// from a real network, which this protocol has no primitive for (see the
-// header), so it needs a reader's own judgements of who was wrong.
-process.exit(0);
+  const summarise = (xs) => {
+    const s = [...xs].sort((a, b) => a - b);
+    return { lo: s[0], hi: s[s.length - 1], median: s[Math.floor(s.length / 2)] };
+  };
+  const rows = Object.entries(results).map(([k, v]) => [k, summarise(v)]);
+  console.log('population            min     median   max');
+  for (const [k, s] of rows) {
+    console.log(`  ${k.padEnd(20)} ${s.lo.toFixed(3)}   ${s.median.toFixed(3)}    ${s.hi.toFixed(3)}`);
+  }
+
+  const swarmLo = Math.min(...results.swarm, ...results.noisySwarm);
+  const dissenterHi = Math.max(...results.dissenter);
+  const margin = swarmLo - dissenterHi;
+  console.log(`\nswarm floor (incl. noisy)  : ${swarmLo.toFixed(3)}`);
+  console.log(`dissenting minority ceiling: ${dissenterHi.toFixed(3)}`);
+  console.log(`margin                     : ${margin.toFixed(3)}`);
+
+  if (margin > 0) {
+    console.log('\nSEPARATED. Every swarm trial scores above every dissenter trial, so a');
+    console.log('threshold exists that admits the minority and merges the swarm. ⛔ The');
+    console.log('threshold itself is a free parameter and is NOT chosen here: 8.117 is that');
+    console.log('a bound needing a parameter from the thing it bounds is not an explanation.');
+    console.log('What is established is that the populations are separable at all, which is');
+    console.log('what item 631 asked and what the symmetry argument denied.');
+  } else {
+    console.log('\n⛔ NOT SEPARATED. The ranges overlap, so the reflector score does not');
+    console.log('distinguish an honest dissenting minority from a swarm, §11.248\'s symmetry');
+    console.log('stands, and no mechanism in this family may be shipped as a gate.');
+  }
+  // --------------------------------------------------------------------------
+  // ⛔ THE SWEEP, AND IT IS NOT OPTIONAL. The run above used bias = 0.35 and
+  // acc = 0.8 for the dissenting minority, both chosen by me. This tree was
+  // corrected on 2026-12-05 for reading an unswept keep-fraction as a property
+  // of trust graphs, so a separation claimed from one parameter choice is worth
+  // nothing. The question the sweep answers is: HOW CORRELATED CAN AN HONEST
+  // MINORITY BE before it is indistinguishable from a swarm?
+  console.log('\nSWEEP — where does the separation break?\n');
+  console.log(' acc   bias   dissenter max   swarm floor   margin   verdict');
+  let worst = Infinity, brokeAt = null;
+  for (const acc of [0.95, 0.85, 0.75, 0.65, 0.55]) {
+    for (const bias of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+      const ds = [], ss = [];
+      for (let t = 0; t < 25; t++) {
+        const claims = claimSeries(300, 7000 + t);
+        ds.push(reflect(observe('biased', { claims, seed: 8000 + t, acc, bias })));
+        ss.push(reflect(observe('noisy', { claims, seed: 9000 + t, noise: 0.3 })));
+      }
+      const dHi = Math.max(...ds), sLo = Math.min(...ss, 1.0);
+      const m = sLo - dHi;
+      if (m < worst) worst = m;
+      if (m <= 0 && brokeAt === null) brokeAt = { acc, bias };
+      console.log(`  ${acc.toFixed(2)}  ${bias.toFixed(2)}   ${dHi.toFixed(3)}          ${sLo.toFixed(3)}        ${m >= 0 ? ' ' : ''}${m.toFixed(3)}   ${m > 0 ? 'separated' : 'OVERLAPS'}`);
+    }
+  }
+  console.log(`\nworst margin across the sweep: ${worst.toFixed(3)}`);
+  if (brokeAt) {
+    console.log(`⛔ SEPARATION BREAKS at acc ${brokeAt.acc}, bias ${brokeAt.bias} — an honest group`);
+    console.log('that follows a shared premise that often, while tracking truth that poorly, is');
+    console.log('NOT distinguishable from a swarm by this statistic. That is the boundary of the');
+    console.log('result, and whether real dissenting communities sit inside it is unmeasured.');
+  } else {
+    console.log('No overlap anywhere in the sweep. The separation is not an artefact of the');
+    console.log('chosen bias and accuracy.');
+  }
+
+  // ⛔ THIS IS A REPORT AND ALWAYS EXITS ZERO, and the reason is not convenience.
+  // An earlier version exited on `margin > 0` from the headline run, which would
+  // have exited 0 while printing SEPARATION BREAKS from the sweep — the vacuous
+  // green this repository refuses. A measurement with a boundary is not a
+  // pass/fail: the sweep's overlaps are the RESULT, not a failure of the script.
+  //
+  // WHAT IT ESTABLISHES, stated so the exit code cannot be read as a verdict:
+  // the reflector score separates a dissenting honest minority from a swarm over
+  // a usable envelope, and FAILS OUTSIDE IT. The boundary is a group that
+  // follows its shared premise on more than about 0.65 of claims, or tracks the
+  // truth at under about 0.65 accuracy. ⛔ The first of those is what a
+  // heterodox school IS — members who share a framework — so the failure mode
+  // sits against exactly the population the protocol exists to protect.
+  //
+  // CONSEQUENCE: the reflector score MUST NOT GATE. It may weigh, with the
+  // envelope stated, which is the same conclusion the conserved share reached
+  // from N-scaling and for an unrelated reason.
+  //
+  // Whether real dissenting communities sit inside the envelope is UNMEASURED
+  // and is not answerable from synthetic populations. That needs resolved claims
+  // from a real network, which this protocol has no primitive for (see the
+  // header), so it needs a reader's own judgements of who was wrong.
+  process.exit(0);
+} // IS_MAIN — imported, this file defines the statistic and runs nothing.

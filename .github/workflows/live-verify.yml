@@ -332,6 +332,24 @@ jobs:
       - name: throne-watch — reference concentration, each alarm reachable
         run: node scripts/pilot-node/root-set-metrics.mjs --selftest
 
+      # The reflector statistic (3.11f, item 631). Built 2026-12-06 and cited
+      # by three rows, but its selftest ran in CI nowhere until the pilot
+      # instrument below started IMPORTING it — a cited statistic whose
+      # null-not-1 rule could regress silently. 13 probes, no conductor.
+      - name: reflector score — the statistic's own arms (null-not-1, noise, power)
+        run: node scripts/reflector-score.mjs --selftest
+
+      # The reflector-watch (3.11r(1)/(6), items 631/618). The pilot
+      # coordination detector over the statistic above: exogenous-only claim
+      # filter observed excluding (and observed BLIND to copying confined to
+      # in-graph claims, which is that rule's cost, on purpose), the
+      # negative-control FPR observed at 0, above 0, and UNMEASURABLE (never
+      # 0 over zero powered pairs), under-power never flagging. The live
+      # measurement over a real reader's judgement file is hand-run, like the
+      # throne-watch, because the input is a reader's own out-of-band record.
+      - name: reflector-watch — exogenous-only filter, FPR arms, power floor
+        run: node scripts/pilot-node/reflector-watch.mjs --selftest
+
       - name: row-status — no row says CLOSED in its body and open in its column
         run: node scripts/check-row-status.mjs
 
