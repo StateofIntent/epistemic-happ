@@ -407,20 +407,26 @@ build items are few and each is a direct reading of a theorem. Ranked:
    remains is real externally-resolved claims from the fifteen people — the
    pre-registered expectation at pilot size is a wall of "no verdict"
    (detection is the half of the defence that is asleep at 15, 3.11g(4)).
-3. **The two-ratchet aggregate reinforcement cap. ✅ UNBLOCKED (2026-12-08, by
-   the superadditivity review) — ready to code against the real key-rotation
-   semantics.** The old blocker ("cap on the allowance or the measured usage?")
-   is answered by superadditivity, and the real question was one level down in
-   the order of operations. **Allowance-per-key is the quantity splitting
-   multiplies, so it cannot be the cap.** The split-neutral quantity is
-   **measured usage aggregated across keys *before* the ratchet applies — the
-   high-water mark *of the sum*** — which is the flow bound's own shape. ⛔ **The
-   failure mode to avoid is the reverse order:** summing per-key high-water marks
-   (the sum *of* maxes), which exceeds the max *of* the sum for staggered usage
-   and over-penalises honest multi-device users rather than catching splitters.
-   **So: aggregate, then ratchet.** Reasoned from the flow bound plus
-   superadditivity, not from their implementation — check it against the actual
-   key-rotation semantics before it lands.
+3. **The two-ratchet aggregate reinforcement cap. ✅ BUILT 2026-12-08** (row
+   3.11t), after the semantics check the unblock asked for. The old blocker
+   ("cap on the allowance or the measured usage?") is answered by
+   superadditivity: **allowance-per-key is the quantity splitting multiplies,
+   so it cannot be the cap** — the split-neutral quantity is **measured usage
+   aggregated across keys *before* the ratchet applies**, never the sum of
+   per-key maxes (which exceeds the max of the sum for staggered usage and
+   over-penalises honest multi-device users). **The semantics check settled
+   *where*:** DHT validation is deterministic over the author's own chain, so
+   it structurally cannot ask the cross-author question — the object-keyed
+   half therefore lives at read time, in the one pure function every
+   conductance consumer funnels through. Shipped as a per-epoch cap on the
+   cross-key sum (events bucketed by epoch, admitted oldest-first, authorship
+   never consulted), robust to author-set timestamps because the cap and the
+   decay read the same timestamp; defaults equal one key's own validation
+   allowance (40/hr) and both epoch and cap are reader-promised
+   `ConductancePolicy` fields. The existing per-key validation cap stays as
+   the slow actor-keyed ratchet — B01's pair exactly. ⛔ The per-epoch
+   operator (not a literal running-max allowance, which would reward past
+   flash) is our reading, flagged to its author for correction.
 4. **The bridge's per-model lineage collapse (item 682).** Everything crossing
    the aichat bridge collapses into one lineage per model until a human vouches,
    so bridge content can never corroborate what it descends from (the Woozle
