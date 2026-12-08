@@ -5435,6 +5435,106 @@ pub fn get_conserved_share(payload: GetConservedSharePayload) -> ExternResult<Co
 }
 
 // ============================================================================
+// THE CONSERVED ENGAGEMENT HALF — h, under unit budgets (item 636).
+//
+// docs/h-budgets-the-conserved-engagement-half.md, rows 3.11x/3.11z. π
+// (get_conserved_share, above) is the attestation half of the weight: who
+// vouches you. h is the ENGAGEMENT half: who engages your content, weighted
+// by the engager's own π. The combined weight is w = λ·π + (1−λ)·h.
+//
+// THE DEFINITION (Stacc's, 3.11r(2); decided D1/D3/D4 2026-12-09):
+//
+//   h(v) = Σ_u π(u) · b(u→v),   b(u→v) = events(u→v) / total_events(u)
+//
+// where an engagement event is a SynapticLink authored by u targeting a Claim
+// authored by v, OR a Reinforcement authored by u on such a SynapticLink (D1).
+// A Critique is NOT a separate event: create_critique already emits a
+// SynapticLink, so counting the critique too would count one act twice — a
+// component present in every critique by construction carries no information
+// (the gradient-blindness lesson). All critique modes count, no valence
+// distinction (D3): excluding adversarial engagement would require the
+// protocol to judge valence, which Invariant 1 forbids.
+//
+// WHY IT RESISTS SPLITTING, AND WHERE THE GUARANTEE ACTUALLY LIVES. b(u→v) ≤ 1
+// and Σ_v b(u→v) ≤ 1 (an engager's budget is conserved across targets), so an
+// engager contributes at most its own π(u) in total. Splitting one engager
+// into N keys DOUBLES the raw budget (each key gets its own unit) — but each
+// key's contribution is π-weighted, and Σ π(uᵢ) over a split is flow-bounded
+// exactly as everywhere else in this frame. So
+//
+//   h(v) ≤ Σ_{u engaging v} π(u) ≤ the flow bound on that engager set,
+//
+// and the headline consequence is the flood defence: an UNVOUCHED swarm has
+// π ≈ 0 in any gated lens, so it contributes ≈ 0 to h regardless of how many
+// events it manufactures or how it splits. That is the 83.2% fresh-base flood
+// (3.11v) priced at the swarm's π, which a gated lens sets to zero. π is the
+// conservation; b ≤ 1 is only the per-key cap.
+//
+// THE COMBINER IS LINEAR, AND THAT IS A PROTOCOL INVARIANT, NOT A STYLE
+// CHOICE. w = λ·π + (1−λ)·h. ⛔ No concave transform (√, log) may touch any
+// share before combining — `√a₁+√a₂ > √(a₁+a₂)` reopens the splitting attack
+// at the last step. weighted_share_pure is linear and the selftest FAILS if
+// anyone makes it otherwise.
+//
+// These are the PURE cores. The host-wired externs (get_engagement_share,
+// get_weighted_share) gather π, the events, and each engager's TOTAL from its
+// own source chain (D4: get_agent_activity, never the visible subgraph, which
+// is fail-open) with the conserved share's reach-ceiling discipline; they land
+// with a conductor harness, because DHT I/O is not something an exit code
+// measures.
+// ============================================================================
+
+/// h(v) = Σ_u π(u)·b(u→v), b(u→v) = events(u→v)/total_events(u). Pure: π, the
+/// per-event (engager → target) pairs, and each engager's TOTAL engagement
+/// count are all supplied, so every splitting property below is unit-testable
+/// with no conductor.
+///
+/// `events` carries ONE entry per engagement event; repeats of a pair are its
+/// multiplicity and are summed. An engager missing from `totals`, or with a
+/// total of 0, or with π 0, contributes nothing (never a divide-by-zero, and
+/// never free weight). Only targets in `candidates` are scored.
+#[allow(dead_code)] // wired by get_engagement_share — lands with its conductor harness, next PR
+fn engagement_share_pure(
+    pi: &HashMap<AgentPubKey, f64>,
+    events: &[(AgentPubKey, AgentPubKey)],
+    totals: &HashMap<AgentPubKey, u64>,
+    candidates: &[AgentPubKey],
+) -> HashMap<AgentPubKey, f64> {
+    let cand: HashSet<&AgentPubKey> = candidates.iter().collect();
+    let mut count: HashMap<(AgentPubKey, AgentPubKey), u64> = HashMap::new();
+    for (u, v) in events {
+        if cand.contains(v) {
+            *count.entry((u.clone(), v.clone())).or_insert(0) += 1;
+        }
+    }
+    let mut h: HashMap<AgentPubKey, f64> =
+        candidates.iter().map(|c| (c.clone(), 0.0)).collect();
+    for ((u, v), c) in count {
+        let total = *totals.get(&u).unwrap_or(&0);
+        let piu = *pi.get(&u).unwrap_or(&0.0);
+        if total == 0 || piu == 0.0 {
+            continue;
+        }
+        // b(u→v) = c/total ∈ (0,1]; contribution π(u)·b.
+        if let Some(slot) = h.get_mut(&v) {
+            *slot += piu * (c as f64) / (total as f64);
+        }
+    }
+    h
+}
+
+/// w = λ·π + (1−λ)·h. ⛔ LINEAR BY CONTRACT (see the section header): a concave
+/// transform on either share before this combination reopens the splitting
+/// attack, and the selftest's additivity arm fails if this stops being linear.
+/// λ is clamped to [0,1]; outside that it is not a convex weight. λ = 1 is pure
+/// π — today's behaviour, h inert (D2's default).
+#[allow(dead_code)] // wired by get_weighted_share — lands with its conductor harness, next PR
+fn weighted_share_pure(pi: f64, h: f64, lambda: f64) -> f64 {
+    let l = lambda.clamp(0.0, 1.0);
+    l * pi + (1.0 - l) * h
+}
+
+// ============================================================================
 // DISCOURSE HEALTH
 // ============================================================================
 
@@ -7768,6 +7868,139 @@ mod tests {
         let one = compute_effective_conductance(base, created_at, &[now - 1], now, HALF_LIFE);
         let three = compute_effective_conductance(base, created_at, &[now - 1, now - 2, now - 3], now, HALF_LIFE);
         assert!(three > one, "more recent reinforcements should sum to a higher value than one alone");
+    }
+
+    // ── THE CONSERVED ENGAGEMENT HALF — h (item 636, rows 3.11x/3.11z) ────
+    // Every arm proves a property of the DECISIONS, not an implementation
+    // detail; the headline is that an unvouched swarm (π 0) contributes 0 to
+    // h however it splits or floods — the 3.11v flood priced at its π.
+
+    #[test]
+    fn engagement_an_engager_contributes_at_most_its_own_pi_across_all_targets() {
+        // Σ_v b(u→v) ≤ 1, so Σ_v contribution(u) = π(u)·Σ_v b ≤ π(u). The
+        // budget cap, before π even does its work.
+        let u = fixture_agent(1);
+        let (v1, v2) = (fixture_agent(10), fixture_agent(11));
+        let mut pi = HashMap::new();
+        pi.insert(u.clone(), 0.4);
+        let mut totals = HashMap::new();
+        totals.insert(u.clone(), 10); // u did 10 things total
+        // u engaged v1 three times, v2 twice; the other 5 were elsewhere.
+        let events = vec![
+            (u.clone(), v1.clone()), (u.clone(), v1.clone()), (u.clone(), v1.clone()),
+            (u.clone(), v2.clone()), (u.clone(), v2.clone()),
+        ];
+        let h = engagement_share_pure(&pi, &events, &totals, &[v1.clone(), v2.clone()]);
+        let sum: f64 = h.values().sum();
+        assert!(sum <= 0.4 + 1e-12, "engager's total contribution {} must not exceed its π 0.4", sum);
+        // and it is exactly π·(5/10) since 5 of 10 events were in-candidate.
+        assert!((sum - 0.4 * 0.5).abs() < 1e-12, "got {}", sum);
+    }
+
+    #[test]
+    fn engagement_h_of_a_target_is_bounded_by_the_pi_mass_of_its_engagers() {
+        // h(v) ≤ Σ_{u engaging v} π(u). The per-target bound that makes the
+        // whole thing flow-bounded.
+        let (a, b) = (fixture_agent(1), fixture_agent(2));
+        let v = fixture_agent(10);
+        let mut pi = HashMap::new();
+        pi.insert(a.clone(), 0.3);
+        pi.insert(b.clone(), 0.2);
+        let mut totals = HashMap::new();
+        totals.insert(a.clone(), 2);
+        totals.insert(b.clone(), 4);
+        let events = vec![
+            (a.clone(), v.clone()), (a.clone(), v.clone()),   // a: all 2 on v → b=1
+            (b.clone(), v.clone()),                            // b: 1 of 4 on v → b=0.25
+        ];
+        let h = engagement_share_pure(&pi, &events, &totals, &[v.clone()]);
+        let hv = h[&v];
+        assert!(hv <= 0.3 + 0.2 + 1e-12, "h(v) {} must not exceed the π-mass 0.5 of its engagers", hv);
+        assert!((hv - (0.3 * 1.0 + 0.2 * 0.25)).abs() < 1e-12, "got {}", hv);
+    }
+
+    #[test]
+    fn engagement_an_unvouched_swarm_contributes_nothing_however_it_floods() {
+        // THE HEADLINE (3.11v's flood residual, now priced). A swarm with
+        // π = 0 in this gated lens manufactures a huge flood of events on the
+        // target; h is unmoved, because every contribution is π-weighted.
+        let honest = fixture_agent(1);
+        let v = fixture_agent(10);
+        let mut pi = HashMap::new();
+        pi.insert(honest.clone(), 0.5);
+        // 200 swarm keys, π 0 (unvouched), each flooding v.
+        let mut events = vec![(honest.clone(), v.clone())];
+        let mut totals = HashMap::new();
+        totals.insert(honest.clone(), 1);
+        for k in 0..200u8 {
+            let s = fixture_agent(50 + k);
+            pi.insert(s.clone(), 0.0); // unvouched
+            totals.insert(s.clone(), 1);
+            events.push((s.clone(), v.clone()));
+        }
+        let h = engagement_share_pure(&pi, &events, &totals, &[v.clone()]);
+        assert!((h[&v] - 0.5).abs() < 1e-12,
+            "the honest engager's 0.5 is the whole of h(v); the 200-key flood adds nothing, got {}", h[&v]);
+    }
+
+    #[test]
+    fn engagement_splitting_an_engager_cannot_exceed_its_combined_pi() {
+        // Split one engager (π 0.6, 4 events, 3 on v) into two keys whose π
+        // SUMS to ≤ 0.6 (π is structural and conserved — the input models
+        // that). Raw budget doubles (two unit budgets) but h(v) stays bounded
+        // by the combined π.
+        let v = fixture_agent(10);
+        let (u1, u2) = (fixture_agent(1), fixture_agent(2));
+        let mut pi = HashMap::new();
+        pi.insert(u1.clone(), 0.35);
+        pi.insert(u2.clone(), 0.25); // sums to 0.60 = the original's π
+        let mut totals = HashMap::new();
+        totals.insert(u1.clone(), 2); // u1 did 2, both on v → b=1
+        totals.insert(u2.clone(), 2); // u2 did 2, one on v → b=0.5
+        let events = vec![
+            (u1.clone(), v.clone()), (u1.clone(), v.clone()),
+            (u2.clone(), v.clone()),
+        ];
+        let h = engagement_share_pure(&pi, &events, &totals, &[v.clone()]);
+        assert!(h[&v] <= 0.60 + 1e-12,
+            "a split engager cannot push h(v) past its combined π 0.60, got {}", h[&v]);
+    }
+
+    #[test]
+    fn engagement_zero_total_and_missing_engager_never_divide_or_grant_weight() {
+        let u = fixture_agent(1);
+        let v = fixture_agent(10);
+        let mut pi = HashMap::new();
+        pi.insert(u.clone(), 0.9);
+        let totals = HashMap::new(); // u absent → total unknown → no contribution
+        let h = engagement_share_pure(&pi, &[(u.clone(), v.clone())], &totals, &[v.clone()]);
+        assert_eq!(h[&v], 0.0, "an engager with no known total contributes nothing, not NaN or free weight");
+    }
+
+    #[test]
+    fn weighted_share_default_lambda_one_is_pure_pi_h_inert() {
+        // D2: λ = 1 ships today's behaviour, h computed but weight-inert.
+        assert_eq!(weighted_share_pure(0.42, 0.99, 1.0), 0.42);
+    }
+
+    #[test]
+    fn weighted_share_is_linear_so_a_concave_transform_would_red_this() {
+        // ⛔ THE INVARIANT GUARD. w(πa+πb, ha+hb, λ) == w(πa,ha,λ) + w(πb,hb,λ).
+        // A √ or log on either share before combining breaks additivity and
+        // fails here — which is the whole point of combining linearly.
+        let l = 0.5;
+        let (pa, ha, pb, hb) = (0.2, 0.3, 0.4, 0.1);
+        let combined = weighted_share_pure(pa + pb, ha + hb, l);
+        let summed = weighted_share_pure(pa, ha, l) + weighted_share_pure(pb, hb, l);
+        assert!((combined - summed).abs() < 1e-12, "the combiner must be linear: {} vs {}", combined, summed);
+        // and it is the stated convex blend.
+        assert!((weighted_share_pure(0.8, 0.2, 0.25) - (0.25 * 0.8 + 0.75 * 0.2)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn weighted_share_lambda_clamps_outside_zero_one() {
+        assert_eq!(weighted_share_pure(0.3, 0.7, 1.5), weighted_share_pure(0.3, 0.7, 1.0));
+        assert_eq!(weighted_share_pure(0.3, 0.7, -0.5), weighted_share_pure(0.3, 0.7, 0.0));
     }
 
     // ── THE TWO-RATCHET AGGREGATE CAP (open-work 3.11r(3)/3.11n) ──────────
