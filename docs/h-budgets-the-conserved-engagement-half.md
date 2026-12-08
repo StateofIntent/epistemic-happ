@@ -263,3 +263,7 @@ decided on its own merits:
 **With these taken, the build is unblocked**: §9's verification plan stands as
 written, the default (λ = 1) makes it a behaviour-preserving landing, and the
 first thing the pilot learns is whether h carries anything π does not.
+
+## 12. Build status
+
+**Pure core landed 2026-12-09 (row 3.11aa), behaviour-preserving.** `engagement_share_pure` and `weighted_share_pure` are in the coordinator with 8 property tests proving the decisions' math: an engager contributes at most its own π across all targets (the budget cap); h(v) is bounded by the π-mass of v's engagers; **an unvouched swarm (π 0) contributes 0 however it floods or splits** (the 3.11v flood priced at its π); a split engager cannot exceed its combined π; zero/missing totals never divide or grant free weight; and the combiner is linear — its additivity test reds if anyone introduces √ or log. Coordinator-only, NO FORK. The two functions carry `#[allow(dead_code)]` with a pointer because their externs — `get_engagement_share` (host I/O per D4: π, the SynapticLink/Reinforcement events, and each engager's total from its own chain via `get_agent_activity`) and `get_weighted_share` (the λ combiner) — land next WITH a conductor harness, because DHT I/O is not something an exit code measures (the reinforcement-ratchet / attestation-grant precedent).
