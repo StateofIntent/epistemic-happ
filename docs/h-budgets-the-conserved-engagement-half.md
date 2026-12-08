@@ -141,3 +141,125 @@ it, the same ship-the-measurement-first order the throne-watch set.
 | D3 | do critiques count as engagement | lean yes (self-limiting under budget+π), but it defines what w means — H's |
 | D4 | denominator source | agent-activity chains with reach ceiling + overstatement flag; never the visible subgraph alone |
 | D5 | sibling extern vs flag on `get_conserved_share` | sibling extern (`get_engagement_share`), keeping 3.11q's published surface untouched |
+
+## 11. Decisions taken — 2026-12-09 (H, delegated, decided on the cross-domain frame)
+
+All five resolved. The thread running through every one of them is the
+project's own reference principle: **the only admissible reference is one the
+attacker cannot mint and the protocol need not canonicalise** (8.134's ∄
+theorem; Invariant 1). Each decision is the reading that keeps h anchored to
+that and nothing else.
+
+### D1 — the engagement edge set: **SynapticLinks and Reinforcements only; Critique is counted *as* its SynapticLink; Assessment and Evidence excluded for v1.**
+
+An engagement event `u→v` is: (a) a **SynapticLink** authored by `u` whose
+target is a Claim authored by `v`, or (b) a **Reinforcement** authored by `u`
+on such a SynapticLink. Nothing else in v1, and the exclusions are enumerated
+rather than implied.
+
+- **The Digital Reference Principle (8.135) picks these two.** An internal
+  reference exists only for a *digital* — discrete, committed, countable —
+  quantity. SynapticLinks and Reinforcements are exactly that: discrete,
+  attributable DHT writes the protocol already treats as the attention
+  primitives (the Hebbian pair — the connection, and "I resonate with this
+  connection"). Assessment and Evidence are real acts but are not discrete
+  attention events of the same kind, and counting them would stretch h past
+  the quantity it can conserve.
+- **The gradient-blindness lesson (remedy 191 / Cramér–Rao) forbids
+  double-counting.** `create_critique` ALREADY emits a SynapticLink. Counting
+  both "critique" and "SynapticLink" as separate engagement would count one
+  act twice, and a component present in every critique by construction carries
+  no information about *which* critique mattered — a readout invariant under a
+  uniform add cannot measure anything. So Critique is not a separate category:
+  it is counted through the SynapticLink it already makes. This also resolves
+  D3 structurally rather than by fiat.
+- **It inherits the flash defences for free.** SynapticLink and Reinforcement
+  are the two surfaces the conductance decay and the two-ratchet aggregate cap
+  (3.11t) already govern. Build h on them and h is flash-defended the day it
+  lands; build it on Assessment/Evidence and h would need its own ratchet
+  first. Minimal, already-defended surface is the conservative first cut.
+- Assessment and Evidence stay enumerated as excluded and revisitable — a
+  later, separately-measured addition, not a silent omission.
+
+### D2 — λ in `w = λ·π + (1−λ)·h`: **reader-promised ConductancePolicy field; protocol default λ = 1 (h ships visible but weight-inert).**
+
+- **λ is a promise, so it cannot be a protocol constant (row 3.1, Invariant
+  1).** A dial that decides how much engagement counts against attestation is a
+  threshold turning a signal into a decision; it needs an agent behind it. It
+  is a `ConductancePolicy` field like `half_life_secs` and the reinforcement
+  ratchet, with `describe_method` naming it so no reading hides which λ
+  produced it. This half is forced, not chosen.
+- **Default λ = 1 — measure before you re-anchor.** This is the discipline the
+  entire biology programme runs on (measure at source first; the fired
+  falsifier; ship the throne-watch before it has anything to measure) and the
+  gradient-blindness lesson again: blend h into the weight before you know h
+  carries information *independent of π* and you can never tell whether it
+  helped. λ = 1 is **pure π — today's behaviour exactly — with h computed and
+  shown as its own column but contributing zero weight.** The conserved-share
+  extern (3.11q) is untouched on landing; nothing any existing reader sees
+  moves. The pilot watches whether h and π actually diverge on real data, and
+  only then is a λ < 1 default proposed — itself a recorded decision, never a
+  tuning. **What resolving it changed:** λ = 1 ships h as observation; any
+  λ < 1 would have moved every reader's weight on an unobserved quantity.
+
+### D3 — do critiques count as engagement: **yes, via their SynapticLink, with no valence distinction.**
+
+Resolved by D1 (a critique is a SynapticLink), but the valence question is
+decided on its own merits:
+
+- **Excluding adversarial engagement would require the protocol to judge
+  valence — which Invariant 1 forbids.** Deciding that a Supports-SynapticLink
+  is "real" engagement and a Disputes one is not is a canonical, comparative
+  judgement about stances. The only admissible judge is the reader's own π
+  weighting. So every SynapticLink counts regardless of the critique mode
+  riding it.
+- **Budget + π make adversarial inflation self-limiting.** A swarm critiquing a
+  target to inflate it pays its own π (≈ 0 in any gated lens that has not
+  vouched it) and splits one unit budget across the attack; superadditivity
+  (`a₁b₁+a₂b₂ ≤ (a₁+a₂)(b₁+b₂)`) means the split only loses. The attack is
+  bounded by the same conservation as everything else.
+- **It matches the protocol's settled stance** (1.39: collapse voices, never
+  content; 3.11f: the reflector must not gate). A claim worth disputing is a
+  claim worth weight, and *who* finds it worth disputing — their π — is what
+  scales it. The valence lives in the content a reader reads, not in whether
+  the engagement counts.
+
+### D4 — denominator source for `b(u→v)`: **the engager's own source chain via `get_agent_activity`, with the 3.11q reach ceiling and a coverage-incomplete → "h possibly overstated" flag. Never the visible subgraph.**
+
+- **Conservation demands a complete denominator.** `b` is a conserved unit
+  budget (`Σ_v b(u→v) ≤ 1`); the whole splitting-resistance proof rests on that
+  bound. An under-measured total makes the parts sum past 1 and reopens the
+  split. The denominator must be *complete*, and on this substrate the only
+  complete, authoritative record of everything `u` did is `u`'s own append-only
+  signed chain — the ∄ theorem's exact point: there is no canonical global
+  count, and the one closed reference for "all of u's engagement" is the chain
+  u cannot under-report without it showing (Invariant 6 makes it permanent).
+- **The failure mode is fail-open, which is why the visible subgraph is
+  refused.** An under-counted denominator *inflates* `b`, handing weight to
+  exactly the accounts a partial view sees least of — it would reward hiding
+  engagement. So when the reach ceiling binds, h is reported **possibly
+  overstated** (the mirror of 3.11q's `pruned_mass` overstatement bound), never
+  silently trusted. Cost is one activity query per engager in the
+  reader-reachable set — the same bounded-walk shape the conserved share
+  already pays.
+
+### D5 — surface: **a sibling extern `get_engagement_share` (h + flags); `get_conserved_share` untouched; the convex combiner is a pure, unit-tested coordinator function exposed as a thin `get_weighted_share`.**
+
+- **Don't touch a published surface** (the `get_effective_conductance`
+  discipline from 3.11t): `get_conserved_share` has an agent-sdk-consumed shape
+  and stays exactly as it is. h is a different computation with a different
+  cost (an activity query per engager), so it earns its own extern that pays
+  that cost only when called.
+- **The linearity invariant must live in the protocol, not in clients.** "No
+  concave transform touches any share before combining" (√/log reopen the
+  split at the last step) is protocol integrity, not a client courtesy. So the
+  combiner `w = λ·π + (1−λ)·h` is a pure coordinator function with a unit test
+  that FAILS if anyone introduces a transform, exposed as a thin
+  `get_weighted_share(π-inputs, engagement-inputs, λ)`. Three single-
+  responsibility pieces: π (unchanged), h (new sibling), and their linear
+  combination (new, invariant-guarded) — rather than one extern that silently
+  does all three and a client that might bend the last step.
+
+**With these taken, the build is unblocked**: §9's verification plan stands as
+written, the default (λ = 1) makes it a behaviour-preserving landing, and the
+first thing the pilot learns is whether h carries anything π does not.
