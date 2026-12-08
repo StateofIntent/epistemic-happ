@@ -637,6 +637,23 @@ jobs:
           scripts/sandbox.sh clean && scripts/sandbox.sh start
           node scripts/live-verify/discourse-readings.mjs
 
+      # reinforcement-ratchet — 3.11t's residual (c) closed. One agent, five
+      # real reinforcements on one SynapticLink, then get_discourse_health
+      # read through a promised reinforcement_cap_per_epoch: cap 2 excludes
+      # what cap 40 counts at the SAME threshold, a pre-3.11t payload shape
+      # still deserializes (serde(default) live), cap 0 means "the decayed
+      # base is my whole lens", epoch 0 clamps. One agent is enough BECAUSE
+      # split-neutrality is proven where it is provable (the pure tests and
+      # the sim's arm (d)); what only a conductor proves is the PLUMBING —
+      # that a promise in a payload reaches the pure core over the real wire.
+      # Watched failing 2026-12-09 on injection AR (policy consumption
+      # reverted to defaults): exactly the three promise-pinning checks red,
+      # no cascade — the header carries the record.
+      - name: reinforcement-ratchet — a reader's promised cap reaches the real filter
+        run: |
+          scripts/sandbox.sh clean && scripts/sandbox.sh start
+          node scripts/live-verify/reinforcement-ratchet.mjs
+
       # species-adoption — READINESS item 11's measurement. THREE agents on one
       # conductor, and none of them is optional: the question is whether anybody
       # OTHER than a species' proposer cited it, which one agent cannot answer
