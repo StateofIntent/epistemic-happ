@@ -654,6 +654,21 @@ jobs:
           scripts/sandbox.sh clean && scripts/sandbox.sh start
           node scripts/live-verify/reinforcement-ratchet.mjs
 
+      # engagement-share (item 636) — h, the conserved engagement half, gathered
+      # against a real conductor. The pure math is in cargo; this proves the
+      # HOST GATHERING: events off SynapticLinks/Reinforcements, π off the gated
+      # graph, the whole-domain denominator off get_links. Two agents, a fresh
+      # membrane, NO tenure (the reader roots on the engager, so π needs no
+      # grant) — so it runs here rather than hand-run. A rooted engager produces
+      # weight; an un-rooted one is weightless (the flood defence live); and
+      # get_weighted_share blends π and h at the reader's λ. ⛔ The denominator
+      # is domain-scoped via get_links, NOT get_agent_activity, which returns
+      # status=Empty cross-agent here (measured 2026-12-09) — row 3.11ab.
+      - name: engagement-share — h gathered live, the flood weightless, the λ blend
+        run: |
+          scripts/sandbox.sh clean && scripts/sandbox.sh start
+          node scripts/live-verify/engagement-share.mjs
+
       # species-adoption — READINESS item 11's measurement. THREE agents on one
       # conductor, and none of them is optional: the question is whether anybody
       # OTHER than a species' proposer cited it, which one agent cannot answer

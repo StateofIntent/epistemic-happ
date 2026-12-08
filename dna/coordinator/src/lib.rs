@@ -5493,7 +5493,6 @@ pub fn get_conserved_share(payload: GetConservedSharePayload) -> ExternResult<Co
 /// multiplicity and are summed. An engager missing from `totals`, or with a
 /// total of 0, or with π 0, contributes nothing (never a divide-by-zero, and
 /// never free weight). Only targets in `candidates` are scored.
-#[allow(dead_code)] // wired by get_engagement_share — lands with its conductor harness, next PR
 fn engagement_share_pure(
     pi: &HashMap<AgentPubKey, f64>,
     events: &[(AgentPubKey, AgentPubKey)],
@@ -5528,10 +5527,287 @@ fn engagement_share_pure(
 /// attack, and the selftest's additivity arm fails if this stops being linear.
 /// λ is clamped to [0,1]; outside that it is not a convex weight. λ = 1 is pure
 /// π — today's behaviour, h inert (D2's default).
-#[allow(dead_code)] // wired by get_weighted_share — lands with its conductor harness, next PR
 fn weighted_share_pure(pi: f64, h: f64, lambda: f64) -> f64 {
     let l = lambda.clamp(0.0, 1.0);
     l * pi + (1.0 - l) * h
+}
+
+/// The gated edge set the conserved share flows over — AttestationGrant links,
+/// author (granter) → target (grantee), self-edges dropped (1.27). The same
+/// gather `get_conserved_share` inlines; factored so the engagement path reads
+/// π over the identical graph without duplicating or touching that extern.
+fn gated_out_edges(membrane_hash: EntryHash) -> ExternResult<HashMap<AgentPubKey, Vec<AgentPubKey>>> {
+    let grant_links = get_links(
+        LinkQuery::try_new(membrane_hash, LinkTypes::AttestationGrant)?,
+        GetStrategy::Network,
+    )?;
+    let mut out: HashMap<AgentPubKey, Vec<AgentPubKey>> = HashMap::new();
+    for link in grant_links {
+        if let Ok(target) = AgentPubKey::try_from(link.target.clone()) {
+            if link.author != target {
+                out.entry(link.author).or_default().push(target);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// At most this many distinct engagers are scored before the lens is declared
+/// partial. Reuses the conserved share's node cap: a reader-reachable
+/// engagement graph past it is pruned, never failed (open-work 3.11q's
+/// discipline), and the report says so rather than inventing a figure.
+const MAX_ENGAGERS: usize = MAX_SHARE_NODES;
+
+/// Compute h(v) for every candidate (item 636). The host half of
+/// `engagement_share_pure`: gather the SynapticLink + Reinforcement events on
+/// each candidate's claims (D1), the π of every engager over the gated graph,
+/// and each engager's TOTAL engagement from its OWN source chain (D4 —
+/// `get_agent_activity`, never the visible subgraph). Returns (h per candidate,
+/// coverage_incomplete). Shared by both externs below so π and h are gathered
+/// one way only.
+fn engagement_h(
+    membrane: AnyDhtHash,
+    roots: &[AgentPubKey],
+    candidates: &[AgentPubKey],
+    alpha: f64,
+) -> ExternResult<(HashMap<AgentPubKey, f64>, bool)> {
+    // Resolve the membrane to its domain, the get_discourse_health way.
+    let membrane_record = get(membrane, GetOptions::default())?
+        .ok_or(wasm_error!(WasmErrorInner::Guest("Membrane not found.".into())))?;
+    let membrane_entry: Membrane = membrane_record
+        .entry()
+        .to_app_option()
+        .map_err(|e| wasm_error!(WasmErrorInner::Guest(format!("{:?}", e))))?
+        .ok_or(wasm_error!(WasmErrorInner::Guest("Target is not a Membrane.".into())))?;
+    let membrane_hash = hash_entry(&membrane_entry)?;
+    let domain = membrane_entry.domain.clone();
+
+    // ⛔ THE DENOMINATOR IS DOMAIN-SCOPED, AND THAT IS A MEASURED REFINEMENT OF
+    // D4, NOT A RETREAT FROM IT. D4 said read each engager's total off its own
+    // chain via get_agent_activity, never the visible subgraph. MEASURED
+    // 2026-12-09 on a live conductor: get_agent_activity returns status=Empty
+    // for a cross-agent query here (while get_links works cross-agent), so the
+    // chain total is not readable at read time in this topology. The correct
+    // readable denominator is each engager's COMPLETE engagement WITHIN THIS
+    // DOMAIN — counted over EVERY claim in the domain, not just the query's
+    // candidates. That is not the fail-open trap D4 named (which was counting
+    // only the candidates this query happened to ask about, inflating b for a
+    // partially-seen engager): it is complete for the lens's own scope, stable
+    // across which candidates are queried, and a proper conserved budget
+    // (Σ_v b(u→v) over candidates ≤ u's whole-domain engagement = the
+    // denominator, so Σ ≤ 1). Engagement in OTHER domains is correctly
+    // irrelevant to a per-membrane lens. All reads are get_links, which works
+    // cross-agent; no get_agent_activity.
+    let cand_set: HashSet<AgentPubKey> = candidates.iter().cloned().collect();
+    let mut events: Vec<(AgentPubKey, AgentPubKey)> = Vec::new(); // (engager, candidate)
+    let mut totals: HashMap<AgentPubKey, u64> = HashMap::new();    // engager -> whole-domain engagement
+    let mut engagers: HashSet<AgentPubKey> = HashSet::new();
+    let mut coverage_incomplete = false;
+    'outer: for rec in get_claims_by_domain(domain)? {
+        let claim: Claim = match rec.entry().to_app_option() {
+            Ok(Some(c)) => c,
+            _ => continue, // a reading/import/undecodable record is not a scored claim
+        };
+        let w = claim.author.clone(); // the engaged author (may or may not be a candidate)
+        let ch = match rec.action().entry_hash() {
+            Some(eh) => eh.clone(),
+            None => continue,
+        };
+        // One pass over this claim's SynapticLinks (+ their Reinforcements):
+        // collect every engager author (self-engagement dropped, 1.27), then
+        // fold them in — every event increments its engager's whole-domain
+        // total, and events whose engaged author is a candidate also become
+        // scored numerators.
+        let slinks = get_links(
+            LinkQuery::try_new(ch, LinkTypes::SynapticLink)?,
+            GetStrategy::Network,
+        )?;
+        let mut authors: Vec<AgentPubKey> = Vec::new();
+        for sl in slinks {
+            authors.push(sl.author.clone());
+            let reinfs = get_links(
+                LinkQuery::try_new(sl.create_link_hash.clone(), LinkTypes::Reinforcement)?,
+                GetStrategy::Network,
+            )?;
+            for r in reinfs {
+                authors.push(r.author.clone());
+            }
+        }
+        let w_is_candidate = cand_set.contains(&w);
+        for u in authors {
+            if u == w {
+                continue; // self-engagement dropped (1.27)
+            }
+            *totals.entry(u.clone()).or_insert(0) += 1;
+            if w_is_candidate {
+                events.push((u.clone(), w.clone()));
+                engagers.insert(u);
+            }
+        }
+        if engagers.len() > MAX_ENGAGERS {
+            coverage_incomplete = true;
+            break 'outer;
+        }
+    }
+
+    // π of every scored engager over the gated graph. An engager with no gated
+    // path from the roots gets π 0 — correct: an unvouched engager contributes
+    // nothing, the flood defence.
+    let engager_vec: Vec<AgentPubKey> = engagers.iter().cloned().collect();
+    let out_edges = gated_out_edges(membrane_hash)?;
+    let b = bounded_conserved_share(
+        roots,
+        &engager_vec,
+        &out_edges,
+        alpha,
+        MAX_SHARE_NODES,
+        SHARE_REACH_CEILING,
+    );
+    if b.coverage_incomplete {
+        coverage_incomplete = true;
+    }
+
+    let h = engagement_share_pure(&b.shares, &events, &totals, candidates);
+    Ok((h, coverage_incomplete))
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GetEngagementSharePayload {
+    pub membrane: AnyDhtHash,
+    pub roots: Vec<AgentPubKey>,
+    pub candidates: Vec<AgentPubKey>,
+    /// Restart probability α ∈ (0,1) for the π each engagement is weighted by;
+    /// defaults to 0.15, matching get_conserved_share.
+    pub alpha: Option<f64>,
+}
+
+/// One candidate's engagement half. ⛔ WEIGHT ONLY (1.39): no rank, no
+/// visibility flag, nothing downstream orders or hides on it.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CandidateEngagement {
+    pub agent: AgentPubKey,
+    /// h(v) = Σ_u π(u)·b(u→v). Bounded by the π-mass of v's engagers, so an
+    /// unvouched swarm (π 0) contributes nothing however it floods.
+    pub engagement: f64,
+    /// The engagement graph was pruned to the cap, or an engager's π came from
+    /// a pruned conserved-share lens. A reader should treat h as approximate —
+    /// it may be understated (engagers dropped at the cap) or, via the
+    /// CreateLink-superset denominator, already deflated. Never a verdict.
+    pub coverage_incomplete: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct EngagementShareReport {
+    pub shares: Vec<CandidateEngagement>,
+    pub coverage_incomplete: bool,
+}
+
+/// The conserved ENGAGEMENT half h, exposed (item 636, rows 3.11x/3.11z/3.11aa).
+/// `get_conserved_share` is the attestation half π; this is who ENGAGES your
+/// content, each engagement weighted by the engager's own π. Gated π, events
+/// from SynapticLinks + Reinforcements on your claims, denominators from each
+/// engager's own chain. Never gates or orders — weights for the caller under
+/// Invariant 1 / 1.39.
+#[hdk_extern]
+pub fn get_engagement_share(payload: GetEngagementSharePayload) -> ExternResult<EngagementShareReport> {
+    let alpha = payload.alpha.unwrap_or(SHARE_ALPHA_DEFAULT);
+    if !(alpha > 0.0 && alpha < 1.0) {
+        return Err(wasm_error!(WasmErrorInner::Guest(format!("alpha must be in (0,1), got {}", alpha))));
+    }
+    if payload.roots.is_empty() {
+        return Ok(EngagementShareReport { shares: Vec::new(), coverage_incomplete: false });
+    }
+    let (h, coverage) = engagement_h(payload.membrane, &payload.roots, &payload.candidates, alpha)?;
+    let shares = payload
+        .candidates
+        .iter()
+        .map(|c| CandidateEngagement {
+            agent: c.clone(),
+            engagement: *h.get(c).unwrap_or(&0.0),
+            coverage_incomplete: coverage,
+        })
+        .collect();
+    Ok(EngagementShareReport { shares, coverage_incomplete: coverage })
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GetWeightedSharePayload {
+    pub membrane: AnyDhtHash,
+    pub roots: Vec<AgentPubKey>,
+    pub candidates: Vec<AgentPubKey>,
+    pub alpha: Option<f64>,
+    /// λ ∈ [0,1] in w = λ·π + (1−λ)·h. Reader-promised per call (D2 — a
+    /// weighting dial needs an agent behind it, Invariant 1 / row 3.1); `None`
+    /// is the protocol default **1.0**, i.e. pure π — today's behaviour, h
+    /// computed and returned but weight-inert. Clamped to [0,1].
+    pub lambda: Option<f64>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CandidateWeight {
+    pub agent: AgentPubKey,
+    /// w = λ·π + (1−λ)·h, the linear blend (no concave transform — the
+    /// splitting invariant, D5). WEIGHT ONLY (1.39).
+    pub weight: f64,
+    /// The two halves, returned so a reader can see what λ combined and dispute
+    /// the method rather than only the number.
+    pub pi: f64,
+    pub h: f64,
+    pub coverage_incomplete: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct WeightedShareReport {
+    pub shares: Vec<CandidateWeight>,
+    pub lambda: f64,
+    pub coverage_incomplete: bool,
+}
+
+/// The combined weight w = λ·π + (1−λ)·h (item 636, D5). π is the conserved
+/// attestation share, h the conserved engagement share, combined LINEARLY —
+/// the no-concave-transform invariant lives here, in the protocol, not in a
+/// client. λ defaults to 1 (pure π). Never gates or orders (1.39).
+#[hdk_extern]
+pub fn get_weighted_share(payload: GetWeightedSharePayload) -> ExternResult<WeightedShareReport> {
+    let alpha = payload.alpha.unwrap_or(SHARE_ALPHA_DEFAULT);
+    if !(alpha > 0.0 && alpha < 1.0) {
+        return Err(wasm_error!(WasmErrorInner::Guest(format!("alpha must be in (0,1), got {}", alpha))));
+    }
+    let lambda = payload.lambda.unwrap_or(1.0).clamp(0.0, 1.0);
+    if payload.roots.is_empty() {
+        return Ok(WeightedShareReport { shares: Vec::new(), lambda, coverage_incomplete: false });
+    }
+    // π over the candidates (the gated conserved share — same gather
+    // get_conserved_share uses, inlined so that extern stays untouched).
+    let membrane_hash = membrane_entry_hash(payload.membrane.clone())?;
+    let out_edges = gated_out_edges(membrane_hash)?;
+    let pi_b = bounded_conserved_share(
+        &payload.roots,
+        &payload.candidates,
+        &out_edges,
+        alpha,
+        MAX_SHARE_NODES,
+        SHARE_REACH_CEILING,
+    );
+    // h over the same inputs.
+    let (h, h_coverage) = engagement_h(payload.membrane, &payload.roots, &payload.candidates, alpha)?;
+    let coverage = pi_b.coverage_incomplete || h_coverage;
+    let shares = payload
+        .candidates
+        .iter()
+        .map(|c| {
+            let pi = pi_b.shares.get(c).copied().unwrap_or(0.0);
+            let hv = *h.get(c).unwrap_or(&0.0);
+            CandidateWeight {
+                agent: c.clone(),
+                weight: weighted_share_pure(pi, hv, lambda),
+                pi,
+                h: hv,
+                coverage_incomplete: coverage,
+            }
+        })
+        .collect();
+    Ok(WeightedShareReport { shares, lambda, coverage_incomplete: coverage })
 }
 
 // ============================================================================
