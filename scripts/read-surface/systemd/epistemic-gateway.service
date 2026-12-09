@@ -1,0 +1,42 @@
+# epistemic-gateway.service — hc-http-gw in front of the always-on pilot node.
+#
+# ⛔ READ-ONLY BY FOUR INDEPENDENT LAYERS, measured 2026-12-09 against this
+# exact configuration: an allowlisted read 200, a write extern 403 (allowlist),
+# POST to an allowed read 405 (method), an unknown app id 404 (app-id). A
+# defect in any one is covered by the others.
+#
+# ⛔ PICK THE GATEWAY RELEASE WHOSE OWN Cargo.toml NAMES YOUR CONDUCTOR VERSION.
+# This conductor is Holochain 0.7.0, so the gateway is hc-http-gw **v0.4.0**
+# (v0.4.1 pins conductor_api 0.7.1 and fails on AuthorizeSigningCredentials
+# with a Deserialization error that reads as a config fault and is not one).
+# One curl of the release's Cargo.toml settles it before any build.
+#
+# ⛔ THE ALLOWLIST IS READ FROM THE GATE'S OWN FILE AT RUN TIME, never copied,
+# so the served surface cannot drift from what check-gateway-allowlist.mjs
+# verifies. 59 read externs as of 2026-12-09.
+#
+# Install (user service, no root):
+#   cp scripts/read-surface/systemd/*.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now epistemic-gateway epistemic-read-surface
+#   loginctl enable-linger $USER     # survives logout
+[Unit]
+Description=Epistemic Resonance read gateway (hc-http-gw, read-only)
+After=epistemic-pilot-node.service
+Wants=epistemic-pilot-node.service
+
+[Service]
+Type=simple
+Environment=ADMIN=ws://localhost:9499
+Environment=APP_ID=epistemic-net-a
+Environment=PORT=8788
+Environment=REPO=%h/epistemic-happ
+# RUST_LOG=off is what makes "this gateway logs nothing about a read" true of
+# the running process rather than of a sentence on the page.
+Environment=RUST_LOG=off
+ExecStart=%h/epi-gateway/start-gateway.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
