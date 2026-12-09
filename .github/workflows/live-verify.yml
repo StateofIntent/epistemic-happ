@@ -167,6 +167,18 @@ jobs:
           node scripts/check-lens-mirror.mjs --selftest
           node scripts/check-lens-mirror.mjs
 
+      # The epoch commitment (open-work 7.53): a Merkle root over an epoch's
+      # entry hashes, for hash-anchoring that outlives the signature scheme.
+      # Pure, offline, no keys and no money — so it belongs with the doc gates
+      # rather than the conductor harnesses. The probes that matter are the
+      # ones a careless reimplementation would miss: domain separation between
+      # leaf and node digests, and the odd-node rule PROMOTING rather than
+      # duplicating (CVE-2012-2459 — duplicate-last lets two distinct trees
+      # share a root). Order-sensitivity is checked too, because sorting the
+      # leaves would silently change the root for the same set.
+      - name: epoch-commitment — the anchoring Merkle core is sound
+        run: node scripts/anchoring/epoch-commitment.mjs --selftest
+
       # SEVENTH IN THE FAMILY, AND THE SECOND THAT GUARDS A GREEN RATHER THAN A
       # RED. `replay.mjs` reports "0 failed, 0 skipped" and a line reading
       # "N of N" for every type it is ASKED about — and its per-type loop
