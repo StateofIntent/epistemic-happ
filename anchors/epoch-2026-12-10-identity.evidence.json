@@ -1,0 +1,46 @@
+{
+  "format": "EpistemicResonance/epoch-evidence/v1",
+  "epoch": "2026-12-10-identity",
+  "network": "mainnet",
+  "leaf_order": "lexicographic by base64 entry hash (assembly order cannot change the root)",
+  "leaves": [
+    "uhCEkuH0Md4T0Y-7l0t9o9eYPoq2sXiopXyfX1HjOjom3BBSGuyrd"
+  ],
+  "leaf_count": 1,
+  "merkle_root": "ef2e299bd047577fbd83e843f3cbbca50ec89167fac7962ce60a7d615f7d9ae8",
+  "anchor_payload_hex": "455245436e1c4ef4ba180ff80fc09a7ad8dc1be498060da064a1f09a76085bc7c929e283",
+  "anchor_payload_bytes": 36,
+  "proofs": [
+    {
+      "index": 0,
+      "leaf": "uhCEkuH0Md4T0Y-7l0t9o9eYPoq2sXiopXyfX1HjOjom3BBSGuyrd",
+      "path": [],
+      "root": "ef2e299bd047577fbd83e843f3cbbca50ec89167fac7962ce60a7d615f7d9ae8"
+    }
+  ],
+  "proves": "these exact entry hashes existed no later than the checkpoint this root is anchored in",
+  "does_not_prove": [
+    "that the entries did not exist earlier (an absence; no commitment can witness one)",
+    "that any claim in them is true",
+    "who authored them (that is the signature, and a broken signature stays broken)",
+    "that the anchoring chain cannot be rewritten (that is the anchor chain's own security)"
+  ],
+  "anchors": [
+    {
+      "adapter": "opentimestamps",
+      "chain": "bitcoin",
+      "status": "pending",
+      "note": "A pending calendar promise is NOT Bitcoin inclusion. Run --upgrade once the calendar's transaction confirms, then --verify against a synced node.",
+      "proof_file": "epoch-2026-12-10-identity.bin.ots",
+      "stamped_at": "2026-12-09T16:13:40.624Z",
+      "calendars": [
+        "https://alice.btc.calendar.opentimestamps.org",
+        "https://bob.btc.calendar.opentimestamps.org",
+        "https://btc.calendar.catallaxy.com",
+        "https://finney.calendar.eternitywall.com"
+      ],
+      "committed_sha256_of_payload": "7e936354a6bbe14d65d028e7a5681b1624cee3a7b1105efeb70caf0bd2c246aa",
+      "what_this_witnesses": "The Claim ENTRY commits to (content, domain, AUTHOR, ...) \u2014 author is a field of the entry, and validate_claim refuses any claim whose author differs from the action author. So this anchor witnesses that THIS AGENT claimed THIS post-quantum key by this checkpoint. A forger after an Ed25519 break can mint a rival binding but cannot obtain an early anchor for it."
+    }
+  ]
+}
