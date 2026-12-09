@@ -40,6 +40,20 @@
 // network" would be the looks-wired-and-is-not shape this repo keeps finding —
 // it would be reading a thing that deliberately does not exist.
 //
+// ⛔ TWO OF THE THREE ALARMS ARE NEAR-VACUOUS AT PILOT SCALE, MEASURED
+// 2026-12-09 — AND THE THRESHOLDS ARE NOT MOVED, BECAUSE THEY ARE
+// PRE-REGISTERED AND HASHED. Statistics 2 and 3 are EXTREMA (a maximum over
+// roots; a minimum over root sets), and an extremum inflates under a null. With
+// the null baseline added below: on the monoculture fixture the 100%
+// concentration reads p = 0.42 against a null mean of 0.882 — no evidence of
+// coordination at all — and at the pilot's own shape (15 readers, 5 roots each,
+// a 30-root universe, drawn INDEPENDENTLY) the Nakamoto alarm fires on 100% of
+// uncoordinated draws. Only the pairwise Jaccard MEDIAN, which is not an
+// extremum, discriminates: 0.667 observed against 0.400 null, p = 0.004, a 1.7%
+// false-alarm rate. So read the median as the finding and read the other two
+// ONLY beside their baseline. Imported from Volume II §11.359, which found
+// published peaks reproduced by exchangeable labels alone.
+//
 // IT IS A MEASUREMENT, NOT A GATE. An alarm is a FINDING — the figure is the
 // point (row 7.40's discipline). So a real run exits 0 whether or not an alarm
 // fires; the only non-zero exits are a broken selftest or malformed input.
@@ -55,6 +69,15 @@
 // ============================================================================
 
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+// ⛔ THE SAME DEFECT #724 FIXED IN `reflector-score.mjs`, IN ITS SIBLING, found
+// 2026-12-09 the moment anything tried to import this module: the CLI below ran
+// at module top level, so an importer got a usage error and `process.exit(2)`
+// instead of the exported functions. A module that cannot be imported cannot be
+// cross-checked, which is how an instrument quietly becomes unauditable.
+const IS_MAIN = process.argv[1] !== undefined
+  && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 // ── Pre-registered thresholds. These are the alarm lines, fixed BEFORE any
 //    pilot data exists so the metric can fail (3.11g). Changing one is a
@@ -164,6 +187,128 @@ export function measure(rootSets) {
   };
 }
 
+// ── THE NULL BASELINE — what these three numbers do with NO coordination ────
+//
+// ⛔ WHY THIS EXISTS, AND IT IS A DEFECT THIS INSTRUMENT HAD. Two of the three
+// statistics are EXTREMA — `max_single_root_concentration` is a maximum over
+// roots, and the Nakamoto coefficient is a minimum over root sets. An extremum
+// has an inflated expectation under a null: it is the largest of many draws, so
+// it drifts upward with the number of draws even when nothing is coordinating.
+// Imported 2026-12-09 from the self-sorting-array replication (Volume II
+// §11.359), which found exactly this in published work: labels that are
+// EXCHANGEABLE BY CONSTRUCTION give a mean curve flat at chance (0.500) and yet
+// per-run MAXIMA averaging 0.56–0.62, reproducing the paper's headline figures
+// out of nothing. The reflector-watch already carries this discipline as
+// 3.11r(6) — a negative control and an FPR in every report, never omitted. The
+// throne-watch did not, and a maximum is the statistic that needs it most.
+//
+// THE NULL MODEL, STATED SO IT CAN BE DISPUTED. Each participant independently
+// draws the SAME NUMBER of roots they actually chose, uniformly without
+// replacement, from the universe of roots actually observed. That preserves the
+// two things which drive an extremum — how many roots each reader picks and how
+// many roots exist — and destroys any agreement between readers. So it answers:
+// at THIS many participants with THESE root-set sizes, what does the statistic
+// read when nobody has coordinated at all?
+//
+// ⛔ IT CHANGES NO THRESHOLD. The pre-registered alarm lines are hashed in
+// docs/predictions/ and are untouched; this adds context beside them, exactly
+// as the reflector-watch's FPR sits beside its flag line. A threshold change
+// would be a decision recorded there, not a tuning hidden here.
+//
+// ⛔ AND THE DEGENERATE CASE IS A REAL READING, NOT A BUG: when a reader's root
+// count equals the whole observed universe, every null draw is that universe and
+// the statistic is pinned at 1 — "concentration 100%" then carries no evidence
+// of coordination whatsoever, which is precisely what the baseline is for.
+
+/** One deterministic LCG stream. ⛔ ONE stream, not one per draw seeded nearby:
+ *  nearby-seed LCG streams are correlated (the reflector-watch fixture lesson —
+ *  its first fixture flagged an honest pair for exactly this reason). */
+function lcg(seed = 20261209) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/** Sample `k` distinct items from `pool` uniformly (partial Fisher–Yates). */
+function sampleWithout(pool, k, rnd) {
+  const a = [...pool];
+  const take = Math.min(k, a.length);
+  for (let i = 0; i < take; i += 1) {
+    const j = i + Math.floor(rnd() * (a.length - i));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, take);
+}
+
+/** The null distribution of all three statistics, plus the FALSE-ALARM RATE of
+ *  each pre-registered threshold at this shape of input.
+ *
+ *  Returns null when there is nothing to randomise (no participants, or no
+ *  roots at all) — unmeasurable is reported as unmeasurable, never as 0. */
+export function nullBaseline(rootSets, { draws = 2000, seed = 20261209 } = {}) {
+  const participants = Object.keys(rootSets);
+  const sizes = participants.map((p) => new Set(rootSets[p]).size);
+  const universe = [...new Set(participants.flatMap((p) => rootSets[p]))];
+  if (!participants.length || !universe.length) return null;
+
+  const rnd = lcg(seed);
+  const conc = [];
+  const jac = [];
+  const nak = [];
+  let concAlarms = 0;
+  let jacAlarms = 0;
+  let nakAlarms = 0;
+  for (let d = 0; d < draws; d += 1) {
+    const synthetic = {};
+    participants.forEach((p, i) => { synthetic[p] = sampleWithout(universe, sizes[i], rnd); });
+    const m = measure(synthetic);
+    if (m.max_single_root_concentration !== null) conc.push(m.max_single_root_concentration);
+    if (m.jaccard_median !== null) jac.push(m.jaccard_median);
+    if (m.nakamoto_coefficient !== null) nak.push(m.nakamoto_coefficient);
+    if (m.alarms.concentration) concAlarms += 1;
+    if (m.alarms.jaccard) jacAlarms += 1;
+    if (m.alarms.nakamoto) nakAlarms += 1;
+  }
+
+  const observed = measure(rootSets);
+  // An empirical p-value: how often chance alone reaches the observed reading.
+  // For the two "high is alarming" statistics that is >=; for Nakamoto, where
+  // LOW is alarming, it is <=.
+  const pAtLeast = (xs, v) => (v === null || !xs.length
+    ? null : xs.filter((x) => x >= v).length / xs.length);
+  const pAtMost = (xs, v) => (v === null || !xs.length
+    ? null : xs.filter((x) => x <= v).length / xs.length);
+
+  return {
+    draws,
+    universe_size: universe.length,
+    root_set_sizes: sizes,
+    concentration: {
+      null_mean: mean(conc),
+      null_median: median(conc),
+      observed: observed.max_single_root_concentration,
+      p_value: pAtLeast(conc, observed.max_single_root_concentration),
+      false_alarm_rate: concAlarms / draws,
+    },
+    jaccard_median: {
+      null_mean: mean(jac),
+      null_median: median(jac),
+      observed: observed.jaccard_median,
+      p_value: pAtLeast(jac, observed.jaccard_median),
+      false_alarm_rate: jacAlarms / draws,
+    },
+    nakamoto: {
+      null_mean: mean(nak),
+      null_median: median(nak),
+      observed: observed.nakamoto_coefficient,
+      p_value: pAtMost(nak, observed.nakamoto_coefficient),
+      false_alarm_rate: nakAlarms / draws,
+    },
+  };
+}
+
 /** Minimum set of roots whose union covers a strict majority of participants.
  *
  *  Returns { coefficient, roots, exact }. Exact by increasing size, pruned to
@@ -258,6 +403,25 @@ function render(m) {
     + ` ${m.majority_needed} of ${m.n} lenses)`
     + `   ${m.alarms.nakamoto ? '⛔ ALARM (a handful of roots reach a majority)' : 'ok'}`);
   if (m.nakamoto_roots?.length) lines.push(`                     via: ${m.nakamoto_roots.join(', ')}`);
+  if (m.null_baseline) {
+    const b = m.null_baseline;
+    const p = (x) => (x === null ? 'n/a' : x.toFixed(3));
+    lines.push('');
+    lines.push(`  AGAINST A NULL WITH NO COORDINATION (${b.draws} draws, same root-set sizes,`);
+    lines.push(`  same ${b.universe_size}-root universe, readers shuffled independently):`);
+    lines.push(`    max single-root    null mean ${pct(b.concentration.null_mean)}`
+      + `   p = ${p(b.concentration.p_value)}`
+      + `   false-alarm rate ${pct(b.concentration.false_alarm_rate)}`);
+    lines.push(`    Jaccard median     null mean ${pct(b.jaccard_median.null_mean)}`
+      + `   p = ${p(b.jaccard_median.p_value)}`
+      + `   false-alarm rate ${pct(b.jaccard_median.false_alarm_rate)}`);
+    lines.push(`    Nakamoto coeff     null mean ${b.nakamoto.null_mean === null ? 'n/a' : b.nakamoto.null_mean.toFixed(2)}`
+      + `   p = ${p(b.nakamoto.p_value)}`
+      + `   false-alarm rate ${pct(b.nakamoto.false_alarm_rate)}`);
+    lines.push('    (A maximum drifts upward with the number of draws even when nothing is');
+    lines.push('     coordinating — Volume II §11.359 found published peaks reproduced by');
+    lines.push('     exchangeable labels alone. A high reading with a high p-value is chance.)');
+  }
   lines.push('');
   lines.push(m.any_alarm
     ? '  VERDICT: reference concentration is high — the throne-watch is the finding, not a failure.'
@@ -324,6 +488,95 @@ async function selftest() {
   check('all-empty roots: concentration n/a', empties.max_single_root_concentration, null);
   check('all-empty roots: Nakamoto n/a', empties.nakamoto_coefficient, null);
 
+  // E'. THE NULL BASELINE — the peak-picking import (§11.359), and the probe
+  //     that would have caught the gap: a maximum statistic reads high with no
+  //     coordination whatsoever, so the baseline must SAY so.
+  //
+  //     Twelve readers each pick 3 roots from a 6-root universe, assigned by a
+  //     stream independent of this module's. Nobody coordinates — but with only
+  //     6 roots to go round, some root lands in a majority of lenses nearly
+  //     always, and the pre-registered 50% concentration line fires on chance.
+  const crowded = {};
+  const pool = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
+  let s = 12345;
+  const rnd = () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = 0; i < 12; i += 1) {
+    const a = [...pool];
+    for (let k = 0; k < 3; k += 1) {
+      const j = k + Math.floor(rnd() * (a.length - k));
+      [a[k], a[j]] = [a[j], a[k]];
+    }
+    crowded[`p${i}`] = a.slice(0, 3);
+  }
+  const cb = nullBaseline(crowded, { draws: 400 });
+  check('null baseline: it reports at all on a crowded universe', cb !== null, true);
+  check('null baseline: the concentration FALSE-ALARM rate is above zero — a '
+    + 'maximum fires on chance, which is the whole import',
+  cb.concentration.false_alarm_rate > 0, true);
+  check('null baseline: an uncoordinated reading is NOT significant (p > 0.05)',
+    cb.concentration.p_value > 0.05, true);
+  check('null baseline: it is deterministic across runs (one seeded stream)',
+    nullBaseline(crowded, { draws: 400 }).concentration.null_mean === cb.concentration.null_mean,
+    true);
+
+  //     ⛔ AND THE CONTROL IN THE OTHER DIRECTION FAILED, WHICH IS THE FINDING
+  //     RATHER THAN A BROKEN PROBE. The obvious assertion — "a real monoculture
+  //     must still read as extraordinary against its own null" — is FALSE for
+  //     fixture A, measured: its concentration reads a flat 1.000 and the null
+  //     ALSO reads 0.882 with a false-alarm rate of 1.000, so p = 0.42. Five
+  //     readers taking 5 roots from a 9-root universe cannot help but put some
+  //     root in a majority. The 100% concentration carries no evidence of
+  //     coordination at all, and the instrument used to present it as capture.
+  //
+  //     What survives is the statistic that is NOT an extremum: the pairwise
+  //     Jaccard MEDIAN reads 0.667 against a null mean of 0.400, p = 0.004,
+  //     false-alarm rate 1.7%. That is §11.359 exactly — the mean curve is
+  //     honest where the per-run maximum is not.
+  const mb = nullBaseline(mono, { draws: 400 });
+  check('null baseline: the monoculture\'s 100% concentration is NOT significant '
+    + '(p > 0.05) — an extremum pinned by the universe size, not evidence',
+  mb.concentration.p_value > 0.05, true);
+  check('null baseline: the concentration alarm false-alarms ALWAYS at this shape',
+    mb.concentration.false_alarm_rate === 1, true);
+  check('null baseline: the NON-extremum statistic survives — Jaccard median is '
+    + 'significant (p <= 0.05) on the same fixture',
+  mb.jaccard_median.p_value <= 0.05, true);
+  check('null baseline: and the Jaccard median false-alarms rarely (< 10%)',
+    mb.jaccard_median.false_alarm_rate < 0.1, true);
+
+  //     ⛔ THE PILOT-SHAPED CONTROL, AND IT IS THE ONE THAT MATTERS MOST: 15
+  //     readers, 5 roots each, a 30-root universe, drawn independently — zero
+  //     coordination by construction. The Nakamoto alarm fires on 100% of such
+  //     inputs (coefficient 2 against a threshold of ≤ 3), so at the pilot's own
+  //     scale that alarm carries no information. Recorded here, not silently
+  //     fixed: the threshold is PRE-REGISTERED AND HASHED, and moving it to fit
+  //     a measurement is the tuning this discipline exists to forbid.
+  const uni = [...Array(30)].map((_, i) => `g${i}`);
+  let s2 = 777;
+  const rnd2 = () => { s2 = (Math.imul(1664525, s2) + 1013904223) >>> 0; return s2 / 4294967296; };
+  const pilotShaped = {};
+  for (let i = 0; i < 15; i += 1) {
+    const a = [...uni];
+    for (let k = 0; k < 5; k += 1) {
+      const j = k + Math.floor(rnd2() * (a.length - k));
+      [a[k], a[j]] = [a[j], a[k]];
+    }
+    pilotShaped[`p${i}`] = a.slice(0, 5);
+  }
+  const pb = nullBaseline(pilotShaped, { draws: 400 });
+  check('null baseline: at PILOT SHAPE the Nakamoto alarm is vacuous — it fires '
+    + 'on every uncoordinated draw',
+  pb.nakamoto.false_alarm_rate === 1, true);
+  check('null baseline: at pilot shape the concentration alarm is rare on chance',
+    pb.concentration.false_alarm_rate < 0.1, true);
+  check('null baseline: the uncoordinated pilot input DOES trip the raw Nakamoto '
+    + 'alarm — which is why the baseline must ride along with it',
+  measure(pilotShaped).alarms.nakamoto, true);
+
+  //     Degenerate: no roots at all is unmeasurable, never 0.
+  check('null baseline: all-empty roots report n/a, not zero',
+    nullBaseline({ a: [], b: [] }), null);
+
   // E. Jaccard value sanity.
   check('jaccard identical sets = 1', jaccard(asSet(['a', 'b']), asSet(['a', 'b'])), 1);
   check('jaccard disjoint = 0', jaccard(asSet(['a']), asSet(['b'])), 0);
@@ -342,7 +595,9 @@ async function selftest() {
 }
 
 // ── entry ─────────────────────────────────────────────────────────────────
-if (process.argv.includes('--selftest')) {
+if (!IS_MAIN) {
+  // imported: export the pure functions and run nothing.
+} else if (process.argv.includes('--selftest')) {
   await selftest();
 } else {
   const path = process.argv.find((a, i) => i >= 2 && !a.startsWith('--'));
@@ -369,6 +624,9 @@ if (process.argv.includes('--selftest')) {
     }
   }
   const m = measure(rootSets);
+  // The null baseline rides along in every report — not behind a flag, for the
+  // reflector-watch's reason: a control nobody runs is a control nobody has.
+  m.null_baseline = nullBaseline(rootSets);
   if (process.argv.includes('--json')) console.log(JSON.stringify(m, null, 2));
   else console.log(render(m));
   process.exit(0); // a measurement, not a gate

@@ -8366,6 +8366,69 @@ mod tests {
     }
 
     #[test]
+    fn two_independent_swarms_jointly_get_what_one_swarm_gets() {
+        // ROW 8.147's QUESTION, ANSWERED IN THE CORE RATHER THAN THE SIM.
+        // Volume II §11.347's exploratory scan found a guard that stops each
+        // attacker alone and falls to two acting TOGETHER, in an intermediate
+        // band — so every single-adversary result in this tree deserves the
+        // two-adversary question. Here it is for the per-epoch ratchet: two
+        // swarms with DISJOINT key sets flooding the SAME target.
+        //
+        // The cap is on the cross-key SUM, so the two swarms share one budget
+        // and jointly obtain exactly what one swarm obtains. Collusion buys
+        // nothing, which is the property the cross-key form was chosen for and
+        // which the per-key cap (the thing 3.11v measured pricing nothing)
+        // conspicuously lacks: under a per-key cap the same two swarms would
+        // get 2x.
+        let now: i64 = EPOCH * 100;
+        let one_swarm = burst(now - 10, 40);          // one actor, 40 keys
+        let mut two_swarms = burst(now - 10, 40);     // swarm A
+        two_swarms.extend(burst(now - 9, 40));        // swarm B, disjoint keys
+        let cap = 10;
+        let a = compute_effective_conductance_ratcheted(0.0, 0, &one_swarm, now, HALF_LIFE, EPOCH, cap);
+        let b = compute_effective_conductance_ratcheted(0.0, 0, &two_swarms, now, HALF_LIFE, EPOCH, cap);
+        assert!(
+            (a - b).abs() < 0.0001,
+            "two disjoint swarms must jointly get what one gets: one {} two {}",
+            a, b,
+        );
+    }
+
+    #[test]
+    fn crowding_out_the_cap_cannot_change_the_reading() {
+        // THE DEFECT THIS LOOKED LIKE AND IS NOT, recorded because the shape is
+        // alarming on first reading. Admission is first-by-timestamp within an
+        // epoch bucket, and ANY key may reinforce ANY SynapticLink (there is no
+        // membership check on Reinforcement) — so an attacker CAN fill an
+        // epoch's cap before the honest reinforcements arrive, and the admitted
+        // SET is then attacker-chosen.
+        //
+        // It changes nothing, and that is a property of the formula rather than
+        // luck: every admitted reinforcement contributes the same
+        // REINFORCE_WEIGHT, so only the COUNT and the TIMESTAMPS enter the
+        // result. Swapping which keys occupy the cap at identical timestamps is
+        // invisible to the reading. The attacker cannot suppress an honest
+        // critique by crowding its epoch, and cannot raise it either — filling
+        // the cap with their own reinforcements yields the same total the
+        // honest ones would have produced.
+        let now: i64 = EPOCH * 100;
+        let cap = 5;
+        // Honest: 5 reinforcements early in the epoch. Attacker-crowded: the
+        // same 5 timestamps, but occupied by a different (attacker) key set,
+        // with 20 more honest ones arriving later in the same bucket.
+        let honest_only = burst(now - 50, 5);
+        let mut crowded = burst(now - 50, 5);   // attacker fills the cap first
+        crowded.extend(burst(now - 20, 20));    // honest, later, excluded
+        let a = compute_effective_conductance_ratcheted(0.0, 0, &honest_only, now, HALF_LIFE, EPOCH, cap);
+        let b = compute_effective_conductance_ratcheted(0.0, 0, &crowded, now, HALF_LIFE, EPOCH, cap);
+        assert!(
+            (a - b).abs() < 0.0001,
+            "who occupies the cap must not change the reading: honest {} crowded {}",
+            a, b,
+        );
+    }
+
+    #[test]
     fn staggered_multi_device_usage_is_never_over_penalised() {
         // The review's named failure mode was the reverse order — summing
         // per-key maxes — which over-penalises honest multi-device users
