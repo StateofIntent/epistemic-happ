@@ -362,9 +362,13 @@ jobs:
           (cd federation && npm ci)
           ln -sfn ../../federation/node_modules scripts/live-verify/node_modules
           ln -sfn ../../federation/node_modules scripts/validation-corpus/node_modules
+          # scripts/publish/ pins the same @holochain/client 0.21.0 federation
+          # does; read-lens.mjs runs the real exporter as a child process, so
+          # the exporter's import must resolve here too.
+          ln -sfn ../../federation/node_modules scripts/publish/node_modules
           # A dangling symlink would surface as an inscrutable import failure
           # inside the first harness, several minutes and one conductor later.
-          for d in scripts/live-verify scripts/validation-corpus; do
+          for d in scripts/live-verify scripts/validation-corpus scripts/publish; do
             test -d "$d/node_modules/@holochain/client" \
               || { echo "::error::@holochain/client is not reachable from $d/"; exit 1; }
           done
@@ -668,6 +672,23 @@ jobs:
         run: |
           scripts/sandbox.sh clean && scripts/sandbox.sh start
           node scripts/live-verify/engagement-share.mjs
+
+      # read-lens (open-work 7.52, browser rungs a+b) — the public page's lens,
+      # proven as a chain: get_attestation_grants answers live, the REAL
+      # exporter runs as a child process to a scratch --out, the page's own
+      # lens.js computes a reader's share over the exported data, and the
+      # mirror is cross-pinned against get_conserved_share on the same keys.
+      # Two agents, two claims — roots SWITCH the weights (the rung itself).
+      # No grant edges can exist here (30-day tenure makes them unmintable in
+      # a sandbox — the protocol working); the edged-graph math is pinned by
+      # scripts/check-lens-mirror.mjs in live-verify.yml instead. Watched
+      # failing 2026-12-09 on an injected encoding mismatch: §2's encoding
+      # check went red before any lens math ran — the header carries the
+      # record.
+      - name: read-lens — the browser lens over a real export, cross-pinned live
+        run: |
+          scripts/sandbox.sh clean && scripts/sandbox.sh start
+          node scripts/live-verify/read-lens.mjs
 
       # species-adoption — READINESS item 11's measurement. THREE agents on one
       # conductor, and none of them is optional: the question is whether anybody

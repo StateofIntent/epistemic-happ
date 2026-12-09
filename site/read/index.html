@@ -21,9 +21,11 @@
 
   <main id="claims" aria-live="polite"></main>
 
-  <!-- Filled by renderLensState() on the snapshot path: why there is no
-       weight column, with the vouch count proved or declared unknown —
-       never guessed, never simulated. -->
+  <!-- Filled by renderLens() on the snapshot path: the reader's own lens —
+       roots chosen here, the conserved share computed in this browser over
+       the exported grant edges (lens.js, pinned to the Rust share). The vouch
+       state is proved or read or declared unknown — never guessed, never
+       simulated. -->
   <section id="lens" hidden aria-live="polite"></section>
 
   <!-- Filled by renderAnchors() in app.js, and hidden until it has something
@@ -33,8 +35,11 @@
 
   <footer>
     <p id="nocount" hidden>
-      There is no score, no ranking and no total anywhere on this page, because the protocol
-      does not compute one. Claims appear in the order the network returned them.
+      There is no protocol-computed score, ranking or total anywhere on this page, because the
+      protocol does not compute one. Claims appear in the order the network returned them.
+      The one exception is yours to invoke: the lens panel can reorder <em>your</em> view by how
+      differently two root sets <em>you</em> chose weigh each claim&rsquo;s author — a reader&rsquo;s own
+      comparison, reversible in one click, hiding nothing.
     </p>
     <p class="waitlist">
       <strong>Want to write here, not just read?</strong> Reading is open to everyone; writing

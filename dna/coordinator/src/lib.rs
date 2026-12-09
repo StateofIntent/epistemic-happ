@@ -5810,6 +5810,47 @@ pub fn get_weighted_share(payload: GetWeightedSharePayload) -> ExternResult<Weig
     Ok(WeightedShareReport { shares, lambda, coverage_incomplete: coverage })
 }
 
+/// One gated edge of the attestation graph: `granter` vouched `grantee` with
+/// an AttestationGrant (the only edge type the conserved share flows over,
+/// item 614). Self-grants are dropped before this is built (1.27), exactly as
+/// `gated_out_edges` drops them, so a consumer sees the same graph the share
+/// flows over. ⛔ WEIGHT-GRAPH ONLY (1.39): an edge list carries no order, no
+/// score and no visibility — it is the raw public material a reader's own
+/// lens computes over.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AttestationEdge {
+    pub granter: AgentPubKey,
+    pub grantee: AgentPubKey,
+}
+
+/// The gated edge set of `membrane`'s attestation graph, exposed (the browser
+/// read surface's lens, open-work 7.52). Grants are already public DHT links
+/// on the membrane base — any agent can `get_links` them — so this exposes
+/// nothing new; it exists because a STATIC EXPORT (export-read-snapshot.mjs)
+/// needs the edges themselves, not a share computed at export time: the whole
+/// point of a reader-relative lens is that the ROOTS ARE THE READER'S, chosen
+/// after the export, in the browser. Multiplicity is preserved (N grants from
+/// one granter to one grantee are N entries) because that is what the raw
+/// links carry; `conserved_share_pure` dedups targets itself, and a mirror
+/// must be handed the same input to stay a mirror.
+#[hdk_extern]
+pub fn get_attestation_grants(membrane: AnyDhtHash) -> ExternResult<Vec<AttestationEdge>> {
+    let membrane_hash = membrane_entry_hash(membrane)?;
+    let grant_links = get_links(
+        LinkQuery::try_new(membrane_hash, LinkTypes::AttestationGrant)?,
+        GetStrategy::Network,
+    )?;
+    let mut edges = Vec::new();
+    for link in grant_links {
+        if let Ok(target) = AgentPubKey::try_from(link.target.clone()) {
+            if link.author != target {
+                edges.push(AttestationEdge { granter: link.author, grantee: target });
+            }
+        }
+    }
+    Ok(edges)
+}
+
 // ============================================================================
 // DISCOURSE HEALTH
 // ============================================================================

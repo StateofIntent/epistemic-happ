@@ -8,6 +8,7 @@
 // extern is refused by the gateway, by the proxy and by HTTP method, and the
 // snapshot is a file.
 import { decode } from './msgpack.js';
+import { lensReport } from './lens.js';
 
 const DNA = new URLSearchParams(location.search).get('dna')
   || 'uhC0kLSWui-W1qOhEEnakaRJhO7JVwdftYigMZXuuoUkLTk2oNrpI';
@@ -52,6 +53,7 @@ function viewOfRecord(row, extras) {
   const e = entryOf(row);
   return {
     hash: hashB64(Uint8Array.from(entryHash(row))),
+    author: hashB64(Uint8Array.from(row.signed_action.hashed.content.header.author)),
     content: e.content,
     confidence: e.confidence,
     domain: e.domain,
@@ -72,6 +74,9 @@ function renderClaim(v) {
   // The entry hash is the permalink identity: stable across deploys, derived
   // from content, and already what the protocol uses to address the claim.
   card.id = v.hash;
+  // The author key is what a reader's lens weighs (a claim inherits its
+  // author's share); kept on the card so the lens can find it.
+  if (v.author) card.dataset.author = v.author;
 
   if (v.tags.includes('federation-import')) card.classList.add('imported');
 
@@ -133,12 +138,12 @@ function renderAll(views, statusText, sourceNote) {
   }
 }
 
-const statusLine = (views) => {
+const statusLine = (views, domain = DOMAIN) => {
   const nCrit = views.reduce((a, v) => a + v.critiques.length, 0);
   const nRet = views.reduce((a, v) => a + v.retractions.length, 0);
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   return [n(views.length, 'claim', 'claims'), n(nCrit, 'critique', 'critiques'),
-    n(nRet, 'retraction', 'retractions'), `domain ${DOMAIN}`].join(' · ');
+    n(nRet, 'retraction', 'retractions'), `domain ${domain}`].join(' · ');
 };
 
 async function main() {
@@ -168,13 +173,16 @@ async function main() {
       const when = (snap.exported_at ?? '').slice(0, 10) || 'an unrecorded date';
       renderAll(
         snap.claims,
-        `${statusLine(snap.claims)} · static snapshot`,
+        // The snapshot's own domain, not the URL default — a sandbox export
+        // served through this page once read "domain morphogenesis" over
+        // claims from another domain entirely.
+        `${statusLine(snap.claims, snap.domain ?? DOMAIN)} · static snapshot`,
         `This is a static snapshot of the network, exported ${when}. A live read needs a running `
         + 'conductor, which this static host does not have — anything published since the export '
         + 'date is not shown here.',
       );
       renderAnchorsFromData(snap.anchors);
-      renderLensState(snap);
+      renderLens(snap);
     } catch (err) {
       status.textContent = '';
       out.replaceChildren(el('p', 'error',
@@ -308,34 +316,205 @@ async function renderAnchorsLive(claims, extras) {
   }
 }
 
-// THE LENS STATE — what per-reader weighing would show today, said plainly
-// instead of simulated. The product's central act is that two readers with
-// different chosen roots see the same claim with different weight; that act
-// has nothing to operate on until the recognition graph has vouches in it,
-// and this panel says which of those states the network is in rather than
-// rendering a demo that looks like data. The vouch count is PROVED when it
-// can be (zero members of the one membrane means no possible granter, by the
-// 30-day tenure rule) and declared unknown when it cannot — never guessed.
-function renderLensState(snap) {
+// THE LENS — the product's central act, computable at last: two readers with
+// different chosen roots see the same claim with different weight. The
+// snapshot carries the gated edge list (grants are public DHT links) and the
+// reader's share is computed HERE, in the reader's own browser, by
+// lens.js — a port of the Rust conserved share, pinned to it by
+// scripts/check-lens-mirror.mjs. It could not be precomputed: the roots are
+// the reader's, chosen after the export.
+//
+// HONESTY RULES, UNCHANGED FROM THE PANEL THIS REPLACES. The vouch state is
+// PROVED when it can be (zero members of the one membrane means no possible
+// granter, by the 30-day tenure rule), read when the cell can list grants,
+// and declared unknown when neither holds — never guessed, never simulated.
+// With zero vouches the lens still computes something TRUE rather than a
+// demo: a root carries share because the reader chose it (that choice is the
+// reader's trust, not the protocol's), and weight flows no further because
+// there are no grant edges for it to flow along. The panel says exactly that.
+//
+// ⛔ 1.39 AT THE PAGE LAYER: the share weights voices, it never orders a feed
+// and never hides content. The DEFAULT order stays the network's. The one
+// reordering this page can do — the comparison view — is the reader's own two
+// lenses disagreeing, invoked by the reader, labeled as the reader's act,
+// reversible, and it hides nothing.
+const shortKey = (k) => `${k.slice(0, 10)}…`;
+const fmt = (x) => (x === 0 ? '0' : x.toFixed(3));
+
+function renderLens(snap) {
   const slot = document.getElementById('lens');
   if (!slot || !snap.vouches) return;
-  const head = el('h2', null, 'Why there is no weight column yet');
-  const p = el('p', 'lens-why');
   const v = snap.vouches;
-  if (v.count === 0) {
-    p.textContent = 'This protocol weighs voices per reader: your chosen roots vouch, vouches '
-      + 'carry a conserved share, and the same claim can weigh differently through different '
-      + 'readers’ lenses. That column is absent here because this network has no vouches '
-      + `to weigh yet — ${snap.members} members have joined its one membrane, and a vouch `
-      + 'requires thirty days of membership first, so zero members proves zero vouches rather '
-      + 'than assuming it. A weight column computed from an empty graph would be decoration '
-      + 'pretending to be measurement, which is the one thing this page must never do.';
-  } else {
-    p.textContent = 'This protocol weighs voices per reader, through vouches from the reader’s '
-      + `chosen roots. Whether this network holds vouches could not be determined at export time `
-      + `(${v.proof}), so no weight column is shown — unknown is rendered as unknown, not as zero.`;
+  const lens = snap.lens;
+  const authors = [...new Set((snap.claims ?? []).map((c) => c.author).filter(Boolean))];
+
+  // The two states where no honest lens can be computed: the vouch graph is
+  // UNKNOWN (edges unreadable), or the snapshot predates the author export.
+  if (!lens || !lens.grants || lens.grants.edges === null || authors.length === 0) {
+    const head = el('h2', null, 'Why there is no weight column yet');
+    const p = el('p', 'lens-why');
+    p.textContent = authors.length === 0
+      ? 'This protocol weighs voices per reader, through the reader’s chosen roots. This '
+        + 'snapshot predates the lens export (it carries no author keys and no grant edges), '
+        + 'so there is nothing true to compute from — a weight column would be decoration. '
+        + 'A re-export enables it.'
+      : 'This protocol weighs voices per reader, through vouches from the reader’s '
+        + `chosen roots. Whether this network holds vouches could not be determined at export time `
+        + `(${v.proof}), so no weight column is shown — unknown is rendered as unknown, not as zero.`;
+    slot.replaceChildren(head, p);
+    slot.hidden = false;
+    return;
   }
-  slot.replaceChildren(head, p);
+
+  const edges = lens.grants.edges;
+  // Every agent the snapshot knows about, with what it knows about each —
+  // the material a reader picks roots from.
+  const roles = new Map();
+  const role = (k) => {
+    if (!roles.has(k)) roles.set(k, { claims: 0, member: false, grants: 0, vouched: 0 });
+    return roles.get(k);
+  };
+  for (const c of snap.claims ?? []) if (c.author) role(c.author).claims += 1;
+  for (const m of lens.members ?? []) role(m).member = true;
+  for (const [granter, grantee] of edges) { role(granter).grants += 1; role(grantee).vouched += 1; }
+  const agents = [...roles.keys()];
+
+  const head = el('h2', null, 'Your lens — choose roots, weigh voices');
+  const intro = el('p', 'lens-why');
+  if (edges.length === 0) {
+    const proved = lens.grants.status === 'proven-empty'
+      ? ` — proved, not assumed: ${snap.members} members have joined this network's membrane, a vouch requires thirty days of membership first, and no member means no possible granter`
+      : ' — read from the grant list itself';
+    intro.textContent = 'This protocol weighs voices per reader: you choose roots, vouches carry '
+      + 'a conserved share outward from them, and the same claim weighs differently through '
+      + `different readers’ lenses. This network holds zero vouches today${proved}. `
+      + 'So the lens below computes something true but minimal: a root you choose carries '
+      + 'share because YOU chose it — that trust is yours, not the protocol’s — and with no '
+      + 'grant edges the share flows no further. Everyone you do not root weighs zero, '
+      + 'with “no gated path” saying why.';
+  } else {
+    intro.textContent = `This network holds ${edges.length} vouch${edges.length === 1 ? '' : 'es'} `
+      + '(read from the grant list itself). Choose roots below; the conserved share flows from '
+      + 'your roots along grant edges — computed in your browser, because the roots are yours. '
+      + 'The same claim weighs differently through different readers’ lenses, and that is the '
+      + 'protocol working, not a bug between you and another reader.';
+  }
+
+  // ── the two root pickers ──
+  const makePicker = (label) => {
+    const box = el('fieldset', 'lens-picker');
+    box.append(el('legend', null, label));
+    const inputs = [];
+    for (const k of agents) {
+      const r = roles.get(k);
+      const parts = [];
+      if (r.claims) parts.push(`author of ${r.claims} claim${r.claims === 1 ? '' : 's'}`);
+      if (r.member) parts.push('member');
+      if (r.grants) parts.push(`vouches ${r.grants}`);
+      if (r.vouched) parts.push(`vouched ${r.vouched}×`);
+      const line = el('label', 'agent-row');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = k;
+      inputs.push(cb);
+      line.append(cb, el('code', 'agent-key', shortKey(k)),
+        el('span', 'agent-roles', parts.join(' · ') || 'seen only in the grant graph'));
+      box.append(line);
+    }
+    return { box, roots: () => inputs.filter((i) => i.checked).map((i) => i.value) };
+  };
+  const A = makePicker('Lens A — your roots');
+  const B = makePicker('Lens B — a second lens, to compare (optional)');
+
+  const note = el('p', 'lens-note');
+  const compare = el('button', 'lens-compare', 'Order my view by lens disagreement');
+  compare.type = 'button';
+  compare.hidden = true;
+  let compared = false;
+  const networkOrder = [...document.querySelectorAll('#claims .claim')];
+
+  const caveat = el('p', 'lens-why');
+  caveat.textContent = 'The weight shown on each claim is its author’s share through your lens '
+    + '— weights only: nothing here is hidden, filtered or ranked by the protocol, and the '
+    + 'default order stays exactly what the network returned.';
+
+  const restoreOrder = () => {
+    document.getElementById('claims').replaceChildren(...networkOrder);
+    compared = false;
+    compare.textContent = 'Order my view by lens disagreement';
+  };
+
+  const update = () => {
+    const rootsA = A.roots();
+    const rootsB = B.roots();
+    const repA = lensReport(edges, rootsA, authors);
+    const repB = lensReport(edges, rootsB, authors);
+    const byAgent = (rep) => new Map(rep.shares.map((s) => [s.agent, s]));
+    const mA = byAgent(repA);
+    const mB = byAgent(repB);
+
+    // Panel-level caveats the Rust report would carry.
+    const flags = [];
+    if (repA.coverageIncomplete || repB.coverageIncomplete) {
+      flags.push(`this lens was pruned to its cap: every share may be overstated by at most ${
+        fmt(Math.max(repA.prunedMass, repB.prunedMass))} (and flagged ones understated)`);
+    }
+    note.textContent = flags.join(' · ');
+
+    for (const card of document.querySelectorAll('#claims .claim')) {
+      let line = card.querySelector('.lensline');
+      const author = card.dataset.author;
+      if (!author || (rootsA.length === 0 && rootsB.length === 0)) {
+        if (line) line.remove();
+        continue;
+      }
+      if (!line) {
+        line = el('p', 'lensline');
+        card.querySelector('.meta')?.after(line);
+      }
+      const seg = (name, rep, m) => {
+        if (rep.shares.length === 0) return null;
+        const s = m.get(author);
+        const qualifiers = [];
+        if (!s.hasGatedPath && s.share === 0) qualifiers.push('no gated path from your roots');
+        if (s.mayBeUnderstated) qualifiers.push('may be understated');
+        return `${name} ${fmt(s.share)}${qualifiers.length ? ` (${qualifiers.join(', ')})` : ''}`;
+      };
+      const parts = [seg('lens A:', repA, mA), seg('lens B:', repB, mB)].filter(Boolean);
+      if (rootsA.length && rootsB.length) {
+        const d = Math.abs((mA.get(author)?.share ?? 0) - (mB.get(author)?.share ?? 0));
+        parts.push(`disagreement ${fmt(d)}`);
+      }
+      line.textContent = parts.join(' · ');
+      card.dataset.divergence = rootsA.length && rootsB.length
+        ? String(Math.abs((mA.get(author)?.share ?? 0) - (mB.get(author)?.share ?? 0)))
+        : '';
+    }
+
+    compare.hidden = !(rootsA.length && rootsB.length);
+    if (compared && compare.hidden) restoreOrder();
+    if (compared && !compare.hidden) orderByDivergence();
+  };
+
+  const orderByDivergence = () => {
+    const cards = [...document.querySelectorAll('#claims .claim')];
+    cards.sort((a, b) => Number(b.dataset.divergence || 0) - Number(a.dataset.divergence || 0));
+    document.getElementById('claims').replaceChildren(...cards);
+  };
+
+  compare.addEventListener('click', () => {
+    if (compared) { restoreOrder(); return; }
+    compared = true;
+    compare.textContent = 'Restore network order';
+    orderByDivergence();
+  });
+  const compareWhy = el('p', 'lens-why');
+  compareWhy.textContent = 'The comparison view reorders YOUR view by how differently your two '
+    + 'chosen lenses weigh each claim’s author — your own act of comparison, not a protocol '
+    + 'ranking. Nothing is hidden by it, and the network order is one click back.';
+
+  slot.addEventListener('change', update);
+  slot.replaceChildren(head, intro, A.box, B.box, caveat, note, compare, compareWhy);
   slot.hidden = false;
 }
 
