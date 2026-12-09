@@ -50,7 +50,7 @@ page defaults to — so the durable node serves the right network and the
 gateway was pointed at it successfully. That was the real blocker and it has
 dissolved without anybody closing it.
 
-### One honest limit of the live lens, and it is not a bug
+### The live lens reads `proven-empty` today — and it is a HOT-SWAP away, not a migration
 
 The live lens asks the cell for `get_attestation_grants`. **The pilot node's
 installed cell predates that extern**, so the call fails and the panel falls
@@ -58,12 +58,40 @@ back — correctly — to the proof that does not need it: zero members means no
 possible granter, by the thirty-day tenure rule. The panel says *"proved, not
 assumed"* and that is true.
 
-⛔ **It cannot be fixed by reinstalling, and that is the interesting part.**
-Adding an extern changes the coordinator, and this tree's own scar says the DNA
-hash is not a function of the source — a rebuilt cell is a **different network**,
-and the twelve published claims live on the old one. So the live lens reads
-`proven-empty` until the corpus itself moves, which is a migration decision and
-not an upgrade. Recorded rather than quietly worked around.
+⛔⛔ **AN EARLIER DRAFT OF THIS SECTION SAID THIS COULD ONLY BE FIXED BY
+MIGRATING THE CORPUS TO A NEW DNA, AND THAT WAS WRONG.** Corrected 2026-12-09
+against this repository's own `SECURITY.md`:
+
+> *"Coordinator zomes are **not part of the DNA hash** and are hot-swappable
+> (`SPEC.md` §11.1). So the integrity zome is the only trust boundary."*
+
+`get_attestation_grants` is **coordinator-only** — that is stated in its own
+commit, *"coordinator-only (NO FORK)"* — so it can be swapped into the running
+cell through the admin API's `updateCoordinators`, **with the DNA hash
+unchanged, the network unchanged, the twelve claims unchanged and nothing
+republished.** There is no migration decision here at all.
+
+**How the error was made, because the shape of it recurs.** The DNA-hash scar in
+this tree is real and load-bearing — the hash is not a function of the source,
+and 53 lines of comments once forked the network — but it governs **integrity**
+changes. It was applied to a **coordinator** change, which it does not govern,
+and the contradicting fact was in this repository's own security document and in
+the extern's own commit message. A remembered hazard was reasoned from where a
+written fact was available: the recurring failure this tree records as *read
+before reporting*.
+
+⛔ **WHAT THE SWAP ACTUALLY COSTS, STATED SO IT IS NOT UNDERSOLD.** The pilot
+cell is many coordinator revisions behind, so a swap brings **every** coordinator
+change since it was installed, not one extern — including the two-ratchet, which
+deliberately changes read-layer conductance. That is probably what is wanted (a
+node serving current reads), but it is a behavioural change to a durable service
+and it is not "add one function."
+
+⛔ **AND ROLLBACK IS NOT GUARANTEED TODAY**: the exact coordinator wasm currently
+installed is inside the conductor's own database and is not on disk, so there is
+no artifact to swap back to if the new one misbehaves. **That, and not the DNA
+hash, is the real reason this waits for H** — and it is cheap to remove by
+extracting or rebuilding the installed revision before swapping.
 
 ## Design A — the home node behind a tunnel
 
