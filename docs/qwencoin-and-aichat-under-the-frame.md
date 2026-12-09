@@ -247,7 +247,7 @@ amendments marked.
 | Canonical record bytes | ✅ **not needed** — the entry hash is already the canonical digest (§4). His advice assumed a general app; ours is content-addressed |
 | Merkle root per epoch | ✅ **BUILT**, 18 probes |
 | Membership proofs kept per entry | ✅ **BUILT** |
-| Stamp the root with OpenTimestamps, upgrade once confirmed, keep the `.ots` | ⬜ **buildable now, nothing blocking** — needs the `ots` client, which is not installed on this machine |
+| Stamp the root with OpenTimestamps, upgrade once confirmed, keep the `.ots` | ✅ **TOOLING BUILT** (`scripts/anchoring/stamp-epoch.mjs`, 12 probes) — ⛔ **dry run by default; the stamp itself is one unrun command awaiting H**, see §7b |
 | Anchor proofs stored as **evidence entries**, never validation | ⬜ design settled (§2), entry type not written |
 | Dual-anchor the same root into Qwencoin | ⛔ **blocked on him**: the hApp-entry mode is unbuilt, and the mainnet path is unproven by his own statement. Bitcoin first regardless (§3) |
 | PQ-sign each entry at the app layer | ⛔ **H's decision** — see below |
@@ -265,6 +265,53 @@ second store is required with all the custody questions that implies.
 a real deadline, and it is cheap. Everything else can wait for evidence; that one
 cannot, because its whole value is being witnessed *before* the scheme it binds
 is broken.
+
+## 7b. The anchor is ready to be taken, and one command is deliberately unrun
+
+`scripts/anchoring/stamp-epoch.mjs` completes the chain: it assembles an epoch,
+writes the exact bytes, and drives the OpenTimestamps client. **Everything
+except the irreversible step has been run.**
+
+⛔ **DRY RUN IS THE DEFAULT AND `--stamp` IS THE ONLY WAY PAST IT.** Stamping
+submits a hash to public calendars that aggregate it into a Bitcoin
+transaction: permanent, public, and there is no unstamp. A tool that can do an
+irreversible thing on its default path will eventually do it by accident.
+
+**What has been verified, without publishing anything:**
+
+- The real corpus assembles. The 12 published claims give Merkle root
+  `d4c66b96…` and the 36-byte payload `45524543 3254…`.
+- **All 12 membership proofs verify against that root**, the payload recomputes
+  from root + leaf count alone, and a claim from outside the epoch is rejected.
+- The client wiring works: `ots` was invoked, its error on a missing proof file
+  was captured into the evidence bundle as `unverified` rather than crashing.
+- Leaves are **sorted at this layer**, so two people assembling the same epoch
+  get the same root — adopted from his `batch.py`. The primitive still commits
+  to the order it is given; the policy lives here, and the selftest proves two
+  orderings agree.
+- A duplicate entry hash is **refused**, not silently de-duplicated: a quiet
+  drop hides the upstream bug that produced it.
+
+**What publishing would disclose, stated before rather than after:** the
+payload is 36 bytes — a tag plus a SHA-256 over (domain tag ‖ network ‖ leaf
+count ‖ root). No claim text, no author key, no recoverable entry hash. An
+observer learns that *somebody anchored an epoch of 12 entries, and when*. The
+count is in there deliberately — it is what makes two differently-sized epochs
+anchor differently.
+
+**The one command, left for H:**
+
+```
+node scripts/anchoring/stamp-epoch.mjs <epoch.json> --stamp --ots <path-to-ots>
+```
+
+⛔ The client is **not** vendored and **not** installed by the script — it is an
+operator-reviewed dependency on the path to a permanent public write, so
+installing it is a separate, deliberate act (`pip install
+opentimestamps-client` in a venv; v0.8.0 was used for the wiring test here).
+Then `--upgrade` once the calendar's transaction confirms, and `--verify`
+against a synced node. **A pending calendar promise is not Bitcoin inclusion** —
+his warning, carried inside the bundle itself.
 
 ## 6. What the frame says about his receipt design
 
