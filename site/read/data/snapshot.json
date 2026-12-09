@@ -1,10 +1,11 @@
 {
-  "exported_at": "2026-12-07T10:17:13.713Z",
+  "exported_at": "2026-12-09T11:12:45.108Z",
   "app_id": "epistemic-net-a",
   "domain": "morphogenesis",
   "claims": [
     {
       "hash": "uhCEkXCdJIPl9gVUz8F4IjMcZ2IHptubPPb7OohkRplcUR4rK8MCQ",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "No quantity exists that has the dimension of length, covaries with an organism's global extent, is determinable from local state, is unchanged by the organism through any route of access, and carries at least 6.47 bits of precision — aimed at the organism's own extent, in any motile animal.",
       "confidence": "High",
       "domain": "morphogenesis",
@@ -22,6 +23,7 @@
     },
     {
       "hash": "uhCEkmYHAAEbXp_lwF3JqzICXeZ83JWyTq9ASwfEGHmnZd_nOk7cd",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Given that local readability fails no candidate alone, the six-clause set — dimension, covariance, exogeneity, precision, motile scope, and aimed-at-own-extent — is the unique minimum hitting set over the candidate mechanisms if and only if each of those six has a candidate failing only that clause. Both directions hold: a missing witness makes the set minus that clause a hitting set one smaller, and a full set of witnesses forces every clause into every hitting set.",
       "confidence": "High",
       "domain": "morphogenesis",
@@ -38,6 +40,7 @@
     },
     {
       "hash": "uhCEk510p7c4uHaoNgmaPPxLPQyfYcSCbHqMluwYSYRTpSInCouSZ",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Five of the six required witnesses are named: a bounded pool for dimension, the atomic radius for covariance, dilution-titration for exogeneity, an acoustic resonance route for precision, and the gravitational head for motile scope. The sixth, for aimed-at-own-extent, is not named. So the conjunction is six clauses if such a candidate exists and five clauses if it does not, and nothing currently settles which. The falsifier: name a candidate failing only the aimed-at-own-extent clause, or show that none exists — and such a candidate must PASS the motile-scope clause, so it must be aimed at the organism's own extent while working only in some motile animals.",
       "confidence": "High",
       "domain": "morphogenesis",
@@ -53,6 +56,7 @@
     },
     {
       "hash": "uhCEk6fEazXr3BIE6e27Iu2bDjskYKaMdt3-_0hlrJJl4RcyTY47h",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Local readability never excluded any candidate. It returned zero failures across all eighteen applicable candidates, so it is definitional rather than exclusionary and sits outside the irreducible set.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -67,6 +71,7 @@
     },
     {
       "hash": "uhCEkqyUxtKCSzZanbJTRsWHSfcxW3VNjdqn_z2rme09y6fdSz0Vz",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "The motile-scope clause is the only clause excluding the gravitational head, which passes all six others. That mechanism is occupied rather than absent: in vascular land plants the hydrostatic ceiling is 122 to 130 metres and the tallest measured Sequoia is 112.7 metres.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -124,6 +129,7 @@
     },
     {
       "hash": "uhCEk0a2sNqm1pz3RQtfoaitFQd3V3h8onWtySAFzQDT1Fl8e7W3f",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Nothing about the depth of a potential well constrains its position. Depth and position are independent parameters, so an individuation criterion can never license a magnitude.",
       "confidence": "High",
       "domain": "morphogenesis",
@@ -190,6 +196,7 @@
     },
     {
       "hash": "uhCEk_uex0zXyRYjxhSaUzctgchMR8Ec0k9-UTn5h7SS5KvylJOAD",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Well depth and well position are independent parameters of the function, and the statistical coupling between them runs through a tabulated constant — so the coupling transmits a length rather than supplying one. An individuation criterion still cannot license a magnitude.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -205,6 +212,7 @@
     },
     {
       "hash": "uhCEkzzgbkKf4uLEv0i3BtosQo0GI6IQWUW86I_RgCLcuLO8toUnl",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "The environmental route out of the negative dies on the precision clause: an environmental correlation of R-squared about 0.2 gives 0.16 bits against the 6.47 bits required, a shortfall of forty times.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -229,6 +237,7 @@
     },
     {
       "hash": "uhCEkqP6BCtCiVCe5nkItUxtNYQvh7WpOY2YokKt3ltrCa1bjqr_I",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "The two sets cannot meet, and the reason is a quantifier rather than a bound: exogeneity quantifies over the organism's entire reach, sequence and environment together, so any channel that moves global size is inside the channel exogeneity is about. The sets are disjoint if and only if the channel that moves global size is the channel exogeneity quantifies over.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -244,6 +253,7 @@
     },
     {
       "hash": "uhCEkmUyUgoOdwzdOGBPfR8cl5nwb6oDOQY9mAM7PUD1WVqz9ALXw",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Sequence access and environmental access to a quantity are orthogonal rather than a convenient decomposition. Two systems sit at opposite corners: a synthetic reaction-diffusion circuit whose pattern length moves hard under plasmid copy number and not at all under temperature or nutrient, and a molecular reference pinned under sequence and slack under environment at 1.5 to 3.5 per cent.",
       "confidence": "Tentative",
       "domain": "morphogenesis",
@@ -301,6 +311,7 @@
     },
     {
       "hash": "uhCEkU80kcsD3Vsu49Aq82G1ufv7bXJurrYGNKfrnsIBaf-MhH5hN",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "A single exogenous time exists and is read: the solar day at 86,400 seconds passes every load-bearing clause except covariance with the organism's extent. So there is a working traceability chain in time and none in length, and the asymmetry has a mechanism — the day broadcasts one shared signal to every point on the surface simultaneously, and no length broadcasts.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -316,6 +327,7 @@
     },
     {
       "hash": "uhCEkl4EPsevVXUvj9KjZxqcdpWUJHWOlGrtnF1_MQTO8iPRKs03A",
+      "author": "uhCAkCSmomSY_haAuMaFlQa3uKFbv3VR8BMJzYvmqI95AlfjOEjgF",
       "content": "Any process that infers an organism’s absolute extent from observables at multiple sites in its own body is floored at the variance of the organism-level perturbation those sites share. Writing y_i = log L + c + e_i with Var(c) = tau^2 shared across sites and Var(e_i) = sigma^2 independent, the Cramer-Rao bound is Var(log L-hat) >= sigma^2/n + tau^2, so averaging over sites annihilates the independent term and cannot touch tau^2: an organism of 10^13 cells is no better off than one of two. The measured within-pair coefficient of variation between genetically identical organisms sits at that floor rather than below it, so the observed precision of size control requires no mechanism beyond averaging against the floor — leaving no residual for an internal absolute reference to explain. CONDITIONS, which are load-bearing and not decoration: the bound holds for UNBIASED estimators, and correcting a known bias would itself require a reference; c must be a random effect of known variance, since as a fixed unknown the extent is not identifiable at all; and the model is Gaussian and additive in logs. The single escape is a readout whose ratio of extent-response to organism-state-response DIFFERS between sites, which makes the two separately identifiable — but unmixing requires knowing that ratio, which is an absolute calibration, and calibration requires a reference. So the loophole costs exactly the thing it was opened to supply.",
       "confidence": "Moderate",
       "domain": "morphogenesis",
@@ -389,5 +401,13 @@
   "vouches": {
     "count": 0,
     "proof": "zero members: AttestationGrant requires >=30-day membership tenure in the same membrane, so no member means no possible granter"
+  },
+  "lens": {
+    "membrane": "uhCEkmSwJeRJkGcbOo0ztH-Hw0Hr1pE7Ahjtmb1ibfF_xYQc3etlm",
+    "members": [],
+    "grants": {
+      "status": "proven-empty",
+      "edges": []
+    }
   }
 }

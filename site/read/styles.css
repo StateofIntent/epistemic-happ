@@ -63,6 +63,23 @@ footer p{max-width:44rem}
   padding:1rem 1.1rem;background:var(--card)}
 #lens h2{font-size:1.02rem;margin:0 0 .6rem}
 .lens-why{margin:.2rem 0 0;font-size:.88rem;color:var(--mute);max-width:44rem}
+.lens-picker{border:1px solid var(--line);border-radius:8px;margin:.8rem 0 0;
+  padding:.5rem .8rem .7rem}
+.lens-picker legend{font-size:.8rem;font-weight:600;color:var(--accent);
+  letter-spacing:.03em;padding:0 .35em}
+.agent-row{display:flex;align-items:baseline;gap:.55rem;font-size:.88rem;
+  padding:.18rem 0;cursor:pointer}
+.agent-key{font-size:.82rem;color:var(--ink)}
+.agent-roles{color:var(--mute);font-size:.82rem}
+.lensline{margin:.45rem 0 0;font-size:.85rem;color:var(--accent);
+  font-variant-numeric:tabular-nums;border-top:1px dashed var(--line);
+  padding-top:.4rem}
+.lens-note{margin:.6rem 0 0;font-size:.85rem;color:var(--warn)}
+.lens-note:empty{display:none}
+.lens-compare{margin:.8rem 0 0;font:inherit;font-size:.88rem;color:var(--ink);
+  background:none;border:1px solid var(--accent);border-radius:999px;
+  padding:.35em 1em;cursor:pointer}
+.lens-compare:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .waitlist{border-left:3px solid var(--accent);padding-left:.7rem}
 .waitlist strong{color:var(--ink)}
 .waitlist a{color:var(--accent)}

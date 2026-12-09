@@ -34,7 +34,9 @@
 // score) so the static page renders the same truth the live page would.
 //
 // Usage: node scripts/publish/export-read-snapshot.mjs [--admin 9499]
-//        [--app-id epistemic-net-a] [--domain morphogenesis]
+//        [--app-id epistemic-net-a] [--domain morphogenesis] [--out <path>]
+//        (--out exists for the live-verify harness, which exports a sandbox
+//        network and must never overwrite the real public snapshot.)
 // ============================================================================
 import { AdminWebsocket, AppWebsocket, CellType, encodeHashToBase64 } from '@holochain/client';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -48,7 +50,7 @@ const APP_ID = val('--app-id', 'epistemic-net-a');
 const DOMAIN = val('--domain', 'morphogenesis');
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = join(repoRoot, 'site', 'read', 'data', 'snapshot.json');
+const OUT = val('--out', join(repoRoot, 'site', 'read', 'data', 'snapshot.json'));
 
 const admin = await AdminWebsocket.connect({
   url: new URL(`ws://localhost:${ADMIN}`), wsClientOptions: { origin: 'export-read-snapshot' },
@@ -94,6 +96,10 @@ for (const row of claimsRaw) {
   ]);
   claims.push({
     hash,
+    // The author key is what the reader's lens weighs: the browser computes a
+    // conserved share per AGENT and a claim inherits its author's. Already
+    // public on the DHT with the claim itself.
+    author: encodeHashToBase64(Uint8Array.from(row.signed_action.hashed.content.header.author)),
     content: e.content,
     confidence: e.confidence,
     domain: e.domain,
@@ -139,20 +145,47 @@ for (const arr of hashes.values()) {
 const contrasts = claims.reduce((a, c) => a + c.critiques.length + c.retractions.length, 0);
 const verdict = outward === 0 ? 'unanchored' : sources.size === 1 ? 'single-peg' : 'pegged';
 
-// ── THE VOUCH STATE, PROVED RATHER THAN ASSERTED ────────────────────────────
-// AttestationGrant needs the granter's AgentToMembrane join for the SAME
-// membrane to be >= 30 days old, so zero members proves zero grants. With
-// members > 0 this build cannot count grants (the installed cell predates
-// get_conserved_share), and the snapshot must say so rather than guess.
+// ── THE VOUCH GRAPH, READ WHEN THE CELL CAN AND PROVED WHEN IT CANNOT ───────
+// The browser lens (site/read/lens.js, open-work 7.52) computes a reader's
+// conserved share over the gated edge list, so the snapshot carries the EDGES
+// — a share cannot be precomputed because the roots are the reader's, chosen
+// after the export. Three honesty states, in order of preference:
+//   read: the cell exposes get_attestation_grants and the edges are the fact;
+//   proven-empty: an older cell, but zero members PROVES zero grants
+//     (AttestationGrant requires >=30-day membership tenure in the same
+//     membrane, so no member means no possible granter);
+//   unknown: members exist and the cell cannot list grants — said so, never
+//     guessed as zero.
+const toB64 = (bytes) => encodeHashToBase64(Uint8Array.from(bytes));
 let membersCount = 0;
 let vouches;
+let lens = null;
 try {
-  const membraneHash = membranes[0]?.signed_action?.hashed?.hash;
+  const membraneRecord = membranes[0];
+  const membraneHash = membraneRecord?.signed_action?.hashed?.hash;
   const members = membraneHash ? await call('get_membrane_members', membraneHash) : [];
   membersCount = members.length;
-  vouches = membersCount === 0
-    ? { count: 0, proof: 'zero members: AttestationGrant requires >=30-day membership tenure in the same membrane, so no member means no possible granter' }
-    : { count: null, proof: 'members exist and the installed cell exposes no grant-reading extern; unknown, not zero' };
+  let grants;
+  try {
+    const edges = membraneHash ? await call('get_attestation_grants', membraneHash) : [];
+    grants = { status: 'read', edges: edges.map((e) => [toB64(e.granter), toB64(e.grantee)]) };
+    vouches = { count: grants.edges.length, proof: 'read from get_attestation_grants: the gated edge list itself' };
+  } catch {
+    if (membersCount === 0) {
+      grants = { status: 'proven-empty', edges: [] };
+      vouches = { count: 0, proof: 'zero members: AttestationGrant requires >=30-day membership tenure in the same membrane, so no member means no possible granter' };
+    } else {
+      grants = { status: 'unknown', edges: null };
+      vouches = { count: null, proof: 'members exist and the installed cell exposes no grant-reading extern; unknown, not zero' };
+    }
+  }
+  lens = {
+    membrane: membraneRecord
+      ? toB64(membraneRecord.signed_action.hashed.content.data.entry_hash)
+      : null,
+    members: members.map((m) => toB64(m)),
+    grants,
+  };
 } catch (err) {
   vouches = { count: null, proof: `could not read members (${err.message}); unknown, not zero` };
 }
@@ -174,6 +207,7 @@ const snapshot = {
   },
   members: membersCount,
   vouches,
+  lens,
 };
 
 mkdirSync(dirname(OUT), { recursive: true });

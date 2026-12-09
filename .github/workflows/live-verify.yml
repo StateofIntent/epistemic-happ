@@ -153,6 +153,20 @@ jobs:
           node scripts/check-share-weights-only.mjs --selftest
           node scripts/check-share-weights-only.mjs
 
+      # site/read/lens.js is a PORT of the Rust conserved share — the public
+      # page computes a reader's lens over exported grant edges in the
+      # reader's own browser (open-work 7.52). A port drifts silently, so
+      # this re-runs the Rust selftests' property fixtures on the JS, checks
+      # tiny graphs against closed-form solves no power iteration touches,
+      # and asserts the bounded layer's contracts (route preservation,
+      # pruned_mass as the overstatement ceiling, the understated flag). The
+      # selftest proves the suite can fail, on three historically real
+      # defects: uniform dangling, a concave combiner, in-set truncation.
+      - name: lens-mirror — the browser share is pinned to the Rust share
+        run: |
+          node scripts/check-lens-mirror.mjs --selftest
+          node scripts/check-lens-mirror.mjs
+
       # SEVENTH IN THE FAMILY, AND THE SECOND THAT GUARDS A GREEN RATHER THAN A
       # RED. `replay.mjs` reports "0 failed, 0 skipped" and a line reading
       # "N of N" for every type it is ASKED about — and its per-type loop
