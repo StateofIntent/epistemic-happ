@@ -161,13 +161,50 @@ export function verifyProof(proof, rootHex) {
   }
 }
 
+/**
+ * The ANCHORED PAYLOAD, which is deliberately not the bare root.
+ *
+ * ⛔ ADOPTED FROM StaccOverflow's `triple-node/batch.py` after reading it
+ * 2026-12-09 — ours anchored a bare root and his does better. The anchored
+ * preimage binds a DOMAIN TAG, the network, and the LEAF COUNT alongside the
+ * root, so a root that collides with one built over a different number of
+ * leaves still anchors to a different payload. That is a second, independent
+ * defence against the whole family of Merkle-shape ambiguities (his odd-node
+ * branch duplicates the last hash and is safe anyway, partly because of this).
+ * A bare root carries none of it.
+ *
+ * Layout, matching the shape of his so the two are comparable:
+ *   preimage = "EpistemicResonance/epoch/v1\0" || network || uint32be(count) || root
+ *   payload  = "EREC" || sha256(preimage)                            (36 bytes)
+ */
+export function anchorPayload(root, leafCount, network = 'mainnet') {
+  const NETWORK = { mainnet: 0x01, test: 0x02 };
+  if (!(network in NETWORK)) throw new RangeError(`unsupported network ${network}`);
+  if (!Number.isInteger(leafCount) || leafCount < 1 || leafCount > 0xffffffff) {
+    throw new RangeError('leaf count outside 1..2^32-1');
+  }
+  const count = Buffer.alloc(4);
+  count.writeUInt32BE(leafCount);
+  const preimage = Buffer.concat([
+    Buffer.from('EpistemicResonance/epoch/v1\0', 'binary'),
+    Buffer.from([NETWORK[network]]),
+    count,
+    root,
+  ]);
+  return Buffer.concat([Buffer.from('EREC', 'ascii'), sha256(preimage)]);
+}
+
 /** The 32-byte root an anchoring tool would stamp, plus what a reader needs. */
-export function commitment(entryHashes, epochLabel = null) {
+export function commitment(entryHashes, epochLabel = null, network = 'mainnet') {
   const { root } = buildTree(entryHashes);
   return {
     epoch: epochLabel,
     leaves: entryHashes.length,
     root: root === null ? null : root.toString('hex'),
+    // The 36 bytes an anchoring tool actually stamps. Never the bare root.
+    anchor_payload: root === null
+      ? null : anchorPayload(root, entryHashes.length, network).toString('hex'),
+    network,
     algorithm: 'sha256',
     leaf_prefix: '0x00',
     node_prefix: '0x01',
@@ -261,6 +298,28 @@ function selftest() {
 
   // The artifact states its own scope.
   check('the commitment carries what it does NOT prove', commitment([h('a')]).does_not_prove.length, 4);
+
+  // ── THE ANCHOR PAYLOAD, adopted from triple-node/batch.py ────────────────
+  // ⛔ The point of binding the LEAF COUNT: two epochs whose roots coincide
+  //    must still anchor to different payloads. Checked by forcing the
+  //    collision rather than arguing it cannot happen — pass the same root
+  //    with two different counts and require the payloads to differ.
+  const someRoot = buildTree(set(4)).root;
+  check('the anchored payload is 36 bytes, not the bare 32-byte root',
+    anchorPayload(someRoot, 4).length, 36);
+  check('it is tagged, so a payload announces its own format',
+    anchorPayload(someRoot, 4).subarray(0, 4).toString('ascii'), 'EREC');
+  check('the SAME root with a different leaf count anchors DIFFERENTLY',
+    anchorPayload(someRoot, 4).toString('hex') !== anchorPayload(someRoot, 5).toString('hex'));
+  check('the same root on a different network anchors differently',
+    anchorPayload(someRoot, 4, 'mainnet').toString('hex')
+      !== anchorPayload(someRoot, 4, 'test').toString('hex'));
+  check('the payload is deterministic',
+    anchorPayload(someRoot, 4).toString('hex') === anchorPayload(someRoot, 4).toString('hex'));
+  let rejected = false;
+  try { anchorPayload(someRoot, 0); } catch { rejected = true; }
+  check('a zero leaf count is refused (an empty epoch has no commitment)', rejected);
+  check('an empty epoch has no payload either', commitment([]).anchor_payload, null);
 
   for (const r of t) {
     console.log(`  ${r.ok ? 'ok  ' : 'FAIL'} ${r.name}`

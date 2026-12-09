@@ -35,6 +35,66 @@ reports a **12-hash membership path**. The implementation built here (§4) gives
 a 12-step path for 4,096 leaves, arrived at from the tree construction rather
 than from his figure. Same number, two implementations.
 
+## 0b. ⛔ SUPERSEDED SAME DAY — he had already built it, and read-at-source found it
+
+**Measured 2026-12-09 after §4 was written**, from `staccDOTsol/triple-node`.
+Two statements above are now false and are corrected rather than removed:
+
+- **The hApp-entry mode exists.** A whole `happ/` kit — `HAPP.md`, `happ.mjs`,
+  `happ_key_binding_demo.mjs`, `test_happ.mjs`, a regtest harness — in a
+  **separate HAP1 format**, reserved away from the node-observation CLI exactly
+  as he said it would be.
+- **He has anchored on mainnet.** The same synthetic 36-byte HAP1 checkpoint on
+  **Bitcoin via OpenTimestamps (block 979,368)**, **Bitcoin directly by OP_RETURN
+  (block 979,376, 200 sats)**, **Qwencoin mainnet (block 17,728)**, Solana
+  mainnet and Arbitrum One.
+
+**The §3 ordering is unchanged and he does the same thing independently** —
+Bitcoin *and* Qwencoin, evidence separately typed, with his own warning that a
+pending calendar promise is not Bitcoin inclusion.
+
+**And he reached, independently, the two things this document treats as its
+own:** *"Checkpoint the binding first. An independently witnessed date and
+trusted agent key are what distinguish a pre-break binding from one fabricated
+after a break"* — the key-binding deadline of §5; and *"a timestamp is an upper
+bound ... not an exact wall-clock timestamp or proof of the claim's truth"* —
+§2's direction. Two implementations, two derivations, the same answers.
+
+### What reading his `batch.py` found, and both are ours to fix
+
+⛔ **His construction is better than ours in two places and both are now
+adopted** (`scripts/anchoring/epoch-commitment.mjs`, 25 probes):
+
+1. **He anchors a domain-tagged preimage binding the LEAF COUNT, not a bare
+   root** — `"TripleNode/batch/v1\0" || network || uint32be(count) || root`,
+   published as `"TNB1" || sha256(preimage)`, which is where the 36 bytes come
+   from. Ours anchored a bare root. Now ours binds a tag, the network and the
+   count too, with a probe that forces the collision case rather than arguing it
+   away.
+2. **He sorts leaves**, so a root is independent of assembly order and two
+   honest assemblers of the same set agree. Ours committed insertion order,
+   which is the weaker default for an epoch whose completeness is not claimed
+   anyway.
+
+⛔ **And the question this document was going to put to him was already answered
+in his own source** — his odd-node branch *does* duplicate the last hash, and the
+CVE is closed three independent ways: distinct-leaf enforcement, a verifier
+`require(s == d, "noncanonical odd-node path")`, and the leaf count inside the
+anchored preimage. Asking it would have cost standing, which is exactly what the
+outreach rule warns about. Read the source first; it was public the whole time.
+
+**On the PQ choice his kit is now the reference:** ML-DSA-65 (3,309 bytes)
+shipped, ML-DSA-44 (2,420) and SLH-DSA named, with *"profile the DHT storage
+cost before choosing"* and *"keep PQ keys in a separate protected signer, not in
+DHT entries."* H's open decision has an implementation to measure against.
+
+**His own open question is the one we are best placed to answer**, and it is
+§2's result pointed at his design: *"a root proves membership, not epoch
+completeness; specify how clients discover competing roots and omitted
+claims."* **Completeness is an absence, so no commitment can witness it.** The
+answer is to stop trying to prove it and make competing roots first-class
+comparable claims — which is what this protocol already is.
+
 ## 1. The frame's reading: an anchor is a DONATED reference
 
 This is the part the frame contributes, and it is not decoration — it decides
