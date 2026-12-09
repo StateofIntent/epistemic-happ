@@ -1,0 +1,310 @@
+{
+  "format": "EpistemicResonance/epoch-evidence/v1",
+  "epoch": "2026-12-09-morphogenesis",
+  "network": "mainnet",
+  "leaf_order": "lexicographic by base64 entry hash (assembly order cannot change the root)",
+  "leaves": [
+    "uhCEk0a2sNqm1pz3RQtfoaitFQd3V3h8onWtySAFzQDT1Fl8e7W3f",
+    "uhCEk510p7c4uHaoNgmaPPxLPQyfYcSCbHqMluwYSYRTpSInCouSZ",
+    "uhCEk6fEazXr3BIE6e27Iu2bDjskYKaMdt3-_0hlrJJl4RcyTY47h",
+    "uhCEkU80kcsD3Vsu49Aq82G1ufv7bXJurrYGNKfrnsIBaf-MhH5hN",
+    "uhCEkXCdJIPl9gVUz8F4IjMcZ2IHptubPPb7OohkRplcUR4rK8MCQ",
+    "uhCEk_uex0zXyRYjxhSaUzctgchMR8Ec0k9-UTn5h7SS5KvylJOAD",
+    "uhCEkl4EPsevVXUvj9KjZxqcdpWUJHWOlGrtnF1_MQTO8iPRKs03A",
+    "uhCEkmUyUgoOdwzdOGBPfR8cl5nwb6oDOQY9mAM7PUD1WVqz9ALXw",
+    "uhCEkmYHAAEbXp_lwF3JqzICXeZ83JWyTq9ASwfEGHmnZd_nOk7cd",
+    "uhCEkqP6BCtCiVCe5nkItUxtNYQvh7WpOY2YokKt3ltrCa1bjqr_I",
+    "uhCEkqyUxtKCSzZanbJTRsWHSfcxW3VNjdqn_z2rme09y6fdSz0Vz",
+    "uhCEkzzgbkKf4uLEv0i3BtosQo0GI6IQWUW86I_RgCLcuLO8toUnl"
+  ],
+  "leaf_count": 12,
+  "merkle_root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc",
+  "anchor_payload_hex": "45524543325499ee7962ae02d7fb16b7c860e44b22f8571a3cb74a7445fe47b2d3481e5e",
+  "anchor_payload_bytes": 36,
+  "proofs": [
+    {
+      "index": 0,
+      "leaf": "uhCEk0a2sNqm1pz3RQtfoaitFQd3V3h8onWtySAFzQDT1Fl8e7W3f",
+      "path": [
+        {
+          "side": "right",
+          "hash": "f0af9c9ecc0d6fe79175f2f09f82c599e2cec8dc25889566aea2063051b3430f"
+        },
+        {
+          "side": "right",
+          "hash": "a8e8ec1adcb415cf1c509311e02e8a8a15bc5fc300cc50bec2ec7ccd5ba2bfb7"
+        },
+        {
+          "side": "right",
+          "hash": "4bc878dc9d01137f0bcd8f701106f7ce2bd897c1b2ce21d58c613e30dd916eb1"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 1,
+      "leaf": "uhCEk510p7c4uHaoNgmaPPxLPQyfYcSCbHqMluwYSYRTpSInCouSZ",
+      "path": [
+        {
+          "side": "left",
+          "hash": "c49cdaa6a8b4951ef6844aa5a53b962fee8825613a1bdff61ea260390a0e5038"
+        },
+        {
+          "side": "right",
+          "hash": "a8e8ec1adcb415cf1c509311e02e8a8a15bc5fc300cc50bec2ec7ccd5ba2bfb7"
+        },
+        {
+          "side": "right",
+          "hash": "4bc878dc9d01137f0bcd8f701106f7ce2bd897c1b2ce21d58c613e30dd916eb1"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 2,
+      "leaf": "uhCEk6fEazXr3BIE6e27Iu2bDjskYKaMdt3-_0hlrJJl4RcyTY47h",
+      "path": [
+        {
+          "side": "right",
+          "hash": "856b5ee38a312719727ee250f9cc283f39ab95451ea3408cfdf8b4c7963ab176"
+        },
+        {
+          "side": "left",
+          "hash": "b49f8c6133ec32f09cde444e2733569147a41f92588027d184ae7009226b0d50"
+        },
+        {
+          "side": "right",
+          "hash": "4bc878dc9d01137f0bcd8f701106f7ce2bd897c1b2ce21d58c613e30dd916eb1"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 3,
+      "leaf": "uhCEkU80kcsD3Vsu49Aq82G1ufv7bXJurrYGNKfrnsIBaf-MhH5hN",
+      "path": [
+        {
+          "side": "left",
+          "hash": "e37483477ccf7afb6f01c2efa93956dde88b1071f9ff119acf9715b8f0237057"
+        },
+        {
+          "side": "left",
+          "hash": "b49f8c6133ec32f09cde444e2733569147a41f92588027d184ae7009226b0d50"
+        },
+        {
+          "side": "right",
+          "hash": "4bc878dc9d01137f0bcd8f701106f7ce2bd897c1b2ce21d58c613e30dd916eb1"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 4,
+      "leaf": "uhCEkXCdJIPl9gVUz8F4IjMcZ2IHptubPPb7OohkRplcUR4rK8MCQ",
+      "path": [
+        {
+          "side": "right",
+          "hash": "52a55bd08c7368f8a6cbe073e4c7de76022e61672e2158793f539c36627ea985"
+        },
+        {
+          "side": "right",
+          "hash": "6f3ac04fd91fa220b2e6a5ac6ba01e9a42e6b8360d8e500679742709952e8340"
+        },
+        {
+          "side": "left",
+          "hash": "611cb71c53cd2bc3e14b1828cd140c7fb8a894848eb6ac208dc5a73fe72a19b0"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 5,
+      "leaf": "uhCEk_uex0zXyRYjxhSaUzctgchMR8Ec0k9-UTn5h7SS5KvylJOAD",
+      "path": [
+        {
+          "side": "left",
+          "hash": "646c39b41dbe3ba5b1f87d6083827f5e9b440196957356a768009077ae94b937"
+        },
+        {
+          "side": "right",
+          "hash": "6f3ac04fd91fa220b2e6a5ac6ba01e9a42e6b8360d8e500679742709952e8340"
+        },
+        {
+          "side": "left",
+          "hash": "611cb71c53cd2bc3e14b1828cd140c7fb8a894848eb6ac208dc5a73fe72a19b0"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 6,
+      "leaf": "uhCEkl4EPsevVXUvj9KjZxqcdpWUJHWOlGrtnF1_MQTO8iPRKs03A",
+      "path": [
+        {
+          "side": "right",
+          "hash": "71bbab85fe1b3f1c354dc0d8611ba096e0d913f3bcbab31047e2e196042e9d1f"
+        },
+        {
+          "side": "left",
+          "hash": "9b610aa24e8d772fc232dfbdd0195fb35f5f0e9499d3f1be1e853f4ae8cae92a"
+        },
+        {
+          "side": "left",
+          "hash": "611cb71c53cd2bc3e14b1828cd140c7fb8a894848eb6ac208dc5a73fe72a19b0"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 7,
+      "leaf": "uhCEkmUyUgoOdwzdOGBPfR8cl5nwb6oDOQY9mAM7PUD1WVqz9ALXw",
+      "path": [
+        {
+          "side": "left",
+          "hash": "9bd0eb7058765787e027a32ad4a8615f0b665e4e3c6f10a2386934dfcdb05eaf"
+        },
+        {
+          "side": "left",
+          "hash": "9b610aa24e8d772fc232dfbdd0195fb35f5f0e9499d3f1be1e853f4ae8cae92a"
+        },
+        {
+          "side": "left",
+          "hash": "611cb71c53cd2bc3e14b1828cd140c7fb8a894848eb6ac208dc5a73fe72a19b0"
+        },
+        {
+          "side": "right",
+          "hash": "396dd5d876280fd9103cb016c0fa75fe74faf392741380be83212ec6900e761f"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 8,
+      "leaf": "uhCEkmYHAAEbXp_lwF3JqzICXeZ83JWyTq9ASwfEGHmnZd_nOk7cd",
+      "path": [
+        {
+          "side": "right",
+          "hash": "d0a7f7a6efee3d4423b5a9306a44782bd2f356515846cf264a172f3f1c9d8fe3"
+        },
+        {
+          "side": "right",
+          "hash": "452777c3f8ce4f18997bf630603e4ee57996b9e9ab4004470049f0e47cd9fb65"
+        },
+        {
+          "side": "left",
+          "hash": "a92cad0640bc66605aaddccdb368ba15b71516c7919f5fc8507ed5f86b426421"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 9,
+      "leaf": "uhCEkqP6BCtCiVCe5nkItUxtNYQvh7WpOY2YokKt3ltrCa1bjqr_I",
+      "path": [
+        {
+          "side": "left",
+          "hash": "69dd29d06f90ac78afef5f18d106c26ecd79e1543b5ecb20b559cff1e3c7a332"
+        },
+        {
+          "side": "right",
+          "hash": "452777c3f8ce4f18997bf630603e4ee57996b9e9ab4004470049f0e47cd9fb65"
+        },
+        {
+          "side": "left",
+          "hash": "a92cad0640bc66605aaddccdb368ba15b71516c7919f5fc8507ed5f86b426421"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 10,
+      "leaf": "uhCEkqyUxtKCSzZanbJTRsWHSfcxW3VNjdqn_z2rme09y6fdSz0Vz",
+      "path": [
+        {
+          "side": "right",
+          "hash": "4653909e7809cb116a82cb11d1f91fe1fd906c4ba246bde8756b2ca954ec50c3"
+        },
+        {
+          "side": "left",
+          "hash": "f1eb6e1ffc8b272570ea22941db91110054efcd45fec3dd29e94af10e89aaf6a"
+        },
+        {
+          "side": "left",
+          "hash": "a92cad0640bc66605aaddccdb368ba15b71516c7919f5fc8507ed5f86b426421"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    },
+    {
+      "index": 11,
+      "leaf": "uhCEkzzgbkKf4uLEv0i3BtosQo0GI6IQWUW86I_RgCLcuLO8toUnl",
+      "path": [
+        {
+          "side": "left",
+          "hash": "1001b9569fb00d56590d9b37ccfa3558d91d1d6d6f856404a90d010dac741ec3"
+        },
+        {
+          "side": "left",
+          "hash": "f1eb6e1ffc8b272570ea22941db91110054efcd45fec3dd29e94af10e89aaf6a"
+        },
+        {
+          "side": "left",
+          "hash": "a92cad0640bc66605aaddccdb368ba15b71516c7919f5fc8507ed5f86b426421"
+        }
+      ],
+      "root": "d4c66b9619a000e1ba38c8304ca511cb50b06eaf10e1b7b2899f4dcddb6facfc"
+    }
+  ],
+  "proves": "these exact entry hashes existed no later than the checkpoint this root is anchored in",
+  "does_not_prove": [
+    "that the entries did not exist earlier (an absence; no commitment can witness one)",
+    "that any claim in them is true",
+    "who authored them (that is the signature, and a broken signature stays broken)",
+    "that the anchoring chain cannot be rewritten (that is the anchor chain's own security)"
+  ],
+  "anchors": [
+    {
+      "adapter": "opentimestamps",
+      "chain": "bitcoin",
+      "status": "pending",
+      "note": "A pending calendar promise is NOT Bitcoin inclusion. Run --upgrade once the calendar's transaction confirms, then --verify against a synced node.",
+      "proof_file": "epoch-2026-12-09-morphogenesis.bin.ots",
+      "stamped_at": "2026-12-09T15:26:10.575Z",
+      "calendars": [
+        "https://alice.btc.calendar.opentimestamps.org",
+        "https://bob.btc.calendar.opentimestamps.org",
+        "https://btc.calendar.catallaxy.com",
+        "https://finney.calendar.eternitywall.com"
+      ],
+      "committed_sha256_of_payload": "0e49fda966491b9de837cc9a5d7e213f6dbbb44040a1ccd5ca60b567fccbc5e2"
+    }
+  ]
+}
