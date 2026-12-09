@@ -179,6 +179,16 @@ jobs:
       - name: epoch-commitment — the anchoring Merkle core is sound
         run: node scripts/anchoring/epoch-commitment.mjs --selftest
 
+      # The epoch assembly layer (open-work 7.53). The property that matters
+      # here is one the primitive deliberately does NOT have: assembly order
+      # must not change the root, so this layer sorts and the selftest proves
+      # two orderings of the same set agree. It also refuses a duplicate leaf
+      # outright rather than de-duplicating quietly, because a silent drop
+      # hides the upstream bug that produced it. ⛔ No network: stamping is
+      # dry-run by default and --stamp is never passed in CI.
+      - name: stamp-epoch — order-independence, duplicate refusal, no network
+        run: node scripts/anchoring/stamp-epoch.mjs --selftest
+
       # SEVENTH IN THE FAMILY, AND THE SECOND THAT GUARDS A GREEN RATHER THAN A
       # RED. `replay.mjs` reports "0 failed, 0 skipped" and a line reading
       # "N of N" for every type it is ASKED about — and its per-type loop
