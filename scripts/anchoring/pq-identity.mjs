@@ -113,8 +113,37 @@ export const verifyBytes = (publicKeyDer, msg, sig) => cryptoVerify(
   null, msg, createPublicKey({ key: publicKeyDer, format: 'der', type: 'spki' }), sig,
 );
 
+/** Does this runtime actually have SLH-DSA?
+ *
+ *  ⛔ MEASURED COST OF THE CHOICE, found when CI went red: node v26 has it and
+ *  **node v22 does not** — this repository's workflows pin 22, so the selftest
+ *  failed with ERR_INVALID_ARG_VALUE on a machine where the algorithm simply
+ *  does not exist. That is not a CI annoyance, it is a property of the scheme
+ *  worth stating: a signature whose VERIFIER is not widely available is a poor
+ *  fit for a protocol whose whole point is that other people can check things.
+ *  SLH-DSA is FIPS 205 and implemented well beyond Node (OpenSSL 3.5+, Rust,
+ *  Go, Python), so this is a runtime-age problem rather than an exotic-crypto
+ *  problem — but anyone verifying a binding needs a recent enough runtime, and
+ *  that belongs in the record rather than in a surprise. */
+export const hasSlhDsa = () => {
+  try { generateKeyPairSync(ALG); return true; } catch { return false; }
+};
+
 // ── selftest ────────────────────────────────────────────────────────────────
 function selftest() {
+  if (!hasSlhDsa()) {
+    // ⛔ SKIP LOUDLY AND EXIT 0 — but say exactly what was not checked. A gate
+    // that silently passes where it cannot run is the vacuous green this
+    // repository keeps finding; a gate that fails where the algorithm is
+    // absent blocks work for a reason unrelated to the diff.
+    console.log(`  SKIPPED — ${ALG} is not available on ${process.version}.`);
+    console.log('  Nothing below was checked. The binding and epoch signature');
+    console.log('  properties are UNVERIFIED on this runtime, not verified.');
+    console.log('  ⛔ This is the measured cost of the algorithm choice: node 22');
+    console.log('     lacks SLH-DSA, node 26 has it. Verifiers need a recent');
+    console.log('     runtime (or OpenSSL 3.5+ / a Rust, Go or Python impl).');
+    return 0;
+  }
   const t = [];
   const check = (name, got, want = true) => t.push({
     name, got, want, ok: JSON.stringify(got) === JSON.stringify(want),
