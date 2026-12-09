@@ -189,6 +189,18 @@ jobs:
       - name: stamp-epoch — order-independence, duplicate refusal, no network
         run: node scripts/anchoring/stamp-epoch.mjs --selftest
 
+      # The post-quantum identity (open-work 7.56). SLH-DSA because it is
+      # hash-based — the SAME assumption the anchor already rests on — rather
+      # than adding lattice problems as a second independent way to fail; and
+      # because it is what this runtime actually has (ml-dsa is not a supported
+      # type here, measured). The probes that matter are the refusals: a
+      # binding must not verify for a different agent or a substituted PQ key,
+      # and a binding signature must never pass as an epoch signature or the
+      # reverse. ⛔ No keys are generated into any durable location by the
+      # selftest and nothing is published.
+      - name: pq-identity — binding and epoch signatures, and what they refuse
+        run: node scripts/anchoring/pq-identity.mjs --selftest
+
       # SEVENTH IN THE FAMILY, AND THE SECOND THAT GUARDS A GREEN RATHER THAN A
       # RED. `replay.mjs` reports "0 failed, 0 skipped" and a line reading
       # "N of N" for every type it is ASKED about — and its per-type loop

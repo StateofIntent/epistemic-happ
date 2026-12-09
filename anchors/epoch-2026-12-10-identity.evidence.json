@@ -1,0 +1,29 @@
+{
+  "format": "EpistemicResonance/epoch-evidence/v1",
+  "epoch": "2026-12-10-identity",
+  "network": "mainnet",
+  "leaf_order": "lexicographic by base64 entry hash (assembly order cannot change the root)",
+  "leaves": [
+    "uhCEkuH0Md4T0Y-7l0t9o9eYPoq2sXiopXyfX1HjOjom3BBSGuyrd"
+  ],
+  "leaf_count": 1,
+  "merkle_root": "ef2e299bd047577fbd83e843f3cbbca50ec89167fac7962ce60a7d615f7d9ae8",
+  "anchor_payload_hex": "455245436e1c4ef4ba180ff80fc09a7ad8dc1be498060da064a1f09a76085bc7c929e283",
+  "anchor_payload_bytes": 36,
+  "proofs": [
+    {
+      "index": 0,
+      "leaf": "uhCEkuH0Md4T0Y-7l0t9o9eYPoq2sXiopXyfX1HjOjom3BBSGuyrd",
+      "path": [],
+      "root": "ef2e299bd047577fbd83e843f3cbbca50ec89167fac7962ce60a7d615f7d9ae8"
+    }
+  ],
+  "proves": "these exact entry hashes existed no later than the checkpoint this root is anchored in",
+  "does_not_prove": [
+    "that the entries did not exist earlier (an absence; no commitment can witness one)",
+    "that any claim in them is true",
+    "who authored them (that is the signature, and a broken signature stays broken)",
+    "that the anchoring chain cannot be rewritten (that is the anchor chain's own security)"
+  ],
+  "anchors": []
+}

@@ -77,3 +77,11 @@ docs/learning-the-codebase.md
 # Python bytecode from scripts/biology/
 __pycache__/
 *.pyc
+
+# ⛔ Post-quantum identity keys must never enter the repository. The live key
+# lives at ~/.epi-pq/ and its backup at ~/.epi-pq-backup/, both outside this
+# tree — these patterns are a guard against a copy being dropped in here,
+# not a description of where the key is.
+pq-private*.der
+*.pq-private
+pq-identity-backup.tar*
