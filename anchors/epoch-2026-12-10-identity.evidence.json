@@ -25,5 +25,22 @@
     "who authored them (that is the signature, and a broken signature stays broken)",
     "that the anchoring chain cannot be rewritten (that is the anchor chain's own security)"
   ],
-  "anchors": []
+  "anchors": [
+    {
+      "adapter": "opentimestamps",
+      "chain": "bitcoin",
+      "status": "pending",
+      "note": "A pending calendar promise is NOT Bitcoin inclusion. Run --upgrade once the calendar's transaction confirms, then --verify against a synced node.",
+      "proof_file": "epoch-2026-12-10-identity.bin.ots",
+      "stamped_at": "2026-12-09T16:13:40.624Z",
+      "calendars": [
+        "https://alice.btc.calendar.opentimestamps.org",
+        "https://bob.btc.calendar.opentimestamps.org",
+        "https://btc.calendar.catallaxy.com",
+        "https://finney.calendar.eternitywall.com"
+      ],
+      "committed_sha256_of_payload": "7e936354a6bbe14d65d028e7a5681b1624cee3a7b1105efeb70caf0bd2c246aa",
+      "what_this_witnesses": "The Claim ENTRY commits to (content, domain, AUTHOR, ...) \u2014 author is a field of the entry, and validate_claim refuses any claim whose author differs from the action author. So this anchor witnesses that THIS AGENT claimed THIS post-quantum key by this checkpoint. A forger after an Ed25519 break can mint a rival binding but cannot obtain an early anchor for it."
+    }
+  ]
 }

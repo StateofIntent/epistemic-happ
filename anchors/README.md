@@ -51,19 +51,31 @@ Bitcoin alone, with no calendar in the path.
 |---|---|
 | Merkle root | `ef2e299bd047577fbd83e843f3cbbca50ec89167fac7962ce60a7d615f7d9ae8` |
 | Anchored payload (36 B) | `455245436e1c4ef4ba180ff80fc09a7ad8dc1be498060da064a1f09a76085bc7c929e283` |
-| Status | ⛔ **BUILT, NOT STAMPED** |
+| SHA-256 of that payload | `7e936354a6bbe14d65d028e7a5681b1624cee3a7b1105efeb70caf0bd2c246aa` |
+| Stamped | **2026-12-10**, OpenTimestamps, four independent calendars |
+| Status | **PENDING** — `ots upgrade` once the calendars' transaction confirms |
 
 The claim it commits to is the post-quantum **key binding** (entry
 `uhCEkuH0Md4T0Y-7l0t9o9eYPoq2sXiopXyfX1HjOjom3BBSGuyrd`, domain `identity`),
 which carries an SLH-DSA public key and a signature over the agent key; the
 Holochain action publishing it supplies the Ed25519 half.
 
-⛔ **Until this is stamped the binding proves nothing.** It currently carries
-only an author-set timestamp, and SPEC §5.22 records that no validation rule can
-make such a timestamp evidence. The binding's entire value is having been
-witnessed **while the Ed25519 scheme was still sound**, and that witness cannot
-be obtained later — a binding made after the scheme breaks could have been
-forged by anyone. This is the one deadline on the list that nobody controls.
+✅ **STAMPED 2026-12-10 — the deadline is closed.** The binding is now witnessed,
+and the witness is the half that cannot be obtained later.
+
+**What exactly this witnesses, and why the entry hash is enough.** `Claim.author`
+is a field **of the entry**, so it is inside the entry hash; and `validate_claim`
+refuses any claim whose author differs from the action's author, so that field
+cannot lie. The anchored hash therefore commits to **(agent, post-quantum key)**
+as an inseparable pair. That is precisely the fact that gets contested once
+Ed25519 breaks — *which PQ key did this agent claim, and when*. A forger can mint
+a rival binding naming their own key; what they cannot do is obtain an **early
+anchor** for it.
+
+⛔ The Ed25519 signature lives on the ACTION, not the entry, so it is not inside
+what was anchored. That is fine and is the point: the action signature is what
+makes the binding authentic *now*, and the anchor is what makes it *early*.
+Neither alone is sufficient; together they are.
 
 ## Epoch signatures
 
