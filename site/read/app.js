@@ -28,7 +28,15 @@ const ZOME = 'epistemic_coordinator';
 // beyond a domain name. `encodeURIComponent` is what makes a trailing `=`
 // survive the query string.
 const b64url = (s) => btoa(JSON.stringify(s)).replace(/\+/g, '-').replace(/\//g, '_');
-const hashB64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// ⛔ THE LEADING `u` IS NOT DECORATION — IT IS WHAT MAKES THE TWO PATHS AGREE.
+// Holochain's own `encodeHashToBase64` emits `u` + base64url, and the exporter
+// uses it, so every hash in the static snapshot carries the prefix. This
+// function omitted it, which meant the SAME claim got one id on the live path
+// and another on the snapshot path: a permalink copied from a live read did
+// not resolve on the static page, and the lens's author keys were a third
+// encoding again. Measured in a browser against the running gateway, 2026-12-09.
+// Keep the prefix; it is the protocol's own spelling of a hash.
+const hashB64 = (u8) => `u${btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 
 async function call(fn, payload) {
   const q = payload === undefined ? '' : `?payload=${encodeURIComponent(b64url(payload))}`;
@@ -163,6 +171,7 @@ async function main() {
     const views = claims.map((row, i) => viewOfRecord(row, extras[i]));
     renderAll(views, `${statusLine(views)} · live read`);
     renderAnchorsLive(claims, extras); // async; the panel fails closed on its own
+    renderLensLive(views); // async; says "unknown" rather than zero on any failure
   } catch {
     // The live path is unreachable — on the public static deployment, always.
     // Fall back to the exported snapshot and date it.
@@ -516,6 +525,77 @@ function renderLens(snap) {
   slot.addEventListener('change', update);
   slot.replaceChildren(head, intro, A.box, B.box, caveat, note, compare, compareWhy);
   slot.hidden = false;
+}
+
+// THE LENS ON THE LIVE PATH. The snapshot path gets its vouch graph from the
+// exporter; a live reader has to fetch it, and the two must end up at the same
+// panel with the same honesty rules rather than at two implementations that
+// drift. So this gathers the same three facts the exporter gathers — the
+// membrane, its members, and the gated edge list — assembles the SAME shape
+// `renderLens` takes, and hands it over.
+//
+// ⛔ IT FAILS TO "UNKNOWN", NEVER TO ZERO. An older cell, a narrower gateway
+// allowlist, or a membrane that cannot be read all produce the same honest
+// outcome: the panel says the vouch state could not be determined. Rendering
+// an empty graph as "no vouches" would be asserting an absence that was never
+// measured — the one thing this page must not do. The one case where zero IS
+// asserted is the one the exporter proves: zero members means no possible
+// granter, by the thirty-day tenure rule.
+async function renderLensLive(views) {
+  const slot = document.getElementById('lens');
+  if (!slot) return;
+  const claims = views.map((v) => ({ author: v.author }));
+  try {
+    const membranes = await call('get_membranes', null);
+    const first = membranes[0];
+    if (!first) {
+      // No membrane at all: there is nothing a grant could be scoped to, and
+      // that is a measured zero rather than an unknown.
+      renderLens({
+        claims,
+        members: 0,
+        vouches: { count: 0, proof: 'this network has no membrane, so there is no base an AttestationGrant could be written to' },
+        lens: { membrane: null, members: [], grants: { status: 'proven-empty', edges: [] } },
+      });
+      return;
+    }
+    const membraneHash = Array.from(first.signed_action.hashed.content.data.entry_hash);
+    const members = await call('get_membrane_members', membraneHash).catch(() => null);
+    let grants;
+    let vouches;
+    try {
+      const edges = await call('get_attestation_grants', membraneHash);
+      grants = { status: 'read', edges: edges.map((e) => [hashB64(Uint8Array.from(e.granter)), hashB64(Uint8Array.from(e.grantee))]) };
+      vouches = { count: grants.edges.length, proof: 'read live from get_attestation_grants: the gated edge list itself' };
+    } catch (e) {
+      // The extern is absent from this cell or from the gateway's allowlist.
+      // Fall back to the proof the exporter uses, and only where it holds.
+      if (Array.isArray(members) && members.length === 0) {
+        grants = { status: 'proven-empty', edges: [] };
+        vouches = { count: 0, proof: 'zero members: AttestationGrant requires >=30-day membership tenure in the same membrane, so no member means no possible granter' };
+      } else {
+        grants = { status: 'unknown', edges: null };
+        vouches = { count: null, proof: `the grant list could not be read live (${e.message})` };
+      }
+    }
+    renderLens({
+      claims,
+      members: Array.isArray(members) ? members.length : 0,
+      vouches,
+      lens: {
+        membrane: hashB64(Uint8Array.from(membraneHash)),
+        members: Array.isArray(members) ? members.map((m) => hashB64(Uint8Array.from(m))) : [],
+        grants,
+      },
+    });
+  } catch (err) {
+    renderLens({
+      claims,
+      members: 0,
+      vouches: { count: null, proof: `the vouch graph could not be read live (${err.message})` },
+      lens: { membrane: null, members: [], grants: { status: 'unknown', edges: null } },
+    });
+  }
 }
 
 // THE DISCLOSURE'S LAST SENTENCE IS A FACT ABOUT THE RUNNING PROCESS, so it is

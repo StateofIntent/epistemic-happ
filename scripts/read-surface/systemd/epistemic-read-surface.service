@@ -1,0 +1,30 @@
+# epistemic-read-surface.service — one ORIGIN serving the page and proxying
+# the gateway beneath it.
+#
+# WHY AN ORIGIN SERVER AND NOT A STATIC FILE: hc-http-gw sends no CORS headers,
+# so a page served from any other origin cannot fetch it — the browser blocks
+# the response before the page sees it. One origin removes the problem rather
+# than working around it, and it is the shape a TLS terminator would take in
+# front of both.
+#
+# ⛔ NO TUNNEL OPERATOR IS NAMED HERE, AND THAT IS DELIBERATE. The page's
+# disclosure sentence is a fact about the RUNNING PROCESS: `--tunnel <operator>`
+# is what makes /disclosure.json report one, and the page renders whichever
+# sentence is true. Writing an operator into this file would make the page lie
+# whenever it is served without one. Add the flag when you start a tunnel, not
+# before. (H's standing instruction, 2026-12-09: concentration is the problem,
+# so no provider is a config default.)
+[Unit]
+Description=Epistemic Resonance read surface (page + read-only /api proxy)
+After=epistemic-gateway.service
+Wants=epistemic-gateway.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/epistemic-happ
+ExecStart=/usr/bin/env node scripts/read-surface.mjs --port 8080 --gateway 8788 --host 127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
