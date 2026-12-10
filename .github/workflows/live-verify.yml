@@ -176,37 +176,6 @@ jobs:
       # duplicating (CVE-2012-2459 — duplicate-last lets two distinct trees
       # share a root). Order-sensitivity is checked too, because sorting the
       # leaves would silently change the root for the same set.
-      # ⛔⛔ THE INTEGRITY ZOME'S LINE LAYOUT IS PART OF THE DEPLOYED ARTIFACT,
-      # and this gate exists because the written rule was not enough. SPEC.md
-      # §5.1 has said since protocol_version 4, with its own measured table,
-      # that a COMMENT in that zome changes the DNA hash — `wasm_error!`
-      # expands to carry `::core::line!()` at 23 call sites, so any line shift
-      # rewrites the wasm. It ends: "the integrity zome cannot be annotated for
-      # free, and this document is where its caveats have to live."
-      #
-      # Rows 8.18(i) and 8.18(ii) then added 53 lines of doc comment there on
-      # 2026-11-25 and 2026-11-27. Both were correct and useful; both were
-      # forbidden by that section. ⛔ NOTHING NOTICED FOR SIXTEEN DAYS, and
-      # what noticed was a release being prepared: `main` hashed to
-      # uhC0kZkP24… while the shipped 0.3.7 artifact the pilot runs hashes to
-      # uhC0kb-i4w7…. A release cut from that tree would have FORKED the
-      # network, stranded the always-on node and hidden the published corpus
-      # from anyone who upgraded.
-      #
-      # So the rule now reds a PR instead of being remembered. It pins the
-      # SOURCE sha256 rather than the compiled wasm deliberately: the compiler
-      # and the build path both enter the wasm bytes, so a wasm pin reds on
-      # another machine for reasons unrelated to the change, while a source
-      # sha256 is identical everywhere and needs no toolchain. ⛔ It will red on
-      # legitimate integrity changes too, which is the design — every edit there
-      # is a fork decision until the rebuilt hash proves otherwise, and a hash
-      # that returns to the deployed value proves the change is byte-identical
-      # wasm, which is stronger than any test.
-      - name: integrity zome pinned — a comment there forks the network
-        run: |
-          node scripts/check-integrity-zome-pinned.mjs --selftest
-          node scripts/check-integrity-zome-pinned.mjs
-
       - name: epoch-commitment — the anchoring Merkle core is sound
         run: node scripts/anchoring/epoch-commitment.mjs --selftest
 

@@ -1,34 +1,38 @@
 {
-  "_what": "The inputs that decide which DHT this DNA joins. scripts/check-dna-hash.mjs fails when any of them moves without this file moving with it.",
-  "_why": "Two comment-only PRs (#572, #612) forked the network in November 2026 and nothing noticed, because every job here tests BEHAVIOUR and no behaviour changed. See docs/open-work.md row 8.97.",
-  "_how_to_update": "Rebuild (scripts/pack-webhapp.sh), then `hc dna hash dna/epistemic-dna.dna` and sha256 the integrity wasm. Update the entry under `builds` for YOUR fingerprint, and write the forked_from/reason fields if the DNA hash moved. The gate is satisfied by an updated baseline, not by a flag \u2014 a fork is meant to be stated, not prevented.",
-  "_why_per_environment": "MEASURED 2026-12-02, and the first version of this file got it wrong. The integrity wasm is NOT byte-reproducible across machines, because 28 absolute dependency paths are embedded in it (/home/vqd/.cargo/registry/src/... here, /home/runner/... on a GitHub runner) and a 3-character difference in the home prefix moves the binary. Pinning the compiler closed a 24,740-byte gap down to 73; the 73 is the paths. So the hash is recorded PER BUILD ENVIRONMENT rather than asserted as one number - and a source change still breaks EVERY entry, which is what the gate exists to catch.",
-  "dna_yaml_sha256": "5506fabb50bc9e80dda611fd720773a97c44c22e645d3a2372e7b3906e13a2cb",
-  "toolchain": "rustc 1.98.0 (88d9e12ae 2026-08-18) - PINNED in rust-toolchain.toml. The compiler is part of the DNA hash: unpinned CI stable resolved to 1.100.1 and built the same source 24,740 bytes differently. Raising the pin forks the DNA.",
-  "builds": {
-    "1.98.0|linux-x64|/home/vqd": {
-      "integrity_wasm_sha256": "5f93f60cb62519b54b3eb2603de88959110ae09c36f9f0c54a59b74139d638d5",
-      "integrity_wasm_bytes": 2897130,
-      "dna_hash": "uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9",
-      "recorded_at": "2026-12-02",
-      "recorded_from_commit": "4efbbea",
-      "note": "THE BUILDER. This is the machine that produces every shipped artefact, so this entry's dna_hash is the one a release actually carries."
-    },
-    "1.98.0|linux-x64|/home/runner": {
-      "integrity_wasm_sha256": "b3e4a84214dfeb983d7abdb50c163b9b5ecdb7d3071778f5e0e314fa0d63eae6",
-      "integrity_wasm_bytes": 2897203,
-      "dna_hash": null,
-      "recorded_at": "2026-12-02",
-      "recorded_from_commit": "41c145f",
-      "note": "A GitHub runner. 73 bytes larger than the builder's for the same source and the same compiler, which is the embedded registry paths. dna_hash is null deliberately: CI installs no hc, so nothing here has ever computed it, and recording a guess is the defect this tree keeps finding."
-    }
+ "_what": "The inputs that decide which DHT this DNA joins. scripts/check-dna-hash.mjs fails when any of them moves without this file moving with it.",
+ "_why": "Two comment-only PRs (#572, #612) forked the network in November 2026 and nothing noticed, because every job here tests BEHAVIOUR and no behaviour changed. See docs/open-work.md row 8.97. \u26d4 AND A SECOND LESSON, 2026-12-11 (row 7.58): recording a fork is not the same as deciding what to do about it. This file correctly described the fork for nine days while `main` still could not build the DHT the pilot and the published corpus are on, which only surfaced when a release was attempted.",
+ "_how_to_update": "Rebuild (scripts/pack-webhapp.sh), then `hc dna hash dna/epistemic-dna.dna` and sha256 the integrity wasm. Update the entry under `builds` for YOUR fingerprint, and write the forked_from/reason fields if the DNA hash moved. The gate is satisfied by an updated baseline, not by a flag \u2014 a fork is meant to be stated, not prevented.",
+ "_why_per_environment": "MEASURED 2026-12-02, and the first version of this file got it wrong. The integrity wasm is NOT byte-reproducible across machines, because 28 absolute dependency paths are embedded in it (/home/vqd/.cargo/registry/src/... here, /home/runner/... on a GitHub runner) and a 3-character difference in the home prefix moves the binary. Pinning the compiler closed a 24,740-byte gap down to 73; the 73 is the paths. So the hash is recorded PER BUILD ENVIRONMENT rather than asserted as one number - and a source change still breaks EVERY entry, which is what the gate exists to catch.",
+ "dna_yaml_sha256": "5506fabb50bc9e80dda611fd720773a97c44c22e645d3a2372e7b3906e13a2cb",
+ "toolchain": "rustc 1.98.0 (88d9e12ae 2026-08-18) - PINNED in rust-toolchain.toml. The compiler is part of the DNA hash: unpinned CI stable resolved to 1.100.1 and built the same source 24,740 bytes differently. Raising the pin forks the DNA.",
+ "builds": {
+  "1.98.0|linux-x64|/home/vqd": {
+   "integrity_wasm_sha256": "75c633da3d452e0724abed69e976dcfdd18ea5024786201649a9f8b6bea1ceb0",
+   "integrity_wasm_bytes": 2897132,
+   "dna_hash": "uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh",
+   "recorded_at": "2026-12-11",
+   "recorded_from_commit": "b07e147",
+   "note": "THE BUILDER, and this entry's dna_hash is the one a release actually carries. \u2705 RETURNED 2026-12-11 to the network the desktop app, the always-on pilot node and the published corpus are all on \u2014 verified against the SHIPPED 0.3.7 artifact by unpacking it (hc web-app unpack -> hc app unpack -> hc dna hash), not against another build of this tree."
   },
-  "forked_from": {
-    "dna_hash": "uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh",
-    "integrity_wasm_sha256": "75c633da3d452e0724ab",
-    "integrity_wasm_bytes": 2897132,
-    "shipped_in": "desktop v0.3.0 through v0.3.7, and the live pilot network (seed 'Epistemic Resonance-0.3.x' gives uhC0kozxlYwR0REOn2iS4NswBOPzJ7I6kKsRV6o3WOEuoQOuEi-4o)",
-    "reproducible_from_commit": "78547be",
-    "reason": "#572 and #612 added 53 lines to dna/integrity/src/lib.rs, ALL OF THEM COMMENTS, inserted mid-file. Line numbers are embedded in the compiled wasm, so the bytes moved and the DNA hash moved with them. No behaviour changed. Measured: inserting one comment line near the top of that file takes the wasm from 5f93f60c/2897130 to 4a8c8fcb/2897124; appending the identical line at the END changes nothing."
+  "1.98.0|linux-x64|/home/runner": {
+   "integrity_wasm_sha256": "b742b7eb2448785e1712ce0b18faa8a36c499b939a0a560253347454e56225c7",
+   "integrity_wasm_bytes": 2897205,
+   "dna_hash": null,
+   "recorded_at": "2026-12-11",
+   "recorded_from_commit": "41c145f",
+   "note": "A GitHub runner. 73 bytes larger than the builder's for the same source and the same compiler, which is the embedded registry paths. dna_hash is null deliberately: CI installs no hc, so nothing here has ever computed it, and recording a guess is the defect this tree keeps finding. Re-recorded 2026-12-11 for the returned tree; the value was read out of the CI log that red on the change, which is the loop row 8.97 established."
   }
+ },
+ "forked_from": {
+  "note": "\u26d4 READ THIS BEFORE 'FIXING' THE HASH BACK. Between 2026-11-25 and 2026-12-11 this tree built uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9 \u2014 a network NOTHING THE PROJECT CARES ABOUT IS ON. Row 8.97 found that fork on 2026-12-02 and recorded it here correctly; what it did not do is return the tree, so `main` could not build the DHT its own users were on. That was discovered on 2026-12-11 while preparing desktop 0.3.8 and the tree was returned (row 7.58).",
+  "superseded_fork": {
+   "dna_hash": "uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9",
+   "integrity_wasm_sha256": "5f93f60cb62519b54b3eb2603de88959110ae09c36f9f0c54a59b74139d638d5",
+   "integrity_wasm_bytes": 2897130,
+   "lived_from": "2026-11-25 (#572) to 2026-12-11",
+   "cause": "53 lines of doc comment inserted MID-FILE in dna/integrity/src/lib.rs (#572, #612); line numbers are embedded in the compiled wasm",
+   "shipped_in": "epistemic-happ v0.2.0 only. The desktop app never shipped it, so no participant was ever on it.",
+   "returned_by": "relocating those comments to SPEC.md \u00a72.9/\u00a75.1, where \u00a75.1 already said the zome's caveats must live"
+  }
+ }
 }

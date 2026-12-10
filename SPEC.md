@@ -344,17 +344,20 @@ FlatOp::Link(OpLink::DeleteLink { .. }) => Invalid("Link deletion is not permitt
 
 The first row is the control that makes the comparison mean anything — the build is deterministic, and the repacked bundle is byte-identical to the committed one. **So the integrity zome cannot be annotated for free, and this document is where its caveats have to live.** That is a sharper constraint than §11.1's table states, and it applies to anyone who was about to add a clarifying comment there.
 
-⛔⛔ **AND THE RULE ABOVE WAS BROKEN TWICE, SIXTEEN DAYS BEFORE ANYBODY NOTICED — WHICH IS WHY IT NOW HAS A GATE INSTEAD OF A PARAGRAPH.** Rows 8.18(i) and 8.18(ii) (#572, #612, 2026-11-25 and 2026-11-27) added **53 lines of doc comment** to `dna/integrity/src/lib.rs`, annotating `Membrane.validation_rules_hash` and `CritiqueSpecies.required_evidence`. Both annotations were correct and useful; both were forbidden by this section. **Measured 2026-12-11 while preparing a release:**
+⛔⛔ **AND THE RULE ABOVE WAS BROKEN TWICE, AND THE SECOND HALF OF THE STORY IS THAT RECORDING A FORK IS NOT THE SAME AS RETURNING FROM ONE.** Rows 8.18(i) and 8.18(ii) (#572, #612, 2026-11-25 and 2026-11-27) added **53 lines of doc comment** to `dna/integrity/src/lib.rs`, mid-file, annotating `Membrane.validation_rules_hash` and `CritiqueSpecies.required_evidence`. Both annotations were correct and useful; both were forbidden by this section.
+
+**Row 8.97 found the resulting fork on 2026-12-02** and measured it far past this section's own table — 110 differing strings, every one an LLVM symbol disambiguator; the shipped wasm reproduced byte-for-byte from the parent commit; the compiler ruled in as a second cause. It built `scripts/check-dna-hash.mjs` and `dna/dna-baseline.json` so that no later fork can be silent, **which is the gate this section should have had from the start.**
+
+⛔ **What it did not do was return the tree, and that went unnoticed for nine more days.** The baseline described the fork accurately while `main` still could not build the DHT its own users were on — discovered 2026-12-11 (row 7.58) only because a release was being prepared and the shipped artifact was unpacked and hashed:
 
 | artifact | DNA hash |
 |---|---|
-| shipped desktop **0.3.7**, what the pilot runs | `uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh` |
-| `main` with the 53 comments | `uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9` |
-| `main` with that one file reverted | `uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh` |
+| shipped desktop **0.3.7** — the pilot, the always-on node and the published corpus | `uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh` |
+| `main`, 2026-11-25 to 2026-12-11 | `uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9` |
 
-**A release cut from `main` would have forked the network the pilot runs on**, stranded the always-on node and hidden the published corpus from anyone who upgraded — and the only symptom beforehand was a hash nobody had compared against the *shipped* artifact. The comments were moved into this document, where this section already said they had to live: `validation_rules_hash` was **already** documented in §2.7, so that half was pure duplication, and the advisory now sits in §2.9's own row.
+**A release cut from that tree would have forked every participant away from the corpus.** The comments were relocated here, where this section already said they had to live — `validation_rules_hash`'s block was **pure duplication**, since §2.7's table row already said every word of it, and the advisory now sits in §2.9's own row — and the tree returned to the deployed network.
 
-✅ **THE PROPERTY THAT MAKES THIS CHEAP TO VERIFY, AND IT IS WORTH STATING ONCE:** because the hash is a function of the compiled bytes, **a change to this zome that returns the hash to the deployed value has proven itself functionally inert** — byte-identical wasm is a stronger guarantee than any test suite could offer. That is what was done here rather than argued. ⛔ The converse is the hazard: a hash that MOVES proves only that the bytes moved, never that behaviour did, so a moved hash is a fork decision and not a diff to read.
+✅ **THE PROPERTY THAT MAKES THIS CHEAP TO VERIFY, AND IT IS WORTH STATING ONCE:** because the hash is a function of the compiled bytes, **a change to this zome that returns the hash to the deployed value has proven itself functionally inert** — byte-identical wasm is a stronger guarantee than any test suite could offer. ⛔ The converse is the hazard: a hash that MOVES proves only that the bytes moved, never that behaviour did, so a moved hash is a fork decision and not a diff to read.
 
 ### 5.2 Author binding
 For every entry type carrying an `author`/`agent`/`creator`/`proposer` field, that field MUST equal the actual authoring action's real author. This is checked independently by every validator (listed per-type in §2) — never trusted from the entry's own claimed value alone.
