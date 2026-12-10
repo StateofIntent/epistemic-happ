@@ -24,15 +24,12 @@
   }
  },
  "forked_from": {
-  "note": "\u26d4 READ THIS BEFORE 'FIXING' THE HASH BACK. Between 2026-11-25 and 2026-12-11 this tree built uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9 \u2014 a network NOTHING THE PROJECT CARES ABOUT IS ON. Row 8.97 found that fork on 2026-12-02 and recorded it here correctly; what it did not do is return the tree, so `main` could not build the DHT its own users were on. That was discovered on 2026-12-11 while preparing desktop 0.3.8 and the tree was returned (row 7.58).",
-  "superseded_fork": {
-   "dna_hash": "uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9",
-   "integrity_wasm_sha256": "5f93f60cb62519b54b3eb2603de88959110ae09c36f9f0c54a59b74139d638d5",
-   "integrity_wasm_bytes": 2897130,
-   "lived_from": "2026-11-25 (#572) to 2026-12-11",
-   "cause": "53 lines of doc comment inserted MID-FILE in dna/integrity/src/lib.rs (#572, #612); line numbers are embedded in the compiled wasm",
-   "shipped_in": "epistemic-happ v0.2.0 only. The desktop app never shipped it, so no participant was ever on it.",
-   "returned_by": "relocating those comments to SPEC.md \u00a72.9/\u00a75.1, where \u00a75.1 already said the zome's caveats must live"
-  }
+  "dna_hash": "uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9",
+  "integrity_wasm_sha256": "5f93f60cb62519b54b3eb2603de88959110ae09c36f9f0c54a59b74139d638d5",
+  "integrity_wasm_bytes": 2897130,
+  "reason": "RETURNED, not advanced \u2014 this entry names the network this tree LEFT on 2026-12-11, and it is the November accident rather than a predecessor. Between 2026-11-25 (#572) and 2026-12-11 the tree built this hash because 53 lines of doc comment were inserted MID-FILE in dna/integrity/src/lib.rs, and line numbers are embedded in the compiled wasm. Row 8.97 found and recorded that on 2026-12-02; row 7.58 found on 2026-12-11 that the tree had never been returned, so main could not build the DHT its own users were on. The comments were relocated to SPEC.md 2.9 and 5.1 \u2014 where 5.1 already said the integrity zome cannot be annotated for free \u2014 and the builder entry above is now byte-identical to the SHIPPED desktop 0.3.7 artifact, verified by unpacking it rather than by rebuilding this tree. KEPT ADDRESSABLE because epistemic-happ v0.2.0 shipped this hash and nothing else ever did: anyone who installed that bundle is on this network, alone, and deserves to be able to find out which one it is.",
+  "lived_from": "2026-11-25 (#572) to 2026-12-11",
+  "shipped_in": "epistemic-happ v0.2.0 only. The desktop app never shipped it, so no participant was ever on it.",
+  "note": "\u26d4 READ THIS BEFORE 'FIXING' THE HASH BACK. Between 2026-11-25 and 2026-12-11 this tree built uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9 \u2014 a network NOTHING THE PROJECT CARES ABOUT IS ON. Row 8.97 found that fork on 2026-12-02 and recorded it here correctly; what it did not do is return the tree, so `main` could not build the DHT its own users were on. That was discovered on 2026-12-11 while preparing desktop 0.3.8 and the tree was returned (row 7.58)."
  }
 }
