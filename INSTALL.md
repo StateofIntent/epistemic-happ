@@ -9,11 +9,35 @@ on the code, read [README.md](README.md) §6 instead.
 > install it yourself, read [READINESS.md](READINESS.md) instead — it is one
 > page and it answers that question directly.)*
 >
-> **`v0.3.4`, published 2026-11-11, is the one to install.** It carries
+> **`v0.3.7`, published 2026-11-18, is the one to install.** It carries
 > `protocol_version: 11` — the version this repository actually describes,
 > including SPEC.md §5.19's eighteen link validation rules, the refusal of
 > entry updates, and all five autopoiesis stages. Building from source is not
 > the only way to run the current protocol.
+>
+> ⛔ **ON macOS, UPDATES ARE BY HAND — PERMANENTLY, not temporarily.** The app
+> may announce an update and the download may even finish; **the install is the
+> part that cannot happen.** Measured on the shipped bundle: it carries no code
+> signature seal, and macOS will only replace a running app with one satisfying
+> the running app's signing identity. Treat any update notice as a prompt to
+> come back and download the `.dmg` yourself. Windows and Linux auto-update
+> normally. The detail is under *Updates on macOS are by hand* below.
+>
+> **WHAT THE THREE RELEASES SINCE `v0.3.4` ADDED**, all of it from the pilot's
+> own reports: a **reply goes under the critique it answers**, and a critique
+> can target another critique (`v0.3.5`); **you are told when somebody
+> critiques your work** — opt-in, with no badge, count or ordering — and the
+> app now says that **founding a domain is what makes it findable**
+> (`v0.3.6`); and **every agent byline carries a two-word mnemonic derived
+> from the key**, `folded-lantern · AbCd12…`, so two critiques by one person
+> look alike and two by two people do not (`v0.3.7`). That last one was asked
+> for three times by the same participant before it shipped.
+>
+> ⛔ **The version named here was `v0.3.4` until 2026-12-11, three releases
+> stale.** It is corrected rather than quietly updated because this file
+> carries the one commitment made on 2026-10-25 — that the documentation tells
+> the truth about what this does and does not do — and a stale install pointer
+> is the simplest way to break it.
 >
 > **WHAT `v0.3.4` FIXES, AND IT IS THE FIRST RELEASE HERE CUT BECAUSE A
 > PARTICIPANT ASKED FOR IT.** Four things, all reported in two messages on
