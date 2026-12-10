@@ -35,7 +35,17 @@ PROBE="${1:-scripts/live-verify/clock-skew-reveal.mjs}"
 [ -f "$FAKETIME_LIB" ] || { echo "FAKETIME_LIB does not exist: $FAKETIME_LIB" >&2; exit 1; }
 
 TSF="${TSF:-$(mktemp -t faketime.XXXXXX.rc)}"
-printf '%s' '+0' > "$TSF"
+
+# THE SANDBOX'S OWN GENESIS IS STAMPED UNDER WHATEVER THIS SAYS, WHICH IS WHY
+# IT IS SETTABLE. Measured by forward-clock.mjs's first run: starting at +0
+# puts the agent's genesis actions at real time, so a later phase that wants an
+# EARLIER stamp cannot have one — `check_prev_timestamp` makes the chain
+# monotonic and the host CLAMPS a below-floor stamp UP to the floor rather than
+# refusing it. The backdated phase then silently lands at real time and every
+# control that depends on it voids. A probe that needs to backdate must start
+# the whole sandbox back there: INITIAL_OFFSET=-2592000 for forward-clock.mjs.
+INITIAL_OFFSET="${INITIAL_OFFSET:-+0}"
+printf '%s' "$INITIAL_OFFSET" > "$TSF"
 
 export LD_PRELOAD="$FAKETIME_LIB"
 export FAKETIME_TIMESTAMP_FILE="$TSF"
@@ -48,7 +58,7 @@ export FAKETIME_NO_CACHE=1
 # hang had a different cause, recorded on the redirect below.)
 export FAKETIME_DONT_FAKE_MONOTONIC=1
 
-echo "### clock file: $TSF (starting at +0, i.e. real time)"
+echo "### clock file: $TSF (starting at $INITIAL_OFFSET; +0 is real time)"
 echo "### real time : $(date -u)"
 echo
 

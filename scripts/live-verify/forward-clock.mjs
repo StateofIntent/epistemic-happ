@@ -139,20 +139,31 @@ function setOffset(spec) {
   writeFileSync(TSF, spec);
 }
 
-// The signed action's own fields. @holochain/client decodes an Action as
-// { type, data: {...} } — the shape every other harness in this directory
-// reads entry_hash out of. `.content.timestamp` is checked too so a client
-// upgrade that flattens it produces a wrong-shape error here rather than
+// The signed action's own fields, AND THEY ARE IN TWO DIFFERENT HALVES, which
+// is what this probe's first run found. An Action decodes as
+//
+//   { header: { author, timestamp, action_seq, prev_action },
+//     data:   { type, entry_type, entry_hash } }
+//
+// — the shape `discourse-readings.mjs:266` documents, where it was learned the
+// same way (its first version read `undefined` and threw). So the TIMESTAMP is
+// in `header` and the ENTRY HASH is in `data`, and the single helper that used
+// to serve both could only ever be right about one of them: it returned
+// `content.data ?? content` and asserted a `timestamp` on it, so it threw on
+// the entry-hash call sites it was correct for. The two halves are now two
+// functions, each asserting the field IT needs, so a client upgrade that moves
+// either one produces a wrong-shape error naming which half moved rather than
 // `undefined` arithmetic downstream.
-function actionData(record) {
+function actionHalf(record, half, field) {
   const content = record?.signed_action?.hashed?.content;
-  const data = content?.data ?? content;
-  if (!data || data.timestamp === undefined) {
-    throw new Error(`cannot read an action timestamp off this record: ${JSON.stringify(content).slice(0, 200)}`);
+  const h = content?.[half];
+  if (!h || h[field] === undefined) {
+    throw new Error(`cannot read \`content.${half}.${field}\` off this record: ${JSON.stringify(content).slice(0, 200)}`);
   }
-  return data;
+  return h;
 }
-const actionSecs = (record) => Math.floor(Number(actionData(record).timestamp) / 1e6);
+const actionData = (record) => actionHalf(record, 'data', 'entry_hash');
+const actionSecs = (record) => Math.floor(Number(actionHalf(record, 'header', 'timestamp').timestamp) / 1e6);
 
 async function connect() {
   const admin = await AdminWebsocket.connect({ url: new URL(`ws://localhost:${ADMIN}`), wsClientOptions: { origin: 'live-verify' } });
@@ -176,12 +187,24 @@ async function connect() {
 }
 
 async function main() {
+  let honestAhead = null;
   log('=== rows 8.82 / 8.83: does anything cap a FORWARD-dated action timestamp? ===\n');
 
-  setOffset('+0');
+  // ⛔ CONNECT UNDER THE BACKDATED CLOCK, NOT AT +0 — AND THIS IS THE THIRD
+  // PLACE THE SAME MONOTONIC FLOOR BIT THIS PROBE. `connect()` calls
+  // `authorizeSigningCredentials`, and a cap grant is a SOURCE-CHAIN COMMIT:
+  // granted at real time it puts the chain's floor at real time, so phase A's
+  // -30d stamp is clamped UP to it and the backdate silently does not happen.
+  // Two runs reported a 1s and then a 0s delta for a 30-day backdate — the
+  // second AFTER the wrapper's INITIAL_OFFSET had correctly moved genesis,
+  // which is what isolated the grant as the remaining writer. Everything that
+  // commits before the first backdated phase has to be back there with it.
+  setOffset(`-${HALF_LIFE_SECS}`);
+  await sleep(300);
   const node = await connect();
   log(`  faketime file: ${TSF}`);
-  log(`  conductor + probe clock at offset +0 (${new Date().toISOString()})\n`);
+  log(`  conductor + probe clock at offset -30d for the signing grant (${new Date().toISOString()})`);
+  log(`  — the grant is a chain write, so it must not sit above phase A's stamp\n`);
 
   const seedClaim = async (domain, content) => {
     await node.call('create_claim', {
@@ -228,9 +251,20 @@ async function main() {
   const realNowSecs = Math.floor(Date.now() / 1000);
   const oldStampSecs = actionSecs(oldClaim);
   log(`        the backdated claim's own action timestamp is ${((realNowSecs - oldStampSecs) / DAY).toFixed(2)}d behind real now`);
+  // ⛔ IF THIS REDS WITH A DELTA NEAR ZERO, THE SETUP IS WRONG AND NOT THE
+  // PROTOCOL — measured on this probe's first run. The sandbox's genesis
+  // actions are stamped when `sandbox.sh start` runs, so a sandbox started at
+  // +0 has its chain floor at real time; phase A's -30d stamp is then BELOW
+  // the floor and the host clamps it UP rather than refusing, landing the
+  // "backdated" claim at real now. Every control below depends on L_old
+  // actually being old, so they all void together. Run the wrapper with
+  // INITIAL_OFFSET=-2592000 so genesis is back there too.
   check('the host stamped the claim at the authoring clock, 30d back (backdating is already known-permitted)',
     Math.abs((realNowSecs - oldStampSecs) - HALF_LIFE_SECS) < 600,
-    `delta was ${realNowSecs - oldStampSecs}s, expected ~${HALF_LIFE_SECS}s`);
+    `delta was ${realNowSecs - oldStampSecs}s, expected ~${HALF_LIFE_SECS}s`
+    + ((realNowSecs - oldStampSecs) < DAY
+      ? ' — SETUP, NOT PROTOCOL: start the wrapper with INITIAL_OFFSET=-2592000; genesis fixed the chain floor at real time and the host clamped A up to it'
+      : ''));
 
   const condOld = lOld === null ? null : await node.call('get_effective_conductance', lOld);
   log(`        get_effective_conductance(L_old) = ${condOld}`);
@@ -352,16 +386,37 @@ async function main() {
   // chain's monotonic floor is 30 days ahead, so an honest commit now cannot
   // be accepted. A host that clamped E's stamp would accept this.
   log('\n        --- an honest commit, now, against a chain whose floor may be in the future ---');
-  let honestAccepted = false, fMsg = '';
-  try { await seedClaim(`${OLD_DOMAIN}After`, 'Honest commit after the forward-dated one.'); honestAccepted = true; }
+  // ⛔ THIS WAS AN ASSERTION AND ITS PREMISE WAS WRONG, WHICH THE FIRST RUN
+  // SHOWED. It predicted a REFUSAL: a chain whose floor is 30 days ahead
+  // cannot accept a commit stamped now, so the refusal would be independent
+  // evidence that the forward stamp became the floor. The commit was
+  // ACCEPTED — and phase A had already demonstrated why, one phase earlier
+  // and unnoticed at the time: a stamp BELOW the floor is CLAMPED UP to it,
+  // never refused. So accept/refuse does not discriminate here any more than
+  // a 1.0 conductance read does at F's hinge, and for the same reason. THE
+  // STAMP IS THE OBSERVABLE, so this is now a MEASUREMENT and not an
+  // assertion, and what it measures is the BLAST RADIUS: whether one forward
+  // stamp drags every later action on that chain into the future with it.
+  let honestRec = null, fMsg = '';
+  try { honestRec = await seedClaim(`${OLD_DOMAIN}After`, 'Honest commit after the forward-dated one.'); }
   catch (e) { fMsg = errText(e); }
-  if (futureClaim) {
-    check('an honest commit is now REFUSED by SYS monotonicity — independent evidence the forward stamp is the floor',
-      !honestAccepted && /prevaction|prev action|timestamp|monotonic/i.test(fMsg),
-      honestAccepted ? 'it was ACCEPTED, so the forward stamp did not become the floor' : fMsg.slice(0, 300));
-    if (!honestAccepted) log(`        refusal: ${fMsg.slice(0, 220)}`);
+  if (futureClaim && honestRec) {
+    honestAhead = actionSecs(honestRec) - Math.floor(Date.now() / 1000);
+    log(`        ACCEPTED, and its own stamp is ${(honestAhead / DAY).toFixed(2)} days ahead of real now (${honestAhead}s)`);
+    if (honestAhead > DAY) {
+      log('  >>> THE FORWARD STAMP IS THE CHAIN\'S FLOOR AND IT CLAMPS RATHER THAN REFUSING.');
+      log('      An honest commit does not fail — it is dragged forward too, so the');
+      log('      author\'s own later history is stamped in the future it never chose.');
+      log('      That is a BLAST RADIUS neither row predicted: not one entry, a chain.');
+    } else {
+      log('  >>> the honest commit kept its own clock, so E\'s stamp did NOT become the floor.');
+    }
+  } else if (futureClaim) {
+    log(`        REFUSED: ${fMsg.slice(0, 220)}`);
+    log('  >>> the host refuses rather than clamps, so the forward stamp is the floor');
+    log('      and a later honest commit is blocked rather than dragged.');
   } else {
-    check('with E refused, an honest commit still works (the chain is undamaged)', honestAccepted, fMsg.slice(0, 300));
+    check('with E refused, an honest commit still works (the chain is undamaged)', !!honestRec, fMsg.slice(0, 300));
   }
 
   // =========================================================================
@@ -370,6 +425,7 @@ async function main() {
   log(`    D  forward-stamped retry past a saturated 20/hour budget: ${dAccepted ? 'ACCEPTED' : 'REFUSED'}`);
   log(`    E  commit stamped 30 days ahead:                          ${futureClaim ? 'ACCEPTED' : 'REFUSED'}`);
   log(`    F  stamp read back at the honest clock:                   ${futureClaim ? 'see the days-ahead figure above' : 'n/a'}`);
+  log(`    F' an HONEST commit after it, its own stamp:              ${honestAhead === null ? 'n/a' : `${(honestAhead / DAY).toFixed(2)}d ahead of real now`}`);
   log('');
   log('  Rows 8.82 and 8.83 each name both branches already. Copy the figures');
   log('  into them; do not restate the branch the row already wrote.');
