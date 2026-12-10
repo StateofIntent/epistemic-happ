@@ -314,26 +314,6 @@ pub struct Membrane {
     pub domain: String,
     pub description: String,
     pub required_promises: Vec<String>,
-    /// NOTHING READS THIS, AT ANY LAYER — measured 2026-11-25, row 8.18.
-    /// No validation callback resolves it, no coordinator extern returns or
-    /// inspects it, no client reads it, and every harness sets it `null`.
-    /// SPEC §2.7 records it as "Not independently validated", which is true
-    /// and weaker than the state: unvalidated usually means *populated and
-    /// taken on trust*, and this is a field with no reader to take it.
-    ///
-    /// It is NOT a silent exception to §5.3's referential integrity, and the
-    /// distinction is why `check-spec-drift.mjs` is right to pass: §5.3
-    /// enumerates eight `EntryHash` reference fields with exactly one
-    /// documented exception (`Critique.evidence_hashes`), and this field is
-    /// not in that set. So the type promises resolvability that neither the
-    /// spec nor the zome ever claimed for it — which is the reading this
-    /// comment exists to stop, on the model of `author_handle` below.
-    ///
-    /// Kept rather than removed: unused is not the bar for deleting code, and
-    /// dropping a field changes the entry shape, which forks the network.
-    /// Making it real means resolving it in `validate_membrane` — a
-    /// validation change, so it belongs in the bump set, and
-    /// `Membrane.constitution` is precedent that §5.3's list does move.
     pub validation_rules_hash: Option<EntryHash>,
     pub creator: AgentPubKey,
     pub created_at: u64,
@@ -401,39 +381,6 @@ pub struct Condition {
 pub struct CritiqueSpecies {
     pub name: String,
     pub parent_species: Option<EntryHash>,
-    /// ADVISORY, AND IT CANNOT BE ANYTHING ELSE — row 8.18(i), decided
-    /// 2026-11-27. Nothing validates a critique against this, and the reason
-    /// is the type rather than unfinished work.
-    ///
-    /// **IT IS FREE TEXT.** `validate_critique_species` checks the proposer,
-    /// a non-empty name and parent resolution and never reads this; the
-    /// `CritiqueToSpecies` link validation resolves both ends and never
-    /// consults it either. The one harness that populates it writes an
-    /// English sentence — `"at least one evidence_hash resolving to
-    /// Evidence"` (`scripts/live-verify/secretion.mjs`). **A `Vec<String>` of
-    /// prose is not checkable by validation**, so "enforce it at the link" is
-    /// not an expensive option, it is an unimplementable one against this
-    /// field as typed.
-    ///
-    /// THE TWO OPTIONS THAT WERE REAL, AND WHY BOTH LOSE. Enforcing in the
-    /// COORDINATOR costs no fork and is bypassable by a modified client,
-    /// which this repository has already been bitten by once: row 1.24's
-    /// commitment index is exactly that shape, a convention a client can
-    /// decline while staying in its own denominator. And enforcing anywhere
-    /// makes the protocol adjudicate whether a critique is adequately
-    /// evidenced, which is nearer Invariant 2's line — the topology is the
-    /// truth function, not an algorithm — than it first looks.
-    ///
-    /// SO IT IS GUIDANCE TO A HUMAN AUTHOR, AND 8.12's SEEDED SPECIES MUST BE
-    /// WRITTEN THAT WAY. A species may say what evidence its critiques ought
-    /// to carry; nothing makes them carry it. Seeding species whose stated
-    /// requirements read as rules would ship a promise the protocol does not
-    /// keep, which is the thing 8.18 exists to name.
-    ///
-    /// MAKING IT REAL IS A DIFFERENT FIELD, NOT A STRICTER CHECK ON THIS ONE:
-    /// a machine-readable predicate — an evidence-type set, a minimum count —
-    /// could be validated, and that is an entry-shape change belonging in the
-    /// bump set alongside 4.8, not a tightening of a prose list.
     pub required_evidence: Vec<String>,
     pub proposer: AgentPubKey,
     pub created_at: u64,
