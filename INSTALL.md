@@ -9,7 +9,7 @@ on the code, read [README.md](README.md) §6 instead.
 > install it yourself, read [READINESS.md](READINESS.md) instead — it is one
 > page and it answers that question directly.)*
 >
-> **`v0.3.7`, published 2026-11-18, is the one to install.** It carries
+> **`v0.3.8`, published 2026-12-11, is the one to install.** It carries
 > `protocol_version: 11` — the version this repository actually describes,
 > including SPEC.md §5.19's eighteen link validation rules, the refusal of
 > entry updates, and all five autopoiesis stages. Building from source is not
@@ -23,7 +23,26 @@ on the code, read [README.md](README.md) §6 instead.
 > come back and download the `.dmg` yourself. Windows and Linux auto-update
 > normally. The detail is under *Updates on macOS are by hand* below.
 >
-> **WHAT THE THREE RELEASES SINCE `v0.3.4` ADDED**, all of it from the pilot's
+> **WHAT `v0.3.8` ADDS, AND THE FIRST ITEM IS THE REASON TO TAKE IT.** The
+> **default trust lens now counts direct attestation only.** The previous
+> default counted one hop further than its own documentation said, and that hop
+> could run through a link anybody can create for free: measured against
+> synthetic attackers, **sixty of sixty passed at the old default and none at
+> the new one.** ⛔ **It is the one change that does NOT arrive by installing
+> over the top** — it lives in the coordinator, and an upgraded install keeps
+> its existing coordinator, so a *fresh* install gets the new default and an
+> upgraded one keeps the old walk until it is factory reset.
+>
+> The rest is interface and reaches an upgrade in place: **every claim on
+> Browse says whether anyone has responded and what kind**, with no number
+> (a count would sort a domain into much-argued-about and not); **"critique" is
+> now "response"** for the two of five kinds that are not objections;
+> **a small shape beside every agent name**, drawn from the key; **your own
+> private names for other agents**, which stay in your browser and are never
+> published; and the objection class on each critique. Plus a fix: the update
+> dialog said *"about 194MB"* when the update was 2.7MB.
+>
+> **WHAT THE THREE RELEASES BEFORE IT ADDED**, all of it from the pilot's
 > own reports: a **reply goes under the critique it answers**, and a critique
 > can target another critique (`v0.3.5`); **you are told when somebody
 > critiques your work** — opt-in, with no badge, count or ordering — and the
@@ -34,7 +53,8 @@ on the code, read [README.md](README.md) §6 instead.
 > for three times by the same participant before it shipped.
 >
 > ⛔ **The version named here was `v0.3.4` until 2026-12-11, three releases
-> stale.** It is corrected rather than quietly updated because this file
+> stale (and `v0.3.7` for the few hours between that correction and 0.3.8's
+> publish).** It is corrected rather than quietly updated because this file
 > carries the one commitment made on 2026-10-25 — that the documentation tells
 > the truth about what this does and does not do — and a stale install pointer
 > is the simplest way to break it.
