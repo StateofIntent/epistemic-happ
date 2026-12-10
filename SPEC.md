@@ -136,7 +136,7 @@ An evolving critique taxonomy — self-similar branching with no privileged root
 |---|---|---|
 | `name` | `String` | MUST be non-empty |
 | `parent_species` | `Option<EntryHash>` | If `Some`, MUST resolve to a real entry |
-| `required_evidence` | `Vec<String>` | |
+| `required_evidence` | `Vec<String>` | **Advisory, and it cannot be anything else** (row 8.18(i), decided 2026-11-27). Nothing validates a critique against it, and the reason is the TYPE rather than unfinished work: it is **free text**. `validate_critique_species` checks the proposer, a non-empty name and parent resolution and never reads it; the `CritiqueToSpecies` link validation resolves both ends and never consults it. The one harness that populates it writes an English sentence — *"at least one evidence_hash resolving to Evidence"* (`scripts/live-verify/secretion.mjs`) — and **a `Vec<String>` of prose is not checkable by validation**, so enforcing it is not an expensive option but an unimplementable one against this field as typed. ⛔ **The two real options both lose.** Enforcing in the COORDINATOR costs no fork and is bypassable by a modified client — row 1.24's commitment index is already that shape, a convention a client can decline while staying in its own denominator. And enforcing anywhere makes the protocol adjudicate whether a critique is adequately evidenced, which is nearer Invariant 2's line (*the topology is the truth function, not an algorithm*) than it first looks. **So it is guidance to a human author, and §8.12's seeded species must be written that way:** a species may say what evidence its critiques ought to carry; nothing makes them carry it. Seeding species whose stated requirements read as rules would ship a promise the protocol does not keep. **Making it real is a different field, not a stricter check on this one** — a machine-readable predicate (an evidence-type set, a minimum count) could be validated, and that is an entry-shape change belonging in the bump set alongside §4.8 |
 | `proposer` | `AgentPubKey` | MUST equal the creating action's author |
 | `created_at` | `u64` | |
 
@@ -343,6 +343,18 @@ FlatOp::Link(OpLink::DeleteLink { .. }) => Invalid("Link deletion is not permitt
 | comment reverted, rebuilt, repacked | `uhC0keFcP2UoOwpAWpSNZp4gHfxalbVrV_aBQ8Fmi8U8b72kSp68Y` |
 
 The first row is the control that makes the comparison mean anything — the build is deterministic, and the repacked bundle is byte-identical to the committed one. **So the integrity zome cannot be annotated for free, and this document is where its caveats have to live.** That is a sharper constraint than §11.1's table states, and it applies to anyone who was about to add a clarifying comment there.
+
+⛔⛔ **AND THE RULE ABOVE WAS BROKEN TWICE, SIXTEEN DAYS BEFORE ANYBODY NOTICED — WHICH IS WHY IT NOW HAS A GATE INSTEAD OF A PARAGRAPH.** Rows 8.18(i) and 8.18(ii) (#572, #612, 2026-11-25 and 2026-11-27) added **53 lines of doc comment** to `dna/integrity/src/lib.rs`, annotating `Membrane.validation_rules_hash` and `CritiqueSpecies.required_evidence`. Both annotations were correct and useful; both were forbidden by this section. **Measured 2026-12-11 while preparing a release:**
+
+| artifact | DNA hash |
+|---|---|
+| shipped desktop **0.3.7**, what the pilot runs | `uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh` |
+| `main` with the 53 comments | `uhC0kZkP24VGGGXes9yE1OHRT9MudXPmmXiG3jhV6DvapmmCBI1V9` |
+| `main` with that one file reverted | `uhC0kb-i4w7LvWd-pzqG3Wmm76P0U4pFZ3yGXhWzp-aRCpinsVDdh` |
+
+**A release cut from `main` would have forked the network the pilot runs on**, stranded the always-on node and hidden the published corpus from anyone who upgraded — and the only symptom beforehand was a hash nobody had compared against the *shipped* artifact. The comments were moved into this document, where this section already said they had to live: `validation_rules_hash` was **already** documented in §2.7, so that half was pure duplication, and the advisory now sits in §2.9's own row.
+
+✅ **THE PROPERTY THAT MAKES THIS CHEAP TO VERIFY, AND IT IS WORTH STATING ONCE:** because the hash is a function of the compiled bytes, **a change to this zome that returns the hash to the deployed value has proven itself functionally inert** — byte-identical wasm is a stronger guarantee than any test suite could offer. That is what was done here rather than argued. ⛔ The converse is the hazard: a hash that MOVES proves only that the bytes moved, never that behaviour did, so a moved hash is a fork decision and not a diff to read.
 
 ### 5.2 Author binding
 For every entry type carrying an `author`/`agent`/`creator`/`proposer` field, that field MUST equal the actual authoring action's real author. This is checked independently by every validator (listed per-type in §2) — never trusted from the entry's own claimed value alone.
