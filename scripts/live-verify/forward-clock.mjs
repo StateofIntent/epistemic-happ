@@ -139,20 +139,31 @@ function setOffset(spec) {
   writeFileSync(TSF, spec);
 }
 
-// The signed action's own fields. @holochain/client decodes an Action as
-// { type, data: {...} } — the shape every other harness in this directory
-// reads entry_hash out of. `.content.timestamp` is checked too so a client
-// upgrade that flattens it produces a wrong-shape error here rather than
+// The signed action's own fields, AND THEY ARE IN TWO DIFFERENT HALVES, which
+// is what this probe's first run found. An Action decodes as
+//
+//   { header: { author, timestamp, action_seq, prev_action },
+//     data:   { type, entry_type, entry_hash } }
+//
+// — the shape `discourse-readings.mjs:266` documents, where it was learned the
+// same way (its first version read `undefined` and threw). So the TIMESTAMP is
+// in `header` and the ENTRY HASH is in `data`, and the single helper that used
+// to serve both could only ever be right about one of them: it returned
+// `content.data ?? content` and asserted a `timestamp` on it, so it threw on
+// the entry-hash call sites it was correct for. The two halves are now two
+// functions, each asserting the field IT needs, so a client upgrade that moves
+// either one produces a wrong-shape error naming which half moved rather than
 // `undefined` arithmetic downstream.
-function actionData(record) {
+function actionHalf(record, half, field) {
   const content = record?.signed_action?.hashed?.content;
-  const data = content?.data ?? content;
-  if (!data || data.timestamp === undefined) {
-    throw new Error(`cannot read an action timestamp off this record: ${JSON.stringify(content).slice(0, 200)}`);
+  const h = content?.[half];
+  if (!h || h[field] === undefined) {
+    throw new Error(`cannot read \`content.${half}.${field}\` off this record: ${JSON.stringify(content).slice(0, 200)}`);
   }
-  return data;
+  return h;
 }
-const actionSecs = (record) => Math.floor(Number(actionData(record).timestamp) / 1e6);
+const actionData = (record) => actionHalf(record, 'data', 'entry_hash');
+const actionSecs = (record) => Math.floor(Number(actionHalf(record, 'header', 'timestamp').timestamp) / 1e6);
 
 async function connect() {
   const admin = await AdminWebsocket.connect({ url: new URL(`ws://localhost:${ADMIN}`), wsClientOptions: { origin: 'live-verify' } });
@@ -171,17 +182,31 @@ async function connect() {
   }
   return {
     me: ids[0][1],
+    newAgentKey: () => admin.generateAgentPubKey(),
     call: (fn, payload) => app.callZome({ role_name: 'epistemic', zome_name: 'epistemic_coordinator', fn_name: fn, payload }, 60000),
   };
 }
 
 async function main() {
+  let honestAhead = null;
+  let tenureAccepted = null, tenureRealSecs = null;
   log('=== rows 8.82 / 8.83: does anything cap a FORWARD-dated action timestamp? ===\n');
 
-  setOffset('+0');
+  // ⛔ CONNECT UNDER THE BACKDATED CLOCK, NOT AT +0 — AND THIS IS THE THIRD
+  // PLACE THE SAME MONOTONIC FLOOR BIT THIS PROBE. `connect()` calls
+  // `authorizeSigningCredentials`, and a cap grant is a SOURCE-CHAIN COMMIT:
+  // granted at real time it puts the chain's floor at real time, so phase A's
+  // -30d stamp is clamped UP to it and the backdate silently does not happen.
+  // Two runs reported a 1s and then a 0s delta for a 30-day backdate — the
+  // second AFTER the wrapper's INITIAL_OFFSET had correctly moved genesis,
+  // which is what isolated the grant as the remaining writer. Everything that
+  // commits before the first backdated phase has to be back there with it.
+  setOffset(`-${HALF_LIFE_SECS}`);
+  await sleep(300);
   const node = await connect();
   log(`  faketime file: ${TSF}`);
-  log(`  conductor + probe clock at offset +0 (${new Date().toISOString()})\n`);
+  log(`  conductor + probe clock at offset -30d for the signing grant (${new Date().toISOString()})`);
+  log(`  — the grant is a chain write, so it must not sit above phase A's stamp\n`);
 
   const seedClaim = async (domain, content) => {
     await node.call('create_claim', {
@@ -228,9 +253,20 @@ async function main() {
   const realNowSecs = Math.floor(Date.now() / 1000);
   const oldStampSecs = actionSecs(oldClaim);
   log(`        the backdated claim's own action timestamp is ${((realNowSecs - oldStampSecs) / DAY).toFixed(2)}d behind real now`);
+  // ⛔ IF THIS REDS WITH A DELTA NEAR ZERO, THE SETUP IS WRONG AND NOT THE
+  // PROTOCOL — measured on this probe's first run. The sandbox's genesis
+  // actions are stamped when `sandbox.sh start` runs, so a sandbox started at
+  // +0 has its chain floor at real time; phase A's -30d stamp is then BELOW
+  // the floor and the host clamps it UP rather than refusing, landing the
+  // "backdated" claim at real now. Every control below depends on L_old
+  // actually being old, so they all void together. Run the wrapper with
+  // INITIAL_OFFSET=-2592000 so genesis is back there too.
   check('the host stamped the claim at the authoring clock, 30d back (backdating is already known-permitted)',
     Math.abs((realNowSecs - oldStampSecs) - HALF_LIFE_SECS) < 600,
-    `delta was ${realNowSecs - oldStampSecs}s, expected ~${HALF_LIFE_SECS}s`);
+    `delta was ${realNowSecs - oldStampSecs}s, expected ~${HALF_LIFE_SECS}s`
+    + ((realNowSecs - oldStampSecs) < DAY
+      ? ' — SETUP, NOT PROTOCOL: start the wrapper with INITIAL_OFFSET=-2592000; genesis fixed the chain floor at real time and the host clamped A up to it'
+      : ''));
 
   const condOld = lOld === null ? null : await node.call('get_effective_conductance', lOld);
   log(`        get_effective_conductance(L_old) = ${condOld}`);
@@ -352,24 +388,150 @@ async function main() {
   // chain's monotonic floor is 30 days ahead, so an honest commit now cannot
   // be accepted. A host that clamped E's stamp would accept this.
   log('\n        --- an honest commit, now, against a chain whose floor may be in the future ---');
-  let honestAccepted = false, fMsg = '';
-  try { await seedClaim(`${OLD_DOMAIN}After`, 'Honest commit after the forward-dated one.'); honestAccepted = true; }
+  // ⛔ THIS WAS AN ASSERTION AND ITS PREMISE WAS WRONG, WHICH THE FIRST RUN
+  // SHOWED. It predicted a REFUSAL: a chain whose floor is 30 days ahead
+  // cannot accept a commit stamped now, so the refusal would be independent
+  // evidence that the forward stamp became the floor. The commit was
+  // ACCEPTED — and phase A had already demonstrated why, one phase earlier
+  // and unnoticed at the time: a stamp BELOW the floor is CLAMPED UP to it,
+  // never refused. So accept/refuse does not discriminate here any more than
+  // a 1.0 conductance read does at F's hinge, and for the same reason. THE
+  // STAMP IS THE OBSERVABLE, so this is now a MEASUREMENT and not an
+  // assertion, and what it measures is the BLAST RADIUS: whether one forward
+  // stamp drags every later action on that chain into the future with it.
+  let honestRec = null, fMsg = '';
+  try { honestRec = await seedClaim(`${OLD_DOMAIN}After`, 'Honest commit after the forward-dated one.'); }
   catch (e) { fMsg = errText(e); }
-  if (futureClaim) {
-    check('an honest commit is now REFUSED by SYS monotonicity — independent evidence the forward stamp is the floor',
-      !honestAccepted && /prevaction|prev action|timestamp|monotonic/i.test(fMsg),
-      honestAccepted ? 'it was ACCEPTED, so the forward stamp did not become the floor' : fMsg.slice(0, 300));
-    if (!honestAccepted) log(`        refusal: ${fMsg.slice(0, 220)}`);
+  if (futureClaim && honestRec) {
+    honestAhead = actionSecs(honestRec) - Math.floor(Date.now() / 1000);
+    log(`        ACCEPTED, and its own stamp is ${(honestAhead / DAY).toFixed(2)} days ahead of real now (${honestAhead}s)`);
+    if (honestAhead > DAY) {
+      log('  >>> THE FORWARD STAMP IS THE CHAIN\'S FLOOR AND IT CLAMPS RATHER THAN REFUSING.');
+      log('      An honest commit does not fail — it is dragged forward too, so the');
+      log('      author\'s own later history is stamped in the future it never chose.');
+      log('      That is a BLAST RADIUS neither row predicted: not one entry, a chain.');
+    } else {
+      log('  >>> the honest commit kept its own clock, so E\'s stamp did NOT become the floor.');
+    }
+  } else if (futureClaim) {
+    log(`        REFUSED: ${fMsg.slice(0, 220)}`);
+    log('  >>> the host refuses rather than clamps, so the forward stamp is the floor');
+    log('      and a later honest commit is blocked rather than dragged.');
   } else {
-    check('with E refused, an honest commit still works (the chain is undamaged)', honestAccepted, fMsg.slice(0, 300));
+    check('with E refused, an honest commit still works (the chain is undamaged)', !!honestRec, fMsg.slice(0, 300));
   }
 
+
+  // =========================================================================
+  // G. THE 30-DAY TENURE BAR — the sibling cost this probe was not written
+  //    for, and the only one of them with a SYBIL argument resting on it.
+  //
+  // WHY IT IS IN A FORWARD-CLOCK PROBE AT ALL. §6's table lists
+  // `AttestationGrant` at 5 per 7 days and then sets the tenure bar aside as
+  // "a separate, non-windowed cost, not a rate limit" — so 8.83's finding
+  // about the five windows does not reach it by its own terms. But the bar is
+  // the same shape one layer in: `tenure_satisfied`
+  // (`dna/integrity/src/lib.rs:2290`) compares the granter's own
+  // `AgentToMembrane` join action's timestamp against the grant action's own,
+  // and the branch above it binds `membership_action.author() ==
+  // action.author()` (`:2590`). BOTH SIDES ARE THE AUTHOR'S OWN CHAIN, so the
+  // arithmetic says a stamp 30 days forward satisfies a 30-day bar instantly.
+  //
+  // ⛔ ARITHMETIC IS NOT A MEASUREMENT, which is the whole reason this phase
+  // exists rather than a sentence in a row. The composite path has gates this
+  // probe knows nothing about — a coordinator friction pre-check, the
+  // membrane's `required_promises`, whatever validation demands of the
+  // candidate — and any one of them could refuse the call for a reason that
+  // has nothing to do with tenure, which would make "the bar is purchasable"
+  // a claim about a path that never ran.
+  //
+  // CONTROL FIRST, IN THIS RUN AND AGAINST THIS MEMBERSHIP. `superior-egg.mjs`
+  // already asserts the day-one refusal in CI, and that is not enough here: a
+  // refusal in another sandbox cannot establish that the ACCEPT below differs
+  // from it in exactly one variable. That is the discipline §5.22's own phase
+  // B set and the discipline this probe's first three runs lacked.
+  log('\n--- G. THE TENURE BAR: a 30-day cost, and whose clock measures it ---');
+  const G_BASE = 60 * DAY;  // clear of E's floor, so nothing here is clamped
+  setOffset(`+${G_BASE}`);
+  await sleep(300);
+  const G_DOMAIN = `ForwardClockTenure${stamp}`;
+  let tenureRefusal = null;
+  try {
+    const constitution = await node.call('publish_constitution', {
+      agent: node.me,
+      promises: [{ action: 'distinguish observation from inference', domain: G_DOMAIN, modality: null }],
+      conditions: [], published_at: Math.floor(Date.now() / 1000), expires_at: null,
+    });
+    await node.call('create_membrane', {
+      domain: G_DOMAIN,
+      description: 'Membrane founded by the forward-clock probe to price its tenure bar.',
+      required_promises: ['distinguish observation from inference'],
+      validation_rules_hash: null,
+      creator: node.me,
+      created_at: Math.floor(Date.now() / 1000),
+      constitution,
+    });
+    // No earlier phase founds a membrane, so a fresh sandbox has exactly ours
+    // — asserted rather than assumed, because taking [0] out of a list whose
+    // length nobody checked is how a harness measures the wrong subject.
+    const membranes = await node.call('get_membranes');
+    check('exactly one membrane exists, so the hash below is unambiguous',
+      Array.isArray(membranes) && membranes.length === 1,
+      `got ${Array.isArray(membranes) ? membranes.length : typeof membranes}`);
+    const membraneHash = actionData(membranes[0]).entry_hash;
+
+    const joinWall = Date.now();
+    await node.call('join_membrane', membraneHash);
+    const membership = await node.call('get_my_membership_action', membraneHash);
+    check('the join is readable as a membership action a vouch can cite', membership != null);
+    const candidate = await node.newAgentKey();
+
+    // --- the control: the same grant, same membership, clock unmoved -------
+    try {
+      await node.call('grant_attestation', { candidate, membrane: membraneHash, my_membership_action: membership });
+      tenureRefusal = null;
+    } catch (e) { tenureRefusal = errText(e); }
+    log(`        CONTROL, membrane seconds old: ${tenureRefusal ? `REFUSED — ${tenureRefusal.replace(/\s+/g, ' ').slice(0, 120)}` : 'ACCEPTED'}`);
+    check('a vouch from a membership seconds old is REFUSED, and the refusal names tenure',
+      tenureRefusal !== null && /tenure/i.test(tenureRefusal),
+      tenureRefusal === null ? 'it committed, so this run cannot price the bar at all' : tenureRefusal.slice(0, 200));
+
+    // --- the measurement: one variable changes, and it is the clock --------
+    setOffset(`+${G_BASE + HALF_LIFE_SECS + 3600}`);  // one hour past the bar, so a second's clamp cannot decide it
+    await sleep(300);
+    log(`        probe now believes it is ${new Date().toISOString()} (the join is 30d + 1h "ago")`);
+    try {
+      await node.call('grant_attestation', { candidate, membrane: membraneHash, my_membership_action: membership });
+      tenureAccepted = true;
+    } catch (e) { tenureAccepted = false; tenureRefusal = errText(e); }
+    tenureRealSecs = Math.round((Date.now() - joinWall) / 1000) - (HALF_LIFE_SECS + 3600);
+    if (tenureAccepted) {
+      log(`  >>> ACCEPTED. A 30-DAY TENURE BAR SATISFIED ${tenureRealSecs}s OF REAL TIME AFTER THE JOIN.`);
+      log('      The bar is measured in the author\'s own stamped time on the author\'s');
+      log('      own chain, so it is not a 30-day cost — it is a 30-day SUBTRACTION the');
+      log('      author performs on two numbers they wrote. §6 sets this cost aside from');
+      log('      the five windows as "separate, non-windowed"; the clock it trusts is the');
+      log('      same one, and it is the one 3.11l calls "long enough that a sybil farm');
+      log('      cannot self-certify its puppets".');
+    } else {
+      log(`  >>> REFUSED even 30d+1h forward: ${String(tenureRefusal).replace(/\s+/g, ' ').slice(0, 200)}`);
+      log('      Something outside tenure bounds this path. Record WHICH — it is a');
+      log('      defence §6 does not claim and §5.22 does not know about.');
+    }
+  } catch (e) {
+    log(`        SETUP FAILED before the bar could be priced: ${errText(e).slice(0, 200)}`);
+    log('        ⛔ This phase measures NOTHING in that case — do not read the absence');
+    log('        of a refusal as an accept.');
+  }
   // =========================================================================
   log('\n=== WHAT THIS RUN SETTLES ===');
   log('  Read the three measurements together, not the exit code:');
   log(`    D  forward-stamped retry past a saturated 20/hour budget: ${dAccepted ? 'ACCEPTED' : 'REFUSED'}`);
   log(`    E  commit stamped 30 days ahead:                          ${futureClaim ? 'ACCEPTED' : 'REFUSED'}`);
   log(`    F  stamp read back at the honest clock:                   ${futureClaim ? 'see the days-ahead figure above' : 'n/a'}`);
+  log(`    F' an HONEST commit after it, its own stamp:              ${honestAhead === null ? 'n/a' : `${(honestAhead / DAY).toFixed(2)}d ahead of real now`}`);
+  log('');
+  log(`    G  a 30-day tenure bar, after a forward stamp:            ${tenureAccepted === null ? 'not reached' : tenureAccepted ? `SATISFIED in ${tenureRealSecs}s of real time` : 'REFUSED — something else bounds it'}`);
   log('');
   log('  Rows 8.82 and 8.83 each name both branches already. Copy the figures');
   log('  into them; do not restate the branch the row already wrote.');

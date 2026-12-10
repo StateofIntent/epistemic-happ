@@ -668,11 +668,25 @@ function referentialIntegrity() {
  *  independently hardcode.
  *
  * §6 states five rate limits as a table — window and ceiling per act — and then
- * says: "Every row is an absolute cutoff. Nothing in this protocol can be
- * bought past." That is the strongest security claim in the document, because
- * friction is the only thing standing between this DHT and a sybil farm
- * mass-reinforcing its own conductance. §5.11 records that a purchasable tier
- * existed once and was removed.
+ * said, until 2026-12-11: "Every row is an absolute cutoff. Nothing in this
+ * protocol can be bought past." This docstring called that the strongest
+ * security claim in the document, because friction is the only thing standing
+ * between this DHT and a sybil farm mass-reinforcing its own conductance.
+ * §5.11 records that a purchasable tier existed once and was removed.
+ *
+ * ⛔ THE CLAIM IS NOW QUALIFIED AND THIS GATE'S REASON HAD TO BE REWRITTEN WITH
+ * IT, which is the §7.58 lesson applied to a gate's own prose rather than to a
+ * public page. `scripts/live-verify/forward-clock.mjs` measured all five
+ * windows as comparisons between two numbers the AUTHOR supplies — and the
+ * refused 21st critique in an hour committed once the authoring clock moved
+ * forward. So a row is an absolute cutoff in the author's own stamped time and
+ * is steppable with a clock for nothing (SPEC §5.24).
+ *
+ * WHAT THAT DOES NOT CHANGE: this gate's subject. Ten literals in three files
+ * still have to agree, and a coordinator pre-check looser than the DHT rule is
+ * still the direction that would matter. What it changes is the sentence this
+ * file may use to justify itself — equality of the numbers was never a claim
+ * about whose clock measures the window, and this docstring implied it was.
  *
  * THE SAME FIVE NUMBERS LIVE IN THREE PLACES AND NOTHING COMPARES THEM:
  *
