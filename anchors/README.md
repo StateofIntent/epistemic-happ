@@ -78,7 +78,7 @@ than by a promise.** The earliest attesting block is **979445**, mined
 | 979445 | `c273c0dbffe90abb710dff1b1844ef28406981e87da47527cdb696095c132ea5` | 2026-12-09 16:32:35 |
 | 979452 | `9a6e466dcbf532c1add54f4bf5a97929e18a91c4cd2a2821220fa0c4238d21c1` | 2026-12-09 17:44:55 |
 | 979463 | `e2879ff1a35f1734ebdd089eb0a172a1e5c909a7690616c95519dfe60c3b65b3` | 2026-12-09 19:38:40 |
-| 979503 | `1b933b4aa720d3b5d2d2522370eb78f198afb6836b40486eb880797a8d777e6d` | 2026-12-10 03:04:40 |
+| 979503 | `1b933b4aa720d3b5d2d2522370eb78f198afb6836b40486eb880797a8d777e6d` | 2026-12-10 03:44:40 |
 
 ⛔ Three of these blocks (979445, 979452, 979463) attest to **both** epochs,
 because the calendars aggregate many stamps into one transaction. That is

@@ -52,7 +52,7 @@
 // ============================================================================
 
 import { createHash } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const IS_MAIN = process.argv[1] !== undefined
@@ -230,6 +230,62 @@ export async function confirmAgainstBlocks(proof) {
 // This is what CI runs. A bundle whose anchor record drifts from its own proof
 // is the failure mode worth catching, because the record is what gets quoted.
 // ---------------------------------------------------------------------------
+/**
+ * ⛔ THE PROSE IS PART OF THE RECORD, AND IT IS TYPED BY HAND.
+ *
+ * `anchors/README.md` restates each attestation as a table row — height, root,
+ * block time — and that table is the form a reader actually reads. Writing it
+ * by hand put a wrong block time in it immediately (03:04:40 for a block mined
+ * 03:44:40), caught only by recomputing the figure rather than by rereading the
+ * sentence. So every such row is checked against the evidence: the root must be
+ * the one the PROOF produces for that height, and the time must be the one the
+ * recorded block lookup returned.
+ *
+ * Rows naming a height no bundle attests to are reported too — that is how a
+ * stale table survives an epoch being re-anchored.
+ */
+export function checkProseTable(markdown, bundles) {
+  const problems = [];
+  const byHeight = new Map();
+  for (const bundle of bundles) {
+    for (const anchor of bundle.anchors ?? []) {
+      for (const att of anchor.attestations ?? []) {
+        byHeight.set(att.height, { root: att.merkle_root, time: null });
+      }
+      for (const row of anchor.block_confirmation?.rows ?? []) {
+        const known = byHeight.get(row.height);
+        const times = Object.values(row.sources ?? {})
+          .map((src) => src.block_time).filter((v) => typeof v === 'number');
+        if (known && times.length) known.time = times[0];
+      }
+    }
+  }
+  // | 979441 | `8865…` | 2026-12-09 15:59:33 |
+  const re = /^\|\s*(\d{5,8})\s*\|\s*`([0-9a-f]{64})`\s*\|\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*\|/gm;
+  let m;
+  let rows = 0;
+  while ((m = re.exec(markdown)) !== null) {
+    const [, heightStr, root, time] = m;
+    const height = Number(heightStr);
+    rows += 1;
+    const known = byHeight.get(height);
+    if (!known) {
+      problems.push(`prose names block ${height}, which no evidence bundle attests to`);
+      continue;
+    }
+    if (known.root !== root) {
+      problems.push(`prose gives the wrong Merkle root for block ${height} (proof: ${known.root})`);
+    }
+    if (known.time !== null) {
+      const want = new Date(known.time * 1000).toISOString().replace('T', ' ').slice(0, 19);
+      if (want !== time) {
+        problems.push(`prose gives ${time} for block ${height}; the recorded lookup says ${want} UTC`);
+      }
+    }
+  }
+  return { rows, problems };
+}
+
 export function checkBundle(bundle, dir) {
   const problems = [];
   const anchors = (bundle.anchors ?? []).filter((a) => a.attestations);
@@ -354,6 +410,33 @@ function selftest() {
     parseProof(bigHeight).bitcoin[0].height === 979441);
 
   // The bundle gate's own refusals, on bundles built in memory.
+  // ⛔ The prose gate. Each case here is an error actually made by hand while
+  // writing anchors/README.md, or one line away from it.
+  const proseBundles = [{
+    anchors: [{
+      attestations: [{ height: 979441, merkle_root: 'ab'.repeat(32) }],
+      block_confirmation: {
+        rows: [{ height: 979441, sources: { x: { block_time: 1796831973 } } }],
+      },
+    }],
+  }];
+  const goodRow = `| 979441 | \`${'ab'.repeat(32)}\` | 2026-12-09 15:59:33 |`;
+  check('a prose row matching the proof and the lookup passes',
+    checkProseTable(goodRow, proseBundles).problems.length === 0);
+  check('and it was actually read as a row, not skipped',
+    checkProseTable(goodRow, proseBundles).rows === 1);
+  check('⛔ a wrong block TIME is caught (the error made writing the README)',
+    checkProseTable(goodRow.replace('15:59:33', '15:09:33'), proseBundles)
+      .problems.some((x) => /the recorded lookup says/.test(x)));
+  check('⛔ a wrong Merkle root is caught',
+    checkProseTable(goodRow.replace('ab'.repeat(32), 'cd'.repeat(32)), proseBundles)
+      .problems.some((x) => /wrong Merkle root/.test(x)));
+  check('⛔ a height no bundle attests to is caught, not ignored',
+    checkProseTable(goodRow.replace('979441', '979442'), proseBundles)
+      .problems.some((x) => /no evidence bundle attests/.test(x)));
+  check('prose with no attestation table at all is vacuously fine',
+    checkProseTable('# just words\n\n| a | b |\n', proseBundles).rows === 0);
+
   const bad = checkBundle({ anchors: [{ proof_file: 'nope.ots', attestations: [] }] }, '/nonexistent');
   check('⛔ the bundle gate reports a missing proof file',
     bad.problems.some((p) => /missing proof file/.test(p)));
@@ -368,7 +451,7 @@ function selftest() {
   console.log(bad2.length
     ? `\nSELFTEST FAILED — ${bad2.length} of ${t.length}`
     : `\nSELFTEST OK — ${t.length} probes; op replay, branching, varuint heights, `
-      + 'payload binding and six refusals all checked. No network touched.');
+      + 'payload binding, the prose table and six refusals all checked. No network touched.');
   return bad2.length ? 1 : 0;
 }
 
@@ -382,8 +465,21 @@ if (IS_MAIN) {
   if (!target || !existsSync(target)) {
     console.error('usage: node scripts/anchoring/verify-anchor.mjs <proof.ots> [--payload <file>] [--blocks] [--json]');
     console.error('       node scripts/anchoring/verify-anchor.mjs <evidence.json> --against-bundle');
+    console.error('       node scripts/anchoring/verify-anchor.mjs <README.md> --prose');
     console.error('       node scripts/anchoring/verify-anchor.mjs --selftest');
     process.exit(2);
+  }
+
+  if (has('--prose')) {
+    const dir = dirname(target);
+    const bundles = readdirSync(dir).filter((f) => f.endsWith('.evidence.json'))
+      .map((f) => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')));
+    const r = checkProseTable(readFileSync(target, 'utf8'), bundles);
+    for (const p of r.problems) console.error(`  FAIL ${p}`);
+    console.log(r.problems.length
+      ? `\nREFUSED — ${target}: ${r.problems.length} problem(s) in ${r.rows} table row(s)`
+      : `\nOK — ${target}: ${r.rows} attestation row(s) match the proofs and the recorded lookup.`);
+    process.exit(r.problems.length ? 1 : 0);
   }
 
   if (has('--against-bundle')) {

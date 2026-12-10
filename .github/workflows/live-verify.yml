@@ -219,6 +219,16 @@ jobs:
             node scripts/anchoring/verify-anchor.mjs "$b" --against-bundle
           done
 
+      # ⛔ AND THE PROSE IS PART OF THE RECORD. anchors/README.md restates every
+      # attestation as a table row, and that table is what a reader actually
+      # reads — so it is typed by hand, and writing it put a wrong block time
+      # in it immediately (03:04:40 for a block mined 03:44:40), caught only by
+      # recomputing the figure rather than by rereading the sentence. Each row
+      # is now checked against the proof's own root for that height and against
+      # the recorded block lookup's time.
+      - name: verify-anchor — the README's attestation table matches the proofs
+        run: node scripts/anchoring/verify-anchor.mjs anchors/README.md --prose
+
       # The post-quantum identity (open-work 7.56). SLH-DSA because it is
       # hash-based — the SAME assumption the anchor already rests on — rather
       # than adding lattice problems as a second independent way to fail; and
