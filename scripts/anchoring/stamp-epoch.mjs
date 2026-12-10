@@ -56,6 +56,7 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { commitment, proofFor, anchorPayload, buildTree } from './epoch-commitment.mjs';
+import { parseProof, bindsPayload, confirmAgainstBlocks } from './verify-anchor.mjs';
 
 const IS_MAIN = process.argv[1] !== undefined
   && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -101,6 +102,39 @@ export function assembleEpoch(entryHashes, { epoch = null, network = 'mainnet' }
 }
 
 const payloadBuffer = (bundle) => Buffer.from(bundle.anchor_payload_hex, 'hex');
+
+/**
+ * Carry an existing bundle's evidence onto a freshly derived one.
+ *
+ * ⛔ WHY THIS EXISTS. Every run re-derives the bundle from the epoch file and
+ * writes it out. Writing that derived bundle straight over the old one is
+ * lossy in a way nothing warns about: `--upgrade` and `--verify` used to
+ * discard the entire stamp record — `stamped_at`, the four calendars, the
+ * committed payload digest, `what_this_witnesses` — along with any field
+ * written by a DIFFERENT tool, which here means the epoch's `pq_signature`.
+ * The evidence would simply have got thinner each time it was touched.
+ *
+ * The rule: derived fields come from the epoch, everything else is carried,
+ * and a disagreement on the commitment itself is a REFUSAL. If the root,
+ * payload or leaf count has moved, the proof on disk is about different bytes
+ * and merging the two records would produce a bundle that lies.
+ */
+export function mergeBundle(derived, prior) {
+  if (!prior || typeof prior !== 'object') return derived;
+  for (const field of ['merkle_root', 'anchor_payload_hex', 'leaf_count']) {
+    if (prior[field] !== undefined && prior[field] !== derived[field]) {
+      throw new Error(`${field} on disk (${prior[field]}) differs from the commitment `
+        + `derived from the epoch file (${derived[field]})`);
+    }
+  }
+  const out = { ...derived };
+  for (const [k, v] of Object.entries(prior)) {
+    if (!(k in derived)) out[k] = v;          // e.g. pq_signature
+  }
+  // Anchors accumulate: each run appends its own record to the history.
+  if (Array.isArray(prior.anchors)) out.anchors = [...prior.anchors];
+  return out;
+}
 
 function runOts(otsPath, args, cwd) {
   try {
@@ -180,6 +214,32 @@ function selftest() {
     /lexicographic/.test(forward.leaf_order));
   check('the bundle starts with no anchors', forward.anchors.length, 0);
 
+  // ⛔ The merge, which is the half that can destroy evidence silently.
+  const derived = assembleEpoch([h('a'), h('b')], { epoch: 'e' });
+  const priorB = {
+    ...assembleEpoch([h('a'), h('b')], { epoch: 'e' }),
+    pq_signature: { alg: 'slh-dsa', sig: 'deadbeef' },
+    anchors: [{ adapter: 'opentimestamps', status: 'pending', stamped_at: 'then' }],
+  };
+  const merged = mergeBundle(derived, priorB);
+  check('a re-derived bundle KEEPS a field written by another tool (pq_signature)',
+    merged.pq_signature?.sig === 'deadbeef');
+  check('and keeps the stamp record instead of discarding it',
+    merged.anchors.length === 1 && merged.anchors[0].stamped_at === 'then');
+  check('while the derived fields still come from the epoch',
+    merged.merkle_root === derived.merkle_root && merged.leaf_count === 2);
+  let mergeRefusedRoot = null;
+  try { mergeBundle(derived, { ...priorB, merkle_root: 'f'.repeat(64) }); }
+  catch (e) { mergeRefusedRoot = e.message; }
+  check('⛔ a prior bundle with a DIFFERENT root is refused, never merged',
+    mergeRefusedRoot !== null && /merkle_root on disk/.test(mergeRefusedRoot));
+  let mergeRefusedCount = null;
+  try { mergeBundle(derived, { ...priorB, leaf_count: 99 }); }
+  catch (e) { mergeRefusedCount = e.message; }
+  check('⛔ and so is a different leaf count (the payload binds it)', mergeRefusedCount !== null);
+  check('no prior bundle is simply the derived one',
+    JSON.stringify(mergeBundle(derived, null)) === JSON.stringify(derived));
+
   for (const r of t) {
     console.log(`  ${r.ok ? 'ok  ' : 'FAIL'} ${r.name}`
       + (r.ok ? '' : ` — got ${JSON.stringify(r.got)}, want ${JSON.stringify(r.want)}`));
@@ -198,7 +258,8 @@ if (IS_MAIN) {
   const path = argv.find((a, i) => !a.startsWith('--') && (i === 0 || !argv[i - 1].startsWith('--') || argv[i - 1] === '--selftest'));
   const epochPath = argv.find((a) => !a.startsWith('--') && a.endsWith('.json'));
   if (!epochPath || !existsSync(epochPath)) {
-    console.error('usage: node scripts/anchoring/stamp-epoch.mjs <epoch.json> [--stamp|--upgrade|--verify] [--ots <path>]');
+    console.error('usage: node scripts/anchoring/stamp-epoch.mjs <epoch.json> '
+      + '[--stamp|--upgrade|--verify|--confirm] [--ots <path>] [--blocks]');
     console.error('       node scripts/anchoring/stamp-epoch.mjs --selftest');
     process.exit(2);
   }
@@ -228,12 +289,36 @@ if (IS_MAIN) {
   const base = `epoch-${(bundle.epoch ?? 'unlabelled').replace(/[^A-Za-z0-9_.-]/g, '_')}`;
   const binPath = join(outDir, `${base}.bin`);
   const bundlePath = join(outDir, `${base}.evidence.json`);
+
+  // ⛔ A LATER RUN MUST NOT DESTROY WHAT AN EARLIER ONE RECORDED. This script
+  // re-derives the bundle from the epoch file every run, and it used to write
+  // that fresh bundle straight over the old one — so `--upgrade` or `--verify`
+  // silently discarded the whole stamp record (`stamped_at`, the four
+  // calendars, the committed payload digest) AND any field added by another
+  // tool, which here means the epoch's `pq_signature`. Nothing warned; the
+  // evidence just got thinner. So: load what is on disk, refuse if the derived
+  // commitment disagrees with it, and carry every field we did not derive.
+  if (existsSync(bundlePath)) {
+    let prior;
+    try { prior = JSON.parse(readFileSync(bundlePath, 'utf8')); } catch (e) {
+      console.error(`REFUSED: ${bundlePath} exists but is not readable JSON — ${e.message}`);
+      process.exit(2);
+    }
+    try { bundle = mergeBundle(bundle, prior); } catch (e) {
+      console.error(`REFUSED: ${e.message}`);
+      console.error('The epoch changed after it was anchored. The anchor is about the OLD '
+        + 'bytes; write the new epoch to its own file rather than overwriting this one.');
+      process.exit(2);
+    }
+  }
+
   writeFileSync(binPath, payloadBuffer(bundle));
 
   console.log(describe(bundle, binPath));
   console.log('');
 
   const otsPath = val('--ots');
+  // ⛔ --confirm is deliberately absent here: it needs no client at all.
   const needsOts = has('--stamp') || has('--upgrade') || has('--verify');
   if (needsOts && !otsPath) {
     console.error('REFUSED: --stamp/--upgrade/--verify need --ots <path to the ots client>.');
@@ -263,6 +348,56 @@ if (IS_MAIN) {
       status: r.ok ? 'upgraded' : 'still-pending',
       upgraded_at: new Date().toISOString(),
     });
+  } else if (has('--confirm')) {
+    // Needs NO ots client and NO node: the proof is parsed here, and the one
+    // external fact (a block's Merkle root) is looked up from named sources.
+    const proofPath = `${binPath}.ots`;
+    if (!existsSync(proofPath)) {
+      console.error(`REFUSED: no proof at ${proofPath} — stamp it first.`);
+      process.exit(2);
+    }
+    const proof = parseProof(readFileSync(proofPath));
+    if (!bindsPayload(proof, readFileSync(binPath))) {
+      console.error(`REFUSED: ${proofPath} does not commit to ${binPath} — `
+        + 'the proof is about other bytes.');
+      process.exit(2);
+    }
+    if (proof.bitcoin.length === 0) {
+      console.error('REFUSED: the proof carries NO Bitcoin attestation — still pending. '
+        + 'Run --upgrade once the calendars\' transaction confirms.');
+      process.exit(1);
+    }
+    const confirmation = has('--blocks') ? await confirmAgainstBlocks(proof) : null;
+    const unconfirmed = (confirmation ?? []).filter((c) => !c.confirmed);
+    bundle.anchors.push({
+      adapter: 'opentimestamps',
+      chain: 'bitcoin',
+      status: 'bitcoin-attested',
+      proof_file: `${base}.bin.ots`,
+      committed_sha256_of_payload: proof.file_digest,
+      attestations: proof.bitcoin.map((b) => ({ height: b.height, merkle_root: b.merkle_root })),
+      superseded_pending_calendars: proof.pending,
+      confirmed_at: new Date().toISOString(),
+      // ⛔ The two halves have different trust models and are recorded apart:
+      // the attestations above are DERIVED FROM THE PROOF and need no trust,
+      // while this is a lookup against sources that are named, not trusted.
+      block_confirmation: confirmation
+        ? { sources: Object.keys(confirmation[0]?.sources ?? {}), rows: confirmation }
+        : 'not attempted in this run',
+      verified_how: 'scripts/anchoring/verify-anchor.mjs — the proof is parsed and its '
+        + 'operations replayed locally; no ots client and no Bitcoin node are involved. '
+        + 'A reader with their own node should re-check against it.',
+      proves: 'the anchored payload existed no later than the earliest block named above',
+      does_not_prove: 'that it did not exist before then (an absence; no commitment witnesses one)',
+    });
+    console.log(proof.bitcoin.map((b) => `  block ${b.height}  merkle root ${b.merkle_root}`).join('\n'));
+    if (confirmation) {
+      console.log(`block confirmation: ${confirmation.length - unconfirmed.length}/`
+        + `${confirmation.length} confirmed against ${Object.keys(confirmation[0].sources).join(' + ')}`);
+      if (unconfirmed.length) {
+        console.error(`⛔ ${unconfirmed.length} attestation(s) NOT confirmed — recorded, not hidden.`);
+      }
+    }
   } else if (has('--verify')) {
     const r = runOts(otsPath, ['verify', `${binPath}.ots`]);
     console.log(r.out.trim() || '(no output)');
