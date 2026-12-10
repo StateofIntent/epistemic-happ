@@ -270,6 +270,27 @@ jobs:
           npx esbuild src/key-mnemonic.ts --format=esm --outfile=/tmp/key-mnemonic.mjs
           node key-mnemonic-check.mjs /tmp/key-mnemonic.mjs
 
+      # ROW 6.23's LAST `[D]`, and beside the mnemonic step because it is the
+      # other half of the same answer: the mnemonic is the DERIVED name, a
+      # petname is the CHOSEN one, and the row exists because a participant
+      # reported three times that she could not tell agents apart. No
+      # conductor, no browser.
+      #
+      # ⛔ THE CHECK THAT MATTERS IS THE SEPARATOR STRIP. `agentLabel` writes
+      # `<chosen> · <mnemonic> · <key>` joined by a middle dot, so a petname
+      # allowed to contain one could forge a part — a reader labelling somebody
+      # "ana · brave-otter" would see what looks like a derived mnemonic
+      # sitting in the position the byline tells them they can check. The
+      # petname is the untrusted half of that string by construction and must
+      # not be able to imitate the trusted half. The invisible-character strip
+      # is the second: two petnames differing only by a zero-width space render
+      # identically, which is the exact bug the feature exists to fix.
+      - name: petnames — a local label that cannot forge a byline part
+        working-directory: mobile-ui
+        run: |
+          npx esbuild src/petnames.ts --format=esm --outfile=/tmp/petnames.mjs
+          node petnames-check.mjs /tmp/petnames.mjs
+
       # ROW 6.29, and placed here for the reason the step above is: no
       # conductor, no browser. The check that matters is "no threshold" — a
       # cutoff added to the ordering would be an assertion that two names are

@@ -589,6 +589,57 @@ retry would need in order to work at all. Both edges move with the sample (the
 fast edge read 20.1s before a 25.1s run arrived), so they are quoted as
 observed rather than as boundaries.
 
+**RE-MEASURED 2026-12-10, AND THE RATE FELL ON A NEARLY DOUBLED DENOMINATOR:
+6 failures of 48 runs where the job ran — 13%**, over the last 60 `network.yml`
+runs. The 19% above was true of its own window and is not withdrawn; this is a
+later window with 21 more runs in it. **The retirement condition is further from
+met than it was, not closer** — "most" has still not arrived on a systematic
+count, so the unruled decision stays unruled.
+
+**THE EMPTY MIDDLE HELD, AND BOTH EDGES MOVED AS THIS SECTION SAID THEY WOULD.**
+Passing baselines now read **0.0–20.1s** and failing ones **175.4–425.9s**, with
+**nothing between**. The 25.1s and 210.6s runs quoted above have aged out of the
+window, so the edges moved by the sample sliding rather than by any new
+observation — which is why they were quoted as observed rather than as
+boundaries.
+
+**AND THE WINDOW ADDS AN ARGUMENT NO RATE DOES: THE FAILURES ARE UNCORRELATED
+WITH WHAT THE DIFF CONTAINED.** Enumerated so it can be re-checked rather than
+re-estimated, the six are `kupukupu-petnames` (421.1s), `rung-c/live-read-surface`
+(345.8s), `anchoring/stamp-epoch` (421s), `build/attestation-grant-harness`
+(never crossed), `build/reflector-watch` (425.9s) and `frame-review-corrections`
+(175.4s). **Those branches have nothing in common with each other** — a browser
+UI module, a read surface, a Merkle commitment, a Rust harness, a metrics script
+and a documentation pass. ⛔ **The 2026-12-10 one is the sharpest case: that diff
+is a client-side TypeScript module, a check harness, a stylesheet and two docs.
+It cannot touch gossip timing at all**, and it produced a 421.1s baseline. A
+cause that fires across diffs which share no code is the runner, and that is now
+an argument from the sample rather than from the plausibility of any one change.
+
+⛔⛔ **AND THEN THE SAME DIFF PRODUCED BOTH REGIMES, WHICH IS THE CLEANEST FORM
+OF THIS ARGUMENT AND DID NOT HAVE TO BE CONSTRUCTED.** The 2026-12-10 branch was
+pushed a second time with one documentation commit added — nothing touching any
+zome, harness or client path — and `partition-rejoin` ran again:
+
+| run | commit | Phase 0 baseline | regime |
+|---|---|---|---|
+| `48542891550` | `b345e62` | **421.1s** | SLOW, red |
+| `48547060032` | `52c7693` | **5.0s** (poll 2 of a 5.0s sampler, so ≤5s) | FAST, green |
+
+**Two runs, hours apart, over code that is identical in every path this harness
+exercises — an 84× spread.** Every previous observation compared *different*
+diffs and so left room for the change being the cause; this pair removes that
+room. It is one pair and not a series, and the fast figure is at the sampler's
+resolution rather than below it, but as evidence that the baseline is a property
+of the runner it is stronger than the rate.
+
+⛔ **THE OBSERVATION WAS NOT DESTROYED BY THAT SECOND RUN, and the distinction
+is the one the harness's instruction turns on:** a *re-run* overwrites a run's
+conclusion in `gh`, which is why the harness forbids it. A *new commit* creates
+a new run, so `b345e62`'s 421.1s survives in the API and is enumerated above by
+commit. **Pushing a change is not re-running, and only the second loses the
+figure.**
+
 **THREE LIMITS, STATED SO THIS IS NOT READ AS MORE THAN IT IS.** It is
 `partition-rejoin` **only**, not pooled, so it does not supersede the counts
 above — it sits beside them with different semantics. It is **datacentre
