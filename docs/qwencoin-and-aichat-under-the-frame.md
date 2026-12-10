@@ -299,7 +299,7 @@ observer learns that *somebody anchored an epoch of 12 entries, and when*. The
 count is in there deliberately — it is what makes two differently-sized epochs
 anchor differently.
 
-**The one command, left for H:**
+**The one command, and it has now been run:**
 
 ```
 node scripts/anchoring/stamp-epoch.mjs <epoch.json> --stamp --ots <path-to-ots>
@@ -308,10 +308,32 @@ node scripts/anchoring/stamp-epoch.mjs <epoch.json> --stamp --ots <path-to-ots>
 ⛔ The client is **not** vendored and **not** installed by the script — it is an
 operator-reviewed dependency on the path to a permanent public write, so
 installing it is a separate, deliberate act (`pip install
-opentimestamps-client` in a venv; v0.8.0 was used for the wiring test here).
-Then `--upgrade` once the calendar's transaction confirms, and `--verify`
-against a synced node. **A pending calendar promise is not Bitcoin inclusion** —
-his warning, carried inside the bundle itself.
+opentimestamps-client` in a venv; v0.8.0).
+
+✅ **DONE, AND CONFIRMED IN BITCOIN 2026-12-10** (row 7.57). Both epochs were
+stamped, then `--upgrade`d ~18 hours later: all four calendars returned real
+attestations on each, eight Bitcoin block-header attestations in total. The
+morphogenesis epoch is in blocks 979441/979445/979452/979463 and the identity
+binding in 979445/979452/979463/979503. **A pending calendar promise is not
+Bitcoin inclusion** — his warning, carried inside the bundle itself — and it no
+longer applies to either of these, though ⛔ the upgraded proofs still *list*
+their pending calendars beside the Bitcoin ones, because `ots upgrade` adds
+rather than replaces.
+
+⛔ **VERIFICATION DOES NOT GO THROUGH `ots verify`, and that is a finding.**
+The client verifies by talking to a local `bitcoind` over RPC and has no
+fallback, so without a node it exits 1 having checked nothing — the same
+verifier-availability objection that decided the post-quantum signature
+choice, arriving in the tool that reads the evidence. Use instead:
+
+```
+node scripts/anchoring/verify-anchor.mjs anchors/<epoch>.bin.ots \
+     --payload anchors/<epoch>.bin [--blocks]
+```
+
+which parses the proof and replays its operations in-process: no client, no
+node, and for the offline half no network. See `anchors/README.md` for the two
+halves of verification and their different trust models.
 
 ## 6. What the frame says about his receipt design
 

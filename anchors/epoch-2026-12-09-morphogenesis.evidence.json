@@ -305,6 +305,125 @@
         "https://finney.calendar.eternitywall.com"
       ],
       "committed_sha256_of_payload": "0e49fda966491b9de837cc9a5d7e213f6dbbb44040a1ccd5ca60b567fccbc5e2"
+    },
+    {
+      "adapter": "opentimestamps",
+      "chain": "bitcoin",
+      "status": "bitcoin-attested",
+      "proof_file": "epoch-2026-12-09-morphogenesis.bin.ots",
+      "committed_sha256_of_payload": "0e49fda966491b9de837cc9a5d7e213f6dbbb44040a1ccd5ca60b567fccbc5e2",
+      "attestations": [
+        {
+          "height": 979441,
+          "merkle_root": "8865549bfb79508792aa7cee89412626c86caad752f8b5a0f3a959efcb5cc53d"
+        },
+        {
+          "height": 979445,
+          "merkle_root": "c273c0dbffe90abb710dff1b1844ef28406981e87da47527cdb696095c132ea5"
+        },
+        {
+          "height": 979452,
+          "merkle_root": "9a6e466dcbf532c1add54f4bf5a97929e18a91c4cd2a2821220fa0c4238d21c1"
+        },
+        {
+          "height": 979463,
+          "merkle_root": "e2879ff1a35f1734ebdd089eb0a172a1e5c909a7690616c95519dfe60c3b65b3"
+        }
+      ],
+      "superseded_pending_calendars": [
+        "https://alice.btc.calendar.opentimestamps.org",
+        "https://bob.btc.calendar.opentimestamps.org",
+        "https://btc.calendar.catallaxy.com",
+        "https://finney.calendar.eternitywall.com"
+      ],
+      "confirmed_at": "2026-12-10T10:36:00.989Z",
+      "block_confirmation": {
+        "sources": [
+          "blockstream.info",
+          "mempool.space"
+        ],
+        "rows": [
+          {
+            "height": 979441,
+            "merkle_root": "8865549bfb79508792aa7cee89412626c86caad752f8b5a0f3a959efcb5cc53d",
+            "sources": {
+              "blockstream.info": {
+                "block_hash": "000000000000000000003cfe64bcf0faec3fc5122e5a7ae9cc9985c0e1c4c81f",
+                "merkle_root": "8865549bfb79508792aa7cee89412626c86caad752f8b5a0f3a959efcb5cc53d",
+                "block_time": 1796831973
+              },
+              "mempool.space": {
+                "block_hash": "000000000000000000003cfe64bcf0faec3fc5122e5a7ae9cc9985c0e1c4c81f",
+                "merkle_root": "8865549bfb79508792aa7cee89412626c86caad752f8b5a0f3a959efcb5cc53d",
+                "block_time": 1796831973
+              }
+            },
+            "sources_agree": true,
+            "match": true,
+            "confirmed": true
+          },
+          {
+            "height": 979445,
+            "merkle_root": "c273c0dbffe90abb710dff1b1844ef28406981e87da47527cdb696095c132ea5",
+            "sources": {
+              "blockstream.info": {
+                "block_hash": "00000000000000000000537a0c2895401f0c21d307b635a672885c96c6de1318",
+                "merkle_root": "c273c0dbffe90abb710dff1b1844ef28406981e87da47527cdb696095c132ea5",
+                "block_time": 1796833955
+              },
+              "mempool.space": {
+                "block_hash": "00000000000000000000537a0c2895401f0c21d307b635a672885c96c6de1318",
+                "merkle_root": "c273c0dbffe90abb710dff1b1844ef28406981e87da47527cdb696095c132ea5",
+                "block_time": 1796833955
+              }
+            },
+            "sources_agree": true,
+            "match": true,
+            "confirmed": true
+          },
+          {
+            "height": 979452,
+            "merkle_root": "9a6e466dcbf532c1add54f4bf5a97929e18a91c4cd2a2821220fa0c4238d21c1",
+            "sources": {
+              "blockstream.info": {
+                "block_hash": "00000000000000000001541d5e5f5b7815e1316acdf82f6aee6d916e2aef3cb3",
+                "merkle_root": "9a6e466dcbf532c1add54f4bf5a97929e18a91c4cd2a2821220fa0c4238d21c1",
+                "block_time": 1796838295
+              },
+              "mempool.space": {
+                "block_hash": "00000000000000000001541d5e5f5b7815e1316acdf82f6aee6d916e2aef3cb3",
+                "merkle_root": "9a6e466dcbf532c1add54f4bf5a97929e18a91c4cd2a2821220fa0c4238d21c1",
+                "block_time": 1796838295
+              }
+            },
+            "sources_agree": true,
+            "match": true,
+            "confirmed": true
+          },
+          {
+            "height": 979463,
+            "merkle_root": "e2879ff1a35f1734ebdd089eb0a172a1e5c909a7690616c95519dfe60c3b65b3",
+            "sources": {
+              "blockstream.info": {
+                "block_hash": "000000000000000000015f2c9ccc69a3ee1716c5369e55f356a43a115b6fe40d",
+                "merkle_root": "e2879ff1a35f1734ebdd089eb0a172a1e5c909a7690616c95519dfe60c3b65b3",
+                "block_time": 1796845120
+              },
+              "mempool.space": {
+                "block_hash": "000000000000000000015f2c9ccc69a3ee1716c5369e55f356a43a115b6fe40d",
+                "merkle_root": "e2879ff1a35f1734ebdd089eb0a172a1e5c909a7690616c95519dfe60c3b65b3",
+                "block_time": 1796845120
+              }
+            },
+            "sources_agree": true,
+            "match": true,
+            "confirmed": true
+          }
+        ]
+      },
+      "verified_how": "scripts/anchoring/verify-anchor.mjs — the proof is parsed and its operations replayed locally; no ots client and no Bitcoin node are involved. A reader with their own node should re-check against it.",
+      "proves": "the anchored payload existed no later than the earliest block named above",
+      "does_not_prove": "that it did not exist before then (an absence; no commitment witnesses one)"
     }
   ],
   "pq_signature": {

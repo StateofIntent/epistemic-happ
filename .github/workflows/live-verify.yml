@@ -189,6 +189,46 @@ jobs:
       - name: stamp-epoch — order-independence, duplicate refusal, no network
         run: node scripts/anchoring/stamp-epoch.mjs --selftest
 
+      # ANCHOR VERIFICATION WITHOUT A CLIENT OR A NODE (open-work 7.57). The
+      # point of an anchor is that OTHERS can check it, and on 2026-12-10 the
+      # upgraded proofs could not be checked on this machine at all: `ots
+      # verify` talks to a local bitcoind over RPC and has no fallback, so with
+      # no node it exits 1 having verified nothing. That is the SLH-DSA/node-22
+      # finding in a second costume — a scheme whose VERIFIER is not widely
+      # available fits poorly in a protocol whose point is that others can
+      # check things — so the dependency was deleted rather than documented.
+      # The selftest builds proofs byte by byte and checks op replay, 0xff
+      # branching (four calendars live in one proof, and a parser that gets
+      # this wrong loses attestations SILENTLY), multi-byte varuint heights,
+      # and six refusals — including ripemd160 and keccak256, which are
+      # REFUSED rather than skipped, because a verifier that ignores a branch
+      # it cannot compute is worse than one that stops.
+      - name: verify-anchor — parse an OTS proof with no client and no node
+        run: node scripts/anchoring/verify-anchor.mjs --selftest
+
+      # ⛔ AND THE RECORD MUST MATCH THE PROOF. An evidence bundle states which
+      # blocks attest to it, and that record is the half that gets quoted — in
+      # this README, in funding applications, in a row. So it is re-derived
+      # FROM THE PROOF on every run, with no network: the proof must commit to
+      # the payload beside it, and the heights and Merkle roots recorded must
+      # be exactly the ones the proof's own operations produce. Drift here
+      # would otherwise be invisible until someone with a node checked.
+      - name: verify-anchor — every bundle's anchor record re-derived offline
+        run: |
+          for b in anchors/*.evidence.json; do
+            node scripts/anchoring/verify-anchor.mjs "$b" --against-bundle
+          done
+
+      # ⛔ AND THE PROSE IS PART OF THE RECORD. anchors/README.md restates every
+      # attestation as a table row, and that table is what a reader actually
+      # reads — so it is typed by hand, and writing it put a wrong block time
+      # in it immediately (03:04:40 for a block mined 03:44:40), caught only by
+      # recomputing the figure rather than by rereading the sentence. Each row
+      # is now checked against the proof's own root for that height and against
+      # the recorded block lookup's time.
+      - name: verify-anchor — the README's attestation table matches the proofs
+        run: node scripts/anchoring/verify-anchor.mjs anchors/README.md --prose
+
       # The post-quantum identity (open-work 7.56). SLH-DSA because it is
       # hash-based — the SAME assumption the anchor already rests on — rather
       # than adding lattice problems as a second independent way to fail; and
