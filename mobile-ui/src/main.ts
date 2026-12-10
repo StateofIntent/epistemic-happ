@@ -28,6 +28,7 @@ import { entryPoint, type AppletSurface, type AppletTarget, type WeaveHost } fro
 import { hostContext, connectAppletHost } from './applet-host';
 import { renderNotesTab, onNotesTabOpened, onNotesTabClosed, type NotesContext } from './notes-ui';
 import { keyMnemonic } from './key-mnemonic';
+import { getPetname, setPetname, duplicatePetnames, allPetnames, PETNAME_MAX_CHARS } from './petnames';
 import { keySigil, sigilSvg } from './key-sigil';
 import { classLabel } from './objection-classes';
 import { closestFoundedDomains, foldDomain } from './domain-proximity';
@@ -1323,6 +1324,16 @@ async function primeNames(agents: Uint8Array[]): Promise<void> {
  *    <host name> · <mnemonic> · <key>
  *     chosen        derived      binding
  *
+ *  SINCE 2026-12-10 THE CHOSEN SLOT HAS A SECOND OCCUPANT and it is the one
+ *  the pilot can actually fill: a READER-ASSIGNED PETNAME (`petnames.ts`).
+ *  It sits in the same position for the same reason — chosen, changeable, said
+ *  by one party — and it is a WEAKER claim than a host name, since only this
+ *  reader says it and nobody else can see it. ⛔ That is also why a
+ *  SELF-chosen published name was refused instead: it would be an account
+ *  (Invariant 8), it would need an entry field and so a fork, and two agents
+ *  could choose the same one — which makes "I cannot tell people apart", the
+ *  thing being fixed, strictly worse.
+ *
  *  The host name is chosen and changeable and only the host says it. The
  *  mnemonic and the key are both the key — the mnemonic is a 16-bit rendering
  *  of the same bytes the shortened key begins with, so the two can never
@@ -1337,10 +1348,19 @@ async function primeNames(agents: Uint8Array[]): Promise<void> {
  *  prints", and the three-part form is the one to look at first if a byline is
  *  ever judged too long. */
 function agentLabel(bytes: Uint8Array): string {
-  const name = agentNames.get(b64(bytes));
+  const key = b64(bytes);
+  // ROW 6.23's LAST `[D]`, TAKEN 2026-12-10. The reader's own petname occupies
+  // the CHOSEN slot, and it takes precedence over a host name when both exist
+  // — not because it is more reliable but because it is the label this reader
+  // deliberately wrote for themselves, and a byline that overrode it would be
+  // telling them they had misnamed somebody. Neither is binding; the key is.
+  // ⛔ A petname is never a fourth part: the byline stays at three, which is
+  // the constraint the person asking for this set when she reported that the
+  // screen "becomes a lot of texts and fine prints".
+  const chosen = getPetname(key) ?? agentNames.get(key);
   const mnemonic = keyMnemonic(bytes);
   const derived = mnemonic ? `${mnemonic} · ${short(bytes)}` : short(bytes);
-  return name ? `${name} · ${derived}` : derived;
+  return chosen ? `${chosen} · ${derived}` : derived;
 }
 
 /** Puts the agent's sigil in front of a label that has already been written.
@@ -2411,6 +2431,85 @@ function renderByAuthorTab(): HTMLElement {
     + 'This is a record, not a ranking: there is no score here, and no way to '
     + 'compare one agent with another.';
   section.appendChild(note);
+
+  // ROW 6.23's LAST `[D]`, TAKEN 2026-12-10 — THE PETNAME EDITOR.
+  //
+  // WHY HERE AND NOWHERE ELSE. This is the only surface in the app showing ONE
+  // agent with nothing to compare them against, which is the same reason
+  // `prependSigil` is applied to lists and not to the status line: a control
+  // for naming somebody belongs where that somebody is the subject. Putting it
+  // on a claim card would also put a text input on every row of a list.
+  //
+  // ⛔ IT SAYS WHAT IT IS, because a label that looks authoritative is the
+  // failure mode. The hint states that the name is this reader's own, stays in
+  // this browser, and is visible to nobody else — and the byline keeps the
+  // mnemonic and the key beside it, so nothing here can be mistaken for the
+  // part a critique is held to.
+  if (currentAuthor) {
+    const box = document.createElement('div');
+    box.className = 'petname-box';
+    box.setAttribute('data-testid', 'petname-box');
+
+    const label = document.createElement('label');
+    label.className = 'hint';
+    label.textContent = 'Your name for this agent';
+    box.appendChild(label);
+
+    const row = document.createElement('div');
+    row.className = 'search-row';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.setAttribute('data-testid', 'petname-input');
+    // The cap is enforced in `normalizePetname` regardless; this is so a
+    // reader meets the limit while typing rather than after saving.
+    input.maxLength = PETNAME_MAX_CHARS;
+    input.placeholder = 'e.g. Kate';
+    input.value = getPetname(currentAuthor) ?? '';
+    const save = document.createElement('button');
+    save.className = 'link-button';
+    save.setAttribute('data-testid', 'petname-save');
+    save.textContent = 'Save';
+    save.onclick = () => {
+      // Returns what was actually STORED, not what was typed, so the input
+      // shows the normalised form — a reader who pasted something containing
+      // the byline separator sees immediately that it was removed.
+      const stored = setPetname(currentAuthor, input.value);
+      input.value = stored ?? '';
+      render();
+    };
+    row.appendChild(input);
+    row.appendChild(save);
+    box.appendChild(row);
+
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.setAttribute('data-testid', 'petname-hint');
+    hint.textContent =
+      'This name is yours. It stays in this browser, is visible to nobody '
+      + 'else, and is never published — so it cannot be used to impersonate '
+      + 'anyone. The two-word name and the key stay beside it, and they are '
+      + 'what a critique is held to. Clear the box to remove it.';
+    box.appendChild(hint);
+
+    // ⛔ A DUPLICATE IS WARNED ABOUT, NEVER REFUSED. It is the reader's own
+    // notebook. But two agents reading the same is the exact difficulty this
+    // whole row exists to fix, so saying nothing would be the worse failure.
+    const mine = allPetnames();
+    const dupes = duplicatePetnames(mine);
+    const thisName = (getPetname(currentAuthor) ?? '').toLocaleLowerCase();
+    if (thisName && dupes.includes(thisName)) {
+      const warn = document.createElement('p');
+      warn.className = 'hint';
+      warn.setAttribute('data-testid', 'petname-duplicate');
+      warn.textContent =
+        'You have given this name to more than one agent. They are still '
+        + 'different agents, and the two-word name and key beside each one '
+        + 'still differ — but the name alone will not tell them apart.';
+      box.appendChild(warn);
+    }
+
+    section.appendChild(box);
+  }
 
   if (authorError) {
     const err = document.createElement('p');

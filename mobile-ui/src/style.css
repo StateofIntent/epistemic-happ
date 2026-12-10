@@ -338,6 +338,20 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 .search-row input { margin-top: 0; }
 
+/* ROW 6.23's petname editor. A bordered block rather than a bare row,
+   because it is a control that WRITES something (locally) sitting among
+   read-only text — and the border is the only cue separating the two. The
+   input inherits .search-row, so this adds spacing and nothing else. */
+.petname-box {
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.petname-box .search-row { margin-bottom: 0.4rem; }
+.petname-box .hint:last-child { margin-bottom: 0; }
+
 .claim-list {
   display: flex;
   flex-direction: column;
