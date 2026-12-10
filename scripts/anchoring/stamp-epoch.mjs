@@ -42,6 +42,10 @@
 //   node scripts/anchoring/stamp-epoch.mjs <epoch.json> --stamp --ots <path-to-ots>
 //   node scripts/anchoring/stamp-epoch.mjs <epoch.json> --upgrade --ots <path>
 //   node scripts/anchoring/stamp-epoch.mjs <epoch.json> --verify  --ots <path>
+//   node scripts/anchoring/stamp-epoch.mjs <epoch.json> --confirm [--blocks]
+//       ⛔ needs NO ots client and NO Bitcoin node: the proof is parsed by
+//       verify-anchor.mjs and the Bitcoin attestations it carries are recorded
+//       into the evidence bundle. `--blocks` adds the external block lookup.
 //   node scripts/anchoring/stamp-epoch.mjs --selftest
 //
 // The OpenTimestamps client is NOT vendored and NOT installed by this script.
