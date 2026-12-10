@@ -616,6 +616,30 @@ It cannot touch gossip timing at all**, and it produced a 421.1s baseline. A
 cause that fires across diffs which share no code is the runner, and that is now
 an argument from the sample rather than from the plausibility of any one change.
 
+⛔⛔ **AND THEN THE SAME DIFF PRODUCED BOTH REGIMES, WHICH IS THE CLEANEST FORM
+OF THIS ARGUMENT AND DID NOT HAVE TO BE CONSTRUCTED.** The 2026-12-10 branch was
+pushed a second time with one documentation commit added — nothing touching any
+zome, harness or client path — and `partition-rejoin` ran again:
+
+| run | commit | Phase 0 baseline | regime |
+|---|---|---|---|
+| `48542891550` | `b345e62` | **421.1s** | SLOW, red |
+| `48547060032` | `52c7693` | **5.0s** (poll 2 of a 5.0s sampler, so ≤5s) | FAST, green |
+
+**Two runs, hours apart, over code that is identical in every path this harness
+exercises — an 84× spread.** Every previous observation compared *different*
+diffs and so left room for the change being the cause; this pair removes that
+room. It is one pair and not a series, and the fast figure is at the sampler's
+resolution rather than below it, but as evidence that the baseline is a property
+of the runner it is stronger than the rate.
+
+⛔ **THE OBSERVATION WAS NOT DESTROYED BY THAT SECOND RUN, and the distinction
+is the one the harness's instruction turns on:** a *re-run* overwrites a run's
+conclusion in `gh`, which is why the harness forbids it. A *new commit* creates
+a new run, so `b345e62`'s 421.1s survives in the API and is enumerated above by
+commit. **Pushing a change is not re-running, and only the second loses the
+figure.**
+
 **THREE LIMITS, STATED SO THIS IS NOT READ AS MORE THAN IT IS.** It is
 `partition-rejoin` **only**, not pooled, so it does not supersede the counts
 above — it sits beside them with different semantics. It is **datacentre
