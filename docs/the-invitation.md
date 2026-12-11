@@ -63,6 +63,17 @@
 > obliged item below, and a paragraph at the head of `INSTALL.md`'s *Finding
 > other people*. §1's count moved from three obliged things to **four**,
 > which is the only thing about the message that changed.
+>
+> **AND A SIXTH WAS ADDED 2026-12-12, with the observed-time log** — §1 had
+> already moved to five with the always-on machine's storage, and the log is
+> the sixth. `scripts/pilot-node/first-sight-log.mjs` records WHEN THE
+> OPERATOR'S NODE FIRST SAW each action, which is new metadata about
+> participants even though it is strictly less revealing than the content the
+> node already holds. **The reason it is disclosed rather than quietly kept is
+> 7.1's commitment**: a disclosure that arrives after the writing protects
+> nobody. The paragraph says what the log is for (an author's own timestamp is
+> unbounded above — SPEC §5.24), what it does not contain (no location, no
+> behaviour), and that it is blind to everything before it was switched on.
 
 ---
 
@@ -74,7 +85,7 @@ written to be sent as-is, or edited for tone but not for content.
 ---
 
 > I've built something and I'd like you to try it. Before you do, there are
-> five things I'm obliged to tell you, and one of them is permanent.
+> six things I'm obliged to tell you, and one of them is permanent.
 >
 > **Nothing you write in it can ever be deleted.** Not by you, not by me,
 > not by anyone. There is no delete button, no edit, and no admin who can
@@ -128,6 +139,18 @@ written to be sent as-is, or edited for tone but not for content.
 > is a specific machine of mine that specifically still has it. If that is
 > not a trade you want, say so before you publish rather than after, because
 > afterwards I will have no way to undo it.
+>
+> **That machine now also writes down when it first heard each thing.** Not
+> what you wrote — it already keeps that — but the minute it arrived here. The
+> reason is dull and specific: the timestamps inside the records are written by
+> whoever made them, and I measured that nothing stops someone writing a time
+> thirty days in the future. My own thirty-day waiting rule turned out to be
+> satisfiable in zero seconds that way. A note of when something actually
+> reached me is the one kind of time nobody else can write for me. It stays on
+> that machine, it is never published anywhere, and it records nothing about
+> where you were or what you were doing — only that a particular record got
+> here at a particular minute. It also knows nothing from before I switched it
+> on, and it says so rather than guessing.
 >
 > **It is honest about what it does, and it is not secure against someone
 > trying.** I can vouch for the first: the documentation says accurately
