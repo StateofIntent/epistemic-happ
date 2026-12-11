@@ -1151,15 +1151,31 @@ fn effective_conductance_with_half_life(
     )
 }
 
-/// The full reader lens: half-life, reinforcement epoch and per-epoch cap all
-/// named by whoever is reading (or the protocol defaults where they promised
-/// none) — see `ConductancePolicy` for what promising each one means.
-fn effective_conductance_with_lens(
-    synaptic_link_action: ActionHash,
-    half_life_secs: f64,
-    reinforcement_epoch_secs: i64,
-    reinforcement_cap_per_epoch: usize,
-) -> ExternResult<f32> {
+/// Everything a conductance read needs off the DHT, read ONCE.
+///
+/// Split out because two callers now want these figures — the conductance
+/// number itself and the forward-stamp disclosure beside it (see THE FORWARD
+/// STAMP, DISCLOSED below) — and a second copy of a figure is a second
+/// answer, which is this repository's shadowing failure (READINESS item 5e).
+/// Worse here than usual: a disclosure that read a different timestamp from
+/// the number it sits beside would be describing a different link.
+struct ConductanceInputs {
+    base_conductance: f32,
+    /// The `CreateLink` action's own timestamp, Unix seconds. **Supplied by
+    /// the link's author and bounded from below only** — SPEC §5.24.
+    created_at_secs: i64,
+    /// Each `Reinforcement` link's own `CreateLink` timestamp, Unix seconds,
+    /// each supplied by that event's own author under the same rule.
+    reinforcement_timestamps_secs: Vec<i64>,
+    /// The READING agent's `sys_time()`. The one clock in this struct that
+    /// belongs to whoever asked — §5.22's sentence, and the second referent
+    /// the disclosure below needs.
+    now_secs: i64,
+}
+
+/// Reads a SynapticLink's conductance inputs: its base, its own stamp, its
+/// Reinforcements' stamps, and the reader's clock.
+fn read_conductance_inputs(synaptic_link_action: ActionHash) -> ExternResult<ConductanceInputs> {
     let record = must_get_valid_record(synaptic_link_action.clone())?;
     let link_action = record.action();
     let (base_conductance, created_at_secs) = match &link_action.data {
@@ -1182,22 +1198,302 @@ fn effective_conductance_with_lens(
     };
 
     let links = get_links(LinkQuery::try_new(synaptic_link_action, LinkTypes::Reinforcement)?, GetStrategy::Network)?;
-    let reinforcement_timestamps: Vec<i64> = links
+    let reinforcement_timestamps_secs: Vec<i64> = links
         .iter()
         .map(|link| link.timestamp.as_seconds_and_nanos().0)
         .collect();
 
-    let now_secs = sys_time()?.as_seconds_and_nanos().0;
-
-    Ok(compute_effective_conductance_ratcheted(
+    Ok(ConductanceInputs {
         base_conductance,
         created_at_secs,
-        &reinforcement_timestamps,
-        now_secs,
+        reinforcement_timestamps_secs,
+        now_secs: sys_time()?.as_seconds_and_nanos().0,
+    })
+}
+
+/// The full reader lens: half-life, reinforcement epoch and per-epoch cap all
+/// named by whoever is reading (or the protocol defaults where they promised
+/// none) — see `ConductancePolicy` for what promising each one means.
+fn effective_conductance_with_lens(
+    synaptic_link_action: ActionHash,
+    half_life_secs: f64,
+    reinforcement_epoch_secs: i64,
+    reinforcement_cap_per_epoch: usize,
+) -> ExternResult<f32> {
+    let inputs = read_conductance_inputs(synaptic_link_action)?;
+    Ok(compute_effective_conductance_ratcheted(
+        inputs.base_conductance,
+        inputs.created_at_secs,
+        &inputs.reinforcement_timestamps_secs,
+        inputs.now_secs,
         half_life_secs,
         reinforcement_epoch_secs,
         reinforcement_cap_per_epoch,
     ))
+}
+
+// ============================================================================
+// THE FORWARD STAMP, DISCLOSED — SPEC §5.24, open-work 8.149/8.150/8.151.
+//
+// WHAT WAS MEASURED, in one sentence. `check_prev_timestamp` is `t2 >= t1`
+// against the author's own previous action, so the host bounds an action
+// timestamp FROM BELOW AND NEVER FROM ABOVE: a claim stamped thirty days
+// ahead was accepted and read back 2,591,999 seconds ahead of real time
+// (`scripts/live-verify/forward-clock.mjs`, 2026-12-11). `decay_factor`
+// returns exactly 1.0 for `elapsed <= 0`, so a forward-stamped edge reads at
+// full base conductance until wall-clock reaches its stamp.
+//
+// WHY A READER CAN DO SOMETHING ABOUT IT AT ALL, which is where this differs
+// from §5.22 in the direction that matters. §5.22's attack needs a chain-gap
+// SIGNATURE to detect, because neither validation nor any reader of a single
+// entry holds a second clock to compare against. Here every reader holds one
+// already: their own. A stamp ahead of the reader's own `sys_time()` is
+// detectable by inspection — no bracketing, no witness, no service, no fork.
+//
+// WHAT THIS IS, AND THE ONE THING IT IS NOT. It is DISCLOSURE BESIDE THE
+// NUMBER, NEVER FOLDED INTO IT: the conductance figure this struct travels
+// with is byte-identical to the one the same inputs produced before this
+// existed, and `folded_into_conductance` says so as a field rather than as a
+// comment. A PENALTY — treating a future stamp as maximally decayed, which
+// inverts `decay_factor`'s `elapsed <= 0` arm — WAS CONSIDERED AND DECLINED
+// in SPEC §5.24 and open-work 8.151, on this protocol's own grounds rather
+// than on a severity judgement: conductance GATES
+// (`ConductancePolicy::min_effective_conductance`), so a penalty does not
+// re-order a reading, it REMOVES CONTENT FROM ONE — and a clock that is
+// merely wrong is the commonest innocent cause of the input it would act on,
+// which is why that arm clamps in the first place. Hiding an honest
+// participant's critique because their laptop is three days fast is a worse
+// failure than the one it prevents, and invisible to the person it happens
+// to. The aggregate is bounded by the two-ratchet cap either way.
+//
+// AND THERE IS NO THRESHOLD HERE, DELIBERATELY — item 3.1, the same reason
+// `ConductanceTension` reports totals and not a count of links "below"
+// anything. Honest clock skew and a deliberate stamp are the same input and
+// differ only in MAGNITUDE, so the magnitude is reported and the line between
+// them is not drawn: whoever draws it is making a promise, and the reader is
+// the only agent in a position to make it. A reader who wants skew tolerance
+// compares `max_ahead_secs` against a number of their own.
+//
+// WHAT IT DOES NOT CLAIM. Nothing here bounds anything. An author who stamps
+// forward is still accepted by the DHT, their rate-limit windows still
+// displace, and the 30-day tenure bar is still satisfiable in zero seconds
+// (§5.24) — those are integrity-side and a coordinator running on the
+// author's own machine is not a repair for any of them. This surface says
+// only: of the timestamps this read consulted, these are ahead of your own
+// clock, by this much.
+// ============================================================================
+
+/// Timestamps a conductance read consulted that are AHEAD of the reading
+/// agent's own clock — reported beside the number, never folded into it.
+///
+/// Serves a single link and an aggregate over many with the same sentences:
+/// `stamps_examined` counts every timestamp consulted (each edge's own
+/// `CreateLink` plus each `Reinforcement`), and the `edge_` fields narrow to
+/// the edges' own stamps, which are the ones a conductance figure rests on
+/// whether or not anybody ever reinforced it.
+///
+/// INVARIANTS A HARNESS CAN ASSERT WITHOUT A RACE, which is why each of these
+/// is a field rather than a derivation: `stamps_ahead <= stamps_examined`;
+/// `edge_stamps_ahead <= stamps_ahead`; `max_edge_ahead_secs <=
+/// max_ahead_secs`; `stamps_ahead == 0` iff `max_ahead_secs == 0`; and
+/// `folded_into_conductance` is false in every reachable path.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ForwardStampDisclosure {
+    /// The reading agent's own `sys_time()`, Unix seconds — the referent
+    /// every figure below is measured against, carried so none of them is a
+    /// bare number. §5.22: the only honest clock for a question asked now is
+    /// the one belonging to whoever asked.
+    pub read_at_secs: i64,
+    /// Every timestamp this read consulted: one per edge, plus one per
+    /// `Reinforcement` on it. The denominator.
+    pub stamps_examined: u32,
+    /// How many of those are strictly ahead of `read_at_secs`.
+    pub stamps_ahead: u32,
+    /// The largest ahead-ness among them, seconds; zero when none is ahead.
+    /// THE FIELD THAT DISTINGUISHES THE TWO CAUSES, and the reader draws the
+    /// line: seconds to minutes is what an unsynchronised laptop produces,
+    /// and hours to days is not.
+    pub max_ahead_secs: i64,
+    /// Of `stamps_ahead`, how many are an EDGE's own `CreateLink` stamp
+    /// rather than a `Reinforcement`'s. Called out because an edge's stamp is
+    /// what the decayed base rests on: a forward-stamped edge reads at full
+    /// base conductance with no reinforcement at all, while a forward-stamped
+    /// reinforcement is one capped contribution inside an aggregate the
+    /// two-ratchet already bounds.
+    pub edge_stamps_ahead: u32,
+    /// The largest ahead-ness among the edges' own stamps, seconds.
+    pub max_edge_ahead_secs: i64,
+    /// ALWAYS FALSE. The conductance figure beside this disclosure is
+    /// computed from the same timestamps as before this surface existed and
+    /// is byte-identical to what they produced then. Declared as a field for
+    /// the reason `LocalTension::writes_nothing` is: a declaration beside the
+    /// measurement cannot drift from it without a check going red, and the
+    /// penalty this field denies is one SPEC §5.24 explicitly declines.
+    pub folded_into_conductance: bool,
+}
+
+impl ForwardStampDisclosure {
+    /// The empty disclosure at a given clock: nothing examined, nothing
+    /// ahead. The starting value for a fold, and the honest answer for a read
+    /// that consulted no timestamp at all.
+    fn none_at(read_at_secs: i64) -> Self {
+        ForwardStampDisclosure {
+            read_at_secs,
+            stamps_examined: 0,
+            stamps_ahead: 0,
+            max_ahead_secs: 0,
+            edge_stamps_ahead: 0,
+            max_edge_ahead_secs: 0,
+            folded_into_conductance: false,
+        }
+    }
+
+    /// Adds one edge's disclosure into an aggregate. Counts sum; maxima take
+    /// the maximum; `read_at_secs` stays the reader's clock, which is one
+    /// value for the whole read by construction (`read_conductance_inputs`
+    /// calls `sys_time()` once per edge, and an aggregate read keeps the
+    /// first — a drift of seconds inside one loop would otherwise make the
+    /// denominator and the referent disagree about which instant this is).
+    fn absorb(&mut self, other: &ForwardStampDisclosure) {
+        self.stamps_examined += other.stamps_examined;
+        self.stamps_ahead += other.stamps_ahead;
+        self.max_ahead_secs = self.max_ahead_secs.max(other.max_ahead_secs);
+        self.edge_stamps_ahead += other.edge_stamps_ahead;
+        self.max_edge_ahead_secs = self.max_edge_ahead_secs.max(other.max_edge_ahead_secs);
+    }
+}
+
+/// Pure core of the disclosure — no host calls, so it is directly
+/// unit-testable, the same posture `compute_effective_conductance_ratcheted`
+/// takes. `created_at_secs` is the edge's own `CreateLink` stamp and
+/// `reinforcement_timestamps_secs` are its `Reinforcement`s'; `now_secs` is
+/// the READER's clock.
+///
+/// Strictly ahead, not ahead-or-equal: a stamp equal to the reader's clock is
+/// a stamp from this second, which is what an honest write looks like when
+/// both clocks agree. `decay_factor` treats the two identically (both give
+/// elapsed `<= 0` and factor 1.0) and that is correct; what is being
+/// disclosed here is a stamp in the reader's FUTURE, so the boundary belongs
+/// on the side that does not flag every write made in the current second.
+fn forward_stamp_disclosure(
+    created_at_secs: i64,
+    reinforcement_timestamps_secs: &[i64],
+    now_secs: i64,
+) -> ForwardStampDisclosure {
+    let mut out = ForwardStampDisclosure::none_at(now_secs);
+    out.stamps_examined = 1 + reinforcement_timestamps_secs.len() as u32;
+    if created_at_secs > now_secs {
+        out.stamps_ahead += 1;
+        out.edge_stamps_ahead = 1;
+        out.max_edge_ahead_secs = created_at_secs - now_secs;
+        out.max_ahead_secs = out.max_edge_ahead_secs;
+    }
+    for &t in reinforcement_timestamps_secs {
+        if t > now_secs {
+            out.stamps_ahead += 1;
+            out.max_ahead_secs = out.max_ahead_secs.max(t - now_secs);
+        }
+    }
+    out
+}
+
+/// A SynapticLink's effective conductance WITH ITS INPUTS AND THE FORWARD-STAMP
+/// DISCLOSURE BESIDE IT — components and no score, Invariant #1's discipline,
+/// and the surface SPEC §5.24 recommends.
+///
+/// WHY A SECOND READ RATHER THAN A CHANGE TO `get_effective_conductance`. That
+/// extern returns a bare `f32` and `agent-sdk` 0.1.4 — what is actually on the
+/// registry, checked rather than assumed — calls it that way. Changing a
+/// published payload shape for an additive diagnostic is the trade this
+/// repository has been bitten by before (see CONDUCTANCE HALF-LIFE above), so
+/// `effective` here is the same number that extern returns under the same
+/// policy and this read is the one that also says what it was computed from.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ConductanceReading {
+    /// Byte-identical to `get_effective_conductance` under the same policy.
+    pub effective: f32,
+    /// The undecayed base off the link's tag — a property of the DHT,
+    /// identical for every reader.
+    pub base_conductance: f32,
+    /// The edge's own `CreateLink` stamp, Unix seconds, AUTHOR-SUPPLIED and
+    /// bounded from below only (§5.24). Reported so a caller can redo the
+    /// decay arithmetic against any clock it trusts more than this one.
+    pub created_at_secs: i64,
+    /// How many `Reinforcement` links were read. NOT how many contributed:
+    /// the per-epoch aggregate cap admits oldest-first and declines the rest
+    /// (THE TWO-RATCHET AGGREGATE CAP), and a reader comparing this against
+    /// the figure has to be able to account for the difference.
+    pub reinforcements_examined: u32,
+    /// The half-life `effective` was computed with, seconds.
+    pub half_life_secs: f64,
+    /// TRUE when the CALLER supplied the half-life and therefore promised it.
+    /// FALSE means the protocol's thirty-day default — which SPEC §7 records
+    /// as still having no promiser, Invariant #1's unclosed half. Same field,
+    /// same reason, as `ConductanceTension::half_life_promised_by_caller`.
+    pub half_life_promised_by_caller: bool,
+    /// Timestamps consulted above that are ahead of this reader's own clock.
+    pub forward_stamp: ForwardStampDisclosure,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct GetConductanceReadingPayload {
+    /// The SynapticLink `CreateLink` action's own ActionHash — from
+    /// `find_synaptic_link`, or captured by a caller that made the link.
+    pub synaptic_link_action: ActionHash,
+    /// The reader's forgetting schedule, if they have one to promise. `None`
+    /// is the protocol default and exactly what `get_effective_conductance`
+    /// does. Only `half_life_secs`, `reinforcement_epoch_secs` and
+    /// `reinforcement_cap_per_epoch` are consulted —
+    /// `min_effective_conductance` is a filter for aggregate reads and there
+    /// is nothing to filter in a read of one link, the same scoping
+    /// `GetLocalTensionPayload` states.
+    #[serde(default)]
+    pub conductance_policy: Option<ConductancePolicy>,
+}
+
+#[hdk_extern]
+pub fn get_conductance_reading(
+    payload: GetConductanceReadingPayload,
+) -> ExternResult<ConductanceReading> {
+    let promised_half_life = payload
+        .conductance_policy
+        .as_ref()
+        .and_then(|p| p.half_life_secs)
+        .filter(|h| *h > 0);
+    let half_life_secs = promised_half_life.map_or(CONDUCTANCE_HALF_LIFE_SECS, |h| h as f64);
+    let epoch = payload
+        .conductance_policy
+        .as_ref()
+        .and_then(|p| p.reinforcement_epoch_secs)
+        .map_or(REINFORCEMENT_EPOCH_SECS_DEFAULT, |s| s as i64);
+    let cap = payload
+        .conductance_policy
+        .as_ref()
+        .and_then(|p| p.reinforcement_cap_per_epoch)
+        .map_or(REINFORCEMENT_CAP_PER_EPOCH_DEFAULT, |c| c as usize);
+
+    let inputs = read_conductance_inputs(payload.synaptic_link_action)?;
+    Ok(ConductanceReading {
+        effective: compute_effective_conductance_ratcheted(
+            inputs.base_conductance,
+            inputs.created_at_secs,
+            &inputs.reinforcement_timestamps_secs,
+            inputs.now_secs,
+            half_life_secs,
+            epoch,
+            cap,
+        ),
+        base_conductance: inputs.base_conductance,
+        created_at_secs: inputs.created_at_secs,
+        reinforcements_examined: inputs.reinforcement_timestamps_secs.len() as u32,
+        half_life_secs,
+        half_life_promised_by_caller: promised_half_life.is_some(),
+        forward_stamp: forward_stamp_disclosure(
+            inputs.created_at_secs,
+            &inputs.reinforcement_timestamps_secs,
+            inputs.now_secs,
+        ),
+    })
 }
 
 // ============================================================================
@@ -5945,29 +6241,48 @@ pub struct ConductancePolicy {
 /// readable; not itself an extern, since callers who want this for a
 /// critique they already hold can already compose find_synaptic_link +
 /// get_effective_conductance themselves.
+///
+/// RETURNS THE FORWARD-STAMP DISCLOSURE ALONGSIDE, from the same read of the
+/// same link — see THE FORWARD STAMP, DISCLOSED. The gating caller needs
+/// both, and resolving the link twice to get them separately would be two
+/// reads that could disagree. A critique with no discoverable link discloses
+/// nothing rather than zero-of-zero at a clock it never read: there was no
+/// timestamp to examine, which is a different answer from none being ahead.
 fn critique_effective_conductance(
     critique: &Critique,
     critique_action: &ActionHash,
     half_life_secs: f64,
     reinforcement_epoch_secs: i64,
     reinforcement_cap_per_epoch: usize,
-) -> ExternResult<f32> {
+) -> ExternResult<(f32, Option<ForwardStampDisclosure>)> {
     let base: AnyDhtHash = match AnyDhtHash::try_from(critique.target.clone()) {
         Ok(hash) => hash,
-        Err(_) => return Ok(0.0),
+        Err(_) => return Ok((0.0, None)),
     };
     let synaptic_link_action = find_synaptic_link(FindSynapticLinkPayload {
         base,
         target_action: critique_action.clone(),
     })?;
     match synaptic_link_action {
-        Some(link_action) => effective_conductance_with_lens(
-            link_action,
-            half_life_secs,
-            reinforcement_epoch_secs,
-            reinforcement_cap_per_epoch,
-        ),
-        None => Ok(0.0),
+        Some(link_action) => {
+            let inputs = read_conductance_inputs(link_action)?;
+            let effective = compute_effective_conductance_ratcheted(
+                inputs.base_conductance,
+                inputs.created_at_secs,
+                &inputs.reinforcement_timestamps_secs,
+                inputs.now_secs,
+                half_life_secs,
+                reinforcement_epoch_secs,
+                reinforcement_cap_per_epoch,
+            );
+            let disclosure = forward_stamp_disclosure(
+                inputs.created_at_secs,
+                &inputs.reinforcement_timestamps_secs,
+                inputs.now_secs,
+            );
+            Ok((effective, Some(disclosure)))
+        }
+        None => Ok((0.0, None)),
     }
 }
 
@@ -5996,6 +6311,25 @@ pub struct DiscourseHealth {
     pub imported_claims: u32,
     pub total_critiques: u32,
     pub critique_mode_distribution: Vec<(CritiqueMode, u32)>,
+    /// TIMESTAMPS THIS READ'S CONDUCTANCE GATE CONSULTED THAT ARE AHEAD OF
+    /// THE READING AGENT'S OWN CLOCK — SPEC §5.24, and see THE FORWARD STAMP,
+    /// DISCLOSED. Aggregated over every critique whose SynapticLink this read
+    /// resolved.
+    ///
+    /// THIS IS THE SURFACE THE DISCLOSURE MATTERS MOST ON, because this is
+    /// where conductance GATES rather than merely reports: a critique below
+    /// `min_effective_conductance` is dropped from the tally above, so a
+    /// forward-stamped edge is admitted to a reading at full base conductance
+    /// while an honest contemporary one may not be. The figures say so;
+    /// nothing is re-weighted on them (`folded_into_conductance` is false).
+    ///
+    /// `None` MEANS NOT LOOKED AT, NOT NONE FOUND, and the distinction is the
+    /// whole point of the Option: with no `conductance_policy` supplied the
+    /// gate never runs, no SynapticLink is resolved and no timestamp is read
+    /// — reporting zeros would be a measurement this read did not make.
+    /// Critiques whose link could not be found contribute nothing here and
+    /// are already conductance 0.0 to the gate.
+    pub conductance_forward_stamps: Option<ForwardStampDisclosure>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -6162,6 +6496,15 @@ pub fn get_discourse_health(payload: GetDiscourseHealthPayload) -> ExternResult<
     // is_agent_attested's graph walk isn't free.
     let mut attestation_cache: HashMap<AgentPubKey, bool> = HashMap::new();
 
+    // THE FORWARD-STAMP DISCLOSURE FOR THIS READING, accumulated across every
+    // critique whose SynapticLink the conductance gate below resolves — SPEC
+    // §5.24. `None` until the first link is read, so the field this becomes
+    // distinguishes "the gate never ran" from "nothing was ahead"; see
+    // `DiscourseHealth::conductance_forward_stamps`. The reader's clock is
+    // taken from the first edge read and kept, so the referent and the
+    // figures measured against it describe one instant.
+    let mut forward_stamps: Option<ForwardStampDisclosure> = None;
+
     for hash in claim_hashes {
         let critiques = get_critiques_for(hash.into())?;
 
@@ -6203,13 +6546,25 @@ pub fn get_discourse_health(payload: GetDiscourseHealthPayload) -> ExternResult<
                         .reinforcement_cap_per_epoch
                         .map(|c| c as usize)
                         .unwrap_or(REINFORCEMENT_CAP_PER_EPOCH_DEFAULT);
-                    let effective = critique_effective_conductance(
+                    let (effective, disclosure) = critique_effective_conductance(
                         &critique,
                         record.action_address(),
                         half_life,
                         epoch,
                         cap,
                     )?;
+                    // ABSORBED BEFORE THE THRESHOLD, DELIBERATELY: the
+                    // disclosure is about every timestamp this gate consulted,
+                    // not only the ones that survived it. A reading in which a
+                    // forward-stamped edge was admitted and an honest
+                    // contemporary one was dropped is exactly the case worth
+                    // seeing, and it is invisible if the excluded edges are
+                    // left out of the disclosure too.
+                    if let Some(d) = disclosure {
+                        forward_stamps
+                            .get_or_insert_with(|| ForwardStampDisclosure::none_at(d.read_at_secs))
+                            .absorb(&d);
+                    }
                     if effective < policy.min_effective_conductance {
                         continue;
                     }
@@ -6293,6 +6648,7 @@ pub fn get_discourse_health(payload: GetDiscourseHealthPayload) -> ExternResult<
         imported_claims,
         total_critiques,
         critique_mode_distribution: mode_counts,
+        conductance_forward_stamps: forward_stamps,
     })
 }
 
@@ -8003,6 +8359,11 @@ mod tests {
             imported_claims: 2,
             total_critiques: 4,
             critique_mode_distribution: vec![],
+            // `None` because this reading was taken with no conductance lens,
+            // which is what the method string below says: no gate ran, so no
+            // timestamp was consulted and there is nothing to disclose. See
+            // `DiscourseHealth::conductance_forward_stamps`.
+            conductance_forward_stamps: None,
         };
         let r = render_reading(&health, "no attestation lens; no conductance lens");
         assert!(r.contains("THIS IS NOT A PROTOCOL VERDICT"), "got {}", r);
@@ -8022,10 +8383,124 @@ mod tests {
 
     #[test]
     fn decay_factor_clamps_negative_elapsed_to_one() {
-        // Shouldn't come up in practice (an event's timestamp is never
-        // after "now" when this is called), but must not produce a
-        // value above 1.0 or panic if it somehow does.
+        // THIS COMMENT SAID "shouldn't come up in practice (an event's
+        // timestamp is never after now when this is called)" UNTIL
+        // 2026-12-11, AND THAT IS NOW MEASURED FALSE: nothing bounds an
+        // action timestamp from above, so an event's timestamp can be
+        // arbitrarily after "now" and a claim stamped thirty days ahead was
+        // accepted (SPEC §5.24, open-work 8.149). The arm is still correct
+        // and still what this test pins — clamping is the right response to
+        // the honest cause, clock skew, which its own doc comment names — but
+        // it is reached by a second cause nobody had measured. What that
+        // second cause gets is DISCLOSURE, not a penalty: see THE FORWARD
+        // STAMP, DISCLOSED and the tests below it.
         assert_eq!(decay_factor(-100.0, HALF_LIFE), 1.0);
+    }
+
+    // --- THE FORWARD STAMP, DISCLOSED -------------------------------------
+    // SPEC §5.24. These pin the two things the decision in 8.151 turns on:
+    // the disclosure SEES a forward stamp, and it CHANGES NOTHING about the
+    // number it sits beside.
+
+    #[test]
+    fn a_contemporary_edge_discloses_nothing() {
+        let d = forward_stamp_disclosure(1_000, &[900, 1_000], 1_000);
+        assert_eq!(d.stamps_examined, 3, "one edge plus two reinforcements");
+        assert_eq!(d.stamps_ahead, 0);
+        assert_eq!(d.max_ahead_secs, 0);
+        assert_eq!(d.edge_stamps_ahead, 0);
+        assert_eq!(d.read_at_secs, 1_000, "the referent is the reader's clock");
+        // A stamp EQUAL to the reader's clock is a write from this second,
+        // not a stamp in the reader's future — see the function's doc comment
+        // on why the boundary is strict.
+    }
+
+    #[test]
+    fn a_forward_stamped_edge_is_disclosed_with_its_magnitude() {
+        // The measured case: thirty days ahead, the figure
+        // scripts/live-verify/forward-clock.mjs read back.
+        let thirty_days = 30 * 86_400;
+        let d = forward_stamp_disclosure(1_000 + thirty_days, &[], 1_000);
+        assert_eq!(d.stamps_ahead, 1);
+        assert_eq!(d.edge_stamps_ahead, 1);
+        assert_eq!(d.max_ahead_secs, thirty_days);
+        assert_eq!(d.max_edge_ahead_secs, thirty_days);
+        assert!(!d.folded_into_conductance, "disclosure beside the number, never folded in");
+    }
+
+    #[test]
+    fn honest_skew_and_a_deliberate_stamp_differ_only_in_magnitude() {
+        // ITEM 3.1: this surface draws no line between them, because whoever
+        // draws it is making a promise and the reader is the only agent in a
+        // position to make it. Both are disclosed; the magnitude is the
+        // reader's input, not a verdict of ours.
+        let skew = forward_stamp_disclosure(1_003, &[], 1_000);
+        let stamp = forward_stamp_disclosure(1_000 + 7 * 86_400, &[], 1_000);
+        assert_eq!(skew.stamps_ahead, stamp.stamps_ahead, "same count");
+        assert_eq!(skew.max_ahead_secs, 3);
+        assert_eq!(stamp.max_ahead_secs, 7 * 86_400);
+    }
+
+    #[test]
+    fn a_forward_reinforcement_is_disclosed_without_being_called_an_edge() {
+        // An edge's own stamp carries the decayed base with no reinforcement
+        // at all; a forward reinforcement is one capped contribution inside
+        // an aggregate the two-ratchet already bounds. The fields say which.
+        let d = forward_stamp_disclosure(900, &[1_000 + 3_600], 1_000);
+        assert_eq!(d.stamps_ahead, 1);
+        assert_eq!(d.edge_stamps_ahead, 0, "the edge itself is contemporary");
+        assert_eq!(d.max_ahead_secs, 3_600);
+        assert_eq!(d.max_edge_ahead_secs, 0);
+    }
+
+    #[test]
+    fn disclosing_a_forward_stamp_does_not_change_the_number() {
+        // THE DECISION IN 8.151, AS A TEST: the penalty is declined, so the
+        // conductance a reader gets is byte-identical to what the same inputs
+        // produced before this surface existed. `decay_factor`'s
+        // `elapsed <= 0 => 1.0` arm still runs, so the forward-stamped edge
+        // still reads at full base.
+        let ahead = 1_000 + 30 * 86_400;
+        let effective = compute_effective_conductance(0.5, ahead, &[], 1_000, HALF_LIFE);
+        assert_eq!(effective, 0.5, "full base, undecayed — unchanged, and reported as is");
+        let d = forward_stamp_disclosure(ahead, &[], 1_000);
+        assert_eq!(d.stamps_ahead, 1, "and the reader is told why it reads that way");
+    }
+
+    #[test]
+    fn the_disclosure_invariants_hold_over_an_aggregate() {
+        // What a harness asserts without a race — the five sentences in
+        // `ForwardStampDisclosure`'s doc comment, over a fold.
+        let mut agg = ForwardStampDisclosure::none_at(1_000);
+        for (created, reinforcements) in [
+            (900i64, vec![800i64]),
+            (1_000 + 3_600, vec![]),
+            (950, vec![1_000 + 86_400, 900]),
+        ] {
+            agg.absorb(&forward_stamp_disclosure(created, &reinforcements, 1_000));
+        }
+        assert_eq!(agg.stamps_examined, 6);
+        assert_eq!(agg.stamps_ahead, 2);
+        assert_eq!(agg.edge_stamps_ahead, 1);
+        assert_eq!(agg.max_ahead_secs, 86_400, "the largest ahead-ness anywhere");
+        assert_eq!(agg.max_edge_ahead_secs, 3_600, "the largest among edges' own stamps");
+        assert!(agg.stamps_ahead <= agg.stamps_examined);
+        assert!(agg.edge_stamps_ahead <= agg.stamps_ahead);
+        assert!(agg.max_edge_ahead_secs <= agg.max_ahead_secs);
+        assert_eq!(agg.stamps_ahead == 0, agg.max_ahead_secs == 0);
+        assert!(!agg.folded_into_conductance);
+        assert_eq!(agg.read_at_secs, 1_000, "one instant for the whole read");
+    }
+
+    #[test]
+    fn an_empty_aggregate_is_not_a_measurement_of_zero_stamps_ahead() {
+        // `none_at` is the starting value for a fold and the honest answer
+        // for a read that consulted no timestamp — which is why
+        // `DiscourseHealth::conductance_forward_stamps` is an Option and not
+        // this: a read where the gate never ran reports None, not zeros.
+        let d = ForwardStampDisclosure::none_at(1_000);
+        assert_eq!(d.stamps_examined, 0);
+        assert_eq!(d.stamps_ahead, 0);
     }
 
     // --- THE HALF-LIFE IS THE READER'S, item 10. Four properties, because the
@@ -10539,6 +11014,25 @@ pub struct ConductanceTension {
     /// Age of the caller's oldest readable SynapticLink, seconds, by the
     /// reader's own clock. `None` when there are none.
     pub oldest_link_age_secs: Option<i64>,
+    /// THE CALLER'S OWN LINK STAMPS THAT ARE AHEAD OF THE CALLER'S OWN CLOCK
+    /// — SPEC §5.24, and see THE FORWARD STAMP, DISCLOSED.
+    ///
+    /// SELF-DIRECTED, AND THAT IS WHY IT IS WORTH HAVING HERE rather than
+    /// only where a reader looks at somebody else's edges. A forward stamp
+    /// BECOMES THE CHAIN'S FLOOR — `check_prev_timestamp` clamps a
+    /// below-floor stamp UP rather than refusing it — so an agent whose clock
+    /// ran fast once keeps writing stamps in a future it did not choose
+    /// again, and measured 2026-12-11 nothing anywhere tells them. This is
+    /// the one surface where the disclosure reaches the person who can
+    /// actually fix the cause.
+    ///
+    /// EDGE STAMPS ONLY, which is what chain-local means here: these come off
+    /// the caller's own CreateLink records, so `stamps_examined` equals
+    /// `links_examined` and `edge_stamps_ahead` equals `stamps_ahead`.
+    /// Reinforcements on the caller's links were written by other agents on
+    /// other chains and are not this read's business — `get_conductance_reading`
+    /// is the read that covers those.
+    pub forward_stamp: ForwardStampDisclosure,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -10804,6 +11298,7 @@ pub fn get_local_tension(payload: GetLocalTensionPayload) -> ExternResult<LocalT
     let mut total_initial = 0f32;
     let mut total_effective = 0f32;
     let mut oldest_link_age_secs: Option<i64> = None;
+    let mut forward_stamp = ForwardStampDisclosure::none_at(now_secs);
     for record in query(
         ChainQueryFilter::new()
             .action_type(ActionType::CreateLink)
@@ -10849,6 +11344,11 @@ pub fn get_local_tension(payload: GetLocalTensionPayload) -> ExternResult<LocalT
         }
         let age = now_secs - created_at_secs;
         oldest_link_age_secs = Some(oldest_link_age_secs.map_or(age, |o: i64| o.max(age)));
+        // No reinforcements here on purpose — see
+        // `ConductanceTension::forward_stamp`. Passing an empty slice keeps
+        // the figures produced by the one pure core rather than by a second
+        // count of the same thing.
+        forward_stamp.absorb(&forward_stamp_disclosure(created_at_secs, &[], now_secs));
     }
     let conductance = ConductanceTension {
         links_examined,
@@ -10858,6 +11358,7 @@ pub fn get_local_tension(payload: GetLocalTensionPayload) -> ExternResult<LocalT
         total_initial,
         total_effective,
         oldest_link_age_secs,
+        forward_stamp,
     };
 
     let chain_length = query(ChainQueryFilter::new())?.len() as u32;
