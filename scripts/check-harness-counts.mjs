@@ -264,6 +264,10 @@ const EXEMPT = {
   'peer-signal': 'the four typed PeerSignal variants are round-tripped in a loop, '
     + 'so 19 call sites run 21 checks — measured. The suite table said 22, which '
     + 'was neither number, and is corrected to the measured 21.',
+  'forward-stamp-disclosure': 'five of its checks sit in a shared checkInvariants '
+    + 'helper called six times over the six disclosures it reads, so 37 call sites '
+    + 'run 62 checks — measured on the 2026-12-11 run, all green. Same shape as '
+    + 'domain-index above: the suite table cites the run.',
 };
 
 /** Every "`scripts/live-verify/<name>.mjs`, N checks" claim in README.md.
