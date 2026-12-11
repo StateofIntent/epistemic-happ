@@ -88,6 +88,22 @@
 //       worth knowing before trusting them: a disclosure that reports nothing
 //       is internally consistent. The invariants catch an incoherent
 //       disclosure, never a blind one.
+//
+//   BOTH ARE IN `scripts/injection-ledger/records.ndjson` AS ids A AND B, so
+//   all ten reds resolve to call sites by string equality rather than living
+//   in prose — which is the whole point of that mechanism (item 1.21: a red
+//   check's identity recoverable by a tool, not only by a human reading a
+//   sentence).
+//
+// ⛔ WHY THIS FILE PRINTS `PASS:` AND NOT `ok  :`, MEASURED RATHER THAN
+//    STYLED. It was written in the `ok  :` style it inherited from
+//    `forward-clock.mjs`, and the first ledger record came back *"1 red of an
+//    UNRECORDED TOTAL (the capture carried no greens)"*: the resolver reads
+//    `PASS:`/`FAIL:` lines, so an `ok`-printing harness records its reds and
+//    loses its denominator. One character fixed it here. `clock-skew-reveal`
+//    and `forward-clock` still print `ok  :` — their reds would record and
+//    their totals would not, which is worth knowing before reading a ledger
+//    figure for either.
 // ---------------------------------------------------------------------------
 // Run: scripts/run-clock-skew-probe.sh scripts/live-verify/forward-stamp-disclosure.mjs
 // (that wrapper owns the clock and the sandbox; this file cannot run without it)
@@ -107,7 +123,7 @@ const SLACK_SECS = 600;        // the probe's own wall-clock drift between phase
 let failures = 0;
 const log = (...a) => console.log(...a);
 const check = (label, cond, detail) => {
-  log(`  ${cond ? 'ok  ' : 'FAIL'}: ${label}`);
+  log(`  ${cond ? 'PASS' : 'FAIL'}: ${label}`);
   if (!cond) { failures++; if (detail) log(`        ${detail}`); }
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
