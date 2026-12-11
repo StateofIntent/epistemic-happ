@@ -1,0 +1,24 @@
+{
+  "schema": "pilot-throne-watch/null-model-prediction@1",
+  "written_at": "2026-12-11T22:40:00.000Z",
+  "git_head": "c13465f0b2261c279815c5c49499971ea19a9649",
+  "instrument": "scripts/pilot-node/root-set-metrics.mjs",
+  "what_this_adds": "a SECOND null baseline for the same three statistics \u2014 one that preserves BOTH margins of the reader x root incidence matrix (every reader's root-set size AND every root's citation count) by checkerboard swap randomisation, where the existing null preserves only the reader margin and draws roots UNIFORMLY from the observed universe.",
+  "why_pre_registered": "3.11g and 631: the prediction is fixed and hashed before the measurement, so a result cannot be a tuned one. This file changes NO threshold \u2014 the three alarm lines stay exactly as hashed in 2026-12-07T15-23-59-000Z-pilot-throne-watch.json. It adds a second control and predicts what that control will do.",
+  "where_the_method_comes_from": "Volume II 11.380 (11 December 2026), which corrected its own earlier null: the published clustering excess that survived 11.359's null was explained by a PER-RUN density null conditioning on each run's own local type mix, and the earlier null had missed it BY AVERAGING POSITIONS ACROSS RUNS. The analogue here is exact. Row 8.148 credited this tree's Jaccard median as the one statistic that survived its null (p = 0.004, false-alarm rate 1.7% on the monoculture fixture) because it is not an extremum. But the null it survived draws roots uniformly, so it assumes every root is equally likely to be chosen. If some roots are simply well known, independent readers will agree at a rate the uniform null never generates, and the survival is an artifact of the null rather than evidence of coordination.",
+  "the_prediction": {
+    "p1_the_surviving_alarm_loses_its_significance_on_the_monoculture_fixture": "the Jaccard median's empirical p-value on fixture A (mono) will RISE ABOVE 0.05 under the margin-preserving null, where it is 0.004 under the uniform null. Mechanism: in a monoculture the root popularity distribution IS the monoculture \u2014 a root cited by all five readers has degree 5 in a five-reader matrix and EVERY margin-preserving configuration must place it in all five sets \u2014 so conditioning on popularity conditions on the evidence and the agreement stops being surprising.",
+    "p2_the_control_in_the_other_direction_the_pilot_shape_must_NOT_inflate": "at the pilot's own shape (15 readers, 5 roots each, a 30-root universe, drawn independently) the Jaccard median's false-alarm rate under the margin-preserving null will stay BELOW 10%, close to its uniform-null value. Mechanism: independent uniform draws produce near-flat root margins, so with nothing for the second null to condition on the two nulls nearly coincide. Without this half, P1 would be consistent with a null that simply inflates every p-value and measures nothing.",
+    "p3_the_two_extremum_alarms_stay_vacuous": "the concentration false-alarm rate on fixture A stays at or near 1.000 and the Nakamoto false-alarm rate at pilot shape stays at or near 1.000 under the new null too. 8.148's finding about extrema does not depend on which null is used, and a second null that changed it would indicate a defect in the new sampler rather than a new finding."
+  },
+  "what_a_fail_would_mean": {
+    "if_p1_fails": "the Jaccard median survives BOTH nulls, and 8.148's credit to it was better founded than this file expects \u2014 3.11g's pre-registered statistic is then the strongest of the three by a second independent control, and the luck recorded in 8.148 was better luck than stated.",
+    "if_p2_fails": "the margin-preserving null is too conservative to be informative at pilot scale and must be reported as a diagnostic rather than a control; a null that alarms on independent draws is measuring its own sampler."
+  },
+  "what_this_does_not_claim": [
+    "that either null is the right one. A margin-preserving null CONDITIONS ON ROOT POPULARITY, which is the very thing a capture event would produce \u2014 so it is conservative by construction and can hide real capture. Both nulls are therefore reported together, always, and neither is presented as the control.",
+    "that any threshold should move. All three are hashed and this file moves none.",
+    "anything about whether a root is honest. By Invariant 1 this instrument computes no score over people."
+  ],
+  "method_detail": "checkerboard (curveball-class) swaps on the binary reader x root incidence matrix: find reader i holding root a and not b, reader j holding root b and not a, then exchange. Each swap preserves both margins exactly. Burn-in then one sample per draw, from the same seeded LCG stream the existing null uses, so both are deterministic and reproducible."
+}

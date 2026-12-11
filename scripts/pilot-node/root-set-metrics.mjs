@@ -242,6 +242,154 @@ function sampleWithout(pool, k, rnd) {
   return a.slice(0, take);
 }
 
+// ============================================================================
+// THE SECOND NULL — AND WHY ONE NULL WAS NOT ENOUGH, imported 2026-12-11.
+//
+// WHERE THIS COMES FROM. Volume II §11.380 corrected its own earlier null. The
+// published clustering excess that SURVIVED §11.359's null — the null row 8.148
+// imported, and whose lesson about extrema fired on this very file — was then
+// explained by a PER-RUN density null that conditions on each run's own local
+// mix, because the earlier null had missed the structure BY AVERAGING ACROSS
+// RUNS. A null is a model, and a second null is how you find out which parts of
+// a result belonged to the first one.
+//
+// THE ANALOGUE HERE IS EXACT, AND IT LANDS ON THE ONE STATISTIC 8.148
+// CREDITED. `nullBaseline` above draws each reader's roots UNIFORMLY from the
+// observed universe: it preserves how many roots each reader chose and throws
+// away how often each ROOT was chosen. So it assumes every root is equally
+// likely to be picked — and if some roots are simply well known, independent
+// readers agree at a rate that null can never generate, and a significant
+// Jaccard median means "these roots have unequal popularity" rather than
+// "these readers coordinated".
+//
+// WHAT THIS ONE PRESERVES. Both margins of the reader x root incidence matrix:
+// every reader's root-set size AND every root's citation count. Checkerboard
+// (curveball-class) swaps do it exactly — reader i holds root a and not b,
+// reader j holds b and not a, exchange them — so every sample has the observed
+// popularity profile and the observed set sizes, and the only thing destroyed
+// is WHICH readers agree with WHICH.
+//
+// ⛔⛔ IT IS NOT THE RIGHT NULL EITHER, AND THAT IS THE POINT RATHER THAN A
+// CAVEAT. A margin-preserving null CONDITIONS ON ROOT POPULARITY — and a
+// capture event is precisely a thing that makes one root popular. So this null
+// is conservative by construction and can hide the very event the instrument
+// watches for, exactly as the uniform null can manufacture it. NEITHER is the
+// control. Both are reported, always, side by side: the pair brackets the
+// answer, and the gap between them is the part of the reading that depends on
+// what you were willing to assume. A report carrying one null would be a
+// report that had chosen its assumption silently.
+//
+// PRE-REGISTERED BEFORE IT WAS RUN:
+// docs/predictions/2026-12-11T22-40-00-000Z-throne-watch-margin-preserving-null.json
+// ============================================================================
+
+/** One margin-preserving randomisation of a reader x root incidence structure.
+ *
+ *  `swaps` checkerboard exchanges from the given stream. Both margins are exact
+ *  invariants of every swap, so no sample can drift: a run that returned a
+ *  different popularity profile would be a defect, and the selftest asserts
+ *  both margins directly rather than trusting this comment. */
+function marginPreservingDraw(sets, participants, rnd, swaps) {
+  const held = participants.map((p) => new Set(sets[p]));
+  for (let s = 0; s < swaps; s += 1) {
+    const i = Math.floor(rnd() * participants.length);
+    const j = Math.floor(rnd() * participants.length);
+    if (i === j) continue;
+    // Roots one holds and the other does not — the only exchanges that keep
+    // every root's citation count fixed.
+    const onlyI = [...held[i]].filter((r) => !held[j].has(r));
+    const onlyJ = [...held[j]].filter((r) => !held[i].has(r));
+    if (!onlyI.length || !onlyJ.length) continue;
+    const a = onlyI[Math.floor(rnd() * onlyI.length)];
+    const b = onlyJ[Math.floor(rnd() * onlyJ.length)];
+    held[i].delete(a); held[i].add(b);
+    held[j].delete(b); held[j].add(a);
+  }
+  const out = {};
+  participants.forEach((p, i) => { out[p] = [...held[i]]; });
+  return out;
+}
+
+/** The same three statistics under the margin-preserving null — see THE SECOND
+ *  NULL above. Same return shape as `nullBaseline`, so a reader comparing the
+ *  two is comparing like with like, and same seeded stream, so both are
+ *  deterministic.
+ *
+ *  Returns null on the same inputs `nullBaseline` returns null on, and
+ *  additionally reports `root_popularity`, because the whole difference between
+ *  the two nulls is what that profile looks like: flat margins mean the two
+ *  nulls coincide and the comparison is empty, which a reader must be able to
+ *  see rather than infer. */
+export function nullBaselineMarginPreserving(rootSets, { draws = 2000, seed = 20261209, swaps = 0 } = {}) {
+  const participants = Object.keys(rootSets);
+  const universe = [...new Set(participants.flatMap((p) => rootSets[p]))];
+  if (!participants.length || !universe.length) return null;
+
+  const popularity = universe
+    .map((r) => participants.filter((p) => new Set(rootSets[p]).has(r)).length)
+    .sort((a, b) => b - a);
+  // Enough swaps to mix: scale with the number of incidences rather than a
+  // constant, so a larger input is not under-randomised by a figure chosen for
+  // a small fixture.
+  const incidences = participants.reduce((n, p) => n + new Set(rootSets[p]).size, 0);
+  const nSwaps = swaps > 0 ? swaps : Math.max(200, incidences * 20);
+
+  const rnd = lcg(seed);
+  const conc = []; const jac = []; const nak = [];
+  let concAlarms = 0; let jacAlarms = 0; let nakAlarms = 0;
+  for (let d = 0; d < draws; d += 1) {
+    const m = measure(marginPreservingDraw(rootSets, participants, rnd, nSwaps));
+    if (m.max_single_root_concentration !== null) conc.push(m.max_single_root_concentration);
+    if (m.jaccard_median !== null) jac.push(m.jaccard_median);
+    if (m.nakamoto_coefficient !== null) nak.push(m.nakamoto_coefficient);
+    if (m.alarms.concentration) concAlarms += 1;
+    if (m.alarms.jaccard) jacAlarms += 1;
+    if (m.alarms.nakamoto) nakAlarms += 1;
+  }
+
+  const observed = measure(rootSets);
+  const pAtLeast = (xs, v) => (v === null || !xs.length
+    ? null : xs.filter((x) => x >= v).length / xs.length);
+  const pAtMost = (xs, v) => (v === null || !xs.length
+    ? null : xs.filter((x) => x <= v).length / xs.length);
+
+  return {
+    null_model: 'margin-preserving (reader set sizes AND root citation counts fixed)',
+    draws,
+    swaps_per_draw: nSwaps,
+    universe_size: universe.length,
+    root_set_sizes: participants.map((p) => new Set(rootSets[p]).size),
+    /** The profile this null conditions on, and therefore the profile it cannot
+     *  find surprising. Flat means the two nulls agree. */
+    root_popularity: popularity,
+    concentration: {
+      null_mean: mean(conc),
+      null_median: median(conc),
+      observed: observed.max_single_root_concentration,
+      p_value: pAtLeast(conc, observed.max_single_root_concentration),
+      false_alarm_rate: concAlarms / draws,
+    },
+    jaccard_median: {
+      null_mean: mean(jac),
+      null_median: median(jac),
+      observed: observed.jaccard_median,
+      p_value: pAtLeast(jac, observed.jaccard_median),
+      false_alarm_rate: jacAlarms / draws,
+    },
+    // `nakamoto`, not `nakamoto_coefficient` — the key `nullBaseline` uses.
+    // This block claims the same return shape, so the keys have to match or a
+    // caller comparing the two nulls reads `undefined` for one of them, which
+    // is what the first run of the comparison script did.
+    nakamoto: {
+      null_mean: mean(nak),
+      null_median: median(nak),
+      observed: observed.nakamoto_coefficient,
+      p_value: pAtMost(nak, observed.nakamoto_coefficient),
+      false_alarm_rate: nakAlarms / draws,
+    },
+  };
+}
+
 /** The null distribution of all three statistics, plus the FALSE-ALARM RATE of
  *  each pre-registered threshold at this shape of input.
  *
@@ -422,6 +570,42 @@ function render(m) {
     lines.push('     coordinating — Volume II §11.359 found published peaks reproduced by');
     lines.push('     exchangeable labels alone. A high reading with a high p-value is chance.)');
   }
+  if (m.null_baseline_margins) {
+    const g = m.null_baseline_margins;
+    const p = (x) => (x === null ? 'n/a' : x.toFixed(3));
+    lines.push('');
+    lines.push(`  AND AGAINST A SECOND NULL THAT ALSO HOLDS ROOT POPULARITY FIXED (${g.draws} draws,`);
+    lines.push('  both margins preserved — every reader\'s set size AND every root\'s citation count):');
+    lines.push(`    root popularity    [${g.root_popularity.join(', ')}]  ← what this null cannot find surprising`);
+    lines.push(`    max single-root    null mean ${pct(g.concentration.null_mean)}`
+      + `   p = ${p(g.concentration.p_value)}`
+      + `   false-alarm rate ${pct(g.concentration.false_alarm_rate)}`);
+    lines.push(`    Jaccard median     null mean ${pct(g.jaccard_median.null_mean)}`
+      + `   p = ${p(g.jaccard_median.p_value)}`
+      + `   false-alarm rate ${pct(g.jaccard_median.false_alarm_rate)}`);
+    lines.push(`    Nakamoto coeff     null mean ${g.nakamoto.null_mean === null ? 'n/a' : g.nakamoto.null_mean.toFixed(2)}`
+      + `   p = ${p(g.nakamoto.p_value)}`
+      + `   false-alarm rate ${pct(g.nakamoto.false_alarm_rate)}`);
+    lines.push('    (NEITHER NULL IS THE CONTROL. The first assumes every root equally likely,');
+    lines.push('     so it manufactures agreement as evidence; this one conditions on popularity,');
+    lines.push('     which is what a capture event PRODUCES, so it can hide one. The gap between');
+    lines.push('     the two is the part of this reading that depends on what you assumed.');
+    lines.push('     Measured on the monoculture fixture: p = 0.004 under the first and a point');
+    lines.push('     mass at the observation under this one. Method: Volume II §11.380.)');
+    const flat = new Set(g.root_popularity).size === 1;
+    if (flat) {
+      lines.push('    ⛔ The popularity profile is FLAT, so the two nulls coincide and this');
+      lines.push('       comparison is empty — not a second opinion, the same one twice.');
+    }
+    const degenerate = g.jaccard_median.observed !== null
+      && g.jaccard_median.null_mean !== null
+      && Math.abs(g.jaccard_median.null_mean - g.jaccard_median.observed) < 1e-9;
+    if (degenerate) {
+      lines.push('    ⛔ This null is DEGENERATE on this input — its distribution is a point mass');
+      lines.push('       at the observed Jaccard median, so it can neither confirm nor deny');
+      lines.push('       coordination here: the popularity profile already IS the pattern.');
+    }
+  }
   lines.push('');
   lines.push(m.any_alarm
     ? '  VERDICT: reference concentration is high — the throne-watch is the finding, not a failure.'
@@ -544,6 +728,64 @@ async function selftest() {
   check('null baseline: and the Jaccard median false-alarms rarely (< 10%)',
     mb.jaccard_median.false_alarm_rate < 0.1, true);
 
+  //     ⛔⛔ AND THAT CREDIT DOES NOT SURVIVE A SECOND NULL — MEASURED
+  //     2026-12-11, PRE-REGISTERED IN
+  //     docs/predictions/2026-12-11T22-40-00-000Z-throne-watch-margin-preserving-null.json
+  //     AND ALL THREE PREDICTIONS HELD, the first in a STRONGER form than was
+  //     predicted. See THE SECOND NULL above for where the method comes from
+  //     (§11.380 correcting §11.359's own null, the null 8.148 imported).
+  //
+  //     Fixture A's root popularity profile is [5,5,5,5,1,1,1,1,1]: four roots
+  //     chosen by all five readers. Hold that profile fixed — which is what a
+  //     margin-preserving null does — and the Jaccard median has NO VARIANCE
+  //     LEFT AT ALL. The only exchanges available swap the five unique roots
+  //     between readers, and that cannot move any pair's overlap, so the null
+  //     distribution is a POINT MASS at 0.667, exactly the observed value:
+  //     null mean 0.667, p = 1.000, false-alarm rate 1.000, against the
+  //     uniform null's 0.400 / p = 0.004 / 1.7%.
+  //
+  //     SO THE HONEST STATEMENT IS NEITHER OF THE TWO ON OFFER. 8.148 said the
+  //     Jaccard median is what survives; the uniform null manufactures that
+  //     survival by assuming every root equally likely, and the margin null
+  //     annihilates it by conditioning on the very profile the monoculture
+  //     consists of. On this fixture the statistic carries no information
+  //     about coordination in either direction, because THE MONOCULTURE IS THE
+  //     POPULARITY PROFILE. What the pair of nulls brackets is not a p-value
+  //     but the question's own ill-posedness at this shape of input.
+  const mg = nullBaselineMarginPreserving(mono, { draws: 400 });
+  check('second null: it reports on the monoculture fixture', mg !== null, true);
+  check('second null: the popularity profile it conditions on is the one measured '
+    + '— four roots at five readers each',
+  mg.root_popularity.slice(0, 4).join(','), '5,5,5,5');
+  check('second null: P1 HELD — the Jaccard median is NOT significant under it '
+    + '(p > 0.05) where it was p = 0.004 under the uniform null',
+  mg.jaccard_median.p_value > 0.05, true);
+  check('second null: and it is DEGENERATE here, a point mass at the observed '
+    + 'value — null mean equals the observation to 1e-12',
+  Math.abs(mg.jaccard_median.null_mean - mg.jaccard_median.observed) < 1e-12, true);
+  check('second null: so the pre-registered Jaccard line false-alarms ALWAYS at '
+    + 'this shape, against 1.7% under the uniform null',
+  mg.jaccard_median.false_alarm_rate === 1, true);
+  check('second null: P3 HELD — the concentration extremum is vacuous under this '
+    + 'null too (false-alarm rate 1.000), so 8.148 does not depend on the null',
+  mg.concentration.false_alarm_rate === 1, true);
+
+  //     THE SAMPLER'S OWN INVARIANTS, asserted rather than commented: a swap
+  //     that moved either margin would make every figure above meaningless,
+  //     and it would look exactly like a result.
+  const mgSets = marginPreservingDraw(mono, Object.keys(mono), lcg(4242), 500);
+  const popOf = (sets) => {
+    const uni = [...new Set(Object.values(sets).flat())].sort();
+    return uni.map((r) => Object.keys(sets).filter((k) => sets[k].includes(r)).length).sort((a, b) => b - a).join(',');
+  };
+  const sizesOf = (sets) => Object.keys(sets).map((k) => new Set(sets[k]).size).join(',');
+  check('second null: a randomised draw preserves every ROOT\'s citation count',
+    popOf(mgSets), popOf(mono));
+  check('second null: and every READER\'s root-set size', sizesOf(mgSets), sizesOf(mono));
+  check('second null: while actually changing the assignment (it is not the '
+    + 'identity — the unique roots moved between readers)',
+  JSON.stringify(mgSets) !== JSON.stringify(mono), true);
+
   //     ⛔ THE PILOT-SHAPED CONTROL, AND IT IS THE ONE THAT MATTERS MOST: 15
   //     readers, 5 roots each, a 30-root universe, drawn independently — zero
   //     coordination by construction. The Nakamoto alarm fires on 100% of such
@@ -627,6 +869,11 @@ if (!IS_MAIN) {
   // The null baseline rides along in every report — not behind a flag, for the
   // reflector-watch's reason: a control nobody runs is a control nobody has.
   m.null_baseline = nullBaseline(rootSets);
+  // BOTH nulls, always, for the reason THE SECOND NULL section gives: each one
+  // assumes away something the other keeps, so a report carrying one has chosen
+  // its assumption silently. Measured 2026-12-11: on the monoculture fixture
+  // they disagree completely (p = 0.004 against a point mass at the observation).
+  m.null_baseline_margins = nullBaselineMarginPreserving(rootSets);
   if (process.argv.includes('--json')) console.log(JSON.stringify(m, null, 2));
   else console.log(render(m));
   process.exit(0); // a measurement, not a gate

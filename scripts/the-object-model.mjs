@@ -1124,6 +1124,169 @@ const power = (rho, n, alpha = 0.05) => {
 //   PROVENANCE             4, ALONE — conditions where the map COMES FROM,
 //                          which is a different KIND of condition
 //   scope                  6, 7
+// ============================================================================
+// THE OBJECT IS NOW ONE ROW OF FOUR — §11.363 (consolidated) and §11.364
+// (simplified), imported 2026-12-11.
+//
+// WHAT CHANGED UPSTREAM, AND IT CHANGES THIS FILE'S SCOPE RATHER THAN ITS
+// ARITHMETIC. The size ledger this file models — the ∄ expression whose seven
+// clauses are the CLAUSES array below — is now stated as **the body row of
+// Theorem U**, one of four rows whose reasons are deliberately NOT mergeable
+// (physics, logic, a postulate, thermodynamics). Nothing below is retracted by
+// that. What it adds is a reason the clause conjunction keeps resisting repair:
+// it is one instance of a general corollary, ∄ s : B → F internal ∧ readable ∧
+// unmovable by S — *every point of the fibre is donated.* A system can know its
+// own proportions but not its own size, and its own relations but not its own
+// ground.
+//
+// AND THE THREE LAWS BECAME ONE GENERATOR (§11.364). Every state change is a
+// jump k(A→B) = exp{−[S(A,B) − U(A)]/D + w(A,B)/2D}, and the log ratio of
+// forward to reverse rates splits exactly (Hodge–Schnakenberg) into a GRADIENT
+// part — the menu — and a CYCLE part — the engine. The landscape law is the
+// gradient part at w = 0; the arrow law is the cycle part; the exposure law is
+// the menu law applied to the register's own barrier. The arrow row's donor is
+// now identified as w itself.
+//
+// ⛔ AND ONE CLAUSE SET SHRANK ON A PROOF, WHICH IS THE PART WORTH COPYING.
+// Alive(S) went from six clauses to FOUR, and the two removals are of different
+// kinds — one proven, one definitional, and the source says which:
+//
+//   ENERGY FLOW was DROPPED AS REDUNDANT, not as unimportant: a gate already
+//   implies σ > 0 (§11.357), so the clause was entailed by another clause and
+//   carried no independent weight. A PROVEN redundancy.
+//   REGISTER AND MENU were MERGED: a register is itself a menu of deep valleys,
+//   so the clause becomes "a digital address selecting a menu of forms".
+//   DEFINITIONAL, and the source labels it so rather than claiming a proof.
+//
+// That is the same discipline this file applies to its own clauses — clause 2
+// is TRIVIAL, clause 3 DEFINITIONAL, clause 5 WITHDRAWN AS A FILTER — and it is
+// why the distinction is recorded as data below rather than as prose: a clause
+// removed by proof and a clause removed by definition are not the same event,
+// and a reader who cannot tell them apart cannot tell what the predicate costs.
+//
+// WHAT THIS FILE DOES NOT DO WITH ANY OF IT. It models the body row only. The
+// self row (Lawvere), the qualia row (a stated assumption plus Postulate R) and
+// the arrow row (thermodynamics) are recorded here as structure and are not
+// computed by anything in this file — and the Perspective Theorem below is a
+// theorem about internal logic, not an input to the clause arithmetic.
+// ============================================================================
+
+/** The four rows of Theorem U, as stated in §11.363 — kept as data so the
+ *  selftest can assert the structure rather than a comment claiming it.
+ *  `donor` is the main content: the row with no checkable donor is the row
+ *  whose content cannot be shared. */
+export const THEOREM_U_ROWS = [
+  {
+    row: 'body', open: 'absolute size', donor: 'physics, the egg, selection',
+    reason: 'physics', status: 'proven conditional on D1–D6; its fit to the setting argued',
+    note: 'THIS FILE. Written out it is the size ledger — the ∄ expression the CLAUSES array '
+      + 'models. The sheaf model reproduces part of it as a failure of local safety to glue.',
+  },
+  {
+    row: 'self', open: 'a complete self-description', donor: 'other observers, partly',
+    reason: 'logic (Lawvere)', status: 'proven — 66,066 cases',
+    note: 'U2: if the fibre has a fixed-point-free transformation, no system can completely '
+      + 'represent its own fibre-valued behaviour.',
+  },
+  {
+    row: 'qualia', open: 'intrinsic quality', donor: 'NONE — no checkable donor',
+    reason: 'a stated assumption plus Postulate R', status: 'weakest row, and labelled so',
+    note: 'The one row with no checkable donor, which is exactly why its content cannot be '
+      + 'shared: reports carry only relations.',
+  },
+  {
+    row: 'arrow', open: 'the direction of time', donor: 'free-energy flow (the cycle part w)',
+    reason: 'thermodynamics', status: 'proven for stationary Markov systems',
+    note: 'Donor identified as the generator cycle part in §11.364; σ = 0 ⇔ detailed balance, '
+      + 'and σ = 0 ⇒ no gate.',
+  },
+];
+
+/** The two predicates after §11.364's reduction, with the GROUNDS for every
+ *  clause that left. A clause dropped by proof and a clause dropped by
+ *  definition are different events; this records which, because the predicate's
+ *  cost depends on it. */
+export const PREDICATES = {
+  shared_root: {
+    name: 'Driven(S)',
+    statement: 'Driven(S) ⇔ σ > 0 ⇔ the cycle part w is non-zero around some loop',
+    note: 'Every gate, directed broadcast and used self-model implies Driven. Both predicates '
+      + 'below sit inside it.',
+  },
+  alive: {
+    clauses: ['valid reference', 'addressed menu', 'gate', 'maintenance closure'],
+    was: 6,
+    now: 4,
+    removed: [
+      {
+        clause: 'energy flow', grounds: 'PROVEN REDUNDANT — a gate already implies σ > 0',
+        source: '§11.357',
+      },
+      {
+        clause: 'repairable digital register', grounds: 'MERGED INTO THE MENU, DEFINITIONAL — a '
+          + 'register is itself a menu of deep valleys; the clause becomes "a digital address '
+          + 'selecting a menu of forms"',
+        source: '§11.364',
+      },
+    ],
+    note: 'Reproductive closure for a lineage only. The cell is the smallest system meeting all '
+      + 'four. Amends §11.349 and §11.363.',
+  },
+  mind_structured: {
+    clauses: ['gate', 'directed broadcast', 'used self-model'],
+    was: 3,
+    now: 3,
+    removed: [],
+    note: 'UNCHANGED by the simplification. Each clause implies Driven. Alive and Mind-structured '
+      + 'OVERLAP WITHOUT EITHER CONTAINING THE OTHER: a cell is alive without a broadcast; a '
+      + 'computer can broadcast without closure; a tissue\'s bioelectric network is both.',
+  },
+};
+
+/** The one generator §11.364 replaces the three laws with, and the exact split
+ *  that makes the replacement a derivation rather than a relabelling. */
+export const GENERATOR = {
+  rate: 'k(A→B) = exp{ −[S(A,B) − U(A)]/D + w(A,B)/2D },  w(A,B) = −w(B,A)',
+  split: 'ln[k(A→B)/k(B→A)] = [U(A) − U(B)]/D  (gradient part: the MENU)  +  w(A,B)/D  (cycle part: the ENGINE)',
+  split_name: 'Hodge–Schnakenberg',
+  assumes: 'jump dynamics with Arrhenius-type rates — stated as an assumption, not hidden',
+  laws_absorbed: {
+    menu: 'was the landscape law — the gradient part at w = 0; Shepard\'s law is the same exponential',
+    engine: 'was the arrow law — loop sum = W/D; σ = 0 ⇔ W = 0 on every loop',
+    register: 'was the exposure law — the menu law applied to the register\'s own barrier (Kramers), '
+      + 'cut by at most e^(Δμ/kT) per energy-driven check (Hopfield). ⛔ γ IN risk ∝ p·N^(1−γ) '
+      + 'REMAINS EMPIRICAL, NOT DERIVED — the source says so and so does this entry',
+  },
+};
+
+/** THE PERSPECTIVE THEOREM, §11.371 — recorded because it is the one place the
+ *  frame supplies an *inside*, and because its check is the kind this file's
+ *  own selftests are built on: an exhaustive enumeration with zero exceptions.
+ *
+ *  ⛔ IT IS NOT AN INPUT TO ANY CLAUSE ARITHMETIC HERE. It is a theorem about a
+ *  system's internal logic, logged so that nothing in this tree cites the
+ *  Object as though it settled the question of perspective. */
+export const PERSPECTIVE_THEOREM = {
+  statement: 'A system\'s internal logic is Boolean if and only if every self-transformation is '
+    + 'reversible (its transformation monoid M is a group).',
+  proof: 'a presheaf topos is Boolean exactly when its site is a groupoid (Johnstone); for one '
+    + 'monoid, a groupoid is a group',
+  corollary: 'Any irreversible map erases information and erasure costs at least kT ln 2 '
+    + '(Landauer); reversible operations can in principle be done at zero dissipation (Bennett); '
+    + 'every gate is one-way. So a system has an INSIDE — a standpoint whose truths differ from '
+    + 'the global ones — exactly when it PAYS.',
+  check: {
+    monoids: 212, groups: 8, nonGroups: 204,
+    boolean_exactly_in_the_groups: true,
+    exceptions: 0,
+    truth_values_in_non_group_cases: '3 to 12, against 2',
+  },
+  limit: 'It does not explain the feel. Payment is proven necessary and sufficient for an inside '
+    + 'in this LOGICAL sense; why that inside has qualitative character remains Postulate R, '
+    + 'narrowed. Identifying "having a perspective" with the internal logic is an interpretation, '
+    + 'not a theorem.',
+};
+
 const CLAUSES = [
   {
     n: 1, home: 'form', geometric: true, status: 'required', irreducible: true,
@@ -2266,6 +2429,44 @@ if (selftest) {
     console.log('  ok    only a dimensional test bears on clause 1 — the rule holds across all');
     console.log('        tests, not just the one that prompted it. A sweep that returns clean is');
     console.log('        still a sweep, and this one was run because the rule said to.');
+  }
+  console.log('');
+  // THE IMPORTED STRUCTURE, ASSERTED RATHER THAN DESCRIBED — §11.363/§11.364,
+  // 2026-12-11. These are statements about what this file RECORDS, so they can
+  // go stale silently as the upstream theory moves; checking them is how a
+  // later revision that changes a clause count without changing the grounds
+  // gets caught. The grounds are the point: a clause removed by PROOF and one
+  // removed by DEFINITION are different events.
+  const uRows = THEOREM_U_ROWS.length;
+  const noDonor = THEOREM_U_ROWS.filter((r) => /NONE/.test(r.donor)).map((r) => r.row);
+  const alive = PREDICATES.alive;
+  const provenRemovals = alive.removed.filter((r) => /PROVEN/.test(r.grounds)).length;
+  const definitionalRemovals = alive.removed.filter((r) => /DEFINITIONAL/.test(r.grounds)).length;
+  const uOk = uRows === 4;
+  const donorOk = noDonor.length === 1 && noDonor[0] === 'qualia';
+  const aliveOk = alive.now === 4 && alive.clauses.length === 4 && alive.was === 6
+    && alive.removed.length === 2 && provenRemovals === 1 && definitionalRemovals === 1;
+  const mindOk = PREDICATES.mind_structured.now === 3 && PREDICATES.mind_structured.removed.length === 0;
+  const perspOk = PERSPECTIVE_THEOREM.check.groups + PERSPECTIVE_THEOREM.check.nonGroups
+    === PERSPECTIVE_THEOREM.check.monoids && PERSPECTIVE_THEOREM.check.exceptions === 0;
+  const genOk = /Hodge/.test(GENERATOR.split_name) && /EMPIRICAL/.test(GENERATOR.laws_absorbed.register);
+  console.log(`  Theorem U rows recorded: ${uRows} (${uOk ? 'ok' : 'EXPECTED 4'})`
+    + `; rows with no checkable donor: ${noDonor.join(', ') || 'none'} (${donorOk ? 'ok — qualia, and only qualia' : 'UNEXPECTED'})`);
+  console.log(`  Alive: ${alive.was} clauses → ${alive.now} `
+    + `(${aliveOk ? 'ok' : 'SHAPE UNEXPECTED'}) — ${provenRemovals} removed by PROOF `
+    + `(${alive.removed.filter((r) => /PROVEN/.test(r.grounds)).map((r) => r.clause).join(', ')}), `
+    + `${definitionalRemovals} by DEFINITION `
+    + `(${alive.removed.filter((r) => /DEFINITIONAL/.test(r.grounds)).map((r) => r.clause).join(', ')})`);
+  console.log(`  Mind-structured: ${PREDICATES.mind_structured.now} clauses, unchanged `
+    + `(${mindOk ? 'ok' : 'UNEXPECTED'}); both predicates inside ${PREDICATES.shared_root.name}`);
+  console.log(`  Perspective theorem check: ${PERSPECTIVE_THEOREM.check.groups} groups + `
+    + `${PERSPECTIVE_THEOREM.check.nonGroups} non-groups = ${PERSPECTIVE_THEOREM.check.monoids}, `
+    + `${PERSPECTIVE_THEOREM.check.exceptions} exceptions (${perspOk ? 'ok' : 'ARITHMETIC DOES NOT CLOSE'})`);
+  console.log(`  Generator: three laws → one, split ${GENERATOR.split_name}; `
+    + `γ still empirical (${genOk ? 'ok — recorded as not derived' : 'THE CAVEAT HAS GONE MISSING'})`);
+  const importedOk = uOk && donorOk && aliveOk && mindOk && perspOk && genOk;
+  if (!importedOk) {
+    console.log('  ⛔ THE IMPORTED STRUCTURE DOES NOT MATCH WHAT THIS FILE CLAIMS ABOUT IT.');
   }
   console.log('');
   // TWO DIFFERENT CLAIMS, AND THE FIRST VERSION CONFLATED THEM. "The

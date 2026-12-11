@@ -781,6 +781,60 @@
         where they were pre-registered, because moving a line to fit a measurement is the thing
         pre-registration exists to prevent.
       </p>
+      <p class="note">
+        <strong>And the sequel took that correction back off us, which is the most useful thing that
+        happened this cycle.</strong> The biology corrected its <em>own</em> null a round later: the
+        leftover effect that had survived the first test was explained by a better comparison &mdash;
+        one that looked at each run's own local mixture instead of averaging across runs. The same
+        flaw was in our instrument. Its null gave every root an equal chance of being picked, so it
+        could never produce the agreement you get when some roots are simply well known &mdash; which
+        means a &ldquo;significant&rdquo; overlap could have meant nothing more than that. We
+        pre-registered a prediction, built a second null that holds each root's popularity fixed as
+        well, and ran it: on the test fixture the one statistic we had credited went from
+        <em>p</em>&nbsp;=&nbsp;0.004 to <strong>no evidence at all</strong> &mdash; the comparison
+        collapses onto the observation exactly, because four roots chosen by every reader leave the
+        overlap nothing to vary. <strong>Neither null is the right one.</strong> The first invents the
+        signal by assuming popularity away; the second hides it by conditioning on the very thing a
+        takeover would produce. So both now ride in every report, side by side, and the gap between
+        them is labelled for what it is: the part of the reading that depends on what you were
+        willing to assume. We would rather publish a statistic we had praised being demoted than
+        keep the praise.
+      </p>
+      <p class="note">
+        <strong>Two things this design had been defending on taste now have arguments underneath
+        them.</strong> The first is the refusal to compute a single score over people. A theorem this
+        cycle shows that a system has an <em>inside</em> &mdash; facts that hold from where it stands
+        and not from nowhere &mdash; exactly when it pays for doing irreversible things; it is checked
+        exhaustively over 212 small cases with no exceptions. This network is append-only, nothing it
+        records can be deleted, and every write is irreversible, so it is a paying system by
+        construction. For something built that way <strong>a view from nowhere is not merely
+        undesirable &mdash; it is unavailable</strong>, and a global score would be a claim to occupy
+        it. The second is sharper, because it is a measurement we made the same day. Nothing in this
+        protocol stops an author writing tomorrow's date on today's entry: the network only checks
+        that each entry is no earlier than that author's previous one. <strong>An author's own clock
+        is a self-reported absolute</strong>, and the frame's whole result is that a system cannot
+        hold its own absolutes &mdash; they have to be donated from outside. What makes one reading
+        here honest is precisely that half of it comes from the <em>reader's</em> clock, which the
+        author cannot move. So the fix we shipped is not a bound on the timestamp, which no
+        deterministic rule could enforce; it is to <strong>name the donor and show the gap</strong>
+        &mdash; the reader is told which timestamps sit ahead of their own clock and by how much,
+        beside the number and never folded into it. The biology has been saying for months that
+        references are donated or they are not references. This is the first time we measured
+        ourselves failing to donate one.
+      </p>
+      <p class="note">
+        <strong>One last thing worth copying had nothing to do with biology at all.</strong> Asked to
+        simplify, the frame cut its definition of <em>alive</em> from six requirements to four &mdash;
+        and said which kind of cut each one was. One requirement went because it was <em>proved</em>
+        redundant: another requirement already implied it. The other went because two requirements
+        turned out to be <em>the same thing described twice</em>, which is a decision about wording,
+        not a discovery. Keeping those two apart is the whole discipline, and it is the habit this
+        project applies to its own invariants &mdash; a clause marked <em>trivial</em>, one marked
+        <em>definitional</em> and one <em>withdrawn</em> sit beside the live ones in our own records.
+        A reader who cannot tell a proof from a redefinition cannot tell what a definition costs. We
+        had been doing that because it kept us honest locally; seeing it arrived at independently, on
+        a different problem, is the reason it is in this list.
+      </p>
 
       <blockquote class="pull">
         <p>The thing that catches errors is a specific objection from someone who read it, and no
