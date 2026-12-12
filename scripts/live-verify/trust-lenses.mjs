@@ -46,6 +46,36 @@
 //   Regression injected: applying a lens by default rather than when the user aims one.
 //   Result: five FAILs — the §4.4 violation this whole file exists to catch.
 //
+// AND THE FOUR DEPTH PROBES ARE NOW WATCHED TOO — 2026-12-12, on a clean
+// sandbox each time, every run recorded through
+// `scripts/injection-ledger/ledger.mjs` so a red check's identity is
+// machine-recoverable rather than only readable here (item 1.21):
+//
+//   A  `depth > 0` reverted to `depth > 1` in renderLensBanner — the ORIGINAL
+//      defect, corrected upstream 2026-12-06.        → 1 red, the 1-hop arm.
+//   B  the hops field's `min` reverted to '1' — the pre-614 form, in which
+//      direct-only was inexpressible.                → 1 red, the min arm.
+//   C  the builder's depth hint stripped of the cost it states — the pre-1.39
+//      control that said nothing.                    → 1 red, the hint arm.
+//   D  the 2-hop note's clause softened from "has no vouch from your roots"
+//      to "is reached indirectly".                   → 1 red, the 2-hop arm.
+//   E  the depth deleted from the banner's POLICY SENTENCE.
+//      ⛔ FIRST RUN: NOTHING WENT RED. See the vacuity note at section 3.
+//      After the repair: 2 reds, the section-3 and section-5a depth arms.
+//
+// ⛔ AND E IS THE ONE THAT PAID. A–D each failed for their own reason on the
+// first try, which is the comfortable outcome and tests the probe no further.
+// E FAILED TO FAIL, and that is what exposed two probes asserting a property
+// of a PARENT element that a CHILD already satisfied. No amount of green would
+// have surfaced it; only an injection that should have reddened and did not.
+//
+// ⛔ THIS FILE'S OWN PREREQ IS NOT ENFORCED, MEASURED THE SAME DAY. A second
+// run against a sandbox the first run had already used produced a FAIL in an
+// unrelated section ("the vouch affordance is offered for another member")
+// which vanished on a fresh one. The prereq below says CLEAN; nothing checks
+// it, so a dirty rerun can manufacture a failure that is about state rather
+// than about code. Clean between runs, always.
+//
 // Re-check it the same way if you change what this file asserts: inject,
 // watch it go red, restore, watch it go green.
 // ---------------------------------------------------------------------------
@@ -354,9 +384,17 @@ async function main() {
     await page.waitForTimeout(2500);
 
     const banner = await page.locator('[data-testid="lens-banner"]').first().innerText();
+    // ⛔ THE DEPTH ASSERTION READS THE POLICY SENTENCE, NOT THE WHOLE BANNER.
+    // `lens-depth-widened` is a CHILD of `lens-banner` and names the depth
+    // itself, so matching /N hops?/ against the banner's innerText was
+    // satisfied by the widened note — which the probe below already asserts.
+    // MEASURED 2026-12-12 by deleting the depth from the policy sentence:
+    // every check in this file still passed. A probe that cannot fail while
+    // its neighbour passes is not a probe.
+    const policyLine = await page.locator('[data-testid="lens-banner-policy"]').first().innerText();
     check('the banner says a lens is applied', /trust lens is applied/i.test(banner));
     check('and names the threshold and depth it was aimed with',
-      /at least 1 attester/i.test(banner) && /1 hop/i.test(banner));
+      /at least 1 attester/i.test(policyLine) && /1 hop/i.test(policyLine));
     check('and says plainly that this is the user\'s question, not a protocol verdict',
       /not the protocol/i.test(banner));
     // ⛔ THIS PROBE ASSERTED THE FALSEHOOD AND IS INVERTED, 2026-12-06. It read
@@ -448,16 +486,17 @@ async function main() {
       /does not pass/i.test(a2After));
 
     // ---------------------------------------------------------------------
-    // ⛔ THE FOUR DEPTH PROBES IN THIS FILE HAVE NOT BEEN WATCHED FAILING.
-    // Every other check here earned its place by being seen to fail (see
-    // NEGATIVE EVIDENCE at the top). These were written alongside the UI
-    // change they check and no sandbox was available to run them, so they
-    // are unproven in the one way this harness treats as mandatory.
+    // ✅ THE FOUR DEPTH PROBES ARE WATCHED AS OF 2026-12-12 — injections A–E
+    // in the NEGATIVE EVIDENCE block at the top, all recorded in the ledger.
     //
-    // The specific thing to watch on the first real run: whether clicking
-    // lens-toggle reopens the BUILDER while a lens is already active. If it
-    // collapses the banner instead, section 5a will time out rather than
-    // fail honestly, and the fix is to clear the lens before reopening.
+    // ⛔ THE RISK THIS BLOCK USED TO NAME IS SETTLED AND IT WAS A FALSE ALARM:
+    // "whether clicking lens-toggle reopens the BUILDER while a lens is
+    // already active. If it collapses the banner instead, section 5a will
+    // time out rather than fail honestly." It does not, and the code says
+    // why without needing the run: `applyLens` calls
+    // `lensBuilderOpen.delete(key)`, so the builder is CLOSED when section 5a
+    // clicks the toggle, and the banner renders on `activeLens`
+    // INDEPENDENTLY of whether the builder is open. Both render together.
     // ---------------------------------------------------------------------
     log('\n=== 5a. At two hops the banner still says the lens is wider than it reads ===');
     await page.locator('[data-testid="lens-toggle"]').first().click();
@@ -472,7 +511,7 @@ async function main() {
       await widened.count() === 1
       && /no vouch\s+from your roots/i.test(await widened.innerText()));
     check('and the banner still names the depth it was aimed with',
-      /2 hops/i.test(await page.locator('[data-testid="lens-banner"]').first().innerText()));
+      /2 hops/i.test(await page.locator('[data-testid="lens-banner-policy"]').first().innerText()));
 
     log('\n=== 6. Removing the lens returns to the neutral read ===');
     await page.locator('[data-testid="lens-clear"]').first().click();
