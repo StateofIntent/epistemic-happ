@@ -383,7 +383,12 @@ async function main() {
     await page.waitForSelector('[data-testid="lens-banner"]', { timeout: 20000 });
     await page.waitForTimeout(2500);
 
-    const banner = await page.locator('[data-testid="lens-banner"]').first().innerText();
+    // ⛔ NO CONTAINER READ HERE ANY MORE. Every assertion in this section names
+    // a phrase that lives in the POLICY SENTENCE, so each reads that element.
+    // The `lens-banner` innerText read this line used to perform is gone
+    // rather than left unused: a container read kept around is the thing
+    // `check-container-assertions.mjs` exists to list.
+    //
     // ⛔ THE DEPTH ASSERTION READS THE POLICY SENTENCE, NOT THE WHOLE BANNER.
     // `lens-depth-widened` is a CHILD of `lens-banner` and names the depth
     // itself, so matching /N hops?/ against the banner's innerText was
@@ -392,11 +397,17 @@ async function main() {
     // every check in this file still passed. A probe that cannot fail while
     // its neighbour passes is not a probe.
     const policyLine = await page.locator('[data-testid="lens-banner-policy"]').first().innerText();
-    check('the banner says a lens is applied', /trust lens is applied/i.test(banner));
+    // Both of these name phrases that live in the POLICY SENTENCE, so they
+    // read it — the same repair as the depth arms, applied to their
+    // neighbours after `check-container-assertions.mjs` listed this container
+    // read for review. Neither was vacuous (each phrase has one home, so a
+    // deletion still reds it); reading the element they are about is simply
+    // what the labels claim.
+    check('the banner says a lens is applied', /trust lens is applied/i.test(policyLine));
     check('and names the threshold and depth it was aimed with',
       /at least 1 attester/i.test(policyLine) && /1 hop/i.test(policyLine));
     check('and says plainly that this is the user\'s question, not a protocol verdict',
-      /not the protocol/i.test(banner));
+      /not the protocol/i.test(policyLine));
     // ⛔ THIS PROBE ASSERTED THE FALSEHOOD AND IS INVERTED, 2026-12-06. It read
     // "at 1 hop it carries no wider-than-it-reads note, because at 1 hop that
     // is false" — but `max_depth > 0` recurses, so at 1 the chain already runs
