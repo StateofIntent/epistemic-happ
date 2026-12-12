@@ -529,6 +529,13 @@ jobs:
       # SPEC §5.24 leaves available, since no deterministic check can exist
       # (`hdi` has no *now*) and the coordinator runs on the adversary's own
       # machine. 13 arms, no conductor. Two of them are NEGATIVE assertions and
+      # The log is also HASH-CHAINED as of row 8.156, and three arms assert that
+      # backdating, reordering and dropping an entry each break the chain —
+      # because the perspective theorem (ledger cell 764-result, PROVEN AND
+      # CHECKED) says a REWRITABLE log is a reversible structure and therefore
+      # no standpoint at all, which is a stronger reason for append-only than
+      # the engineering one it was built for. A fourth arm asserts the LIMIT: a
+      # pre-chain log is not tampered, or every upgrade would false-alarm.
       # that is why this runs in CI rather than once by hand: the arm proving a
       # 30-day forward stamp buys NO observed age is the build plan's own
       # falsifier, and the arm proving the SUM of observed age grows with key
