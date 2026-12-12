@@ -3190,6 +3190,57 @@ console.log('  confirmable by nothing. Hence items accumulate failed searches in
 console.log('  converging on a proof, and the ceiling is always *not yet falsified across an');
 console.log('  enumerated candidate set*.');
 console.log('');
+// ---------------------------------------------------------------------------
+// ROW 8.76's `[M]`: THE SCOPE LINE BESIDE THE NEGATIVE, AND IT IS PRINTED
+// BESIDE THE CEILING RATHER THAN FILED IN A COMMENT.
+//
+// 8.76's remedy, in its own words: "the document must be able to NAME the
+// factorisations it did not search, and its list is marked explicitly
+// incomplete." That row prices the failure mode as *the worst available here*
+// — a negative held confidently over a search space narrower than the claim it
+// supported — and records that it HAD ALREADY HAPPENED: the inquiry catalogued
+// exogenous LENGTHS, widened to quantities whose dimension contains L, and
+// never enumerated exogenous TIMES, so `L = v × T` was never tested while the
+// ∄ was stated over everything.
+//
+// ⛔ WHY IT IS DECLARED DATA AND NOT PROSE, which is a change from what 8.76's
+// owner cell proposed. That cell said a scope line "is prose, and nothing
+// mechanical can tell a stated scope from an unstated one". True for the
+// CONTENT and false for the PRESENCE — exactly the split row 8.78's
+// `routesTried` just used. A list cannot be checked for being the right list,
+// but an EMPTY list, or a ceiling printed with no list beside it, is
+// mechanically detectable. So the arm asserts presence and non-emptiness, says
+// in its own output that it cannot check correctness, and the list is marked
+// INCOMPLETE as 8.76 requires.
+const NOT_SEARCHED = [
+  { shape: 'L = v × T', why: 'two carriers, NO COUNTS — a velocity and a time. The instance that '
+      + 'exposed the rule: exogenous TIMES were never enumerated while the ∄ was stated over '
+      + 'everything, and a FALSE external claim found it in an afternoon' },
+  { shape: 'numerator coordinate unnamed', why: 'row 8.74\'s fourth slot, NOT YET INSTANTIATED — '
+      + '"the orbit is narrow" without saying narrow in WHAT' },
+  { shape: 'three-carrier and higher factorisations', why: 'never enumerated at all; the catalogue '
+      + 'widened from lengths to dimension-contains-L, which is a widening of the QUANTITY and not '
+      + 'of the ARITY' },
+];
+console.log('  ⛔ ROW 8.76 — THE SEARCH SPACE THIS NEGATIVE DID NOT COVER, named so the ceiling');
+console.log('  above is a bounded claim rather than a confident one:');
+for (const n of NOT_SEARCHED) {
+  console.log(`    · ${n.shape}`);
+  console.log(`        ${n.why}`);
+}
+console.log(`    THE LIST IS EXPLICITLY INCOMPLETE — ${NOT_SEARCHED.length} named, and naming them`);
+console.log('    does not bound how many are unnamed. That is the honest form: a negative that');
+console.log('    can say what it did not look at, not one that claims to have looked everywhere.');
+if (NOT_SEARCHED.length === 0) {
+  console.log('    FAIL: the ceiling is printed with an EMPTY scope list, which is the');
+  console.log('    unstated-scope defect 8.76 exists to prevent.');
+  process.exitCode = 1;
+}
+console.log('    ⛔ WHAT THIS ARM CANNOT DO, and 8.76\'s owner cell is right about it: check that');
+console.log('    the list is the RIGHT list. Nothing mechanical tells a stated scope from a');
+console.log('    sufficient one. It checks PRESENCE and NON-EMPTINESS, which is the half that');
+console.log('    is decidable — the same split row 8.78\'s routesTried uses.');
+console.log('');
 console.log('  CO-FAILURES, over the same 18: clauses 1, 3 and 6 co-fail with NOTHING; clause 7');
 console.log('  fails only 2 of 18 so carries no signal; the recurring pairs are {2,4,5} twice,');
 console.log('  2-5 three times and 2-4 twice, where the 2-5 trade is precision-or-geometry.');
@@ -3500,11 +3551,44 @@ const CUTOFF = 2 ** -BRACKET_BITS;
 // either tree, so its clause-2 strength is unknown, and writing `[]` there would
 // manufacture a row. The whole point of the column is that one honest hole in it
 // turns out to carry the open question (Theorem 3 below).
+// ---------------------------------------------------------------------------
+// ROW 8.78's `[M]`: A `c4: 'pass'` IS AN ENUMERATION, NOT AN ABSENCE.
+//
+// The clause-4 harness once set every molecular constant to delta = 0 and
+// marked it *exact — no genetic access*, which reads NO GENETIC ACCESS as NO
+// ACCESS. The clause quantifies over the organism's REACH, not its genome, and
+// ONE BOND settled it: O-H is 0.9572 A gas-phase and moves in water, so an
+// organism reaches a molecular quantity by setting its own local conditions.
+// `l_mol` carries that correction already (c4 all `fail`, the ENVIRONMENT route
+// named in its note). THIS BLOCK GENERALISES IT so the next `pass` cannot
+// silently mean "I only checked the sequence."
+//
+// THE VOCABULARY IS THE FILE'S OWN, not a new one: the reach was widened on
+// 2026-12-01 to `sequence U environment` (see CLAUSES, 'reach = sequence U
+// environment'), and that widening "changed VERDICTS and not wording."
+//
+// ⛔ WHAT `routesTried` MAY CONTAIN, AND WHY MOST OF IT IS `null`. Only routes
+// THE ENTRY'S OWN NOTE ALREADY NAMES are recorded. The table's header warns
+// that "inventing their vectors to make a table look complete is the defect row
+// 8.90 names", and that applies hardest here: writing `environment: rejected`
+// for the egg because it sounds right would manufacture a biological claim to
+// make a gate go green. So `null` means UNSCORED — the same convention `fails:
+// null` already uses — and the selftest below REPORTS those rather than
+// accepting them. Its first run is therefore a MEASUREMENT of how many passes
+// in this tree are enumerations, not a clean sweep.
+const ROUTES = ['sequence', 'environment'];
+
 const REACH_CANDIDATES = [
   { q: 'a₀ (control)', delta: 0.0000, s2: 'neither', fails: [2],
+    // Both routes rejected and the note states the general reason, which is
+    // what makes this a control rather than an omission.
+    routesTried: { sequence: 'rejected', environment: 'rejected' },
     c4: ['pass', 'pass', 'pass', 'pass'],
     note: 'no organism at any reach moves a physical constant' },
   { q: 'egg', delta: 0.0167, s2: 'S₂↑', r: [0.2, 0.3], cvTarget: 0.04,
+    // The note names only the sequence route ('cannot change the egg it came
+    // from'). Whether local conditions reach a provisioned egg is UNSCORED.
+    routesTried: { sequence: 'rejected', environment: null },
     cvSource: 'human adult stature — the TARGET dimension, and the figure the inquiry has carried; '
       + 'provenance recorded here because Theorem 2 makes the verdict monotone in it',
     fails: [2],
@@ -3519,6 +3603,8 @@ const REACH_CANDIDATES = [
   // squared is exactly the shared-term equivocation row 8.95 names, and the two
   // candidates would otherwise look like one column.
   { q: 'womb', delta: 0.0450, s2: 'S₂↑', r2: [0.31, 0.38], cvTarget: 0.04,
+    // Same shape as the egg: the note rejects the sequence route only.
+    routesTried: { sequence: 'rejected', environment: null },
     cvSource: 'human adult stature, as for the egg — and by Theorem 2 it is not an input: '
       + 'the threshold form needs no CV_target at all',
     fails: [2],
@@ -3527,6 +3613,11 @@ const REACH_CANDIDATES = [
       + 'STRENGTH at 2.8-2.9×: it explains 41.3% of the r² the bracket requires, against the '
       + 'egg\'s 9.8% — four times better and still a failure, which is the point' },
   { q: 'geological aperture', delta: 0.2400, s2: 'S₂⁺', fails: [4],
+    // ⛔ THE SHARPEST HOLE IN THE TABLE. Its note argues from WHAT IS OUTSIDE
+    // an individual/lineage/clade -- a reach argument -- and names no route at
+    // all, while hydrodynamic sorting is exactly the kind of local-conditions
+    // quantity the O-H bond case says is reachable.
+    routesTried: { sequence: null, environment: null },
     c4: ['pass', 'pass', 'pass', 'fail'],
     note: 'hydrodynamic sorting is outside an individual, a lineage and a clade — and NOT outside the biosphere, which makes carbonate sand and bioturbates everything else' },
   { q: 'L*', delta: 0.3810, s2: 'S₂⁺', fails: [4],
@@ -3612,6 +3703,61 @@ for (const c of REACH_CANDIDATES) {
   console.log(`  ${c.q.padEnd(22)} ${marks}  ${c.delta.toFixed(4)}  ${(factor === 0 ? 'passes' : `${factor.toFixed(1)}×`).padStart(9)}  ${c.s2.padEnd(8)}  ${vec}`);
 }
 console.log('');
+// ---------------------------------------------------------------------------
+// ROW 8.78 MECHANISED: AN UNJUSTIFIED `pass` IS AN ENUMERATION WEARING THE
+// SHAPE OF AN ABSENCE.
+//
+// A `fail` at a reach NAMES the route that reached the quantity, so it needs no
+// justification — something got in. A `pass` is the universally quantified
+// claim NOTHING gets in, and the harness that once wrote *exact — no genetic
+// access* made it by checking ONE route. So: every reach where a candidate
+// passes must be backed by at least one route RECORDED AS REJECTED.
+//
+// ⛔ THIS ARM IS DESIGNED TO BE RED ON ITS FIRST RUN, AND THAT IS THE
+// MEASUREMENT RATHER THAN A BUG. `routesTried` is filled in only where the
+// entry's own note already names the route, because the table's own header
+// warns that inventing vectors "to make a table look complete is the defect
+// row 8.90 names". Three of the four pass-carrying candidates therefore carry
+// `environment: null`, and the geological aperture carries BOTH null — its note
+// argues from what is outside an individual/lineage/clade, which is a REACH
+// argument, and names no route at all.
+//
+// WHY IT REPORTS RATHER THAN EXITS. The gap is in the SOURCE's evidence, not in
+// this file's logic, and `CLAUSE_4_IS_INVARIANT` is not in question. Exiting
+// non-zero here would make a biological hole look like a code defect and would
+// red the whole instrument over something no code change can close. The count
+// is printed as a figure so it can go stale loudly instead of silently.
+const UNJUSTIFIED = [];
+for (const c of REACH_CANDIDATES) {
+  const passes = c.c4.filter((v) => v === 'pass').length;
+  if (passes === 0) continue;
+  const tried = c.routesTried ?? null;
+  const rejected = tried ? ROUTES.filter((r) => tried[r] === 'rejected') : [];
+  const unscored = tried ? ROUTES.filter((r) => tried[r] === null) : ROUTES;
+  if (rejected.length === 0 || unscored.length > 0) {
+    UNJUSTIFIED.push({ q: c.q, passes, rejected, unscored, none: !tried });
+  }
+}
+console.log('  ROW 8.78 — IS EACH `pass` AN ABSENCE OR AN ENUMERATION? A `pass` claims');
+console.log('  NOTHING reaches the quantity, so it owes at least one route tried and');
+console.log('  rejected. A `fail` owes nothing: it already names the route that got in.');
+const passCarrying = REACH_CANDIDATES.filter((c) => c.c4.includes('pass'));
+console.log(`    candidates with at least one \`pass\`: ${passCarrying.length}`);
+console.log(`    of those, passes NOT fully justified by a tried route: ${UNJUSTIFIED.length}`);
+for (const u of UNJUSTIFIED) {
+  console.log(`      ${u.q.padEnd(22)} ${u.passes} pass(es)  rejected: ${u.rejected.length ? u.rejected.join(', ') : 'NONE'}` +
+    `  UNSCORED: ${u.unscored.join(', ')}`);
+}
+console.log(`    ⛔ ${UNJUSTIFIED.length === 0
+  ? 'every pass names a rejected route — the vacuous-zero reading is closed here'
+  : `${UNJUSTIFIED.length} of ${passCarrying.length} rest on a reach argument with at least one route UNSCORED. ` +
+    'The O-H bond (0.9572 Å gas-phase, moving in water) is why that is not a formality: ' +
+    'the ENVIRONMENT route is exactly the one the original harness never tried, and it ' +
+    'overturned ℓ_mol from exempt to failing at every reach.'}`);
+console.log('    NOT A CODE DEFECT AND NOT EXIT-GATED: the hole is in the evidence, and');
+console.log('    filling it would mean inventing a biological claim to go green (8.90).');
+console.log('');
+
 const violations = monotonicityViolations(REACH_CANDIDATES);
 console.log(`  THEOREM 1 CHECKED AGAINST THE TABLE: ${violations.length === 0 ? 'no violations — no candidate passes wider than it passes narrow' : `${violations.length} VIOLATION(S)`}`);
 for (const v of violations) console.log(`    FAIL: ${v}`);
