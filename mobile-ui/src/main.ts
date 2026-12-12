@@ -6058,6 +6058,16 @@ function renderLensBanner(membrane: DecodedRecord<Membrane>, policy: Attestation
 
   const text = document.createElement('p');
   text.className = 'lens-banner-text';
+  // ⛔ ITS OWN TESTID, ADDED 2026-12-12, AND THE REASON IS A MEASURED VACUITY.
+  // `lens-depth-widened` below is a CHILD of `lens-banner`, so the banner's
+  // innerText contains the widened note's text — which itself names the depth
+  // ("than “2 hops” suggests"). Two probes in `trust-lenses.mjs`
+  // asserted that THE BANNER names the depth it was aimed with by matching
+  // /N hops?/ against the whole subtree, and both were therefore satisfied by
+  // the widened note alone, which a THIRD probe already asserts. Measured by
+  // deleting the depth from this very sentence: every check still passed.
+  // The probes now read this element, so they assert the sentence they name.
+  text.dataset.testid = 'lens-banner-policy';
   const roots = policy.require_attestation_from?.length ?? 0;
   const depth = policy.max_attestation_depth ?? 0;  // item 614: default is direct-only (0 hops)
   text.textContent =
