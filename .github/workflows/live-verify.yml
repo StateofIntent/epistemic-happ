@@ -452,6 +452,17 @@ jobs:
       - name: independence residual — rank-1 semantics, the null, the cost dial
         run: node scripts/independence-residual.mjs --selftest
 
+      # The strategic attacker (row 1.44; the build plan's §1.5). Only the
+      # SELFTEST gates, and it gates two things worth keeping red-able: the
+      # DERIVED optimal target (argmax π/outdeg, read off the PPR update
+      # itself) must beat argmax π once out-degree varies, and the flow bound
+      # π(S) ≤ ((1−α)/α)·in(S) must hold under strategic targeting with
+      # splitting still neutral. The in(S) formula in this file was wrong on
+      # its first write — it carried a spurious (1−α) — and the arm caught it,
+      # which is the reason to assert a theorem you already believe.
+      - name: strategic attacker — the derived target, the bound, splitting
+        run: node scripts/strategic-attacker-sweep.mjs --selftest
+
       # The flash-attack sim (3.11n's pre-registered run, row 3.11v). Only
       # the SELFTEST gates: it pins the JS mirror of decay_factor and the
       # two-ratchet admission to the same values the Rust unit tests pin, so
