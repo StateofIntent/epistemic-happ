@@ -3190,6 +3190,57 @@ console.log('  confirmable by nothing. Hence items accumulate failed searches in
 console.log('  converging on a proof, and the ceiling is always *not yet falsified across an');
 console.log('  enumerated candidate set*.');
 console.log('');
+// ---------------------------------------------------------------------------
+// ROW 8.76's `[M]`: THE SCOPE LINE BESIDE THE NEGATIVE, AND IT IS PRINTED
+// BESIDE THE CEILING RATHER THAN FILED IN A COMMENT.
+//
+// 8.76's remedy, in its own words: "the document must be able to NAME the
+// factorisations it did not search, and its list is marked explicitly
+// incomplete." That row prices the failure mode as *the worst available here*
+// — a negative held confidently over a search space narrower than the claim it
+// supported — and records that it HAD ALREADY HAPPENED: the inquiry catalogued
+// exogenous LENGTHS, widened to quantities whose dimension contains L, and
+// never enumerated exogenous TIMES, so `L = v × T` was never tested while the
+// ∄ was stated over everything.
+//
+// ⛔ WHY IT IS DECLARED DATA AND NOT PROSE, which is a change from what 8.76's
+// owner cell proposed. That cell said a scope line "is prose, and nothing
+// mechanical can tell a stated scope from an unstated one". True for the
+// CONTENT and false for the PRESENCE — exactly the split row 8.78's
+// `routesTried` just used. A list cannot be checked for being the right list,
+// but an EMPTY list, or a ceiling printed with no list beside it, is
+// mechanically detectable. So the arm asserts presence and non-emptiness, says
+// in its own output that it cannot check correctness, and the list is marked
+// INCOMPLETE as 8.76 requires.
+const NOT_SEARCHED = [
+  { shape: 'L = v × T', why: 'two carriers, NO COUNTS — a velocity and a time. The instance that '
+      + 'exposed the rule: exogenous TIMES were never enumerated while the ∄ was stated over '
+      + 'everything, and a FALSE external claim found it in an afternoon' },
+  { shape: 'numerator coordinate unnamed', why: 'row 8.74\'s fourth slot, NOT YET INSTANTIATED — '
+      + '"the orbit is narrow" without saying narrow in WHAT' },
+  { shape: 'three-carrier and higher factorisations', why: 'never enumerated at all; the catalogue '
+      + 'widened from lengths to dimension-contains-L, which is a widening of the QUANTITY and not '
+      + 'of the ARITY' },
+];
+console.log('  ⛔ ROW 8.76 — THE SEARCH SPACE THIS NEGATIVE DID NOT COVER, named so the ceiling');
+console.log('  above is a bounded claim rather than a confident one:');
+for (const n of NOT_SEARCHED) {
+  console.log(`    · ${n.shape}`);
+  console.log(`        ${n.why}`);
+}
+console.log(`    THE LIST IS EXPLICITLY INCOMPLETE — ${NOT_SEARCHED.length} named, and naming them`);
+console.log('    does not bound how many are unnamed. That is the honest form: a negative that');
+console.log('    can say what it did not look at, not one that claims to have looked everywhere.');
+if (NOT_SEARCHED.length === 0) {
+  console.log('    FAIL: the ceiling is printed with an EMPTY scope list, which is the');
+  console.log('    unstated-scope defect 8.76 exists to prevent.');
+  process.exitCode = 1;
+}
+console.log('    ⛔ WHAT THIS ARM CANNOT DO, and 8.76\'s owner cell is right about it: check that');
+console.log('    the list is the RIGHT list. Nothing mechanical tells a stated scope from a');
+console.log('    sufficient one. It checks PRESENCE and NON-EMPTINESS, which is the half that');
+console.log('    is decidable — the same split row 8.78\'s routesTried uses.');
+console.log('');
 console.log('  CO-FAILURES, over the same 18: clauses 1, 3 and 6 co-fail with NOTHING; clause 7');
 console.log('  fails only 2 of 18 so carries no signal; the recurring pairs are {2,4,5} twice,');
 console.log('  2-5 three times and 2-4 twice, where the 2-5 trade is precision-or-geometry.');
