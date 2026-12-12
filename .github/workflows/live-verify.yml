@@ -523,6 +523,17 @@ jobs:
       # the count is anchor-free while the ORIENTATION is not.
       - name: independent voices — the Menger bound, size- and shape-invariance
         run: node scripts/independent-voices.mjs --selftest
+
+      # The stage decay shape (row 1.52), row 8.158's [M]. Only the SELFTEST
+      # gates, and it gates the FITTER rather than the verdict, because the
+      # verdict is a measurement that was allowed to come out either way — and
+      # it came out against the row that asked for it. Five arms: a true
+      # exponential fits at R² > 0.999 and recovers ln(0.5); a straight line
+      # does NOT fit; a flat series has slope 0; and fewer than three positive
+      # points returns null rather than a fit, which is what stopped the
+      # happ's own arm being reported as a decay when it is a cliff.
+      - name: stage decay shape — the fitter, not the verdict
+        run: node scripts/stage-decay-shape.mjs --selftest
       # The observed-time log (row 1.42; the build plan's §1.1). The primitive
       # row 3.11s names as the blocker on every coordination detector — "peer
       # validation receipts, never author-set timestamps" — and the only answer
