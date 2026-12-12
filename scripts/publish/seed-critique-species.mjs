@@ -128,7 +128,13 @@ if (!process.argv[1] || !process.argv[1].endsWith('seed-critique-species.mjs')) 
   const { AdminWebsocket, AppWebsocket, CellType } = await import('@holochain/client');
   const adminUrl = val('--admin', 'ws://localhost:8889');
   const appId = val('--app-id', 'epistemic-resonance-happ');
-  const admin = await AdminWebsocket.connect({ url: new URL(adminUrl), wsClientOptions: { origin: '*' } });
+  // ⛔ ORIGINS ARE NOT ALWAYS '*'. A sandbox from `scripts/sandbox.sh` allows
+  // any origin; the SHIPPED DESKTOP does not — its admin interface allows
+  // `kangaroo` and its app interface `webhapp://webhappwindow`, read off
+  // `conductor-config.yaml` and `listAppInterfaces`. A connect with the wrong
+  // origin is refused, so publishing as a real participant needs these.
+  const adminOrigin = val('--origin', '*');
+  const admin = await AdminWebsocket.connect({ url: new URL(adminUrl), wsClientOptions: { origin: adminOrigin } });
   const apps = await admin.listApps({});
   const app = apps.find((a) => a.installed_app_id === appId);
   if (!app) { console.error(`app ${appId} not installed at ${adminUrl}`); process.exit(2); }
@@ -136,15 +142,26 @@ if (!process.argv[1] || !process.argv[1].endsWith('seed-critique-species.mjs')) 
   for (const cells of Object.values(app.cell_info))
     for (const c of cells) if (c?.type === CellType.Provisioned) cellId = c.value.cell_id;
   await admin.authorizeSigningCredentials(cellId);
-  const ifaces = await admin.listAppInterfaces();
-  const port = ifaces[0]?.port ?? ifaces[0];
+  // ⛔ ATTACH OUR OWN APP INTERFACE RATHER THAN BORROW THE DESKTOP'S. Reusing
+  // the window's interface would mean matching its origin exactly and sharing
+  // a channel the app is using; attaching one is additive, scoped to this run,
+  // and leaves the running client untouched.
+  const attached = await admin.attachAppInterface({ allowed_origins: 'seed-species' });
+  const port = attached?.port ?? attached;
   const { token } = await admin.issueAppAuthenticationToken({ installed_app_id: appId });
-  const appWs = await AppWebsocket.connect({ url: new URL(`ws://127.0.0.1:${port}`), token, wsClientOptions: { origin: '*' } });
+  const appWs = await AppWebsocket.connect({ url: new URL(`ws://127.0.0.1:${port}`), token, wsClientOptions: { origin: 'seed-species' } });
   const me = cellId[1];
+  const b64 = (u8) => Buffer.from(u8).toString('base64');
+  // ⛔ THE THREE PRE-CHECKS, PRINTED BEFORE THE WRITE RATHER THAN ASSUMED.
+  // A permanent entry on a shared DHT is worth three lines of output: which
+  // network it lands on, whose key signs it, and whether the timestamp is in
+  // the century it should be.
+  console.log(`DNA        ${b64(cellId[0])}`);
+  console.log(`proposer   ${b64(me)}`);
   const species = premiseSpecies(me);
   console.log(`created_at ${species.created_at} → ${new Date(species.created_at * 1000).toISOString()}`);
   const hash = await appWs.callZome({
-    role_name: 'epistemic', zome_name: 'epistemic_coordinator',
+    role_name: val('--role', 'epistemic'), zome_name: 'epistemic_coordinator',
     fn_name: 'create_critique_species', payload: species,
   }, 60000);
   console.log(`CritiqueSpecies created: ${Buffer.from(hash).toString('base64')}`);
