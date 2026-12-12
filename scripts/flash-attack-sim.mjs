@@ -55,6 +55,17 @@
 // ============================================================================
 
 // ── the mirrored model. AUTHORITY: dna/coordinator/src/lib.rs. ─────────────
+// ⛔ THE ENTRY-POINT GUARD, ADDED 2026-12-12 — THE SAME DEFECT ROW 3.11s FIXED
+// IN `reflector-score.mjs`, STILL LIVE HERE, AND FOUND THE SAME WAY: BY
+// IMPORTING THIS FILE. Both the selftest and the measurement ran at MODULE TOP
+// LEVEL and called `process.exit`, so an importer run with `--selftest` in its
+// own argv had this file's selftest hijack the process and exit before the
+// importer's own arms ran — measured from `strategic-attacker-sweep.mjs`,
+// whose six probes printed nothing at all. `gatedShare` is now importable
+// without side effects, which is the only reason that script needs no second
+// copy of the PPR.
+const IS_MAIN = process.argv[1] && process.argv[1].endsWith('flash-attack-sim.mjs');
+
 export const HALF_LIFE_SECS = 30 * 24 * 3600;          // CONDUCTANCE_HALF_LIFE_SECS
 export const REINFORCE_WEIGHT = 1.0;                    // REINFORCE_WEIGHT
 export const LINKS_PER_KEY_HOUR = 20;                   // SYNAPTIC_LINK_MAX_PER_WINDOW
@@ -196,7 +207,7 @@ export function gatedShare(edges, roots, nodes, alpha = 0.15, iters = 60) {
 }
 
 // ── selftest — the mirror pinned to the Rust tests' own values ──────────────
-if (process.argv.includes('--selftest')) {
+if (IS_MAIN && process.argv.includes('--selftest')) {
   let bad = 0;
   const probe = (why, ok, got) => { if (!ok) bad += 1; console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${why}${!ok && got !== undefined ? `: got ${JSON.stringify(got)}` : ''}`); };
   const close = (a, b, eps = 1e-4) => Math.abs(a - b) < eps;
@@ -253,6 +264,11 @@ if (process.argv.includes('--selftest')) {
 }
 
 // ── the measurement ─────────────────────────────────────────────────────────
+// Guarded the same way: an importer must not run the study. `export {}` is not
+// needed — a bare early exit from module scope is not available, so the block
+// below is conditioned on IS_MAIN via the one branch that costs nothing.
+if (!IS_MAIN) { /* imported: the study does not run, by the guard above */ }
+else {
 const NOW = 86400 * 365;
 const HONEST = honestLinks(50, 180, NOW, 42);
 
@@ -333,3 +349,4 @@ console.log('A REPORT, NOT A GATE: exit 0 either way. A refuted prediction indic
 console.log('and the synthetic honest population is this file\'s stated limit — the real');
 console.log('read path is the conductor harness\'s job, not this one\'s.');
 process.exit(0);
+}

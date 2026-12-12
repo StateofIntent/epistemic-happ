@@ -127,7 +127,16 @@ export function reflectWithPower(observations) {
 // --------------------------------------------------------------------------
 // Deterministic generators. No Math.random anywhere: a test whose verdict
 // moves between runs cannot be cited, and this one is meant to be cited.
-function lcg(seed) {
+//
+// ⛔ EXPORTED 2026-12-12 so `independence-residual.mjs` draws from THIS
+// generator rather than carrying a second copy. It is exported rather than
+// re-implemented because this primitive has a measured defect attached to it
+// (row 3.11s): nearby-seed streams with the same multiplier are CORRELATED,
+// the difference evolving as a^n·Δseed, which once flagged an honest pair as
+// reflectors. The rule that defect produced — ONE stream, drawn
+// unconditionally — is a property of how callers use it, so a second copy
+// would be a second place for that rule to be forgotten.
+export function lcg(seed) {
   let s = seed >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }

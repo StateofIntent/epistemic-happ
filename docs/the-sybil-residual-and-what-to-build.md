@@ -439,6 +439,14 @@ that already yields *roots must change slowly*.
 three constants.** It is the most elegant idea in this file and the most likely
 to hand an attacker the reader's own dial.
 
+⛔ **P5 RAN (2026-12-12, row 1.44) AND IT SAYS α IS NOT DOMINANT.** Against the
+derived strategy: grants per member 2→10 cuts the attacker **~9×**, α 0.05→0.50
+cuts it **~9×**, root count 1→10 only **~2.6×**. So the most effective lever
+ties with a property of the network — how widely honest members vouch — which
+no reader holds a dial for. **Adaptive α therefore buys a reader no more than
+the honest graph's own density already does, at the cost of a back-channel into
+their reference. It stays unbuilt, now for two independent reasons.**
+
 ---
 
 ## 2. Build order, and why each sits where it does
@@ -446,10 +454,10 @@ to hand an attacker the reader's own dial.
 | | build | why here |
 |---|---|---|
 | **0** | ~~Extend `check-share-weights-only.mjs` to the four h/w types~~ ✅ **DONE 2026-12-12, row 1.41 — and done as mechanical discovery rather than four more names, because a hand-kept list is what failed** | a verified blind spot in the gate that enforces the 12-05 decision; no dependencies |
-| **1** | **The reader-local observed-time log** (pilot node as observer of record, + the sixth disclosure line) | **unblocks three things**: the named blocker for the whole detector family (3.11r(4)), the undesigned warm-up lever, and P2's dispersion clock. Needs no DNA change |
-| **2** | **The diversification statistic + the two-key conjunction rule**, swept where `reflect()` is measured to fail | attacks item 631 — *"the most important open test"* — at the one boundary its instrument cannot cross, and is awake at pilot size because it needs no oracle |
-| **3** | **The strategic-attacker sweep across all four constants** | 8.117 gates builds 4 and 5 on it; also item 616's open empirical half |
-| **4** | **The anchor-free structural reading** for rootless readers | parameter-light, answers Paul's question with a mechanism instead of a concession, and gives the only honest sentence available to a brand-new reader |
+| **1** | ~~The reader-local observed-time log~~ ✅ **BUILT 2026-12-12, row 1.42** — live on the pilot node, 10 actions / 2 authors / 0 forward discrepancies, both censored on the first run by construction, and `publishes nothing: HOLDS` after the reads | **unblocked the named blocker for the whole detector family (3.11r(4))** and the undesigned warm-up lever. Needed no DNA change. ⛔ **P2 turned out not to need its clock** — the residual is a rank statistic over stances, not a timing one |
+| **2** | ~~The diversification statistic + the two-key conjunction rule~~ ✅ **BUILT AND RUN 2026-12-12, row 1.43 — as the INDEPENDENCE RESIDUAL (rank, not level).** ⛔ **Outcome (b) at its floor: separation is clean where `reflect()` is blind (margin +0.257 at bias 0.80) and the price of evasion against a STRATEGIC attacker is 0%** | attacked item 631 at the boundary its instrument cannot cross, and is awake at pilot size (power floor ~10 claims) because it needs no oracle |
+| **3** | ~~The strategic-attacker sweep across all four constants~~ ✅ **BUILT AND RUN 2026-12-12, row 1.44.** ⛔ **A strategic attacker gains 16.7× more per captured edge than the random one every prior sim here used; the flow bound is TIGHT (π/bound = 1.000); and α is NOT the dominant constant — it ties with grants-per-member at ~9×, against root count's ~2.6×** | 8.117 gated builds 4 and 5 on it. ⛔ **Item 616's empirical half is STILL OPEN** — this is a model, and the pilot graph has no gated vouch edges at all |
+| **4** | ~~The anchor-free structural reading~~ ✅ **BUILT AND RUN 2026-12-12, row 1.45.** ⛔ **Both halves weaker than predicted: φ falls then PLATEAUS once the swarm out-volumes the network, and the pincer is shallow — a minimal PATH holds the same weight as a clique at ~8× the conductance** | still worth having: a rootless reader gets a measured number instead of `converged: true` over nothing. ⛔ **Not a detector, never flags alone** |
 | **5** | **The content-metered exploration slice (`ε`)** and **the share-metered door** | the real answers to P3 and P4b; both carry parameters, so both wait on build 3 |
 
 **Why 2 is above 3 even though 3 gates 4 and 5:** build 2's *statistic* can be
