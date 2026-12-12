@@ -452,6 +452,18 @@ jobs:
       - name: independence residual — rank-1 semantics, the null, the cost dial
         run: node scripts/independence-residual.mjs --selftest
 
+      # Container assertions (row 1.48), generalising 1.47. `innerText` on a
+      # container returns the whole SUBTREE, so a probe reading one and
+      # matching a phrase asserts only that the phrase is somewhere under it.
+      # Only the SELFTEST gates, and it gates the thing that matters: that the
+      # checker FIRES on a synthetic 1.47 fixture, NAMES the child that could
+      # satisfy the container read, and stays SILENT on the repaired form. The
+      # sweep itself is a report — it found 5 candidates and all five
+      # adjudicated as imprecise rather than vacuous, so there is nothing to
+      # fail on today and a gate would be green for the wrong reason.
+      - name: container assertions — fires on the 1.47 fixture, silent on the fix
+        run: node scripts/check-container-assertions.mjs --selftest
+
       # The strategic attacker (row 1.44; the build plan's §1.5). Only the
       # SELFTEST gates, and it gates two things worth keeping red-able: the
       # DERIVED optimal target (argmax π/outdeg, read off the PPR update
