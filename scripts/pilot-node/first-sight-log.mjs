@@ -55,6 +55,28 @@
 // no weight anywhere, and the consumer that eventually reads it carries its
 // own 1.39 review and waits on the strategic-attacker sweep (row 8.117).
 //
+// ⛔⛔ WHY THE LOG MUST BE APPEND-ONLY, WHICH IS A REASON I DID NOT HAVE WHEN I
+// BUILT IT THAT WAY. The upstream perspective theorem (graded PROVEN AND
+// CHECKED: internal logic is Boolean iff every self-transformation is
+// reversible; 212 monoids, 0 exceptions) says a system has a standpoint of its
+// own — truths that hold at it and not globally — EXACTLY when some of its
+// self-transformations are irreversible.
+//
+// Applied here: a log that can be rewritten is a REVERSIBLE structure, so by
+// the theorem it is no standpoint at all, and the whole argument above — that
+// the promising agent is the reader themselves — collapses with it. I built
+// append-only for an engineering reason (idempotence, and a first sight that
+// cannot move). The theorem supplies the REASON, and it is stronger: rewritable
+// means the reader has no standpoint to speak from.
+//
+// So each entry now carries a `chain` field hashed over the previous one. ⛔ ITS
+// SCOPE IS NARROW AND STATED: a chain whose head lives in the same file cannot
+// stop whoever holds the file from rewriting the whole thing consistently. It
+// detects PARTIAL edits and accidental rewriting, and it makes a restore that
+// skips history visible. Against the reader themselves nothing is needed —
+// forging your own log only fools you — so the threat this addresses is
+// malware and careless tooling, not the reader.
+//
 // ⛔⛔ AND THERE IS A SECOND CENSORING DIMENSION, WHICH IS EASY TO MISS AND
 // WOULD HAVE BEEN SHIPPED UNSTATED: `first_seen` IS ONLY AS SHARP AS HOW OFTEN
 // THIS SCRIPT RUNS. A record that became visible to this node six days ago and
@@ -91,6 +113,7 @@
 // item in `docs/the-invitation.md` rather than a quiet file.
 // ============================================================================
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 
 const SELFTEST = process.argv.includes('--selftest');
@@ -113,9 +136,34 @@ export const CENSOR_WINDOW_SECS = 300;
  *
  * `existing` and the return are arrays of { hash, author, first_seen, author_stamp }.
  */
+/** The link for one entry, over the previous link. Pure and order-dependent,
+ *  which is the whole point: an entry cannot be moved, edited or dropped
+ *  without every later link disagreeing. */
+export function linkFor(prevChain, entry) {
+  return createHash('sha256').update(
+    `${prevChain ?? 'GENESIS'}\u0000${entry.hash}\u0000${entry.author}\u0000${entry.first_seen}\u0000${entry.author_stamp}`,
+  ).digest('hex').slice(0, 32);
+}
+
+/** Verify a loaded log's chain. Returns the index of the first broken entry,
+ *  or -1 when the chain holds. ⛔ An entry with no `chain` is pre-chain rather
+ *  than broken — the log predates this field and is skipped, because treating
+ *  old honest entries as tampering would be a false alarm on every upgrade. */
+export function verifyChain(entries) {
+  let prev = null;
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (e.chain === undefined) { prev = null; continue; }
+    if (e.chain !== linkFor(prev, e)) return i;
+    prev = e.chain;
+  }
+  return -1;
+}
+
 export function mergeSightings(existing, observations, nowSecs, prevGapSecs = null) {
   const byHash = new Map(existing.map((e) => [e.hash, e]));
   const added = [];
+  let prevChain = existing.length ? existing[existing.length - 1].chain ?? null : null;
   for (const o of observations) {
     if (byHash.has(o.hashB64)) continue;              // first sight stands forever
     const entry = {
@@ -128,6 +176,8 @@ export function mergeSightings(existing, observations, nowSecs, prevGapSecs = nu
       // (the log's first run).
       prev_gap_secs: prevGapSecs,
     };
+    entry.chain = linkFor(prevChain, entry);
+    prevChain = entry.chain;
     byHash.set(entry.hash, entry);
     added.push(entry);
   }
@@ -243,6 +293,27 @@ if (SELFTEST) {
     nogap.entries[0].prev_gap_secs === null
       && observedAges(nogap.entries, T0 + 10, T0)[0].worst_poll_gap_secs === null);
 
+  // 6c. ⛔ THE CHAIN, AND WHY IT IS HERE: the perspective theorem says a
+  //     REWRITABLE log is a reversible structure and therefore no standpoint
+  //     at all. Append-only was built for engineering reasons; the theorem is
+  //     the reason it is load-bearing.
+  const c1 = mergeSightings([], [obs('c1', 'A', T0), obs('c2', 'B', T0)], T0);
+  t('a fresh log verifies', verifyChain(c1.entries) === -1);
+  t('every entry carries a link', c1.entries.every((e) => typeof e.chain === 'string'));
+  const edited = c1.entries.map((e, i) => (i === 0 ? { ...e, first_seen: T0 - 99999 } : e));
+  t('⛔ backdating an entry breaks the chain at that entry', verifyChain(edited) === 0);
+  const reordered = [c1.entries[1], c1.entries[0]];
+  t('and so does reordering two entries', verifyChain(reordered) !== -1);
+  const dropped = mergeSightings([], [obs('d1', 'A', T0), obs('d2', 'B', T0), obs('d3', 'C', T0)], T0)
+    .entries.filter((_, i) => i !== 1);
+  t('and so does dropping one from the middle', verifyChain(dropped) !== -1);
+  // ⛔ THE LIMIT, ASSERTED: a log with no chain fields is PRE-CHAIN, not
+  //    tampered. Treating an honest older log as tampering would fire on every
+  //    upgrade, which is a false alarm nobody could act on.
+  const legacy = c1.entries.map(({ chain, ...rest }) => rest);
+  t('a pre-chain log is not reported as tampered — that would fire on every upgrade',
+    verifyChain(legacy) === -1);
+
   // 7. The report's own shape: ages descend, so the oldest-observed reads first.
   const ordered = observedAges(later.entries, logStart + 20_000, logStart);
   t('authors are ordered by observed age, oldest first',
@@ -281,6 +352,14 @@ if (!header) {
 }
 const prevGap = lastRunAt ? nowSecs - lastRunAt : null;
 
+const broken = verifyChain(entries);
+if (broken >= 0) {
+  console.error(`⛔ CHAIN BROKEN at entry ${broken} of ${entries.length} — this log has been edited,`);
+  console.error('   reordered or truncated since it was written. By the perspective theorem a');
+  console.error('   rewritable log is no standpoint, so no age below it can be trusted.');
+  console.error('   Refusing to extend it. Investigate, or start a fresh log and accept the censoring.');
+  process.exit(2);
+}
 console.log(`reader clock: ${new Date().toISOString()}`);
 console.log(`log started : ${new Date(header.log_started_at * 1000).toISOString()} (${((nowSecs - header.log_started_at) / 86400).toFixed(2)}d of history)`);
 
