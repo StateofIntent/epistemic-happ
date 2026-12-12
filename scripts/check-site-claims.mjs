@@ -201,7 +201,12 @@ const callable = () => callableNames().length;
 // `check-harness-counts.mjs:207` rather than imported, because that script
 // does not export it — and checked against it in main(), because a copy that
 // drifts is what put 77 on the public page.
-const SHARED_MODULES = new Set(['chromium.mjs', 'declared-wait.mjs']);
+// ⛔ MIRRORS `check-harness-counts.mjs` AND IS ASSERTED AGAINST IT below:
+// two scripts in one repository disagreeing about the artifact one of them
+// adjudicates is the defect that header records. `observed-records.mjs` was
+// missing from all three for a day after #755 shipped it.
+const SHARED_MODULES = new Set(['chromium.mjs', 'declared-wait.mjs',
+  'observed-records.mjs', 'clean-sandbox.mjs']);
 const harnessFiles = () =>
   readdirSync(join(ROOT, 'scripts/live-verify'))
     .filter((f) => f.endsWith('.mjs') && !SHARED_MODULES.has(f));

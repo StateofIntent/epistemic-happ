@@ -207,6 +207,14 @@ const WORKFLOW_DIR = new URL('../.github/workflows', import.meta.url).pathname;
 const SHARED_MODULES = new Set([
   'chromium.mjs',      // resolves the browser binary for the UI harnesses
   'declared-wait.mjs', // §7b.2's wait: declares its mode on timeout
+  // ⛔ BOTH ADDED 2026-12-12, AND THE FIRST WAS A MISCOUNT I SHIPPED MYSELF.
+  'observed-records.mjs', // row 1.42's traversal, shared by two harnesses —
+                       // added in #755 and NOT registered here, so it was
+                       // counted as a harness for a day. The public page's
+                       // figure moved with it. This is the defect
+                       // check-prose-claims' header already records: "SHARED
+                       // MODULES ARE NOT HARNESSES".
+  'clean-sandbox.mjs', // row 1.49's prereq assertion, imported by harnesses
 ]);
 
 /** The harnesses, by name — everything in the directory that is not a module

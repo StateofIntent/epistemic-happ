@@ -123,7 +123,12 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 // seven files with no `check()` are excluded as helpers rather than counted,
 // "because overstating the target set is the one direction this measurement
 // must not err".
-const SHARED_MODULES = new Set(['chromium.mjs', 'declared-wait.mjs']);
+// ⛔ MIRRORS `check-harness-counts.mjs` AND IS ASSERTED AGAINST IT below:
+// two scripts in one repository disagreeing about the artifact one of them
+// adjudicates is the defect that header records. `observed-records.mjs` was
+// missing from all three for a day after #755 shipped it.
+const SHARED_MODULES = new Set(['chromium.mjs', 'declared-wait.mjs',
+  'observed-records.mjs', 'clean-sandbox.mjs']);
 
 const harnessFiles = () =>
   readdirSync(join(ROOT, 'scripts/live-verify'))
