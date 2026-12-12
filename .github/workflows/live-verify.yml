@@ -475,6 +475,19 @@ jobs:
       - name: clean-sandbox assertion — the measured dirty case, and the throw
         run: node scripts/live-verify/clean-sandbox.mjs --selftest
 
+      # The first CritiqueSpecies seeder (open-work 8.12, built via row 1.50).
+      # The script itself is hand-run like found-membrane.mjs, because the
+      # entry is PERMANENT under Invariant 6 and seeding it is H's call. Only
+      # the selftest gates, and the arm worth gating is the §5.23 one: the
+      # entry's created_at is in SECONDS, beside Membrane.created_at, and
+      # found-membrane.mjs's first draft copied Date.now() * 1000 from a CLAIM
+      # publisher — which would have written a date ~55 million years hence,
+      # permanently, without throwing and without check-time-units noticing,
+      # because the value is correctly SHAPED. If anyone changes the unit, this
+      # reds instead of a participant's DHT carrying it forever.
+      - name: critique-species seeder — seconds not microseconds, and the shape
+        run: node scripts/publish/seed-critique-species.mjs --selftest
+
       # The strategic attacker (row 1.44; the build plan's §1.5). Only the
       # SELFTEST gates, and it gates two things worth keeping red-able: the
       # DERIVED optimal target (argmax π/outdeg, read off the PPR update
