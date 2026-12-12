@@ -30,6 +30,36 @@ The floor, compressed: **perfect is impossible; what is on the table is bounded 
 
 A *count of identities* fails both. A **conserved share anchored outside the thing measured** passes both, and that is the entire design.
 
+> ### ⛔ A THIRD CLAUSE, ADDED 2026-12-12 (row 1.46) — THE TWO ABOVE ARE NOT SUFFICIENT FOR A POOL
+>
+> **Measured, not argued.** The cold-start design in
+> `the-sybil-residual-and-what-to-build.md` §1.3 reserves a slice `ε` of the
+> reader's 1.0 for unvouched content, metered by the per-epoch cap on the
+> cross-key sum. **It satisfies both clauses above** — no one else can raise a
+> reader's `ε`, and splitting an author across a thousand keys creates no new
+> claims, verified splitting-neutral to 1e-12. **And it fails anyway: three
+> authors who fill the cap take 75% of the slice.** The attacker never splits.
+> It publishes.
+>
+> **3. THE DIVISOR MUST ITSELF BE UNMINTABLE AND CONSERVED — not merely the
+> pool.** Clauses 1 and 2 quantify over *identity* operations (minting,
+> splitting) and are silent about operations on the thing the pool is divided
+> **by**:
+>
+> | pool ÷ divisor | divisor multipliable? | verdict |
+> |---|---|---|
+> | `ε` ÷ admitted claims | yes — publish more | **fails**, 75% to three authors |
+> | `ε` ÷ keys | yes — mint more | **fails**, 99% to 1,000 keys |
+> | `ε` ÷ regions | yes — unvouched keys are free regions | **fails** |
+> | door capacity ÷ conserved share | **no** — shares sum to one | **holds**, flood takes 0 |
+>
+> **This is why §1.4b's share-metered door is sound where the slice is not, and
+> it is a reason rather than a preference**: the door's divisor is the conserved
+> share itself, the one quantity here already proven to have both properties.
+> ⛔ **Both negatives are asserted arms in CI** (`content-budget-composition.mjs
+> --epsilon` and `--door`), so the insufficiency cannot be quietly forgotten the
+> next time a pool needs dividing.
+
 **The mechanism [built].** Each reader computes a **reader-relative conserved share**: personalised PageRank from their own root set R,
 
 ```
@@ -47,9 +77,9 @@ over **gated attestation edges only** (free links never enter it, or a one-hop h
 with equality when S links nowhere outside itself. Everything follows from this:
 
 - **Minting buys nothing.** Splitting S into a million keys redistributes π(S) and cannot raise it.
-- **The price of an attack is the boundary, not the swarm.** Only weight *entering* S counts; a randomly recruited honest contact buys ≈ one honest voice, a targeted, well-placed one ≈ three (niche-picking ≈ triples the gain per edge at α = 0.15). **[measured — the five simulations are reproduced in-repo; structural results hold exactly across seeds, the percentages are seed-dependent]**
+- **The price of an attack is the boundary, not the swarm.** Only weight *entering* S counts; a randomly recruited honest contact buys ≈ one honest voice, a targeted, well-placed one ≈ three (niche-picking ≈ triples the gain per edge at α = 0.15). **[measured — the five simulations are reproduced in-repo; structural results hold exactly across seeds, the percentages are seed-dependent]** ⛔ **THE "≈ THREE" IS AN UNDERSTATEMENT AND ROW 1.44 MEASURED BY HOW MUCH, 2026-12-12.** The optimal target is **`argmax π(u)/outdeg(u)`**, read straight off the PPR update rather than guessed, and against it **one captured edge buys 16.66× what a randomly recruited one buys** (α = 0.15, 200 members, out-degree varied, medians over 8 graphs) — 5.29× even with out-degree held uniform. ⛔ **And the recorded advice to target "the most selective member" is WORSE THAN RANDOM at uniform out-degree** (3.34e-3 vs 4.46e-3), because selectivity is the denominator only and a selective member with no weight confers nothing. **The two sims are differently constructed — the ≈3× is niche-picking inside the flood model, this is edge capture against the share — so the figures are not the same quantity; what transfers is that every attacker in this corpus until now was non-strategic, and the gain per edge was understated accordingly.**
 - **Each fake's connectivity is capped by the attack-edge count** (Menger: κ ≤ g), which is the same community-detection bound that family proves near-optimal — **SybilLimit** at O(log n) accepted sybils per attack edge (SybilGuard's own bound is the weaker O(√n·log n)).
-- **The reader holds the dial:** raising α shrinks every distant region's reach, at an unmeasured cost in concentration near the roots **[open — upstream item 629]**.
+- **The reader holds the dial:** raising α shrinks every distant region's reach, at an unmeasured cost in concentration near the roots **[open — upstream item 629]**. ⛔ **AND IT IS NOT THE STRONGEST DIAL, measured 2026-12-12 (row 1.44): α 0.05→0.50 cuts the attacker ~9×, which TIES with grants-per-member 2→10 (~9×) and beats root count 1→10 (~2.6×) — so the lever that matters as much as the reader's dial is how widely honest members vouch, which no reader controls.**
 - **Mean share is 1/N**, so the share must **weigh and never gate** — at any scale a threshold floor excludes everyone.
 
 **What is shipped [built]:** `get_conserved_share` — gated edges in one query; reader-reachable scope; a route-preserving prune that can never be flipped into a denial of service (pruning only ever *raises* a route-preserved candidate — a monotonicity theorem — so the report carries `pruned_mass`, the exact ceiling on that overstatement, and a per-candidate understatement flag for the one case routes don't fit); α rejected outside (0,1); and a CI gate proving the share's output carries weight only — **no rank, no visibility flag, and nothing downstream consumes it to order or hide** (the "collapse voices, never content" rule, enforced rather than asserted).
@@ -60,8 +90,8 @@ with equality when S links nowhere outside itself. Everything follows from this:
 
 1. **Root monoculture.** Carry-over of a targeting advantage between readers rises roughly linearly with root overlap: ≈32% at zero shared roots, 100% at identical lists **[measured, reproduced]**. The alarm line is ~50% mean pairwise Jaccard, pre-registered as the 15-person pilot's metric, alongside the **root Nakamoto coefficient** (fewest enclaves whose arbiters reach a majority of lenses). A shared default root list rebuilds the canonical measure by the back door — so defaults come from each reader's own contacts or do not exist.
 2. **A persuasive attacker.** Growth dilutes a *fixed* attacker (share ≈ g/N) and does nothing to one whose recruits scale with N. The price per recruit is scale-free; whether the share falls depends on whether recruiting scales. **[measured + proven, respectively]**
-3. **Renting real people.** A risk price, not an irreducible residual — but the market is off-platform where in-protocol reporting has p ≈ 0, so **coordination detectors rank above reporting**: lineage (who invited whom), content similarity, timing — using *observed* times (peer receipt/validation), never author-set timestamps. **[open — detectors unbuilt]**
-4. **The exclusion symmetry (item 631) — the most important open test.** An inward-looking honest minority also receives outside weight only through its boundary, so it *looks like a swarm until it builds bridges*. The only separator found: on claims whose resolution is **exogenous to the weights** (an event, a hash, a price — a resolution by in-graph agreement is circular and folds back into the root set), honest groups fail **independently** and swarms fail **together** — the common-mode theorem used as a detector. Untested; the method is a **pre-registered negative control**: score known honest minorities every cycle and publish the false-positive rate *before* tuning anything.
+3. **Renting real people.** A risk price, not an irreducible residual — but the market is off-platform where in-protocol reporting has p ≈ 0, so **coordination detectors rank above reporting**: lineage (who invited whom), content similarity, timing — using *observed* times (peer receipt/validation), never author-set timestamps. **[open — detectors unbuilt]** ⛔ **UPDATED 2026-12-12: the observed-time infrastructure this sentence presupposes DID NOT EXIST when it was written, and row 3.11s named it the blocker on this whole family. It exists now** — `scripts/pilot-node/first-sight-log.mjs`, row 1.42, the reader's own append-only first-sight log, left-censored and reported as such. **The detectors themselves are still unbuilt; what changed is that they are no longer blocked.** And SPEC §5.24 made the sentence's parenthesis load-bearing rather than cautious: a 30-day forward stamp is accepted, and the tenure bar it defeats costs 0 seconds.
+4. **The exclusion symmetry (item 631) — the most important open test.** An inward-looking honest minority also receives outside weight only through its boundary, so it *looks like a swarm until it builds bridges*. The only separator found: on claims whose resolution is **exogenous to the weights** (an event, a hash, a price — a resolution by in-graph agreement is circular and folds back into the root set), honest groups fail **independently** and swarms fail **together** — the common-mode theorem used as a detector. Untested; the method is a **pre-registered negative control**: score known honest minorities every cycle and publish the false-positive rate *before* tuning anything. ⛔ **UPDATED 2026-12-12 — A SECOND SEPARATOR EXISTS AND ITS EVASION IS FREE.** Rows 3.11f/3.11s built the first one and measured where it stops: it needs ground truth the protocol refuses to hold, and it overlaps swarms at shared bias ≥ 0.8, which is what a heterodox school is. **Row 1.43's independence residual covers exactly that region with no oracle at all** — margin +0.257 at bias 0.80, power floor ~10 claims — **and a strategic swarm evades it at 0% cost to its line** (30% filler, line strength 1.000 on the claims it cares about). Row 1.46 then priced that camouflage in the one conserved currency: **1.43× throughput dilation, which is slower and not dearer, because this protocol imposes no deadline.** So §IV(4) stays the most important open test; what is now known is that two independent statistics separate the populations and neither prices the evasion.
 5. **Newcomer dues** — open, per §II. Paid here, if paid, in visible content, low initial weight, and time; never punishment.
 
 ## V. The biology — the same problem with one clause restored
