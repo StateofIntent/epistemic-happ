@@ -22,14 +22,41 @@ third-party.
 
 ## 0. In flight right now
 
-**CHECKPOINT, 2026-11-24 — RESUME HERE. EVERY BLOCK BELOW THIS ONE IS OLDER,
-INCLUDING THE 2026-11-23 AND 2026-11-22 ONES THAT ALSO SAY "RESUME HERE"; where
-they disagree, this block wins.**
+> ### ⛔ THIS SECTION STOPPED BEING MAINTAINED ON 2026-11-24 AND IS NOT THE CURRENT STATE — read this before the block below it.
+>
+> **Measured 2026-12-12: the checkpoint below says `main` = `d3d8cf5` and
+> *"ONE PR OPEN: #561"*. `main` is 256 commits past that, #561 merged long ago,
+> and the only open PR is #350, still HELD.** The block also claims *"where
+> they disagree, this block wins"* — **it does not win any more, and that
+> sentence is why this warning is at the top rather than in a footnote.**
+>
+> **WHAT THIS SECTION ACTUALLY IS, which is worth knowing before reading 3,200
+> lines of it: an ACCUMULATED IN-FLIGHT LOG, newest block first, mentioning 69
+> PRs and 47 commits.** It is a narrative of what was in flight on a series of
+> days, not a statement about today. **The durable record is §1 onward**, where
+> each row carries its own status and owner; **the current state is `git log`
+> and the open-PR list**, which cannot go stale.
+>
+> ⛔ **AND IT IS NOT GATEABLE, which is a finding rather than an excuse.** The
+> two exact assertions available both fail as gates: *the sha named here equals
+> `HEAD`* would red on every commit, and *every PR named here is open* would red
+> on 68 historical mentions. **A staleness threshold is the thing 8.117
+> refuses** — a bound needing a parameter from the thing it bounds. So this
+> warning is the repair, and the structural question of whether §0 should keep
+> accumulating is the author's, not a patch.
+>
+> **Note the asymmetry it exposes:** the PUBLIC PAGE's counted claims each have
+> a gate (`check-site-claims.mjs`) and this file's own most-authoritative
+> section had none.
 
-**`main` = `d3d8cf5` when this was written. ONE PR OPEN: #561 (§5.3's read-layer
-half and the Part V check), green on its own head `b413de8` with all five
-required checks real rather than skipped.** `bump/foreign-critique-held` (#350)
-stays HELD — do not merge.
+**CHECKPOINT, 2026-11-24 — ~~RESUME HERE~~ STALE, see the warning above. EVERY
+BLOCK BELOW THIS ONE IS OLDER, INCLUDING THE 2026-11-23 AND 2026-11-22 ONES
+THAT ALSO SAY "RESUME HERE"; where they disagree, this block wins.**
+
+**`main` = `d3d8cf5` when this was written. ~~ONE PR OPEN: #561~~ (#561 merged;
+§5.3's read-layer half and the Part V check), green on its own head `b413de8`
+with all five required checks real rather than skipped.**
+`bump/foreign-critique-held` (#350) stays HELD — do not merge.
 
 ## A REFERENCE SAID YES, AND A BLOCKER DISSOLVED WHEN THE RECORD WAS READ
 
