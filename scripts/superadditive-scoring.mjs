@@ -129,6 +129,27 @@ if (IS_MAIN && process.argv.includes('--selftest')) {
   process.exit(bad === 0 ? 0 : 1);
 }
 
+// ---------------------------------------------------------------------------
+// THE CONCENTRATION PRODUCER, FACTORED OUT 2026-12-13 for the same reason the
+// strategy sweep's was: the public page states these percentages, and a gate
+// that recomputed them would be a second copy of the formula. One copy, two
+// callers — the study block below and `check-site-claims.mjs`.
+//
+// Returns the RELATIVE change in the top holder's share of all scored weight,
+// against the shipped linear scorer, as a percentage. Positive is worse: the
+// scorer amplifies the largest holder.
+export function concentrationDelta(scorerName, n) {
+  const sh = powerLawShares(n);
+  const base = topFraction(SCORERS['linear (SHIPPED)'], sh);
+  return (topFraction(SCORERS[scorerName], sh) / base - 1) * 100;
+}
+
+// The top holder's own share under a named scorer — the other figure the page
+// quotes, and the one that makes the percentage legible.
+export function topShareUnder(scorerName, n) {
+  return topFraction(SCORERS[scorerName], powerLawShares(n));
+}
+
 if (IS_MAIN && !process.argv.includes('--selftest')) {
   console.log('superadditive scoring over conserved shares — pre-registered 72cbbfef…\n');
   console.log('H1 concave exploitable · H2 linear neutral · H3 superadditive penalises · H4 the cost is concentration\n');
@@ -156,8 +177,8 @@ if (IS_MAIN && !process.argv.includes('--selftest')) {
   const sq = topFraction(SCORERS['x^2'], sh);
   const mix = topFraction(SCORERS['x + x^2'], sh);
   console.log(`\n  >>> on 50 power-law shares, x^2 raises the top holder's share of scored`);
-  console.log(`      weight from ${base.toFixed(4)} to ${sq.toFixed(4)} — ${((sq / base - 1) * 100).toFixed(0)}% relative.`);
-  console.log(`      x + x^2 raises it to ${mix.toFixed(4)} — ${((mix / base - 1) * 100).toFixed(0)}%.`);
+  console.log(`      weight from ${base.toFixed(4)} to ${sq.toFixed(4)} — ${concentrationDelta('x^2', 50).toFixed(0)}% relative.`);
+  console.log(`      x + x^2 raises it to ${mix.toFixed(4)} — ${concentrationDelta('x + x^2', 50).toFixed(0)}%.`);
   console.log(`  >>> the pre-registered threshold was 10% relative: ` +
     `${(sq / base - 1) * 100 < 10 ? 'x^2 is a cheap upgrade' : 'x^2 is NOT cheap'}, ` +
     `${(mix / base - 1) * 100 < 10 ? 'x + x^2 IS' : 'x + x^2 is not either'}.`);

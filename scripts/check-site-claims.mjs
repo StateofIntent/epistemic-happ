@@ -136,6 +136,13 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
+// The two simulations whose figures this gate adjudicates. Imported as modules
+// rather than spawned, so a throw here is a RED on this gate rather than a
+// subprocess exit code nobody reads — `an-exit-code-is-not-a-measurement`.
+// Both are pure and seeded: no clock, no network, no filesystem.
+import * as superadd from './superadditive-scoring.mjs';
+import * as sweep from './strategic-attacker-sweep.mjs';
+
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 // EVERY PUBLIC PAGE, NOT ONE. `site/how-it-works.html` was added 2026-11-26
@@ -406,6 +413,59 @@ const CLAIMS = [
     sweep: [/([\d,]+)\s+days of tenure/i],
     measure: () => constInt('ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION') / 86400,
     authority: 'ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION in dna/integrity/src/lib.rs',
+  },
+  // ------------------------------------------------------------------------
+  // ADDED 2026-12-13, WITH THE SIMULATION RESULTS. Four figures went onto the
+  // public page from two seeded simulations, and before this block nothing
+  // re-measured them — the exact gap row 7.39 opened this file for, reopened
+  // by new prose rather than by drift.
+  //
+  // ⛔ WHY THESE ARE ADJUDICABLE WHEN "two pilot operators" IS NOT. They are
+  // statements about code in this tree, computed by functions in this tree,
+  // from seeds that are parameters rather than clocks. `strategyMedians` and
+  // `concentrationDelta` were factored out of their study blocks the same day
+  // SO THAT this gate and the printed study call one implementation; a gate
+  // holding its own copy of the formula would stop catching exactly the
+  // changes it exists to catch.
+  //
+  // ⛔ WHAT THEY DO NOT CHECK, and it is the important half: that the
+  // simulation MODELS the protocol. A green here means the page quotes the
+  // sweep correctly. Whether the sweep's attacker resembles a real one is row
+  // 1.44's subject, and no gate settles it.
+  {
+    id: 'concentration-50',
+    what: 'concentration cost of the squared scorer on 50 shares (%)',
+    grid: null,
+    sweep: [/concentration by <strong>([\d.]+)%<\/strong> on fifty accounts/i],
+    measure: () => Math.round(superadd.concentrationDelta('x^2', 50)),
+    authority: 'concentrationDelta("x^2", 50) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'concentration-200',
+    what: 'concentration cost of the squared scorer on 200 shares (%)',
+    grid: null,
+    sweep: [/<strong>([\d.]+)%<\/strong> on two\s*\n?\s*hundred/i],
+    measure: () => Math.round(superadd.concentrationDelta('x^2', 200)),
+    authority: 'concentrationDelta("x^2", 200) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'top-holder-share',
+    what: "the squared scorer's top holder, as a share of all score (%)",
+    grid: null,
+    sweep: [/largest holder on <strong>([\d.]+)%<\/strong> of all score/i],
+    measure: () => Math.round(superadd.topShareUnder('x^2', 50) * 100),
+    authority: 'topShareUnder("x^2", 50) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'strategic-gain',
+    what: 'the derived attacker\'s gain over a random one, per captured edge',
+    grid: null,
+    sweep: [/gains <strong>([\d.]+)&times; more per captured edge<\/strong>/i],
+    measure: () => {
+      const r = sweep.strategyMedians(sweep.PAGE_CELL);
+      return Number((r.derived / r.random).toFixed(2));
+    },
+    authority: 'strategyMedians(PAGE_CELL) in scripts/strategic-attacker-sweep.mjs, ARM 1b\'s own parameters',
   },
   {
     id: 'merged-prs',

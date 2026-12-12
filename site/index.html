@@ -836,6 +836,38 @@
         a different problem, is the reason it is in this list.
       </p>
 
+      <h3 style="margin-top:2.2rem">The newest pass handed us a uniqueness result &mdash; and then told us not to ship the upgrade it implied</h3>
+      <p>
+        The 13 December revision states a new theorem about exactly the thing this protocol computes:
+        a scoring function over conserved shares <strong>resists being gamed by splitting one account
+        into many if and only if it is superadditive</strong> &mdash; worth more whole than in pieces.
+        Concave transforms, the kind that soften large holders, are provably exploitable. That is a
+        complete characterisation where this project had only a rule of thumb, and it reads as a
+        recommendation: make the scorer superadditive.
+      </p>
+      <p>
+        <strong>We graded it before using it, and the revision's own list grades it
+        <em>stated</em>, not proven.</strong> So it was measured rather than adopted, with the
+        threshold written down first: an upgrade had to leave concentration within 10% of where the
+        shipped scorer leaves it. The characterisation held exactly as stated &mdash; a square-root
+        scorer pays 1.41&times; for splitting in two and 10&times; for splitting in a hundred, a
+        squared scorer pays precisely nothing, and the shipped linear scorer pays exactly 1.000 at
+        every split. <strong>Then the other column decided it.</strong> The squared scorer raised
+        concentration by <strong>94%</strong> on fifty accounts and <strong>106%</strong> on two
+        hundred, ending with the single largest holder on <strong>83%</strong> of all score; even the
+        gentlest superadditive candidate cost 17%. Ten per cent was the bar.
+      </p>
+      <p>
+        <strong>So the upgrade is declined, and the theorem is what declined it.</strong> Linear turns
+        out to be the only point that neither pays for splitting nor amplifies the largest holder
+        &mdash; the two requirements pull against each other everywhere else, and the shipped
+        combiner is the unique place they meet. It was chosen for a different reason, and it is now
+        the right choice for a reason this project did not previously have. <strong>What does not
+        transfer:</strong> the upstream theorem is still only stated, our side is a measurement over
+        sampled share distributions rather than a proof, and a scorer that resists splitting says
+        nothing about an attacker who rents real people.
+      </p>
+
       <blockquote class="pull">
         <p>The thing that catches errors is a specific objection from someone who read it, and no
         amount of automated checking substitutes.</p>
@@ -921,6 +953,20 @@
           a usable range and fails where a group follows a shared premise on most of its claims,
           which is what a heterodox school is. Excluding dissent would be worse than the attack it
           prevents, and this is the open question the pilot is for.
+        </li>
+        <li>
+          <strong>Every sybil figure this project recorded before 12 December 2026 was measured
+          against an attacker who was not trying.</strong> Each simulation picked its targets at
+          random. Deriving the best target instead &mdash; one captured edge is worth the weight of
+          the account it comes from divided by that account's other edges, so the thin, central
+          account is the buy &mdash; gains <strong>16.66&times; more per captured edge</strong>. Four
+          separate results shifted the same day: an evasion that cost a swarm nothing per event cost
+          it a <strong>75% pool loss</strong> once the budget was counted instead, and a decay curve
+          that looked exponential in the number of maturity stages turned out to fall
+          <strong>once</strong> &mdash; 45% at the second stage &mdash; and then not at all, which
+          refuted the prediction that asked for the test. <strong>Nothing on this page should be read
+          as a guarantee against a competent attacker</strong>; a bound measured against a random one
+          reports its best case.
         </li>
         <li>
           <strong>Erasure is impossible</strong>, which is a legal and ethical cost before it is a
