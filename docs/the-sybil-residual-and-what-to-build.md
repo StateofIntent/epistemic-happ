@@ -392,6 +392,23 @@ reader with **zero** roots can be handed — and it is exactly the shape the 12-
 decision **permits** (a weight reported about a SET; the `anchored`/`unanchored`
 split displayed) rather than the shape it forbids.
 
+> ### ⛔ SUPERSEDED IN PART, 2026-12-12 (row 1.51): COUNT VERTEX-DISJOINT PATHS, NOT CONDUCTANCE
+>
+> This section built the anchor-free reading as a **conductance cut**, and
+> measured two weaknesses in it the same day — φ **plateaus** once the swarm
+> out-volumes the network, and a **bare chain** reads ~8× better connected than
+> a clique while holding the same weight.
+>
+> **Counting VERTEX-DISJOINT PATHS from the reader's roots has neither
+> weakness, measured against this very build:** voices equal the captured-edge
+> count **exactly**, invariant in swarm size (2 → 1000 keys unchanged, where φ
+> swings 500×) and invariant in internal shape (path = clique, where φ differs
+> up to 16×). The bound is **Menger** — every path into a swarm passes through a
+> captured account and disjoint paths cannot share one — so `voices(S) ≤ |C|`.
+> ⛔ **The orientation limit below is UNCHANGED**, and a captured hub is one
+> voice while still carrying row 1.44's **16× weight**, so voices and weight
+> answer different questions and neither substitutes for the other.
+
 ⛔ **The honest limit, and it must travel with the number: the structure is
 anchor-free, the ORIENTATION is not.** You learn there are three regions and
 how thinly they are joined; you never learn *which one is yours*. Turing

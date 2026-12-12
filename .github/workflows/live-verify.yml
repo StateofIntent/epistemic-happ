@@ -509,6 +509,20 @@ jobs:
       # entries so φ depended on whether the caller wrote both edge directions.
       - name: anchor-free structure — φ by hand, the plateau, the dangling jaw
         run: node scripts/anchor-free-structure.mjs --selftest
+
+      # Independent voices (row 1.51), which CORRECTS row 1.45's own build.
+      # 1.45 counted the anchor-free reading as a conductance cut and measured
+      # two weaknesses the same day: φ plateaus once the swarm out-volumes the
+      # network, and a bare chain reads ~8x better connected than a clique
+      # while holding the same weight. Vertex-disjoint paths (Menger) have
+      # neither property — measured: voices equal the captured-edge count
+      # exactly, invariant in swarm size (2 to 1000 keys) and invariant in
+      # internal shape. 8 arms, no conductor. Two of them are the limits that
+      # do NOT go away: an unvouched swarm is zero rather than small, and an
+      # honest minority behind the same bridges is indistinguishable, because
+      # the count is anchor-free while the ORIENTATION is not.
+      - name: independent voices — the Menger bound, size- and shape-invariance
+        run: node scripts/independent-voices.mjs --selftest
       # The observed-time log (row 1.42; the build plan's §1.1). The primitive
       # row 3.11s names as the blocker on every coordination detector — "peer
       # validation receipts, never author-set timestamps" — and the only answer
