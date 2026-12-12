@@ -468,6 +468,25 @@ const CLAIMS = [
     authority: 'strategyMedians(PAGE_CELL) in scripts/strategic-attacker-sweep.mjs, ARM 1b\'s own parameters',
   },
   {
+    // The one that motivated teaching num() words: this said "Three" above a
+    // list of eight for an unknown span, and the gate could not see it because
+    // the claim is spelled out. A count of <li> in the limits list is as
+    // mechanical as an enum's variants, so there is no reason it was unwatched
+    // except that nothing had looked.
+    id: 'honest-limits',
+    what: 'honest limits listed on the page',
+    grid: null,
+    sweep: [/<strong>\s*([A-Za-z]+|[\d,]+)\s+specific\s*\n?\s*weaknesses/i,
+            /(?:^|[^<>])\b([A-Za-z]+|[\d,]+)\s+specific\s*\n?\s*weaknesses/i],
+    measure: () => {
+      const pg = readFileSync('site/index.html', 'utf8');
+      const m = pg.match(/<ol class="limits">([\s\S]*?)<\/ol>/);
+      if (!m) throw new Error('no <ol class="limits"> on the page — the limits list was restructured, so this claim is no longer being read.');
+      return (m[1].match(/<li>/g) ?? []).length;
+    },
+    authority: 'the <li> count inside <ol class="limits"> in site/index.html',
+  },
+  {
     id: 'merged-prs',
     what: 'merged pull requests',
     grid: 'Merged pull requests',
@@ -584,7 +603,24 @@ if (process.argv.includes('--selftest')) {
 // --------------------------------------------------------------------- output
 let hard = 0;
 let cannot = 0;
-const num = (s) => Number(String(s).replace(/,/g, ''));
+// SPELLED-OUT NUMBERS, ADDED 2026-12-13. The page writes small counts as
+// WORDS ("Nine specific weaknesses", "Five kinds of objection") because that is
+// its prose register, and until now `num()` took digits only — so every
+// word-written count on the page was unadjudicable BY THE PARSER rather than by
+// anything about the claim. That is how "Three specific weaknesses" sat above a
+// list of eight: no gate could read it, and I made it nine.
+const WORD_NUM = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+  eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13,
+  fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+  nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+};
+const num = (s) => {
+  const raw = String(s).trim();
+  const w = WORD_NUM[raw.toLowerCase()];
+  if (w !== undefined) return w;
+  return Number(raw.replace(/,/g, ''));
+};
 const fmt = (n) => n.toLocaleString('en-US');
 
 const fail = (claim, msg, fix) => {
