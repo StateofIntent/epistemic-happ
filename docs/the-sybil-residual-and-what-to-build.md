@@ -325,6 +325,48 @@ raise their *total* unvouched weight above an attacker minting none. If it rises
 with key count, the content-metering leaks and the design is back to version
 one.
 
+### ⛔⛔ RUN 2026-12-12 (row 1.46): THE FALSIFIER PASSED AND THE DESIGN FAILED ANYWAY
+
+**The stated falsifier passed.** Splitting one author's twenty claims across
+twenty keys changes their total to 1e-12. **And a third attack, which neither
+clause of the criterion forbids, takes the slice: three authors who FILL THE
+CAP take 75% of `ε`.** The attacker never splits — **it publishes.**
+
+**So the criterion needed a third clause, and this is where it came from:**
+
+> **A pool divided among entrants resists sybils only if the DIVISOR is itself
+> unmintable and conserved — not merely the pool.** Clauses 1 and 2 quantify
+> over *identity* operations and are silent about operations on the thing the
+> pool is divided **by**. `ε ÷ admitted claims` fails because claims are
+> multipliable; `capacity ÷ conserved share` holds because shares sum to one.
+
+**WHAT SURVIVES, AS A DOWNGRADE STATED PLAINLY.** Spend `ε` as the reader's own
+uniform sample of admitted unvouched content. An attacker's expected share of
+exploration then equals its share of admitted content and no more:
+
+> a real newcomer gets `ε/A` of the slice, and so does each sybil claim.
+
+**That does not solve cold start. It PRICES it** — proportional dilution,
+bounded by a cap the attacker must out-publish honest newcomers to fill. It is
+strictly better than the shipped behaviour (zero, indistinguishable from a
+minted key) and strictly weaker than this section first claimed.
+
+### ⛔ THE REMAINING WORK IS A DECISION, NOT A BUILD
+
+The pure cores are built and measured; what is **not** built is `ε` inside
+`get_conserved_share` (a reader-promised payload field and a change to the share
+math) or a door anybody runs. **Neither should be built on my judgement**,
+because the measurements changed what they deliver:
+
+- **`ε` is a `[D]` for H**: does a reader want a nonzero exploration slice whose
+  dilution by sybil content is *proportional and admitted*, in exchange for a
+  newcomer getting `ε/A` instead of zero? That is the same shape as the 12-05
+  invariant decision — a reader-visible trade, not an implementation detail.
+- **A door is a published default root list with a hostname**, so the
+  monoculture alarm (median pairwise root Jaccard > ~50%, the root Nakamoto
+  coefficient) applies to doors **before** it applies to readers. Running one is
+  an outreach and governance act, not a merge.
+
 ---
 
 ### 1.4 P4 — the anchor, and what a rootless reader should get instead of nothing (row 3.7, row 1.39)
@@ -458,7 +500,7 @@ their reference. It stays unbuilt, now for two independent reasons.**
 | **2** | ~~The diversification statistic + the two-key conjunction rule~~ ✅ **BUILT AND RUN 2026-12-12, row 1.43 — as the INDEPENDENCE RESIDUAL (rank, not level).** ⛔ **Outcome (b) at its floor: separation is clean where `reflect()` is blind (margin +0.257 at bias 0.80) and the price of evasion against a STRATEGIC attacker is 0%** | attacked item 631 at the boundary its instrument cannot cross, and is awake at pilot size (power floor ~10 claims) because it needs no oracle |
 | **3** | ~~The strategic-attacker sweep across all four constants~~ ✅ **BUILT AND RUN 2026-12-12, row 1.44.** ⛔ **A strategic attacker gains 16.7× more per captured edge than the random one every prior sim here used; the flow bound is TIGHT (π/bound = 1.000); and α is NOT the dominant constant — it ties with grants-per-member at ~9×, against root count's ~2.6×** | 8.117 gated builds 4 and 5 on it. ⛔ **Item 616's empirical half is STILL OPEN** — this is a model, and the pilot graph has no gated vouch edges at all |
 | **4** | ~~The anchor-free structural reading~~ ✅ **BUILT AND RUN 2026-12-12, row 1.45.** ⛔ **Both halves weaker than predicted: φ falls then PLATEAUS once the swarm out-volumes the network, and the pincer is shallow — a minimal PATH holds the same weight as a clique at ~8× the conductance** | still worth having: a rootless reader gets a measured number instead of `converged: true` over nothing. ⛔ **Not a detector, never flags alone** |
-| **5** | **The content-metered exploration slice (`ε`)** and **the share-metered door** | the real answers to P3 and P4b; both carry parameters, so both wait on build 3 |
+| **5** | ~~The content-metered exploration slice (`ε`) and the share-metered door~~ ✅ **PURE CORES BUILT AND MEASURED 2026-12-12, row 1.46** — and the slice came back **downgraded**: it satisfies both clauses of the criterion and **three authors who fill the cap still take 75% of it**, which is why the criterion now has a third clause. The door holds, because its divisor is the conserved share | both carried parameters and waited on build 3, which ran. ⛔ **WHAT IS LEFT IS A `[D]` FOR H, NOT A BUILD** — see below |
 
 **Why 2 is above 3 even though 3 gates 4 and 5:** build 2's *statistic* can be
 swept on synthetic populations today — that is how 3.11f was established — and
