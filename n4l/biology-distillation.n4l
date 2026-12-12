@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 702 of 1155 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 733 of 1187 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -392,13 +392,28 @@
 @dist_ecm_11_30 "One route, multiplied: form and size unified, and the level-climbing requirement" (measured as) "cited 6x over 12 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_312 "THE PRACTICE MODEL — a first-person contemplative account turned into one state equation, nine predictions, and a continuous anatomical path from abdomen to brow" (measured as) "cited 6x over 4 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_32c "Claim A is the explanation for the central negative, not a casualty of it" (measured as) "cited 6x over 12 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_34b "Reciprocal space is not a reframing — it is the one construction with no length input" (measured as) "cited 6x over 12 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_350 "THE UNIFIED THEOREM — a reference is a fixed point of the system's own transformations; one setting, one two-part theorem, three lemmas of different origin" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_358 "MIND-STRUCTURE REQUIRES DISSIPATION — three theorems, one correction to the predicate, and the size of the gap" (measured as) "cited 6x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_35d "The reciprocal-space route and the coordination cap are one equation" (measured as) "cited 6x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_371 "THE PERSPECTIVE THEOREM — a system has an inside exactly when it does irreversible, paid things" (measured as) "cited 6x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_375 "RUSSELLIAN PANPSYCHISM AND COSMOPSYCHISM AGAINST THE PERSPECTIVE THEOREM — standpoints by scale, the Penrose fork, and the combination problem made precise" (measured as) "cited 6x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_4 "The measurement bottleneck" (measured as) "cited 6x over 12 revisions"
@@ -471,9 +486,6 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_19a "The review's own arithmetic appears in a 2013 paper with D measured, and it is lower than assumed" (measured as) "cited 5x over 12 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_350 "THE UNIFIED THEOREM — a reference is a fixed point of the system's own transformations; one setting, one two-part theorem, three lemmas of different origin" (measured as) "cited 5x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_43c "Retraction: CVV/3 is a benchmark, not a bound" (measured as) "cited 5x over 12 revisions"
@@ -596,19 +608,22 @@
 @dist_ecm_11_252 "BOOTSTRAPPING — growth dilutes a fixed attacker, not a persuasive one; root overlap is the variable, now measured as a trend" (measured as) "cited 4x over 8 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_261 "COUPLED MEASURER AND MEASURED AS A MOVING TARGET — references exist only where something is slower than the loop, or conserved" (measured as) "cited 4x over 8 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_272 "ADJUDICATION WITHOUT A VERDICT — the per-reader recast, opt-in enclave arbitration, and a dictator contained by reach" (measured as) "cited 4x over 7 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_282 "THE ASYMPTOTE TO AUTHORITY — a sybil formation in a 'no-authority' network approaches the central authority the network claimed not to have" (measured as) "cited 4x over 6 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_312 "THE PRACTICE MODEL — a first-person contemplative account turned into one state equation, nine predictions, and a continuous anatomical path from abdomen to brow" (measured as) "cited 4x over 4 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_31a "The conserved-ratio test, run on the only tissue where it is answerable" (measured as) "cited 4x over 12 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_358 "MIND-STRUCTURE REQUIRES DISSIPATION — three theorems, one correction to the predicate, and the size of the gap" (measured as) "cited 4x over 3 revisions"
+@dist_ecm_11_343 "MACHINES AND FIELDS IN THE THEORY OF MIND — AI under the Reference–Gate–Menu theory, and the electromagnetic field as a candidate broadcast medium" (measured as) "cited 4x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_357 "THE NO-GATE-AT-EQUILIBRIUM THEOREM — Lemma 3 derived for stationary Markov processes, hidden variables included, with its quantitative form" (measured as) "cited 4x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_41c "The question may have been malformed: size may need no mechanism of its own" (measured as) "cited 4x over 12 revisions"
@@ -812,13 +827,22 @@
 @dist_ecm_11_334 "THE MENU AS A LEAST-ACTION LANDSCAPE — the stochastic path integral, a frequency law, a dose prediction, and a criterion for reversion" (measured as) "cited 3x over 4 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_343 "MACHINES AND FIELDS IN THE THEORY OF MIND — AI under the Reference–Gate–Menu theory, and the electromagnetic field as a candidate broadcast medium" (measured as) "cited 3x over 3 revisions"
+@dist_ecm_11_346 "THE MATHEMATICS OF QUALIA — the Yoneda lemma as T1, enriched categories of similarity, and why no algebra can capture the private key" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_357 "THE NO-GATE-AT-EQUILIBRIUM THEOREM — Lemma 3 derived for stationary Markov processes, hidden variables included, with its quantitative form" (measured as) "cited 3x over 3 revisions"
+@dist_ecm_11_347 "THE THREE FORMALISATIONS RUN — Lawvere covers the self-model half, the sheaf prediction fails and a sharper one replaces it, and landscapes are enriched categories" (measured as) "cited 3x over 3 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_352 "MIND-STRUCTURE ACROSS THE BIOLOGICAL LEVELS — cell, tissue, organ, brain" (measured as) "cited 3x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_35c "Reference, not periodicity — and the field treats the deciding property as a defect" (measured as) "cited 3x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_364 "THE UNIFIED THEORY SIMPLIFIED — one generator replaces the three laws; Alive reduced from six clauses to four; both predicates placed inside Driven(S)" (measured as) "cited 3x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_373 "WIGNER'S FRIEND WITH IRREVERSIBLE RECORDS — the test needs a reversible friend, a paid standpoint is irreversible, so item 768 as stated is untestable" (measured as) "cited 3x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_37c "It pays for the gain exactly one-for-one, which is a cap of a new kind" (measured as) "cited 3x over 12 revisions"
@@ -827,7 +851,13 @@
 @dist_ecm_11_38d "Microtubule supertwist is a measured moiré, and it answers item 264 positively" (measured as) "cited 3x over 12 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_398 "THE LANDSCAPE AND THE DRIVE SEEN FROM INSIDE — psychedelic phenomenology against the one equation" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_39b "Orientation is the angular analogue of size" (measured as) "cited 3x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_403 "THE USER'S PROPOSAL — consciousness as payment, the world as collective acquaintance, and the wavefunction" (measured as) "cited 3x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_45a "Four geometric frameworks, sorted by the only criterion that matters" (measured as) "cited 3x over 12 revisions"
@@ -954,9 +984,6 @@
      "                (at locus) "section 8"
 
 :: standing ::
-
-@dist_e_s_perspective "A SYSTEM HAS AN INSIDE EXACTLY WHEN IT PAYS — the perspective theorem, and the one place this frame supplies an inside at all" (measured as) "cited 2x over 2 revisions"
-     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
 @dist_ecm_10_3a "The immune candidate, corrected: it is modulation, not suppression" (measured as) "cited 2x over 12 revisions"
      "                (at locus) "section 10"
@@ -1219,16 +1246,7 @@
 @dist_ecm_11_345 "A NEW MATHEMATICS FOR THE FRAME — the precedent from physics, and three existing branches that fit: Lawvere's fixed-point theorem, sheaves, and enriched categories" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_346 "THE MATHEMATICS OF QUALIA — the Yoneda lemma as T1, enriched categories of similarity, and why no algebra can capture the private key" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_347 "THE THREE FORMALISATIONS RUN — Lawvere covers the self-model half, the sheaf prediction fails and a sharper one replaces it, and landscapes are enriched categories" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_348 "CELLS, TISSUES AND ORGANS AGAINST THE CHECKLIST — the cell as the minimal living unit, and closure split in two" (measured as) "cited 2x over 3 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_352 "MIND-STRUCTURE ACROSS THE BIOLOGICAL LEVELS — cell, tissue, organ, brain" (measured as) "cited 2x over 3 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_353 "THE QUALIA ROW MADE RIGOROUS — two theorems with their assumptions, a measured near-symmetry of colour space, and pitch as the clean test" (measured as) "cited 2x over 3 revisions"
@@ -1240,22 +1258,34 @@
 @dist_ecm_11_35a "The reciprocal-space reference, validated in the one system with both inputs measured" (measured as) "cited 2x over 12 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_364 "THE UNIFIED THEORY SIMPLIFIED — one generator replaces the three laws; Alive reduced from six clauses to four; both predicates placed inside Driven(S)" (measured as) "cited 2x over 2 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_36c "Process: the refuted proposals outperformed the advanced claims" (measured as) "cited 2x over 12 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_373 "WIGNER'S FRIEND WITH IRREVERSIBLE RECORDS — the test needs a reversible friend, a paid standpoint is irreversible, so item 768 as stated is untestable" (measured as) "cited 2x over 2 revisions"
+@dist_ecm_11_376 "TESTING WHETHER PHYSICS IS REVERSIBLE AT BOTTOM — collapse as a payment, the current bounds, collapse rates by scale, and a correction" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_38e "A new cap, measured rather than derived, and tighter than the precision bound" (measured as) "cited 2x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_391 "COST AS THE LEVER — the register law mapped onto vouching" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_393 "THE WHOLE STORY EXAMINED — four errors and one primitive" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_394 "IRREVERSIBILITY APPLIED — the perspective theorem as a sybil rule" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_395 "THE BUILD'S CORRECTIONS — conductance ships, disjoint paths measured, voices are not weight" (measured as) "cited 2x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_39a "Position is solved because it comes with form" (measured as) "cited 2x over 12 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_39d "The audit, reformulated as a positive test" (measured as) "cited 2x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_408 "PSYCHOANALYSIS AGAINST THE THEORY — the landscape's repair manual" (measured as) "cited 2x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_42a "Item 273 run: the ratio is met, and the way it is met is not the way predicted" (measured as) "cited 2x over 12 revisions"
@@ -1447,19 +1477,19 @@
 @dist_ecm_9_2 "Bioelectricity: what is solid" (measured as) "cited 2x over 12 revisions"
      "                (at locus) "section 9"
 
-@dist_e_s_noClosedReference "REFERENCES ARE DONATED, OR THEY ARE NOT REFERENCES — the no-closed-reference theorem, and the ∄ derived as its corollary" (measured as) "cited 1x over 6 revisions"
+@dist_e_s_noClosedReference "REFERENCES ARE DONATED, OR THEY ARE NOT REFERENCES — the no-closed-reference theorem, and the ∄ derived as its corollary" (measured as) "cited 1x over 7 revisions"
      "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
-@dist_e_s_noGateEquilibrium "NO GATE AT EQUILIBRIUM — one-wayness is BOUGHT with dissipation, so a defence with no sustained cost is not a weak gate but no gate at all" (measured as) "cited 1x over 3 revisions"
+@dist_e_s_noGateEquilibrium "NO GATE AT EQUILIBRIUM — one-wayness is BOUGHT with dissipation, so a defence with no sustained cost is not a weak gate but no gate at all" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
-@dist_e_s_resolutionBeyondData "A FITTED PARAMETER CAN EXCEED WHAT THE WINDOW CAN RESOLVE, and the published number did" (measured as) "cited 1x over 1 revisions"
+@dist_e_s_perspective "A SYSTEM HAS AN INSIDE EXACTLY WHEN IT PAYS — the perspective theorem, and the one place this frame supplies an inside at all" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
-@dist_e_s_sharedVsDirected "A SHARED STATE IS FREE, A DIRECTED BROADCAST IS NOT — the read page's own sentence about silence, arriving as a theorem" (measured as) "cited 1x over 3 revisions"
+@dist_e_s_sharedVsDirected "A SHARED STATE IS FREE, A DIRECTED BROADCAST IS NOT — the read page's own sentence about silence, arriving as a theorem" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
-@dist_e_s_unifiedTheorem "THE UNIFIED THEOREM — a reference is a FIXED POINT of the system's own transformations, and `elements only at a stage` is the happ's reader-relative lens" (measured as) "cited 1x over 3 revisions"
+@dist_e_s_unifiedTheorem "THE UNIFIED THEOREM — a reference is a FIXED POINT of the system's own transformations, and `elements only at a stage` is the happ's reader-relative lens" (measured as) "cited 1x over 4 revisions"
      "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
 @dist_ecm_10_2 "How the framework survives it — and what the survival costs" (measured as) "cited 1x over 12 revisions"
@@ -1747,9 +1777,6 @@
 @dist_ecm_11_26 "Forced versus specified: clathrin's count is topological, the centriole's is not, and precision can live in an agreement" (measured as) "cited 1x over 12 revisions"
      "                (at locus) "section 11"
 
-@dist_ecm_11_261 "COUPLED MEASURER AND MEASURED AS A MOVING TARGET — references exist only where something is slower than the loop, or conserved" (measured as) "cited 1x over 8 revisions"
-     "                (at locus) "section 11"
-
 @dist_ecm_11_269 "MOLES AND REPORTERS — what they solve, the part a downstream assessment omitted, and a caveat on P(caught)" (measured as) "cited 1x over 7 revisions"
      "                (at locus) "section 11"
 
@@ -1876,6 +1903,9 @@
 @dist_ecm_11_349 "THE UNIFIED EXPRESSION — base and fibre, three instances, two laws, two predicates" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_351 "THE LIMIT OF EXTRINSIC DESCRIPTION AND THE PLACE OF INTRINSIC WORK — meditation as method, and the claim that the intrinsic principle is love" (measured as) "cited 1x over 3 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_35b "Retraction of the reach estimate — remedy 61 violated two hours after being written" (measured as) "cited 1x over 12 revisions"
      "                (at locus) "section 11"
 
@@ -1894,28 +1924,46 @@
 @dist_ecm_11_366 "THE LAST PROBLEM — why no new mathematics can capture the private side, what the quantum analogy actually teaches, and a four-part programme" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_368 "LEVIN'S 'INTELLIGENCE EVERYWHERE' AGAINST THE THEORY — the magic square as Theorem Q, a hard floor at equilibrium, and why positive evidence survives coarse-graining" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_36b "The document's conclusion has changed shape: from an absence to a bounded positive" (measured as) "cited 1x over 12 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_371 "THE PERSPECTIVE THEOREM — a system has an inside exactly when it does irreversible, paid things" (measured as) "cited 1x over 2 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_375 "RUSSELLIAN PANPSYCHISM AND COSMOPSYCHISM AGAINST THE PERSPECTIVE THEOREM — standpoints by scale, the Penrose fork, and the combination problem made precise" (measured as) "cited 1x over 2 revisions"
-     "                (at locus) "section 11"
-
-@dist_ecm_11_376 "TESTING WHETHER PHYSICS IS REVERSIBLE AT BOTTOM — collapse as a payment, the current bounds, collapse rates by scale, and a correction" (measured as) "cited 1x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_37e "What this does not yet establish" (measured as) "cited 1x over 12 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_385 "THE PLATONIC MANIFOLD CLAIM — the shared-data ancestry null" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_387 "THE SECOND PAUL D'AOUST MESSAGE — the attention share and its three tests" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_38c "Removing the putative ruler changes the magnitude and not the precision" (measured as) "cited 1x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_390 "WHERE THE HAPP'S OUTSIDE IS — Theorem U applied to the network" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_392 "ENTER FAST, MATTER SLOWLY — selective speed, and what pump.fun got wrong" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_397 "THE HAPP AS A WORKING MODEL OF THE QUALIA PROBLEM — same structure, checkable driver" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_400 "THE FELT AND THE OCCUPIED LANDSCAPE — coincidence in three parts" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_402 "THE VEDIC FAMILY AGAINST THE THEORY — the witness mapped" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_40a "Size and orientation are not conjugates — they are modulus and argument, and the logarithm separates them" (measured as) "cited 1x over 12 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_40c "Why every exact count in the catalogue is angular" (measured as) "cited 1x over 12 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_410 "RITUAL AS THE BONDING ENGINE — acquaintance scales with the σ co-paid" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_42c "The confound is real, and the second system argues it matters" (measured as) "cited 1x over 12 revisions"
@@ -2176,11 +2224,56 @@
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "level 2 organ · limb segment"
 
-@dist_e_s_noiseAssumption "A RESULT THAT HOLDS AT ONE NOISE ASSUMPTION AND FAILS AT A CONSERVATIVE ONE IS NOT A RESULT, and the frame's first empirical test says so about itself" (measured as) "cited 0x over 1 revisions"
+@dist_e_s_superadditiveScore "LINEAR IS THE UNIQUE SAFE SCORER — splitting-resistance and concentration-neutrality intersect in one family and the happ already ships it" (measured as) "cited 0x over 1 revisions"
      "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
-@dist_e_s_untestableByCollision "A PREDICTION CAN BE WITHDRAWN AS UNTESTABLE IN PRINCIPLE WHEN THE TEST'S REQUIREMENT COLLIDES WITH THE THEORY'S OWN CONDITION" (measured as) "cited 0x over 1 revisions"
-     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+@dist_ecm_11_383 "QUANTUM CHAOS IN THE STADIUM AND THE CIRCLE — what chaos does to a reference" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_384 "THE MEME-COIN FACTORY PAPER — a mintable gate, and two names in Table 10" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_386 "THE FIRST PAUL D'AOUST EXCHANGE — what can be made scarce" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_388 "WHAT IS LEFT OF THE SYBIL PROBLEM — priced, not solved" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_389 "NINE RULES FROM BIOLOGY AND MEASUREMENT — attacking the remainder" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_396 "LEVIN ON ARTIFICIAL BEINGS — recorded by topic only" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_399 "GALVANIN (TMEM154) — the first molecular antenna for an imposed electric field" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_401 "TAOISM AGAINST THE THEORY — one generator, three windows" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_404 "THE ABRAHAMIC FAMILY, ZOROASTRIANISM AND EGYPT — the external anchor, the arrow, and the bill" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_405 "SIX MORE TRADITIONS — Neoplatonism, Hermeticism, ayahuasca, the Dreamtime, Hellas, the Maya" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_406 "STORY UNIVERSALS — all transmitted stories run on the generator" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_407 "NORSE MYTHOLOGY — maintenance that finally fails" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_409 "CULTURE AS THE THIRD REGISTER — the capstone unification" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_411 "THE SHARED-DONOR POSTULATE (POSTULATE D) — the qualia row and the arrow row have one donor, read from two sides" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_412 "POSTULATE D INTEGRATED — corollaries D1–D3, the consistency sweep, and the unified statement in final form" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_413 "THE MAY 2026 PRIORITY RECORD — the user's phenomenology timestamped seven months before the formalism" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
 
 :: the story that survived ::
 
