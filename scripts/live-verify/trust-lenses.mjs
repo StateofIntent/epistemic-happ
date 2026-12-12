@@ -84,6 +84,7 @@ import { AdminWebsocket, AppWebsocket, CellType } from '@holochain/client';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { CHROMIUM } from './chromium.mjs';
+import { assertCleanSandbox } from './clean-sandbox.mjs';
 
 const requireFromUi = createRequire(new URL('../../mobile-ui/package.json', import.meta.url));
 let chromium;
@@ -137,6 +138,14 @@ async function connectApp(admin, appId) {
 
 async function main() {
   const admin = await AdminWebsocket.connect({ url: new URL(ADMIN_URL), wsClientOptions: { origin: 'live-verify' } });
+  // ⛔ THE PREREQ IN THIS FILE'S HEADER IS NOW CHECKED (open-work 1.49). It was
+  // declared and unenforced, and on 2026-12-12 a second run against an
+  // already-used sandbox printed a FAIL in a section unrelated to anything
+  // that had changed — residue, not code. The reverse is equally available and
+  // worse: leftover state can satisfy a check the change under test would
+  // otherwise have broken. `AGENT2_APP_ID` is what this harness installs, so
+  // finding it already present is the exact residue that misled.
+  await assertCleanSandbox(admin, { expect: [APP_ID] });
   const agent1 = await connectApp(admin, APP_ID);
   log(`agent1 (the browser's own agent) = ${b64(agent1.me).slice(0, 12)}…`);
 

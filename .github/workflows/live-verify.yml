@@ -464,6 +464,17 @@ jobs:
       - name: container assertions — fires on the 1.47 fixture, silent on the fix
         run: node scripts/check-container-assertions.mjs --selftest
 
+      # The clean-sandbox assertion (row 1.49). 28 harnesses declare a CLEAN
+      # sandbox as their prereq and nothing checked it: measured 2026-12-12, a
+      # second run of trust-lenses.mjs against an already-used sandbox printed
+      # a FAIL in a section unrelated to anything that had changed. The reverse
+      # is worse and equally available — residue can satisfy a check the change
+      # under test would otherwise have broken. 7 arms, no conductor, including
+      # that a dirty sandbox THROWS rather than returning a verdict and that
+      # the message names both the residue and the fix.
+      - name: clean-sandbox assertion — the measured dirty case, and the throw
+        run: node scripts/live-verify/clean-sandbox.mjs --selftest
+
       # The strategic attacker (row 1.44; the build plan's §1.5). Only the
       # SELFTEST gates, and it gates two things worth keeping red-able: the
       # DERIVED optimal target (argmax π/outdeg, read off the PPR update
