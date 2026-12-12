@@ -136,6 +136,13 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
+// The two simulations whose figures this gate adjudicates. Imported as modules
+// rather than spawned, so a throw here is a RED on this gate rather than a
+// subprocess exit code nobody reads — `an-exit-code-is-not-a-measurement`.
+// Both are pure and seeded: no clock, no network, no filesystem.
+import * as superadd from './superadditive-scoring.mjs';
+import * as sweep from './strategic-attacker-sweep.mjs';
+
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 // EVERY PUBLIC PAGE, NOT ONE. `site/how-it-works.html` was added 2026-11-26
@@ -407,6 +414,78 @@ const CLAIMS = [
     measure: () => constInt('ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION') / 86400,
     authority: 'ATTESTATION_GRANT_MIN_TENURE_SECS_VALIDATION in dna/integrity/src/lib.rs',
   },
+  // ------------------------------------------------------------------------
+  // ADDED 2026-12-13, WITH THE SIMULATION RESULTS. Four figures went onto the
+  // public page from two seeded simulations, and before this block nothing
+  // re-measured them — the exact gap row 7.39 opened this file for, reopened
+  // by new prose rather than by drift.
+  //
+  // ⛔ WHY THESE ARE ADJUDICABLE WHEN "two pilot operators" IS NOT. They are
+  // statements about code in this tree, computed by functions in this tree,
+  // from seeds that are parameters rather than clocks. `strategyMedians` and
+  // `concentrationDelta` were factored out of their study blocks the same day
+  // SO THAT this gate and the printed study call one implementation; a gate
+  // holding its own copy of the formula would stop catching exactly the
+  // changes it exists to catch.
+  //
+  // ⛔ WHAT THEY DO NOT CHECK, and it is the important half: that the
+  // simulation MODELS the protocol. A green here means the page quotes the
+  // sweep correctly. Whether the sweep's attacker resembles a real one is row
+  // 1.44's subject, and no gate settles it.
+  {
+    id: 'concentration-50',
+    what: 'concentration cost of the squared scorer on 50 shares (%)',
+    grid: null,
+    sweep: [/concentration by <strong>([\d.]+)%<\/strong> on fifty accounts/i],
+    measure: () => Math.round(superadd.concentrationDelta('x^2', 50)),
+    authority: 'concentrationDelta("x^2", 50) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'concentration-200',
+    what: 'concentration cost of the squared scorer on 200 shares (%)',
+    grid: null,
+    sweep: [/<strong>([\d.]+)%<\/strong> on two\s*\n?\s*hundred/i],
+    measure: () => Math.round(superadd.concentrationDelta('x^2', 200)),
+    authority: 'concentrationDelta("x^2", 200) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'top-holder-share',
+    what: "the squared scorer's top holder, as a share of all score (%)",
+    grid: null,
+    sweep: [/largest holder on <strong>([\d.]+)%<\/strong> of all score/i],
+    measure: () => Math.round(superadd.topShareUnder('x^2', 50) * 100),
+    authority: 'topShareUnder("x^2", 50) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'strategic-gain',
+    what: 'the derived attacker\'s gain over a random one, per captured edge',
+    grid: null,
+    sweep: [/gains <strong>([\d.]+)&times; more per captured edge<\/strong>/i],
+    measure: () => {
+      const r = sweep.strategyMedians(sweep.PAGE_CELL);
+      return Number((r.derived / r.random).toFixed(2));
+    },
+    authority: 'strategyMedians(PAGE_CELL) in scripts/strategic-attacker-sweep.mjs, ARM 1b\'s own parameters',
+  },
+  {
+    // The one that motivated teaching num() words: this said "Three" above a
+    // list of eight for an unknown span, and the gate could not see it because
+    // the claim is spelled out. A count of <li> in the limits list is as
+    // mechanical as an enum's variants, so there is no reason it was unwatched
+    // except that nothing had looked.
+    id: 'honest-limits',
+    what: 'honest limits listed on the page',
+    grid: null,
+    sweep: [/<strong>\s*([A-Za-z]+|[\d,]+)\s+specific\s*\n?\s*weaknesses/i,
+            /(?:^|[^<>])\b([A-Za-z]+|[\d,]+)\s+specific\s*\n?\s*weaknesses/i],
+    measure: () => {
+      const pg = readFileSync('site/index.html', 'utf8');
+      const m = pg.match(/<ol class="limits">([\s\S]*?)<\/ol>/);
+      if (!m) throw new Error('no <ol class="limits"> on the page — the limits list was restructured, so this claim is no longer being read.');
+      return (m[1].match(/<li>/g) ?? []).length;
+    },
+    authority: 'the <li> count inside <ol class="limits"> in site/index.html',
+  },
   {
     id: 'merged-prs',
     what: 'merged pull requests',
@@ -524,7 +603,24 @@ if (process.argv.includes('--selftest')) {
 // --------------------------------------------------------------------- output
 let hard = 0;
 let cannot = 0;
-const num = (s) => Number(String(s).replace(/,/g, ''));
+// SPELLED-OUT NUMBERS, ADDED 2026-12-13. The page writes small counts as
+// WORDS ("Nine specific weaknesses", "Five kinds of objection") because that is
+// its prose register, and until now `num()` took digits only — so every
+// word-written count on the page was unadjudicable BY THE PARSER rather than by
+// anything about the claim. That is how "Three specific weaknesses" sat above a
+// list of eight: no gate could read it, and I made it nine.
+const WORD_NUM = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+  eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13,
+  fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+  nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+};
+const num = (s) => {
+  const raw = String(s).trim();
+  const w = WORD_NUM[raw.toLowerCase()];
+  if (w !== undefined) return w;
+  return Number(raw.replace(/,/g, ''));
+};
 const fmt = (n) => n.toLocaleString('en-US');
 
 const fail = (claim, msg, fix) => {

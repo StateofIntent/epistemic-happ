@@ -534,6 +534,18 @@ jobs:
       # happ's own arm being reported as a decay when it is a cliff.
       - name: stage decay shape — the fitter, not the verdict
         run: node scripts/stage-decay-shape.mjs --selftest
+
+      # Superadditive scoring (row 1.53). The 2026-12-13 revision imports a
+      # characterization — a scorer over conserved shares resists splitting IFF
+      # it is superadditive — and the source grades it STATED rather than
+      # proven, so this checks its arithmetic rather than relying on it. 13
+      # arms. The ones that matter assert the UNIQUENESS result: linear is
+      # concentration-neutral on every distribution tested and no other scorer
+      # is, so the shipped combiner is the only point that neither pays
+      # splitting nor amplifies the largest holder. If anyone makes the
+      # combiner non-linear, these red.
+      - name: superadditive scoring — exploitability, and linear's uniqueness
+        run: node scripts/superadditive-scoring.mjs --selftest
       # The observed-time log (row 1.42; the build plan's §1.1). The primitive
       # row 3.11s names as the blocker on every coordination detector — "peer
       # validation receipts, never author-set timestamps" — and the only answer

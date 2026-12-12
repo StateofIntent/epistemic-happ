@@ -168,6 +168,45 @@ export function chooseTargets(strategy, g, pi, edgeCount, seed) {
  * The swarm is fully connected internally — the worst case for the bound,
  * which holds with equality exactly when no member of S links outside S.
  */
+// ---------------------------------------------------------------------------
+// THE STRATEGY-ORDERING PRODUCER, FACTORED OUT 2026-12-13 so that the study
+// arms below and `check-site-claims.mjs` call THE SAME CODE.
+//
+// ⛔ WHY IT IS A FUNCTION AND NOT A COPY. The public page now states the
+// derived-over-random ratio as a number a stranger reads. The site gate's own
+// header gives the rule: "an attribute and the visible number are two copies,
+// and two copies drift." A gate that re-implemented this loop would be a
+// second copy of the sweep, and the first thing it would stop catching is a
+// change to the sweep. So there is one loop, and both callers use it.
+//
+// Every seed is a parameter and nothing reads a clock, so the ratio is
+// reproducible to the digit rather than approximately.
+export function strategyMedians({
+  members, keys, trials, spread = 0, alpha = ALPHA_DEFAULT,
+  graphSeed, targetSeed, grants = 4, roots = 3,
+}) {
+  const median = (xs) => {
+    const a = [...xs].sort((x, y) => x - y);
+    return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+  };
+  const out = {};
+  for (const st of ['random', 'selective', 'highest-pi', 'derived', 'root']) {
+    const v = [];
+    for (let t = 0; t < trials; t++) {
+      const g = honestGraph({ roots, members, grants, seed: graphSeed + t, spread });
+      const pi = honestPi(g, alpha);
+      v.push(attack({ g, alpha, targets: chooseTargets(st, g, pi, 1, targetSeed + t), keys }).piS);
+    }
+    out[st] = median(v);
+  }
+  return out;
+}
+
+// THE ONE PARAMETER SET THE PUBLIC PAGE QUOTES. Named here rather than in the
+// gate, because the sweep owns its own study design: out-degree VARIED, which
+// is the only condition under which argmax π/outdeg can differ from argmax π.
+export const PAGE_CELL = { members: 200, keys: 100, trials: 8, spread: 0.8, graphSeed: 250, targetSeed: 350 };
+
 export function attack({ g, alpha, targets, keys }) {
   const swarm = Array.from({ length: keys }, (_, i) => `s${i}`);
   const edges = [...g.edges];
@@ -291,17 +330,8 @@ if (IS_MAIN && !process.argv.includes('--selftest')) {
   console.log(`     out-degree, so π/outdeg ∝ π. The next arm varies it so the two can differ.`);
 
   console.log('\nARM 1b — the same, with out-degree VARIED (spread 0.8): now the denominator bites');
-  const rowsH = {};
-  for (const st of strategies) {
-    const v = [];
-    for (let t = 0; t < TRIALS; t++) {
-      const g = honestGraph({ roots: 3, members: MEMBERS, grants: 4, seed: 250 + t, spread: 0.8 });
-      const pi = honestPi(g, ALPHA_DEFAULT);
-      v.push(attack({ g, alpha: ALPHA_DEFAULT, targets: chooseTargets(st, g, pi, 1, 350 + t), keys: KEYS }).piS);
-    }
-    rowsH[st] = median(v);
-    console.log(`  ${st.padEnd(12)} median π(S) ${median(v).toExponential(3)}`);
-  }
+  const rowsH = strategyMedians(PAGE_CELL);
+  for (const st of strategies) console.log(`  ${st.padEnd(12)} median π(S) ${rowsH[st].toExponential(3)}`);
   console.log(`  >>> derived / highest-pi = ${(rowsH.derived / rowsH['highest-pi']).toFixed(3)}×, ` +
     `derived / selective = ${(rowsH.derived / rowsH.selective).toFixed(2)}×, ` +
     `derived / random = ${(rowsH.derived / rowsH.random).toFixed(2)}×`);
