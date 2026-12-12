@@ -527,26 +527,44 @@ gates what ships, not what is measured.
 - ⛔ **A concave transform anywhere before the combiner.** `√a₁+√a₂ > √(a₁+a₂)`
   reopens splitting at the last step; the selftest reds if anyone tries.
 
-## 4. What would falsify this program
+## 4. What would falsify this program — and the three that now have data
 
-1. **Build 2's sweep fails at shared-bias ≥ 0.8.** Then the heterodox-school
-   boundary belongs to the problem, not to the statistic, and the design's
-   exclusion risk is real and permanent — publishable as a negative, and the
-   honest consequence is that the statistical half of the defence stays asleep.
-2. **The forward-clock probe still moves weight after build 1.** Then observed
-   time is not actually in the weighting path and the log is decoration.
-3. **The sim shows minting raises total unvouched weight under `ε`.** Then the
-   content-metering leaks and P3 has no answer that satisfies the criterion.
-4. **Pilot root-set Jaccard > ~50% at fifteen people.** Then monoculture is
-   default human behaviour, 4b's doors are the dominant centralisation risk
-   rather than a convenience, and the defaults question becomes first-order.
-5. **A strategic attacker in build 3 beats the flow bound's prediction on the
-   real graph.** Then item 616's empirical half has failed and every number in
-   the companion document is a model result only.
+**Scored 2026-12-12, after the builds. Three of five have answers and one of
+them FIRED, in a way the falsifier as written did not anticipate.**
+
+1. ~~**Build 2's sweep fails at shared-bias ≥ 0.8.**~~ ✅ **DID NOT FAIL** —
+   margin **+0.257** at bias 0.80, every school trial above every swarm trial,
+   and the sweep reaches zero only at bias 1.00. ⛔ **But passing this falsifier
+   bought less than it promised:** the statistic separates the populations and
+   **prices the evasion at 0%** against a strategic attacker, so the exclusion
+   risk is addressed while the *defence* is not. **A falsifier can be survived
+   by a statistic that still does no work**, which is a lesson about how this
+   list was written rather than about the statistic.
+2. **The forward-clock probe still moves weight after build 1.** **STILL OPEN,
+   AND NOT YET RUNNABLE** — nothing consumes the observed-time log yet, so
+   there is no weighting path to probe. It becomes answerable the moment a
+   consumer lands, and until then the log is an instrument rather than a
+   defence, which is what row 1.42 says in its own status.
+3. ⛔⛔ **~~The sim shows minting raises total unvouched weight under `ε`.~~
+   THIS ONE FIRED — BY A ROUTE IT DID NOT NAME.** Minting does *not* raise the
+   total (splitting-neutral to 1e-12, exactly as written). **FLOODING does:
+   three authors who fill the per-epoch cap take 75% of `ε`.** So the
+   content-metering holds against the attack the falsifier named and leaks
+   against one it did not, which is where the criterion's **third clause** came
+   from (row 1.46). ⛔ **A falsifier that names a mechanism rather than an
+   outcome can be passed by an attacker who picks the other mechanism.**
+4. **Pilot root-set Jaccard > ~50% at fifteen people.** **STILL OPEN AND
+   THIRD-PARTY BLOCKED** — it needs fifteen people's root sets, which no
+   instrument substitutes for.
+5. ~~**A strategic attacker in build 3 beats the flow bound's prediction.**~~
+   ✅ **DID NOT** — the bound held in every cell and is **tight**:
+   `π(S)/bound = 1.000` at α ≥ 0.15 across the grid. ⛔ **But the clause "on the
+   real graph" is NOT discharged**: this is a model, and item 616's empirical
+   half still needs a vouch graph the pilot does not have.
 
 *Related: `the-sybil-problem-stated-completely.md` (the problem and the bound),
 `sybil-cost-and-the-root-set.md` §8/§8.1/§9 (the flow bound, the dangling rule,
 root decomposition), `h-budgets-the-conserved-engagement-half.md` (the h half),
 rows 3.11f / 3.11s (the reflector instruments), §5.24 and rows 8.149–8.152 (the
-forward clock), `docs/funding/paul-daoust-sybil-reply-SENT-2026-12-12.md` (the
-message this file answers).*
+forward clock), `docs/funding/paul-daoust-sybil-reply-v2-SENT-2026-12-12.md` (the
+message this file answers; v1 was withdrawn unread).*
