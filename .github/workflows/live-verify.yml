@@ -463,6 +463,17 @@ jobs:
       - name: strategic attacker — the derived target, the bound, splitting
         run: node scripts/strategic-attacker-sweep.mjs --selftest
 
+      # The anchor-free reading (row 1.45; the build plan's §1.4a). What a
+      # reader with NO roots can be handed, where get_conserved_share returns
+      # `converged: true` over an empty list. The selftest gates the
+      # arithmetic — φ = 1/7 on two triangles and one bridge, hand-countable —
+      # and the two limits the run MEASURED rather than assumed: φ falls while
+      # the swarm is the smaller side and PLATEAUS once it out-volumes the
+      # honest graph, and the first version of this function counted directed
+      # entries so φ depended on whether the caller wrote both edge directions.
+      - name: anchor-free structure — φ by hand, the plateau, the dangling jaw
+        run: node scripts/anchor-free-structure.mjs --selftest
+
       # The flash-attack sim (3.11n's pre-registered run, row 3.11v). Only
       # the SELFTEST gates: it pins the JS mirror of decay_factor and the
       # two-ratchet admission to the same values the Rust unit tests pin, so
