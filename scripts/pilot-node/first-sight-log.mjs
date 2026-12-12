@@ -55,6 +55,17 @@
 // no weight anywhere, and the consumer that eventually reads it carries its
 // own 1.39 review and waits on the strategic-attacker sweep (row 8.117).
 //
+// ⛔⛔ AND THERE IS A SECOND CENSORING DIMENSION, WHICH IS EASY TO MISS AND
+// WOULD HAVE BEEN SHIPPED UNSTATED: `first_seen` IS ONLY AS SHARP AS HOW OFTEN
+// THIS SCRIPT RUNS. A record that became visible to this node six days ago and
+// is first observed on today's run gets today's stamp, and nothing about
+// left-censoring catches that — the log's start was long past. So every entry
+// now records `prev_gap_secs`, the time since the previous run, and
+// `first_seen` is to be read as an UPPER BOUND accurate to within that gap.
+// The report prints the worst gap it is carrying, so a reader knows the
+// resolution of the number they are being handed. **Run it on a timer, often;
+// the instrument's value is the inverse of its gap.**
+//
 // ⛔ LEFT-CENSORING IS THE HONEST LIMIT AND IT IS IN EVERY REPORT. The log
 // knows nothing before its own first run, so an author whose first sight falls
 // at the log's start may have been visible for months beforehand: their
@@ -102,7 +113,7 @@ export const CENSOR_WINDOW_SECS = 300;
  *
  * `existing` and the return are arrays of { hash, author, first_seen, author_stamp }.
  */
-export function mergeSightings(existing, observations, nowSecs) {
+export function mergeSightings(existing, observations, nowSecs, prevGapSecs = null) {
   const byHash = new Map(existing.map((e) => [e.hash, e]));
   const added = [];
   for (const o of observations) {
@@ -112,6 +123,10 @@ export function mergeSightings(existing, observations, nowSecs) {
       author: o.author,
       first_seen: nowSecs,
       author_stamp: o.stampSecs,
+      // How long this node went unobserved before this run. `first_seen` is an
+      // UPPER BOUND accurate to within this; null means the gap is unknown
+      // (the log's first run).
+      prev_gap_secs: prevGapSecs,
     };
     byHash.set(entry.hash, entry);
     added.push(entry);
@@ -126,12 +141,14 @@ export function mergeSightings(existing, observations, nowSecs) {
 export function observedAges(entries, nowSecs, logStartedAt, censorWindow = CENSOR_WINDOW_SECS) {
   const byAuthor = new Map();
   for (const e of entries) {
-    const a = byAuthor.get(e.author) ?? { author: e.author, records: 0, first_seen_min: Infinity, forward: 0, backward: 0 };
+    const a = byAuthor.get(e.author) ?? { author: e.author, records: 0, first_seen_min: Infinity, forward: 0, backward: 0, worstGap: null };
     a.records += 1;
     a.first_seen_min = Math.min(a.first_seen_min, e.first_seen);
     const d = e.author_stamp - e.first_seen;
     if (d > 0) a.forward = Math.max(a.forward, d);
     else a.backward = Math.max(a.backward, -d);
+    // The coarsest polling gap behind any of this author's first sights.
+    if (e.prev_gap_secs != null) a.worstGap = Math.max(a.worstGap ?? 0, e.prev_gap_secs);
     byAuthor.set(e.author, a);
   }
   return [...byAuthor.values()].map((a) => ({
@@ -142,6 +159,8 @@ export function observedAges(entries, nowSecs, logStartedAt, censorWindow = CENS
     censored: a.first_seen_min - logStartedAt <= censorWindow,
     max_forward_discrepancy_secs: a.forward,
     max_backward_discrepancy_secs: a.backward,
+    // The resolution of `observed_age_secs`: it is sharp to within this.
+    worst_poll_gap_secs: a.worstGap,
   })).sort((x, y) => y.observed_age_secs - x.observed_age_secs);
 }
 
@@ -210,6 +229,20 @@ if (SELFTEST) {
   t('and a swarm appearing after the log started is UNCENSORED, so its youth is measured',
     swarmAges.every((a) => a.censored === false));
 
+  // 6b. ⛔ THE POLLING GAP IS CARRIED AND REPORTED, because `first_seen` is only
+  //     as sharp as how often this runs. A six-day gap means a six-day
+  //     uncertainty on every age behind it, and left-censoring does NOT catch
+  //     that — the log's start may be long past.
+  const gapped = mergeSightings([], [obs('g1', 'GAPPED', T0)], T0 + 500_000, 518_400);
+  const gapAges = observedAges(gapped.entries, T0 + 600_000, T0);
+  t('a poll gap is recorded on the entry', gapped.entries[0].prev_gap_secs === 518_400);
+  t('and surfaces as the age\'s resolution, not hidden inside it',
+    gapAges[0].worst_poll_gap_secs === 518_400 && gapAges[0].observed_age_secs === 100_000);
+  const nogap = mergeSightings([], [obs('g2', 'FIRSTRUN', T0)], T0);
+  t('an unknown gap is null rather than 0 — the first run cannot know it',
+    nogap.entries[0].prev_gap_secs === null
+      && observedAges(nogap.entries, T0 + 10, T0)[0].worst_poll_gap_secs === null);
+
   // 7. The report's own shape: ages descend, so the oldest-observed reads first.
   const ordered = observedAges(later.entries, logStart + 20_000, logStart);
   t('authors are ordered by observed age, oldest first',
@@ -230,16 +263,23 @@ if (existsSync(LOG_PATH)) {
   const lines = readFileSync(LOG_PATH, 'utf8').split('\n').filter((l) => l.trim());
   for (const l of lines) {
     const o = JSON.parse(l);
-    if (o.log_started_at !== undefined) header = o;
+    if (o.log_started_at !== undefined) header = { ...header, ...o };
     else entries.push(o);
   }
 }
+let lastRunAt = null;
 if (!header) {
   header = { log_started_at: nowSecs, note: 'append-only; a first sight is never rewritten' };
   mkdirSync(dirname(LOG_PATH), { recursive: true });
   writeFileSync(LOG_PATH, JSON.stringify(header) + '\n');
   console.log(`log created at ${LOG_PATH} — ⛔ EVERY AGE IN THIS FIRST RUN IS CENSORED BY CONSTRUCTION`);
+} else {
+  // The previous run's clock, kept as a one-line marker so the polling gap is
+  // a recorded fact rather than an assumption about how often this is run.
+  lastRunAt = entries.reduce((m, e) => Math.max(m, e.first_seen ?? 0), header.last_run_at ?? 0) || null;
+  if (header.last_run_at) lastRunAt = header.last_run_at;
 }
+const prevGap = lastRunAt ? nowSecs - lastRunAt : null;
 
 console.log(`reader clock: ${new Date().toISOString()}`);
 console.log(`log started : ${new Date(header.log_started_at * 1000).toISOString()} (${((nowSecs - header.log_started_at) / 86400).toFixed(2)}d of history)`);
@@ -249,9 +289,13 @@ if (!call) { console.error('pilot node app not installed'); process.exit(2); }
 const { records, membranes, domains } = await readReachableActions(call, nowSecs);
 console.log(`reachable   : ${records.length} action(s), ${membranes.length} membrane(s), domains ${domains.join(', ') || '(none)'}`);
 
-const { entries: merged, added } = mergeSightings(entries, records, nowSecs);
+const { entries: merged, added } = mergeSightings(entries, records, nowSecs, prevGap);
 for (const e of added) appendFileSync(LOG_PATH, JSON.stringify(e) + '\n');
+appendFileSync(LOG_PATH, JSON.stringify({ log_started_at: header.log_started_at, last_run_at: nowSecs }) + '\n');
 console.log(`new first sightings this run: ${added.length} (log now holds ${merged.length})`);
+console.log(prevGap === null
+  ? 'poll gap    : unknown (first run) — ⛔ every age below is an UPPER BOUND of unknown sharpness'
+  : `poll gap    : ${(prevGap / 3600).toFixed(2)}h since the previous run — every age below is sharp to within that`);
 
 const ages = observedAges(merged, nowSecs, header.log_started_at);
 const uncensored = ages.filter((a) => !a.censored);
@@ -264,6 +308,7 @@ if (uncensored.length === 0) {
 for (const a of ages) {
   console.log(`  ${a.author.slice(0, 12)}…  records ${String(a.records).padStart(3)}  ` +
     `observed age ${(a.observed_age_secs / 86400).toFixed(2)}d  ${a.censored ? 'CENSORED (lower bound)' : 'measured'}` +
+    (a.worst_poll_gap_secs ? `  ±${(a.worst_poll_gap_secs / 3600).toFixed(1)}h` : '') +
     (a.max_forward_discrepancy_secs > 0 ? `  ⛔ forward discrepancy ${a.max_forward_discrepancy_secs}s` : ''));
 }
 const anyForward = ages.filter((a) => a.max_forward_discrepancy_secs > 0);
@@ -272,7 +317,10 @@ if (anyForward.length) {
   console.log(`  max forward discrepancy: ${Math.max(...anyForward.map((a) => a.max_forward_discrepancy_secs))}s`);
   console.log('  ⛔ NOT classified as skew or as an attack — item 3.1, the reader draws that line.');
 }
-console.log('\n⛔ A FLOOR, NOT A CENSUS: this node reads what it holds (see observed-records.mjs).');
+console.log('\n⛔ RUN THIS ON A TIMER, OFTEN. The instrument\'s value is the inverse of its');
+console.log('   poll gap: a first sight recorded a week after the record became visible is');
+console.log('   a week-wide upper bound, and left-censoring does NOT catch that.');
+console.log('⛔ A FLOOR, NOT A CENSUS: this node reads what it holds (see observed-records.mjs).');
 console.log('⛔ NOTHING HERE WEIGHTS ANYTHING (1.39). The log is an instrument; a consumer');
 console.log('   carries its own review and waits on the strategic-attacker sweep (row 8.117).');
 process.exit(0);

@@ -1,0 +1,16 @@
+[Unit]
+Description=Run the first-sight log every 15 minutes, so observed time stays sharp
+Documentation=https://github.com/StateofIntent/epistemic-happ
+
+[Timer]
+# 15 minutes is chosen against the thing being measured, not for tidiness: the
+# bootstrap server expires agent info within the hour (7.29), so a gap longer
+# than that can miss a participant who published and closed the app entirely.
+# It also keeps the recorded uncertainty on every observed age under 0.25h.
+OnBootSec=5min
+OnUnitActiveSec=15min
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

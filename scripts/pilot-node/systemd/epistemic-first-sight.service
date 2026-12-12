@@ -1,0 +1,33 @@
+[Unit]
+# The observed-time log (open-work 1.42; SPEC §5.24). It records WHEN THIS
+# NODE FIRST SAW each action, because an action's own timestamp is bounded only
+# from below and a chain stamped 30 days ahead is accepted.
+#
+# ⛔ IT MUST RUN OFTEN OR IT MEASURES NOTHING USEFUL. `first_seen` is an UPPER
+# BOUND accurate to within the gap since the previous run, so a weekly run
+# yields week-wide bounds and left-censoring does NOT catch that. The script
+# records its own gap and prints it; this timer is what keeps it small.
+#
+# ⛔ READS ONLY. It calls get_* zome functions, which add a CapGrant per
+# authentication and NO app entry, so the pilot node's `publishes nothing:
+# HOLDS` invariant is untouched — verified after the first runs, 0 App entries.
+Description=Epistemic Resonance first-sight log — observed time, read-only
+Documentation=https://github.com/StateofIntent/epistemic-happ
+After=epistemic-pilot-node.service
+Wants=epistemic-pilot-node.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/vqd/epistemic-happ
+# ⛔ THE MISE SHIM, NOT /usr/bin/node AND NOT THE VERSIONED PATH. Measured
+# 2026-12-12: the first version of this unit used /usr/bin/node and failed
+# 203/EXEC because node here is a mise install. The versioned path
+# (~/.local/share/mise/installs/node/26.8.1/bin/node) would work today and
+# break on the next node bump; the shim resolves through mise and does not.
+# Same class as the recorded "hc and holochain are in ~/.cargo/bin, not on
+# PATH" lesson: a tool's path under systemd is not the interactive shell's.
+ExecStart=/home/vqd/.local/share/mise/shims/node scripts/pilot-node/first-sight-log.mjs
+# A run that cannot reach the conductor is not a failure worth alerting on:
+# the node may be restarting, and the next run will pick the records up.
+SuccessExitStatus=0 2
+TimeoutStartSec=600
