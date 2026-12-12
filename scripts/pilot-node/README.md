@@ -101,3 +101,31 @@ network — and is left ungated for now only because nothing in this directory i
    modifiers; `breakingVersion` **is** the project's assertion that patches do
    not do that, and nothing here verifies it. Nothing can: the release publishes
    installers, not the `.happ`, so there is no released DNA hash to read.
+
+## The first-sight log (open-work 1.42)
+
+`first-sight-log.mjs` records **when this node first saw** each action, because
+an action's own timestamp is bounded only from below (SPEC §5.24) and a chain
+stamped 30 days ahead is accepted.
+
+⛔ **It must run often or it measures nothing useful.** `first_seen` is an upper
+bound accurate to within the gap since the previous run — the script records
+that gap and prints it beside every age — so a weekly run yields week-wide
+bounds, and left-censoring does **not** catch that.
+
+```sh
+cp scripts/pilot-node/systemd/epistemic-first-sight.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now epistemic-first-sight.timer
+systemctl --user list-timers epistemic-first-sight.timer
+```
+
+The interval is 15 minutes, chosen against the thing being measured rather than
+for tidiness: the bootstrap server expires agent info within the hour (7.29), so
+a longer gap can miss a participant who published and closed the app.
+
+**Reads only.** It calls `get_*` functions, which add a CapGrant per
+authentication and no app entry, so the node's `publishes nothing: HOLDS`
+invariant is untouched — verified after the first runs, 0 App entries.
+
+**Disclosed.** `docs/the-invitation.md`'s sixth obliged item covers it.

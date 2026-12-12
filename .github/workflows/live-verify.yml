@@ -473,6 +473,19 @@ jobs:
       # entries so φ depended on whether the caller wrote both edge directions.
       - name: anchor-free structure — φ by hand, the plateau, the dangling jaw
         run: node scripts/anchor-free-structure.mjs --selftest
+      # The observed-time log (row 1.42; the build plan's §1.1). The primitive
+      # row 3.11s names as the blocker on every coordination detector — "peer
+      # validation receipts, never author-set timestamps" — and the only answer
+      # SPEC §5.24 leaves available, since no deterministic check can exist
+      # (`hdi` has no *now*) and the coordinator runs on the adversary's own
+      # machine. 13 arms, no conductor. Two of them are NEGATIVE assertions and
+      # that is why this runs in CI rather than once by hand: the arm proving a
+      # 30-day forward stamp buys NO observed age is the build plan's own
+      # falsifier, and the arm proving the SUM of observed age grows with key
+      # count keeps the log from being read as a sybil bound it is not. If
+      # either regresses, something has started trusting the author's clock.
+      - name: first-sight log — forward stamps inert, censoring, splitting NOT priced
+        run: node scripts/pilot-node/first-sight-log.mjs --selftest
 
       # The flash-attack sim (3.11n's pre-registered run, row 3.11v). Only
       # the SELFTEST gates: it pins the JS mirror of decay_factor and the
