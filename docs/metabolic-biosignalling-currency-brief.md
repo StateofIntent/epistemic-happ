@@ -236,7 +236,11 @@ epoch decay, and gains more as it increases.
 
 **Partially adopted, and the divergence is larger than "reshaped"** —
 see §4.4 for exactly what was and wasn't taken, since what shipped keeps
-transitivity decay, omits connectivity decay, and adds epoch decay. The
+transitivity decay, omits connectivity decay, and adds epoch decay.
+⛔ **That omission describes `WeightedAttestationPolicy` ONLY, and it is no
+longer the state of the tree: the cluster-detection job was built twice since
+(rows 1.45 and 1.51) and the conductance form was refuted by measurement —
+see §4.4's 2026-12-13 note before citing this as a gap.** The
 one framing genuinely carried over intact is that MeritRank is
 *personalized* (computed relative to a caller-chosen root set), which is
 exactly compatible with this codebase's existing `AttestationPolicy`
@@ -618,6 +622,57 @@ the label rather than the function:
    survivable only because nothing here claims Sybil resistance —
    this codebase treats that as an open problem addressed nowhere
    (README §2.3), and `get_attestation_weight` is not an attempt at it.
+
+   > ⛔ **STALE AS A STATEMENT OF THE TREE, CORRECTED 2026-12-13. The
+   > sentence above is still true of `WeightedAttestationPolicy`, which is
+   > what this section documents — but it has been read since as *this
+   > project has no cluster-detection mechanism*, and that is no longer
+   > the case. THE MECHANISM WAS BUILT TWICE, INDEPENDENTLY, AND THE
+   > FIRST FORM WAS REFUTED BY MEASUREMENT.**
+   >
+   > **`docs/open-work.md` row 1.45 built the rootless reader's number as
+   > a CONDUCTANCE CUT** — which is connectivity decay's stated property,
+   > *a tightly-clustered group weakly connected to the rest of the graph* —
+   > **and found two holes in it the same day.** φ **plateaus**: 5.0e-1 at
+   > 2 keys, then **flat 1.26e-3 from 50 keys to 1000**, because the
+   > normalisation divides by `min(vol(S), vol(V∖S))`, so the signal stops
+   > sharpening exactly when the swarm gets large. And a **bare chain holds
+   > a clique's weight while reading ~8× better connected** — the attacker's
+   > cheapest structure was also its least visible.
+   >
+   > **Row 1.51 replaced it with VERTEX-DISJOINT PATHS from the reader's
+   > roots, and that count has neither property, measured:** voices equal
+   > the captured-edge count **exactly** (1→1, 2→2, 4→4), **invariant in
+   > swarm size** (2, 10, 100, 500 keys identical, where φ swings 500×) and
+   > **invariant in internal shape** (complete = path, where φ differs up to
+   > 16×). The bound is **Menger and nothing new** — every path from the
+   > reader's roots into a swarm passes through one of the real accounts the
+   > attacker captured, so `voices(S) ≤ |C|` whatever the swarm's size and
+   > however it is wired; and the maximum equals the minimum vertex cut, so
+   > the number doubles as *the smallest set of accounts whose removal would
+   > silence this region.* **Built as `scripts/independent-voices.mjs`, 8
+   > selftest arms in CI, no graph library and no conductor.**
+   >
+   > ⛔ **THREE LIMITS TRAVEL WITH IT AND ARE NOT CLOSED BY THIS NOTE.**
+   > The count is anchor-free about *how many* voices and *which accounts*
+   > carry them — **which one is honest still needs a root** (Theorem U).
+   > A captured **hub** is ONE voice but still carries **16.66×** the weight
+   > of a random capture (row 1.44), so **voices and weight answer different
+   > questions and must never be substituted for one another.** And an
+   > honest minority behind two bridges **reads identically** to a swarm
+   > behind two. It is a **report, never a gate.**
+   >
+   > ⛔ **WHAT THIS NOTE DOES *NOT* ESTABLISH, STATED SO IT IS NOT READ AS
+   > MORE THAN IT IS: whether 1.45's refutation reaches MERITRANK's
+   > connectivity decay, or only the normalised-conductance form of it.**
+   > The paper's **estimator has not been read at source** — the arXiv
+   > abstract names the three mechanisms and gives no formulas, and §2's
+   > description above is of the *property*, not the computation. **If the
+   > paper's estimator is a normalised cut, 1.45 priced it and it fails
+   > here; if it is a random-walk escape probability or a path count, 1.45
+   > does not touch it and this remains open.** That is one PDF read, and
+   > it is the only question in this family that was ever genuinely blocked
+   > on an outside party.
 2. **Not normalized.** MeritRank is random-walk/PageRank-derived and
    yields a normalized distribution. `compute_attestation_weight` is an
    unnormalized additive sum over decayed path products, so an agent
