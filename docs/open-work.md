@@ -1194,7 +1194,7 @@ OF ALARM.**
       read that was not their own.** His agent is `hCAkGZLW/YT8bxod…`
       (`tangy-wheatsheaf`), full arc, and he left the app open to gossip as 7.29
       asks. **The slashing / off-chain claim is BANKED as his second.**
-      ⛔ **DO-NOT-CHASE STILL GOVERNS: the next move is his.** ⛔ **And the
+      ⛔ **DO-NOT-CHASE STILL GOVERNS: the next move is his, and §29 (SENT 2026-12-14) asked him for NOTHING — so silence is not an open loop.** ⛔⛔ **WHAT IS OWED IS OURS: §29 PROMISES THE SURVIVES-A-CLOSE READ** — once his agent info has expired and `verify.mjs` no longer lists him as a peer, re-read the domain and tell him whether the claim held. **A read taken while his process is alive measures nothing.** ⛔ **And the
       instruments did not see any of it — see row 1.63, which is the real cost of
       this item closing.**
 - [ ] **4. RECRUITMENT IS STILL THE BINDING CONSTRAINT**, more than anything in
