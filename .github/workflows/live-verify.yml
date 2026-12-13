@@ -589,7 +589,7 @@ jobs:
       # falsifier, and the arm proving the SUM of observed age grows with key
       # count keeps the log from being read as a sybil bound it is not. If
       # either regresses, something has started trusting the author's clock.
-      - name: first-sight log — forward stamps inert, censoring, splitting NOT priced
+      - name: first-sight log — censoring (log start AND reach widenings), splitting NOT priced
         run: node scripts/pilot-node/first-sight-log.mjs --selftest
       # The content-budget composition (row 1.46; the build plan's §1.2/§1.3).
       # It answers the question row 1.44 left open — whether a strategic

@@ -88,6 +88,18 @@
 // resolution of the number they are being handed. **Run it on a timer, often;
 // the instrument's value is the inverse of its gap.**
 //
+// ⛔⛔ AND A THIRD CENSORING DIMENSION, LEARNT THE HARD WAY ON 2026-12-14: THE
+// INSTRUMENT'S OWN REACH IS A CENSORING BOUNDARY. When discovery widens — that
+// day, from membrane-seeded to peer-seeded, after it missed the first external
+// claim ever published — every record the widening newly reveals gets TODAY's
+// first sight, however long it had been sitting in this node's store. That is
+// not a poll gap and left-censoring at the log's start does not catch it: the
+// log was 1.73 days old and perfectly healthy. So each widening is recorded in
+// the log as a `widened_at` marker and an author first seen at one is reported
+// CENSORED exactly like an author present at the log's birth. ⛔ A widening is
+// therefore not free: it buys reach at the cost of a measured age for
+// everything it reveals. Widen EARLY, and never quietly.
+//
 // ⛔ LEFT-CENSORING IS THE HONEST LIMIT AND IT IS IN EVERY REPORT. The log
 // knows nothing before its own first run, so an author whose first sight falls
 // at the log's start may have been visible for months beforehand: their
@@ -188,7 +200,7 @@ export function mergeSightings(existing, observations, nowSecs, prevGapSecs = nu
  * Per-author observed age, with censoring and the two discrepancies kept apart.
  * `logStartedAt` is the reader's clock when the log was created.
  */
-export function observedAges(entries, nowSecs, logStartedAt, censorWindow = CENSOR_WINDOW_SECS) {
+export function observedAges(entries, nowSecs, logStartedAt, censorWindow = CENSOR_WINDOW_SECS, widenedAt = []) {
   const byAuthor = new Map();
   for (const e of entries) {
     const a = byAuthor.get(e.author) ?? { author: e.author, records: 0, first_seen_min: Infinity, forward: 0, backward: 0, worstGap: null };
@@ -205,8 +217,12 @@ export function observedAges(entries, nowSecs, logStartedAt, censorWindow = CENS
     author: a.author,
     records: a.records,
     observed_age_secs: nowSecs - a.first_seen_min,
-    // A lower bound only: this author may have been reachable before the log existed.
-    censored: a.first_seen_min - logStartedAt <= censorWindow,
+    // A lower bound only: this author may have been reachable before the log
+    // existed — OR before this reader could SEE them, which is a separate
+    // boundary and the one that caught the first external participant. See
+    // `widenedAt` and the third censoring dimension in the header.
+    censored: [logStartedAt, ...widenedAt].some((b) => a.first_seen_min - b <= censorWindow && a.first_seen_min >= b),
+    censored_by_widening: widenedAt.some((b) => a.first_seen_min - b <= censorWindow && a.first_seen_min >= b),
     max_forward_discrepancy_secs: a.forward,
     max_backward_discrepancy_secs: a.backward,
     // The resolution of `observed_age_secs`: it is sharp to within this.
@@ -319,6 +335,25 @@ if (SELFTEST) {
   t('authors are ordered by observed age, oldest first',
     ordered.every((a, i) => i === 0 || ordered[i - 1].observed_age_secs >= a.observed_age_secs));
 
+  // 7b. ⛔ THE WIDENING BOUNDARY, which is the third censoring dimension. A
+  //     record revealed by a widening is NOT a record that arrived then.
+  const W = logStart + 100_000;
+  const atWidening = mergeSightings([], [obs('w1', 'REVEALED', W - 3600)], W).entries;
+  const [revealed] = observedAges(atWidening, W + 86_400, logStart, CENSOR_WINDOW_SECS, [W]);
+  t('⛔ an author first seen AT a widening is censored, not measured', revealed.censored);
+  t('and the report can say WHICH boundary censored them', revealed.censored_by_widening === true);
+  t('their own stamp is kept as the only evidence of earlier visibility',
+    revealed.max_backward_discrepancy_secs === 3600);
+  const laterAuthor = mergeSightings([], [obs('w2', 'ARRIVED', W + 40_000)], W + 40_000).entries;
+  const [arrived] = observedAges(laterAuthor, W + 86_400, logStart, CENSOR_WINDOW_SECS, [W]);
+  t('an author first seen well after the widening is measured again',
+    arrived.censored === false && arrived.censored_by_widening === false);
+  const beforeWidening = mergeSightings([], [obs('w3', 'EARLIER', W - 50_000)], W - 50_000).entries;
+  const [earlier] = observedAges(beforeWidening, W + 86_400, logStart, CENSOR_WINDOW_SECS, [W]);
+  t('⛔ and a widening does NOT retroactively censor an author seen before it',
+    earlier.censored === false);
+
+
   process.exit(ok ? 0 : 1);
 }
 
@@ -328,13 +363,28 @@ if (SELFTEST) {
 const { connectPilot, readReachableActions } = await import('./observed-records.mjs');
 
 const nowSecs = Math.floor(Date.now() / 1000);
+
+/**
+ * WIDENINGS OF THIS READER'S REACH, newest last, each with the id it is
+ * recorded under. ⛔ ADD A LINE HERE WHENEVER DISCOVERY IS WIDENED — an
+ * unrecorded widening silently hands a measured age to records that were
+ * merely unreachable, which is the one error this log exists to avoid.
+ */
+const WIDENINGS = [
+  // Membrane-seeded discovery could not see a claim in a domain no membrane
+  // names, so it missed the first external claim on the pilot DHT.
+  'peer-seeded-discovery-2026-12-14',
+];
+
 let header = null;
 let entries = [];
+let widenings = [];
 if (existsSync(LOG_PATH)) {
   const lines = readFileSync(LOG_PATH, 'utf8').split('\n').filter((l) => l.trim());
   for (const l of lines) {
     const o = JSON.parse(l);
-    if (o.log_started_at !== undefined) header = { ...header, ...o };
+    if (o.widening !== undefined) widenings.push({ id: o.widening, at: o.widened_at });
+    else if (o.log_started_at !== undefined) header = { ...header, ...o };
     else entries.push(o);
   }
 }
@@ -365,8 +415,23 @@ console.log(`log started : ${new Date(header.log_started_at * 1000).toISOString(
 
 const call = await connectPilot();
 if (!call) { console.error('pilot node app not installed'); process.exit(2); }
-const { records, membranes, domains } = await readReachableActions(call, nowSecs);
+// EVERY AUTHOR THIS LOG ALREADY HOLDS IS RE-ASKED FOR THEIR CLAIMS. Present
+// peers are how an arrival is found; this is how they stay found once they
+// close the app and their bootstrap entry expires.
+const knownAuthors = [...new Set(entries.map((e) => e.author))];
+const { records, membranes, domains, peers } = await readReachableActions(call, nowSecs, { extraAuthors: knownAuthors });
 console.log(`reachable   : ${records.length} action(s), ${membranes.length} membrane(s), domains ${domains.join(', ') || '(none)'}`);
+console.log(`seeded from : ${peers} peer(s) on this network + ${knownAuthors.length} author(s) already logged`);
+
+// A WIDENING IS RECORDED BEFORE THE RECORDS IT REVEALS ARE WRITTEN, so no entry
+// can ever be read as measured when it was merely newly reachable.
+for (const id of WIDENINGS) {
+  if (widenings.some((w) => w.id === id)) continue;
+  const marker = { log_started_at: header.log_started_at, widened_at: nowSecs, widening: id };
+  appendFileSync(LOG_PATH, JSON.stringify(marker) + '\n');
+  widenings.push({ id, at: nowSecs });
+  console.log(`⛔ REACH WIDENED THIS RUN (${id}) — every record it reveals is CENSORED, not measured`);
+}
 
 const { entries: merged, added } = mergeSightings(entries, records, nowSecs, prevGap);
 for (const e of added) appendFileSync(LOG_PATH, JSON.stringify(e) + '\n');
@@ -376,7 +441,8 @@ console.log(prevGap === null
   ? 'poll gap    : unknown (first run) — ⛔ every age below is an UPPER BOUND of unknown sharpness'
   : `poll gap    : ${(prevGap / 3600).toFixed(2)}h since the previous run — every age below is sharp to within that`);
 
-const ages = observedAges(merged, nowSecs, header.log_started_at);
+const ages = observedAges(merged, nowSecs, header.log_started_at, CENSOR_WINDOW_SECS,
+  widenings.map((w) => w.at));
 const uncensored = ages.filter((a) => !a.censored);
 console.log(`\nauthors: ${ages.length}, of which UNCENSORED (age is a measurement): ${uncensored.length}`);
 if (uncensored.length === 0) {
@@ -386,9 +452,14 @@ if (uncensored.length === 0) {
 }
 for (const a of ages) {
   console.log(`  ${a.author.slice(0, 12)}…  records ${String(a.records).padStart(3)}  ` +
-    `observed age ${(a.observed_age_secs / 86400).toFixed(2)}d  ${a.censored ? 'CENSORED (lower bound)' : 'measured'}` +
+    `observed age ${(a.observed_age_secs / 86400).toFixed(2)}d  ` +
+    `${a.censored ? (a.censored_by_widening ? 'CENSORED (reach widened — lower bound)' : 'CENSORED (lower bound)') : 'measured'}` +
     (a.worst_poll_gap_secs ? `  ±${(a.worst_poll_gap_secs / 3600).toFixed(1)}h` : '') +
-    (a.max_forward_discrepancy_secs > 0 ? `  ⛔ forward discrepancy ${a.max_forward_discrepancy_secs}s` : ''));
+    (a.max_forward_discrepancy_secs > 0 ? `  ⛔ forward discrepancy ${a.max_forward_discrepancy_secs}s` : '') +
+    // Normal, and carries no suspicion — but for an author censored by a
+    // widening it is the ONLY evidence of how long they were really visible:
+    // their own stamp precedes this reader's first sight by at least this.
+    (a.max_backward_discrepancy_secs > 0 ? `  stamped ${(a.max_backward_discrepancy_secs / 3600).toFixed(1)}h before first sight` : ''));
 }
 const anyForward = ages.filter((a) => a.max_forward_discrepancy_secs > 0);
 console.log(`\nauthors stamping AHEAD of this reader's first sight: ${anyForward.length}`);

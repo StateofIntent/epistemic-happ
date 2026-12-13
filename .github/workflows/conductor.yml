@@ -366,12 +366,31 @@ jobs:
           # does; read-lens.mjs runs the real exporter as a child process, so
           # the exporter's import must resolve here too.
           ln -sfn ../../federation/node_modules scripts/publish/node_modules
+          # scripts/pilot-node/ borrows it too (.gitignore:22), and its
+          # `observed-records.mjs --selftest` step below imports the client.
+          ln -sfn ../../federation/node_modules scripts/pilot-node/node_modules
           # A dangling symlink would surface as an inscrutable import failure
           # inside the first harness, several minutes and one conductor later.
-          for d in scripts/live-verify scripts/validation-corpus scripts/publish; do
+          for d in scripts/live-verify scripts/validation-corpus scripts/publish scripts/pilot-node; do
             test -d "$d/node_modules/@holochain/client" \
               || { echo "::error::@holochain/client is not reachable from $d/"; exit 1; }
           done
+
+      # ⛔ THE TWO HASH FORMS PEER-SEEDED DISCOVERY RESTS ON, and they run HERE
+      # because they need `@holochain/client`, which `scripts/pilot-node/`
+      # reaches through a symlink that is GITIGNORED (.gitignore:22) and so is
+      # absent from a fresh checkout until the step above recreates it — which
+      # is why the `no-conductor` job cannot host them (it did, briefly, and
+      # failed with ERR_MODULE_NOT_FOUND after eight green arms, and then THIS
+      # step failed the same way until the symlink was added above: the
+      # dependency was never the only thing missing). One arm pins a
+      # 32-byte agent core rebuilding the EXACT key Holochain wrote on the DHT,
+      # against a vector read off the first external claim rather than against
+      # this code's own output; another pins the anchored-leaf decode that spent
+      # two days reporting `0/12 answered` because it replaced a prefix with
+      # itself.
+      - name: pilot-node hash forms — agent key rebuild and anchored-leaf decode
+        run: node scripts/pilot-node/observed-records.mjs --selftest
 
       # `pack-webhapp.sh` builds the UI as part of packing the webhapp, so the
       # UI's own dependencies have to be present before it runs.

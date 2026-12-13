@@ -206,6 +206,18 @@ function extractSection(src, n) {
 }
 
 function messageBody(src) {
+  // ⛔ THE `### (draft)` HEADING WINS WHERE IT EXISTS, AND THE REASON IS
+  // MEASURED. `pilot-recruitment-and-andras-invitation-DRAFTS.md` puts the
+  // message under `### (draft)` and its NOTES in a `>` block above it, so the
+  // quoted-lines rule below read the notes as the message: measured
+  // 2026-12-14, §27 — a sent message of 296 words by this gate's own method —
+  // was reported as "202 words, 12 bold spans", which is its own do-not-edit
+  // header, and the bold count was of the notes nobody sends. Every
+  // style figure this gate printed for that file was a figure about the wrong
+  // text, and rule 3's "no bold in a message body" was firing on prose that is
+  // not a body and is supposed to be bold.
+  const draftAt = src.indexOf('### (draft)');
+  if (draftAt !== -1) return src.slice(draftAt + '### (draft)'.length);
   const quoted = src
     .split('\n')
     .filter((l) => /^>\s?/.test(l))

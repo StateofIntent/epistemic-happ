@@ -7,8 +7,24 @@ Documentation=https://github.com/StateofIntent/epistemic-happ
 # bootstrap server expires agent info within the hour (7.29), so a gap longer
 # than that can miss a participant who published and closed the app entirely.
 # It also keeps the recorded uncertainty on every observed age under 0.25h.
-OnBootSec=5min
-OnUnitActiveSec=15min
+#
+# ⛔⛔ CALENDAR, NOT MONOTONIC, AND THE REASON IS MEASURED. This unit used
+# `OnBootSec=5min` + `OnUnitActiveSec=15min` + `Persistent=true`, and on
+# 2026-12-14 it STOPPED DEAD for a whole uptime while reporting `active`:
+# boot was 03:37:56, the user manager started this timer at 03:45:32, both
+# monotonic elapse points were therefore already in the past, and systemd
+# recorded `NextElapseUSecMonotonic=infinity` — no next trigger, no run, no
+# error, `Result=success`. `OnUnitActiveSec` cannot re-arm a unit the timer
+# never activated, so the only rescue would have been `Persistent=`, and
+# systemd.timer(5) says in as many words that it "only has an effect on timers
+# configured with OnCalendar=": the insurance this unit thought it had was
+# INERT. ⛔ The silence lasted 67 minutes, across the arrival of the first
+# external participant this network has ever had.
+#
+# `OnCalendar` is wall-clock, so a late session start cannot skip it, and
+# `Persistent=true` now actually does what it says: a run missed while the
+# machine was down fires once on the next start.
+OnCalendar=*:0/15
 AccuracySec=1min
 Persistent=true
 
