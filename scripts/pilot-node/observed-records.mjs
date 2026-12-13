@@ -273,10 +273,13 @@ export async function readReachableActions(call, nowSecs, { extraAuthors = [] } 
 //
 // ⛔ IT LIVES HERE AND NOT IN `first-sight-log.mjs --selftest`, AND THE REASON
 // IS A CI FAILURE WORTH RECORDING: these arms need `@holochain/client`, and the
-// `no-conductor` job that runs every pure selftest does NOT have it — the
-// committed `scripts/pilot-node/node_modules` symlink points into
-// `federation/node_modules`, which only exists after a `npm ci` that job never
-// does. Written there first, they passed locally and failed in CI with
+// `no-conductor` job that runs every pure selftest does NOT have it. ⛔ TWO
+// THINGS ARE MISSING THERE, NOT ONE, AND I GOT THE FIRST ONE WRONG BEFORE CI
+// CORRECTED ME: `scripts/pilot-node/node_modules` is NOT committed — it is
+// GITIGNORED (.gitignore:22) and absent from every fresh checkout — and its
+// target `federation/node_modules` only exists after a `npm ci`. So a job must
+// BOTH install the dependency AND recreate the symlink; `conductor.yml` does
+// both, and the first version of that step did only the second. Written there first, they passed locally and failed in CI with
 // `ERR_MODULE_NOT_FOUND` **after eight green arms**, which is the no-conductor
 // contract working exactly as intended: a selftest in that job imports node
 // builtins and local modules, nothing else. So they run in `conductor.yml`,
