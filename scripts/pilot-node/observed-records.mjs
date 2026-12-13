@@ -37,6 +37,7 @@ import {
   AdminWebsocket, AppWebsocket, CellType, HoloHashType, hashFrom32AndType,
 } from '@holochain/client';
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 export const b64 = (u8) => Buffer.from(u8).toString('base64');
 
@@ -264,4 +265,66 @@ export async function readReachableActions(call, nowSecs, { extraAuthors = [] } 
     anchoredAnswered,
     peers: peerKeys.length,
   };
+}
+
+
+// ---------------------------------------------------------------------------
+// SELFTEST — the two hash forms this traversal cannot get wrong twice.
+//
+// ⛔ IT LIVES HERE AND NOT IN `first-sight-log.mjs --selftest`, AND THE REASON
+// IS A CI FAILURE WORTH RECORDING: these arms need `@holochain/client`, and the
+// `no-conductor` job that runs every pure selftest does NOT have it — the
+// committed `scripts/pilot-node/node_modules` symlink points into
+// `federation/node_modules`, which only exists after a `npm ci` that job never
+// does. Written there first, they passed locally and failed in CI with
+// `ERR_MODULE_NOT_FOUND` **after eight green arms**, which is the no-conductor
+// contract working exactly as intended: a selftest in that job imports node
+// builtins and local modules, nothing else. So they run in `conductor.yml`,
+// after the step that installs the harnesses' one dependency.
+// ---------------------------------------------------------------------------
+// ⛔ ENTRY-POINT GUARDED, not just flag-guarded: this module is IMPORTED by
+// two scripts, and a bare `--selftest` check would fire inside any caller that
+// happens to carry the flag — running a selftest in the middle of somebody
+// else's run and then calling process.exit on them.
+const isEntryPoint = process.argv[1]
+  && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isEntryPoint && process.argv.includes('--selftest')) {
+  let ok = true;
+  const t = (name, cond, extra = '') => {
+    if (!cond) { ok = false; console.error(`SELFTEST FAIL: ${name} ${extra}`); }
+    else console.log(`selftest ok: ${name}`);
+  };
+
+  // ⛔ THE ANCHORED-LEAF DECODE, which was wrong for two days while printing
+  //    `0/12 answered` as though that were a finding about critiques. An Entry
+  //    hash begins 132,33,36; decoding the multibase 'u' along with the payload
+  //    yields 39 bytes that begin 186,16,132 and are not a hash at all.
+  const leaf0 = anchoredLeaves()[0];
+  t('an anchored leaf decodes to a 39-byte hash with the Entry prefix',
+    [...entryHashFromLeaf(leaf0).slice(0, 3)].join(',') === '132,33,36');
+  t('⛔ and decoding it WITHOUT stripping the multibase prefix does not',
+    [...Uint8Array.from(Buffer.from(leaf0, 'base64')).slice(0, 3)].join(',') !== '132,33,36');
+  t('every anchored leaf decodes, not just the first',
+    anchoredLeaves().every((l) => entryHashFromLeaf(l).length === 39));
+
+  // ⛔ PEER-SEEDED DISCOVERY ONLY WORKS IF A 32-BYTE CORE REBUILDS THE FULL
+  //    39-BYTE KEY `get_claims_by_agent` ANCHORS ON. THE VECTOR IS A KEY
+  //    HOLOCHAIN ITSELF WROTE — read off the first external claim's own action
+  //    — rather than one this code generated, so the assertion cannot pass by
+  //    agreeing with its own mistake.
+  const REAL_CORE = 'GZLW_YT8bxodknK1ne6imVKByOSBbJp1yscbqmgqs30';
+  const REAL_FULL = 'hCAkGZLW/YT8bxodknK1ne6imVKByOSBbJp1yscbqmgqs309oZOe';
+  t('a 32-byte agent core rebuilds the exact key Holochain wrote on the DHT',
+    Buffer.from(fullAgentKeyFromCore(REAL_CORE)).toString('base64') === REAL_FULL);
+  // ⛔ NOT "the location is non-empty", which passes for a constant. It must be
+  //    a FUNCTION OF THE CORE, so a core off by one byte lands on a different
+  //    anchor and reads as EMPTY rather than as somebody else's claims.
+  const locOf = (c) => Buffer.from(fullAgentKeyFromCore(c)).toString('base64').slice(-6);
+  t('⛔ the 4-byte DHT location is a function of the core, not a constant',
+    locOf(`A${REAL_CORE.slice(1)}`) !== locOf(REAL_CORE));
+  let threw = false;
+  try { fullAgentKeyFromCore('c2hvcnQ='); } catch { threw = true; }
+  t('a core that is not 32 bytes is refused rather than silently mis-anchored', threw);
+
+  process.exit(ok ? 0 : 1);
 }

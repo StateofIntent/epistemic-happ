@@ -373,6 +373,19 @@ jobs:
               || { echo "::error::@holochain/client is not reachable from $d/"; exit 1; }
           done
 
+      # ⛔ THE TWO HASH FORMS PEER-SEEDED DISCOVERY RESTS ON, and they run HERE
+      # because they need `@holochain/client` — `scripts/pilot-node/`'s
+      # committed symlink only resolves after the `npm ci` above, which is why
+      # the `no-conductor` job cannot host them (it did, briefly, and failed
+      # with ERR_MODULE_NOT_FOUND after eight green arms). One arm pins a
+      # 32-byte agent core rebuilding the EXACT key Holochain wrote on the DHT,
+      # against a vector read off the first external claim rather than against
+      # this code's own output; another pins the anchored-leaf decode that spent
+      # two days reporting `0/12 answered` because it replaced a prefix with
+      # itself.
+      - name: pilot-node hash forms — agent key rebuild and anchored-leaf decode
+        run: node scripts/pilot-node/observed-records.mjs --selftest
+
       # `pack-webhapp.sh` builds the UI as part of packing the webhapp, so the
       # UI's own dependencies have to be present before it runs.
       - name: Install the UI's dependencies

@@ -353,39 +353,6 @@ if (SELFTEST) {
   t('⛔ and a widening does NOT retroactively censor an author seen before it',
     earlier.censored === false);
 
-  // 8. ⛔ THE REGRESSION ARM FOR THE BLINDNESS OF 2026-12-14. Peer-seeded
-  //    discovery only works if a 32-byte agent CORE from `agentInfo` can be
-  //    turned back into the full 39-byte key `get_claims_by_agent` anchors on.
-  //    THE VECTOR IS A KEY HOLOCHAIN ITSELF PRODUCED — read off the first
-  //    external claim's own action — rather than one this code generated, so
-  //    the assertion cannot pass by agreeing with its own mistake.
-  const { fullAgentKeyFromCore, entryHashFromLeaf, anchoredLeaves } = await import('./observed-records.mjs');
-
-  // ⛔ AND THE ANCHORED-LEAF DECODE, which was wrong for two days while
-  //    printing `0/12 answered` as though that were a finding about critiques.
-  //    An Entry hash begins 132,33,36; decoding the multibase 'u' along with
-  //    the payload yields 39 bytes that begin 186,16,132 and are not a hash.
-  const leaf0 = anchoredLeaves()[0];
-  t('an anchored leaf decodes to a 39-byte hash with the Entry prefix',
-    [...entryHashFromLeaf(leaf0).slice(0, 3)].join(',') === '132,33,36');
-  t('⛔ and decoding it WITHOUT stripping the multibase prefix does not',
-    [...Uint8Array.from(Buffer.from(leaf0, 'base64')).slice(0, 3)].join(',') !== '132,33,36');
-
-  const REAL_CORE = 'GZLW_YT8bxodknK1ne6imVKByOSBbJp1yscbqmgqs30';
-  const REAL_FULL = 'hCAkGZLW/YT8bxodknK1ne6imVKByOSBbJp1yscbqmgqs309oZOe';
-  t('a 32-byte agent core rebuilds the exact key Holochain wrote on the DHT',
-    Buffer.from(fullAgentKeyFromCore(REAL_CORE)).toString('base64') === REAL_FULL);
-  // ⛔ NOT "the location is non-empty", which passes for a constant. The
-  //    location must be a FUNCTION OF THE CORE, so that a core off by one byte
-  //    lands on a different anchor and reads as empty rather than as someone
-  //    else's claims.
-  const nudged = `A${REAL_CORE.slice(1)}`;
-  const locOf = (c) => Buffer.from(fullAgentKeyFromCore(c)).toString('base64').slice(-6);
-  t('⛔ the 4-byte DHT location is a function of the core, not a constant',
-    locOf(nudged) !== locOf(REAL_CORE));
-  let threw = false;
-  try { fullAgentKeyFromCore('c2hvcnQ='); } catch { threw = true; }
-  t('a core that is not 32 bytes is refused rather than silently mis-anchored', threw);
 
   process.exit(ok ? 0 : 1);
 }
