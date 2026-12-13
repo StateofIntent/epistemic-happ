@@ -542,6 +542,18 @@ jobs:
       # study prints may be read. ⛔ Two constants in the first draft were taken
       # from memory and BOTH were wrong at source: REINFORCE_WEIGHT is 1.0 and
       # not 0.1, and the epoch is 3600s (hourly) and not a day.
+      # Release parity (opened 2026-12-14 after §28: Kupukupu was told about
+      # v0.3.8 on 12-11 and Luck Light not until 12-14, caught only by an
+      # asymmetry check). ⛔ ONLY THE SELFTEST CAN RUN HERE — the report reads
+      # `docs/funding/`, which is GIT-EXCLUDED, so CI never sees the data. The
+      # same wall let row 7.29's status reverse unnoticed, and that is recorded
+      # rather than worked around. Two of these arms are REGRESSIONS against
+      # versions of this script that its own real run refuted: v1 invented
+      # people out of header prose, v2 missed a recipient whose record is a
+      # file rather than a section.
+      - name: release parity — the recipient model, and the two shapes that refuted it
+        run: node scripts/release-parity.mjs --selftest
+
       - name: half-life pricing — the reimplementation is pinned to the Rust (1.60)
         run: node scripts/half-life-pricing.mjs --selftest
 
