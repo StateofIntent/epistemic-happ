@@ -124,6 +124,25 @@ The interval is 15 minutes, chosen against the thing being measured rather than
 for tidiness: the bootstrap server expires agent info within the hour (7.29), so
 a longer gap can miss a participant who published and closed the app.
 
+⛔ **CHECK `systemctl --user list-timers` AFTER EVERY BOOT UNTIL YOU TRUST IT.**
+On 2026-12-14 this timer reported `active` for a whole uptime with **no next
+trigger and no runs**: it was monotonic (`OnBootSec` + `OnUnitActiveSec`), the
+user manager started 7.6 minutes after boot, both elapse points were already in
+the past, and `Persistent=true` — which looks like insurance — has no effect on
+anything but `OnCalendar` (systemd.timer(5) says so). It is `OnCalendar=*:0/15`
+now, and a `NEXT` of `-` on that line means the log is frozen whatever the
+unit's state says.
+
+⛔ **WHAT THE LOG CAN SEE IS A FLOOR, AND WIDENING IT COSTS EVERY AGE IT
+REVEALS.** Discovery was seeded from membranes alone until 2026-12-14, so a
+participant who publishes a claim in a domain no membrane names was invisible —
+which is exactly what happened to the first external claim on the pilot DHT.
+It now also asks every **peer on this network** and every **author already in
+the log**. Each widening is recorded in the log as a `widened_at` marker and
+every author first seen at one is reported `CENSORED (reach widened)`, because
+a record a widening reveals is not a record that arrived: **widen early, and
+never quietly.**
+
 **Reads only.** It calls `get_*` functions, which add a CapGrant per
 authentication and no app entry, so the node's `publishes nothing: HOLDS`
 invariant is untouched — verified after the first runs, 0 App entries.

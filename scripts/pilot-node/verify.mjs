@@ -164,8 +164,26 @@ console.log(`  on released DHT   : ${onReleasedDht ? 'YES' : 'NO — WRONG NETWO
 console.log(`  dna               : ${dna}`);
 console.log(`  agent             : ${mine}`);
 console.log(`  storage arc       : ${self ? JSON.stringify(self.storageArc) : 'no self record yet'}`);
-console.log(`  peers known       : ${infos.length} (including self)`);
-for (const p of parsed) if (p.agent && p.agent !== mine) console.log(`    peer            : ${p.agent}`);
+// ⛔ THE CELL FILTER IS NOT HONOURED AND THIS LINE WAS OVERCOUNTING. Measured
+// 2026-12-14: `agentInfo({ cell_id: cellId })` returns every space this
+// conductor knows, so the declared automated agent — a DIFFERENT DNA on this
+// same machine — was listed here as a peer of the pilot DHT with no marker.
+// The number on this line is read as the pilot network's population, which is
+// the one question the whole pilot turns on, so it is now filtered HERE rather
+// than trusted to the server, and the conductor-wide count is printed beside
+// it so the difference is visible instead of silently folded in.
+const spaceCore = Buffer.from(cellId[0]).subarray(3, 35).toString('base64url');
+const onThisSpace = parsed.filter((p) => p.space === spaceCore);
+console.log(`  peers known       : ${onThisSpace.length} on this network (including self)` +
+  (parsed.length !== onThisSpace.length
+    ? `; ${parsed.length} known to this conductor across all spaces`
+    : ''));
+for (const p of onThisSpace) if (p.agent && p.agent !== mine) console.log(`    peer            : ${p.agent}`);
+for (const p of parsed) {
+  if (p.agent && p.space && p.space !== spaceCore) {
+    console.log(`    other space     : ${p.agent} (space ${p.space.slice(0, 12)}… — NOT a peer of this DHT)`);
+  }
+}
 
 // THE PROMISE OF THIS NODE, MEASURED RATHER THAN ASSERTED. It publishes
 // nothing: no Claim, no Constitution, no Membrane, no join. A chain of
