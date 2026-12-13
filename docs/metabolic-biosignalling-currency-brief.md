@@ -223,7 +223,16 @@ decay mechanisms, not two:
   crossed;
 - **connectivity decay** — contributions from a tightly-clustered group
   weakly connected to the rest of the graph are discounted, which is
-  what actually catches a Sybil cluster;
+  what actually catches a Sybil cluster. ⛔ **THE COMPUTATION, read at
+  source 2026-12-13 and NOT inferable from the property above:** it is
+  **local node connectivity `κ(i,j)`** — *"the minimum number of nodes
+  (excluding i and j) whose removal would disconnect i from j"*,
+  equivalently *"the maximum number of node-independent paths between i
+  and j"* — entering through an indicator, `(1−β)` applied when
+  `κ(i,j) ≤ t`, with **t fixed at 1 throughout their experiments** and κ
+  itself **estimated by random walks** rather than computed. **It is a
+  vertex-cut/path count and NOT a normalised conductance cut**, which is
+  what §4.4's note turns on;
 - **epoch decay** — older contributions matter less.
 
 Validated on real MakerDAO interaction data. Two details matter for
@@ -662,17 +671,38 @@ the label rather than the function:
    > honest minority behind two bridges **reads identically** to a swarm
    > behind two. It is a **report, never a gate.**
    >
-   > ⛔ **WHAT THIS NOTE DOES *NOT* ESTABLISH, STATED SO IT IS NOT READ AS
-   > MORE THAN IT IS: whether 1.45's refutation reaches MERITRANK's
-   > connectivity decay, or only the normalised-conductance form of it.**
-   > The paper's **estimator has not been read at source** — the arXiv
-   > abstract names the three mechanisms and gives no formulas, and §2's
-   > description above is of the *property*, not the computation. **If the
-   > paper's estimator is a normalised cut, 1.45 priced it and it fails
-   > here; if it is a random-walk escape probability or a path count, 1.45
-   > does not touch it and this remains open.** That is one PDF read, and
-   > it is the only question in this family that was ever genuinely blocked
-   > on an outside party.
+   > ✅ **RESOLVED THE SAME DAY BY READING THE PAPER AT SOURCE, AND IT
+   > RESOLVES AGAINST THE FIRST HALF OF THIS NOTE.** The block above
+   > originally left a conditional — *if the estimator is a normalised cut,
+   > 1.45 priced it; if it is a path count, 1.45 does not reach it* — and
+   > the answer is the second. **arXiv 2207.09950 v2 (21 Apr 2025) defines
+   > local node connectivity `κ(i,j)` as *"the minimum number of nodes
+   > (excluding i and j) whose removal would disconnect i from j"* and, in
+   > the same sentence, *"equivalently, κ(i,j) is the maximum number of
+   > node-independent paths between i and j"*.** That is row 1.51's
+   > quantity, with Menger stated by the authors, motivated by
+   > **cut-vertices** where 1.51 motivates it by the accounts whose removal
+   > silences a region.
+   >
+   > ⛔ **SO THE HONEST ACCOUNT IS NOT A GAP AND NOT A NOVELTY — IT IS A
+   > CONVERGENCE, AND IT IS A BETTER RESULT THAN EITHER.** 1.45 refuted the
+   > **conductance form this tree invented**, which the paper never
+   > proposed; 1.51 then re-derived, from that measured failure, the form
+   > the paper already had. **Row 1.51 carries the three differences
+   > measured against the text** — the paper uses κ only through an
+   > indicator (`(1−β)` applied when `κ(i,j) ≤ t`, with **t fixed at 1 in
+   > every experiment**) where 1.51 reports the integer; the paper
+   > **estimates** κ by random walks because computing it directly *"can be
+   > computationally intensive for large networks"* where
+   > `independent-voices.mjs` computes it exactly; and the paper makes it a
+   > **penalty on a score**, which Invariant #1 forbids here, so the same
+   > number is a report and never a gate.
+   >
+   > ⛔ **VERSION, BECAUSE IT CHANGES WHAT "THE PAPER SAYS" MEANS:** the
+   > reading above is **v2, 21 Apr 2025**. §2 of this brief cites
+   > **BRAINS 2022**, so the earlier reading was of v1 and any claim
+   > sourced to §2 alone should be re-checked against v2 before it is
+   > quoted outward.
 2. **Not normalized.** MeritRank is random-walk/PageRank-derived and
    yields a normalized distribution. `compute_attestation_weight` is an
    unnormalized additive sum over decayed path products, so an agent
