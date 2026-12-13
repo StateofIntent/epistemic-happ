@@ -532,6 +532,19 @@ jobs:
       # does NOT fit; a flat series has slope 0; and fewer than three positive
       # points returns null rather than a fit, which is what stopped the
       # happ's own arm being reported as a decay when it is a cliff.
+      # Row 1.60's measurement, pre-registered 1a6f715c. ⛔ ONLY THE SELFTEST
+      # GATES, and ARM 0 is the reason: this file REIMPLEMENTS the Rust
+      # conductance formula because the zome cannot be called from node, which
+      # is exactly the restatement row 4.10 warns against. ARM 0 pins the
+      # reimplementation at the two points where `decay_factor` is unambiguous
+      # — non-positive elapsed returns exactly 1.0, one half-life exactly 0.5 —
+      # plus the clamp and the per-epoch cap. If ARM 0 reddens, no number the
+      # study prints may be read. ⛔ Two constants in the first draft were taken
+      # from memory and BOTH were wrong at source: REINFORCE_WEIGHT is 1.0 and
+      # not 0.1, and the epoch is 3600s (hourly) and not a day.
+      - name: half-life pricing — the reimplementation is pinned to the Rust (1.60)
+        run: node scripts/half-life-pricing.mjs --selftest
+
       - name: stage decay shape — the fitter, not the verdict
         run: node scripts/stage-decay-shape.mjs --selftest
 
