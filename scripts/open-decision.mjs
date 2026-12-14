@@ -103,6 +103,24 @@ export const BESIDE_WINDOW = 120;
 export const NOT_ITS_OWN = [
   /\bno\s+`?\*{0,2}\[?D\]?\*{0,2}`?/gi,          // "No [D]", "no D of its own"
   /\d+\.\d+(?:\([a-z]\))?'s\s+(?:own\s+)?`?\*{0,2}\[?D\]?/gi, // "8.5's own [D]"
+  // COPULAR ATTRIBUTION — the possessive is NOT the only way this file hands a
+  // decision to another row, and assuming it was cost a gate.
+  // `check-decision-consequence.mjs` reported row 1.56 as opening a decision
+  // without stating its consequence. It opens none: its status cell says
+  // "4.6 is **`D`** to adopt, **`M`** to build once adopted", which is 1.56
+  // reporting 4.6's decision while auditing the eight highest-load ones, and
+  // the row concludes in terms that "NONE is mine". The header above names the
+  // possessive as "the discriminator"; the copular form attributes just as
+  // plainly and was simply not covered.
+  /\d+\.\d+(?:\([a-z]\))?\s+is\s+\*{0,2}`?\*{0,2}\[?D\b\]?/gi, // "4.6 is D to adopt"
+  // THE MARKER NAMED AS NOTATION RATHER THAN USED AS A STATUS. A row whose
+  // SUBJECT is the convention itself writes the token in prose: 1.56's owner
+  // cell carries "the open-`[D]` rule" and "24 `[D]` mentions", neither of
+  // which is a decision anybody has to take. This is exactly the OVERCOUNT
+  // class this module's header opens with — `[D]` looked for in the prose —
+  // and it survived because that fix only ever removed DISCLAIMERS, never the
+  // marker used as a noun.
+  /`?\*{0,2}\[?D\]?\*{0,2}`?[-\s]+(?:rule|mentions?|marker|convention|notation|token|spelling)\b/gi,
 ];
 
 /**
