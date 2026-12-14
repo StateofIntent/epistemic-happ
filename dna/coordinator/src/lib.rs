@@ -1037,16 +1037,68 @@ const REINFORCEMENT_CAP_PER_EPOCH_DEFAULT: usize = REINFORCEMENT_MAX_PER_WINDOW;
 ///
 /// A non-positive half-life would make this meaningless (division by zero, or
 /// a value that grows with elapsed time), so it falls back to the default
-/// rather than panicking or returning a number a reader would act on. A caller
-/// who asks for a half-life of zero has asked for something that is not a
-/// half-life; see `ConductancePolicy::half_life_secs` for why that is clamped
-/// here rather than refused at the extern.
+/// rather than panicking or returning a number a reader would act on.
+///
+/// ⛔ THAT FALLBACK IS NOW DEFENSIVE ONLY AND NO POLICY PATH REACHES IT (row
+/// 4.11): a caller's `Some(0)` is turned into `f64::INFINITY` by
+/// `resolve_half_life` before it ever arrives here, because zero from a reader
+/// means NO DECAY rather than a nonsensical half-life. An infinite half-life
+/// takes the ordinary branch and yields exactly 1.0, so "no decay" needs no
+/// special case in this function.
 fn decay_factor(elapsed_secs: f64, half_life_secs: f64) -> f32 {
     if elapsed_secs <= 0.0 {
         return 1.0;
     }
     let half_life = if half_life_secs > 0.0 { half_life_secs } else { CONDUCTANCE_HALF_LIFE_SECS };
     2f64.powf(-elapsed_secs / half_life) as f32
+}
+
+/// THE ONE PLACE A READER'S PROMISED HALF-LIFE BECOMES A NUMBER — row 4.11,
+/// closing what row 8.8 DECIDED on 2026-11-24.
+///
+/// WHAT 8.8 DECIDED, AND WHY THIS FIELD WAS THE GAP. A count is spent by
+/// events; a timer is spent by time, and this protocol's conductance is a
+/// TIMER: `decay_factor` discounts by elapsed seconds, so a participant who
+/// goes quiet loses standing FOR BEING QUIET. On this pilot that is the normal
+/// state — row 7.29 records that the network exists only while two people
+/// happen to be online at once. 8.8 decided intermittent participation must not
+/// cost standing, and conductance should get the property standing already has.
+///
+/// ⛔ BEFORE THIS, BOTH AVAILABLE WAYS OF SAYING "DO NOT DISCOUNT ME BY TIME"
+/// RESOLVED TO THIRTY DAYS: `None` meant the default, and `Some(0)` was
+/// filtered out at every call site and ALSO meant the default. The property was
+/// therefore unsayable, which is the defect rather than any number being wrong.
+///
+///   `None`    -> the protocol default (thirty days). UNCHANGED, deliberately:
+///               every existing caller passing `None` keeps exactly the
+///               behaviour it has, so this is not a silent re-reading of
+///               anybody's stored intent.
+///   `Some(0)` -> NO DECAY. `f64::INFINITY` makes `2^(-elapsed / inf)` exactly
+///               `1.0` for every elapsed, so the arithmetic needs no branch and
+///               cannot drift from the branchless path.
+///   `Some(h)` -> `h`, as before.
+///
+/// ⛔ THE SHAPE IS COPIED FROM THIS STRUCT'S OWN SIBLING, NOT INVENTED:
+/// `reinforcement_cap_per_epoch: Some(0)` already means "count no reinforcement
+/// at all — the decayed base is my whole lens." A meaningful zero was already
+/// the local convention; half-life was the field that did not follow it.
+///
+/// ⛔ THE MIGRATION HAZARD, STATED RATHER THAN BURIED: an agent that passed
+/// `Some(0)` BEFORE this change was asking for the default and silently got it.
+/// It now gets no decay at all. That is a real behaviour change for exactly one
+/// input value, and it is the whole cost of the fix.
+///
+/// ⛔ THIS IS A READ LENS AND NOT A FORK. `ConductancePolicy` lives only in the
+/// coordinator; the integrity zome mentions conductance in COMMENTS and in no
+/// code, so validation never consults a reader's promise and the DNA hash does
+/// not move. Row 4.11 said this change was "a fork rather than a patch"; that
+/// was measured wrong and is corrected there.
+fn resolve_half_life(promised: Option<u64>) -> f64 {
+    match promised {
+        None => CONDUCTANCE_HALF_LIFE_SECS,
+        Some(0) => f64::INFINITY,
+        Some(h) => h as f64,
+    }
 }
 
 /// Pure core of effective-conductance computation — no host calls, so
@@ -1424,7 +1476,11 @@ pub struct ConductanceReading {
     /// (THE TWO-RATCHET AGGREGATE CAP), and a reader comparing this against
     /// the figure has to be able to account for the difference.
     pub reinforcements_examined: u32,
-    /// The half-life `effective` was computed with, seconds.
+    /// The half-life `effective` was computed with, seconds. ⛔ `f64::INFINITY`
+    /// when the caller promised `Some(0)` — no decay (row 4.11). msgpack
+    /// carries that; a client that re-encodes it as JSON will see `null`, so
+    /// read `half_life_promised_by_caller` beside it rather than parsing this
+    /// number alone.
     pub half_life_secs: f64,
     /// TRUE when the CALLER supplied the half-life and therefore promised it.
     /// FALSE means the protocol's thirty-day default — which SPEC §7 records
@@ -1455,12 +1511,15 @@ pub struct GetConductanceReadingPayload {
 pub fn get_conductance_reading(
     payload: GetConductanceReadingPayload,
 ) -> ExternResult<ConductanceReading> {
+    // ⛔ NO `.filter(|h| *h > 0)` HERE ANY MORE (row 4.11). That filter threw
+    // `Some(0)` away before it could mean anything, so a caller asking for no
+    // decay got the default AND was reported as having promised nothing — the
+    // flag below said `false` about a caller who had in fact promised.
     let promised_half_life = payload
         .conductance_policy
         .as_ref()
-        .and_then(|p| p.half_life_secs)
-        .filter(|h| *h > 0);
-    let half_life_secs = promised_half_life.map_or(CONDUCTANCE_HALF_LIFE_SECS, |h| h as f64);
+        .and_then(|p| p.half_life_secs);
+    let half_life_secs = resolve_half_life(promised_half_life);
     let epoch = payload
         .conductance_policy
         .as_ref()
@@ -6201,11 +6260,24 @@ pub struct ConductancePolicy {
     /// comparable is what the DHT holds: the base conductance and the
     /// Reinforcement events, which are byte-identical for every reader.
     ///
-    /// Zero or negative is clamped to the default rather than refused. A
-    /// half-life of zero is not a fast-forgetting policy, it is a
-    /// division-by-zero, and the alternative to clamping is an extern that
-    /// rejects an aggregate read over a field a caller may not have meant to
-    /// set — a worse failure than a documented fallback.
+    /// ⛔ `Some(0)` MEANS NO DECAY — changed 2026-12-14, row 4.11, closing what
+    /// row 8.8 DECIDED on 2026-11-24. It is NOT a fast-forgetting policy and it
+    /// is no longer a division-by-zero: `resolve_half_life` maps it to an
+    /// infinite half-life, so `2^(-elapsed / inf)` is exactly 1.0 and elapsed
+    /// time is not discounted at all. A reader promising it is saying *"for
+    /// what I am about to count, going quiet does not make you stale"* — which
+    /// is the property `StandingPolicy::max_causal_distance: None` already
+    /// gives standing, and which conductance could not express before.
+    ///
+    /// The sibling below is the precedent, not an invention:
+    /// `reinforcement_cap_per_epoch: Some(0)` already means "count no
+    /// reinforcement at all". A meaningful zero was the local convention and
+    /// this field was the one that did not follow it.
+    ///
+    /// ⛔ MIGRATION: an agent that passed `Some(0)` BEFORE this change was
+    /// asking for the default and silently got thirty days. It now gets no
+    /// decay. One input value changes meaning, and that is the cost of making
+    /// the property sayable at all.
     pub half_life_secs: Option<u64>,
 
     /// The epoch, in seconds, this reader buckets Reinforcement events into
@@ -6532,12 +6604,10 @@ pub fn get_discourse_health(payload: GetDiscourseHealthPayload) -> ExternResult<
                     // The half-life, reinforcement epoch and per-epoch cap
                     // this READER promised, or the defaults when they
                     // promised none — see ConductancePolicy. A zero epoch
-                    // clamps inside the ratcheted core, the same way a zero
-                    // half-life clamps inside decay_factor.
-                    let half_life = policy
-                        .half_life_secs
-                        .map(|s| s as f64)
-                        .unwrap_or(CONDUCTANCE_HALF_LIFE_SECS);
+                    // still clamps inside the ratcheted core; a zero HALF-LIFE
+                    // no longer clamps anywhere — it means no decay, and
+                    // `resolve_half_life` is the one place that says so.
+                    let half_life = resolve_half_life(policy.half_life_secs);
                     let epoch = policy
                         .reinforcement_epoch_secs
                         .map(|s| s as i64)
@@ -8200,6 +8270,86 @@ mod tests {
     // in prose.
 
     const HALF_LIFE: f64 = CONDUCTANCE_HALF_LIFE_SECS;
+
+    // --- ROW 4.11 / 8.8: THE NEUTRAL OFF. `Some(0)` means NO DECAY.
+    //
+    // 8.8 decided on 2026-11-24 that intermittent participation must not cost
+    // standing, because this protocol's conductance is a TIMER and going quiet
+    // spends it. Before this, BOTH ways of asking for that resolved to thirty
+    // days, so the property was unsayable. These arms pin the three inputs
+    // apart, and the first one is the regression guard that matters most: the
+    // default must not have moved.
+
+    #[test]
+    fn resolve_half_life_leaves_none_on_the_protocol_default() {
+        // ⛔ THE REGRESSION GUARD. Every existing caller passes `None`, so if
+        // this moves, the change silently re-read everybody's stored intent —
+        // which is the one outcome that would make the fix worse than the gap.
+        assert_eq!(resolve_half_life(None), CONDUCTANCE_HALF_LIFE_SECS);
+        assert_eq!(resolve_half_life(None), 30.0 * 24.0 * 3600.0);
+    }
+
+    #[test]
+    fn resolve_half_life_turns_a_promised_zero_into_no_decay() {
+        assert_eq!(resolve_half_life(Some(0)), f64::INFINITY);
+        // And a non-zero promise is still itself.
+        assert_eq!(resolve_half_life(Some(7)), 7.0);
+        assert_eq!(resolve_half_life(Some(86_400)), 86_400.0);
+    }
+
+    #[test]
+    fn an_infinite_half_life_does_not_discount_elapsed_time_at_all() {
+        // The whole point: 2^(-elapsed / inf) == 2^0 == 1, for any elapsed.
+        for elapsed in [1.0, 3600.0, HALF_LIFE, HALF_LIFE * 100.0, 1e12] {
+            assert_eq!(
+                decay_factor(elapsed, f64::INFINITY),
+                1.0,
+                "elapsed {elapsed} was discounted under an infinite half-life"
+            );
+        }
+    }
+
+    #[test]
+    fn the_neutral_off_keeps_a_long_quiet_link_at_full_weight() {
+        // A link created a YEAR ago with no reinforcement since. Under the
+        // default it is worth almost nothing; under the neutral off it is
+        // worth exactly what it was written as. This is 8.8's decision stated
+        // as a number: going quiet no longer spends standing.
+        let now = 1_800_000_000_i64;
+        let a_year = 365 * 24 * 3600;
+        let created = now - a_year;
+
+        let decayed = compute_effective_conductance(1.0, created, &[], now, HALF_LIFE);
+        let neutral = compute_effective_conductance(1.0, created, &[], now, f64::INFINITY);
+
+        assert!(decayed < 0.001, "a year of silence should be near-worthless by default, got {decayed}");
+        assert_eq!(neutral, 1.0, "the neutral off must keep the base intact, got {neutral}");
+    }
+
+    #[test]
+    fn the_neutral_off_still_counts_reinforcements_and_still_ratchets() {
+        // ⛔ NEUTRAL OFF IS NOT "NO LENS". The per-epoch aggregate cap is a
+        // different mechanism and must be untouched: turning decay off must
+        // not also turn the two-ratchet off, or this change would quietly
+        // widen the attack surface row 3.11v measured.
+        let now = 1_800_000_000_i64;
+        let epoch = REINFORCEMENT_EPOCH_SECS_DEFAULT;
+        let cap = REINFORCEMENT_CAP_PER_EPOCH_DEFAULT;
+
+        // 100 reinforcements inside ONE epoch, against a cap of 40.
+        let bucket = (now / epoch) * epoch;
+        let many: Vec<i64> = (0..100).map(|i| bucket + (i % 60)).collect();
+
+        let w = compute_effective_conductance_ratcheted(
+            1.0, now - 10, &many, now, f64::INFINITY, epoch, cap,
+        );
+        // base 1.0 (undecayed) + exactly `cap` admitted reinforcements at 1.0
+        assert_eq!(
+            w,
+            1.0 + cap as f32,
+            "the ratchet must still admit only {cap} per epoch with decay off"
+        );
+    }
 
     // --- A READING CARRIES ITS METHOD, item 9. Four properties, because the
     // method string is the thing that makes the claim disputable in fact
@@ -11279,13 +11429,14 @@ pub fn get_local_tension(payload: GetLocalTensionPayload) -> ExternResult<LocalT
     ];
 
     // --- 4. CONDUCTANCE DECAY ---------------------------------------------
+    // ⛔ `Some(0)` IS A PROMISE (row 4.11) — it means "do not discount me by
+    // time", so it must not be filtered out before the flag is computed.
     let promised = payload
         .conductance_policy
         .as_ref()
-        .and_then(|p| p.half_life_secs)
-        .filter(|h| *h > 0);
+        .and_then(|p| p.half_life_secs);
     let half_life_promised_by_caller = promised.is_some();
-    let half_life_secs = promised.map_or(CONDUCTANCE_HALF_LIFE_SECS, |h| h as f64);
+    let half_life_secs = resolve_half_life(promised);
 
     let synaptic_link_type: ScopedLinkType = LinkTypes::SynapticLink.try_into().map_err(|_| {
         wasm_error!(WasmErrorInner::Guest("Could not resolve SynapticLink type.".into()))
