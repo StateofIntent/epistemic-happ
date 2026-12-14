@@ -6278,6 +6278,18 @@ pub struct ConductancePolicy {
     /// asking for the default and silently got thirty days. It now gets no
     /// decay. One input value changes meaning, and that is the cost of making
     /// the property sayable at all.
+    ///
+    /// ⛔ AND THE OFF POSITION HAS A MEASURED ADVERSARIAL PRICE, found the day
+    /// after it shipped (row 1.66, pre-registered): it is NOT the ceiling —
+    /// a patient single link fed at the ratchet's cap saturates near
+    /// cap/(1 − 2^(−epoch/halfLife)) ≈ 41,570 with decay on, and grows without
+    /// bound with it off, but against a realistic honest population BOTH sit
+    /// near-total, so the share margin barely moves. THE PRICE IS PERSISTENCE:
+    /// with decay on, an attack is a maintained present — stop feeding it and
+    /// it halves every half-life (50% / 25% / 12.5% measured on the curve).
+    /// Under this lens it freezes into past: a one-time purchase that never
+    /// expires. A reader promising `Some(0)` is saying quiet participants do
+    /// not go stale — and accepting that quiet ATTACKS do not either.
     pub half_life_secs: Option<u64>,
 
     /// The epoch, in seconds, this reader buckets Reinforcement events into
