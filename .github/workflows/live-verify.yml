@@ -403,6 +403,24 @@ jobs:
       - name: ecm-to-n4l — the § marker parses and the id floor can fire
         run: node scripts/ecm-to-n4l.mjs --selftest
 
+      # Row 1.44's re-measure carried into the CONDUCTANCE model (row 1.65).
+      # Pre-registered before the run:
+      # docs/predictions/2026-12-14-strategic-timing-attack.md,
+      # sha256 f521468eb39fbedeee57aa0fe1f8a3285dc40559b234c21292239a328c2d6409.
+      #
+      # ⛔ THE ARM THAT MATTERS IS THE POSITIVE CONTROL. This file's "recorded"
+      # column must reproduce the figures row 3.11v quotes — 55.3% / 90.8% flood,
+      # ~41.0 ratcheted concentration — or it is measuring a different thing and
+      # every delta it reports is meaningless. The first version used constants
+      # of its own choosing and read 57.3%/91.5%: close enough to look like a
+      # reproduction and not be one. It also ASSERTS equal budget, because the
+      # whole claim is that only the timestamps differ.
+      #
+      # Only the selftest gates. The measurement is hand-run, like the sibling's:
+      # a refuted prediction is a finding about the ROW, never a CI failure.
+      - name: strategic timing — equal budget asserted, 3.11v's figures reproduced
+        run: node scripts/strategic-timing-attack.mjs --selftest
+
       # Row 1.64's `[M]`. The `storage arc` line of `verify.mjs`, which printed
       # the raw field until a reader — me, 2026-12-14 — took `null` for a zero,
       # concluded the always-on node "stores nothing", and wrote a FALSE ABSENCE
