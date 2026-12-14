@@ -142,6 +142,9 @@ import { join } from 'node:path';
 // Both are pure and seeded: no clock, no network, no filesystem.
 import * as superadd from './superadditive-scoring.mjs';
 import * as sweep from './strategic-attacker-sweep.mjs';
+import * as fa from './flash-attack-sim.mjs';
+import * as sta from './strategic-timing-attack.mjs';
+import * as cc from './capacity-ceiling.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -455,6 +458,28 @@ const CLAIMS = [
     sweep: [/largest holder on <strong>([\d.]+)%<\/strong> of all score/i],
     measure: () => Math.round(superadd.topShareUnder('x^2', 50) * 100),
     authority: 'topShareUnder("x^2", 50) in scripts/superadditive-scoring.mjs',
+  },
+  {
+    id: 'patient-gain',
+    what: 'the patient attacker\'s gain over the recorded same-hour figure at 40 keys',
+    grid: null,
+    sweep: [/spread across epochs buys <strong>([\d.]+)&times;<\/strong>/i],
+    measure: () => {
+      const NOW = 86400 * 365;
+      const rec = fa.concentrationBurst(40, NOW, 7)[0];
+      const str = sta.strategicConcentration(40, NOW).links[0];
+      const w = (l) => fa.effectiveConductance(l.base, l.createdAt, l.reinforcementTs, NOW, {});
+      return Number((w(str) / w(rec)).toFixed(1));
+    },
+    authority: 'strategicConcentration(40) / concentrationBurst(40) under the shipped ratchet — row 1.65\'s own parameters',
+  },
+  {
+    id: 'patient-ceiling',
+    what: 'the decay clock\'s stock ceiling for one link fed at the ratchet\'s cap',
+    grid: null,
+    sweep: [/stock saturates at <strong>([\d,]+)<\/strong>/i],
+    measure: () => Math.round(cc.stockCeiling()),
+    authority: 'stockCeiling() in scripts/capacity-ceiling.mjs = cap/(1 − 2^(−epoch/halfLife)), row 1.66',
   },
   {
     id: 'strategic-gain',
