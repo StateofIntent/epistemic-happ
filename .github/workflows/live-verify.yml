@@ -403,6 +403,18 @@ jobs:
       - name: ecm-to-n4l — the § marker parses and the id floor can fire
         run: node scripts/ecm-to-n4l.mjs --selftest
 
+      # Row 8.161's [M] (row 1.66). The rate-to-stock conversion priced:
+      # pre-registered docs/predictions/2026-12-15-capacity-ceiling.md,
+      # sha256 577d33a7…b3f3. The selftest pins the mirror to the CLOSED FORM
+      # (S = base·r^E + cap·(1−r^E)/(1−r)) and proves the schedule is fully
+      # admitted by the one lens where admission is exactly countable (decay
+      # OFF: S = base + cap·E to the last digit) — without that arm, a "stock"
+      # here could measure the ratchet dropping events instead of the decay
+      # integrating them. Pure, local imports only; the measurement is
+      # hand-run, like its siblings.
+      - name: capacity ceiling — mirror pinned to the closed form, schedule fully admitted
+        run: node scripts/capacity-ceiling.mjs --selftest
+
       # Row 1.44's re-measure carried into the CONDUCTANCE model (row 1.65).
       # Pre-registered before the run:
       # docs/predictions/2026-12-14-strategic-timing-attack.md,
