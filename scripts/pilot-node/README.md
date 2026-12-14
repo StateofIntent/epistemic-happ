@@ -32,6 +32,7 @@ learning.
 | --- | --- |
 | `verify.mjs` | the check. Installs the happ on first run, then verifies on every run. Exit `0` on the released DHT, `2` on the wrong one, `1` if it cannot tell. |
 | `verify-injections.mjs` | watches `verify.mjs` fail, in every way it can, by stubbing **only** the release read. |
+| `arc-line.mjs` | what `storage arc` MEANS, pure and selftested. ⛔ `null` is **"restarted, no peer seen yet"** (#500), **not** "stores nothing" — a reader took it for a zero on 2026-12-14 and wrote a false absence claim into row 1.64. `--selftest` covers all four states. |
 | `breaking-version.mjs` | the desktop's band function, ported. The one copy. |
 | `band-plan.mjs` | which tags keep a given seed band and which move it. |
 | `band-plan-check.mjs` | round-trips every derived tag through the real `breakingVersion`. No conductor needed. |
