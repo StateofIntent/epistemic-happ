@@ -403,6 +403,24 @@ jobs:
       - name: ecm-to-n4l — the § marker parses and the id floor can fire
         run: node scripts/ecm-to-n4l.mjs --selftest
 
+      # Row 1.64's `[M]`. The `storage arc` line of `verify.mjs`, which printed
+      # the raw field until a reader — me, 2026-12-14 — took `null` for a zero,
+      # concluded the always-on node "stores nothing", and wrote a FALSE ABSENCE
+      # CLAIM into the row saying nothing in this tree measures the arc. #500
+      # had measured it a month earlier: `null` means "restarted, no peer seen
+      # yet", the arc goes full within ~5s of a peer and stays full after it
+      # leaves. The defect was the PRINTING, not the measurement.
+      #
+      # It is wired here rather than left to `verify.mjs` because the inline
+      # version could only ever be exercised in whatever state the live node
+      # happened to be in — ONE of four branches on the day it was written, and
+      # it was the branch that got misread. Pure, imports nothing, so it meets
+      # the no-conductor contract: 12 probes, all four arc states, BOTH nulls
+      # observed producing different lines, and the anomaly arm (null WITH
+      # peers, which contradicts #500) observed firing.
+      - name: arc line — all four states, and the two nulls never collapse
+        run: node scripts/pilot-node/arc-line.mjs --selftest
+
       # Rows 8.123-8.124: the anchor-class classifier. Pure function shared by
       # the live path and the selftest (the applet-view lesson), so this runs
       # with no conductor: 10 probes, all three verdicts — UNANCHORED /

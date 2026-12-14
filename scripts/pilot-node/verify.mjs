@@ -31,6 +31,7 @@
 // what a second operator has to do.
 import { existsSync } from 'node:fs';
 import { AdminWebsocket, CellType } from '@holochain/client';
+import { arcLine } from './arc-line.mjs';
 import { breakingVersion } from './breaking-version.mjs';
 
 // EVERY PATH AND PORT THAT WAS A HOME DIRECTORY IS NOW DERIVED OR
@@ -163,7 +164,6 @@ console.log(`  installed seed    : ${installedSeed} (read off this conductor's c
 console.log(`  on released DHT   : ${onReleasedDht ? 'YES' : 'NO — WRONG NETWORK'}`);
 console.log(`  dna               : ${dna}`);
 console.log(`  agent             : ${mine}`);
-console.log(`  storage arc       : ${self ? JSON.stringify(self.storageArc) : 'no self record yet'}`);
 // ⛔ THE CELL FILTER IS NOT HONOURED AND THIS LINE WAS OVERCOUNTING. Measured
 // 2026-12-14: `agentInfo({ cell_id: cellId })` returns every space this
 // conductor knows, so the declared automated agent — a DIFFERENT DNA on this
@@ -178,6 +178,19 @@ console.log(`  peers known       : ${onThisSpace.length} on this network (includ
   (parsed.length !== onThisSpace.length
     ? `; ${parsed.length} known to this conductor across all spaces`
     : ''));
+
+// ⛔ THE ARC LINE USED TO PRINT THE RAW FIELD AND A READER TOOK `null` FOR A
+// ZERO — I am that reader, 2026-12-14, and the false absence claim it produced
+// went into row 1.64 and had to be corrected in a second PR. The reading is
+// NOT this file's to invent: `arc-line.mjs` holds it, pure and selftested
+// across all four states, because the version that lived inline here could
+// only ever be exercised in whatever state the node happened to be in.
+//
+// ⛔ IT IS PRINTED AFTER THE PEER LINE ON PURPOSE: `null` means "restarted,
+// nobody has arrived yet" and NOT "storing nothing", and the peer count is the
+// only thing that tells those two apart (#500).
+const othersHere = onThisSpace.length - (self ? 1 : 0);
+console.log(`  storage arc       : ${arcLine({ hasSelf: Boolean(self), arc: self?.storageArc, othersHere })}`);
 for (const p of onThisSpace) if (p.agent && p.agent !== mine) console.log(`    peer            : ${p.agent}`);
 for (const p of parsed) {
   if (p.agent && p.space && p.space !== spaceCore) {
