@@ -145,6 +145,7 @@ import * as sweep from './strategic-attacker-sweep.mjs';
 import * as fa from './flash-attack-sim.mjs';
 import * as sta from './strategic-timing-attack.mjs';
 import * as cc from './capacity-ceiling.mjs';
+import * as gc from './gate-composition.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -480,6 +481,45 @@ const CLAIMS = [
     sweep: [/stock saturates at <strong>([\d,]+)<\/strong>/i],
     measure: () => Math.round(cc.stockCeiling()),
     authority: 'stockCeiling() in scripts/capacity-ceiling.mjs = cap/(1 − 2^(−epoch/halfLife)), row 1.66',
+  },
+  {
+    // Row 1.67's two new public figures. Both are RECOMPUTED from the
+    // instrument rather than compared against a stored copy, for the reason
+    // this file's header gives: an attribute and the visible number are two
+    // copies, and two copies drift.
+    id: 'brake-strategy-penalty',
+    what: 'how much less a second gate is worth against a strategic attacker',
+    grid: null,
+    sweep: [/worth <strong>(\d+)% less<\/strong>\s*against a strategic attacker/i],
+    measure: () => {
+      const H = 20; const d = 16; const E = 8;
+      const r = gc.brakeFactor('random', { H, d, E }).factor;
+      const dv = gc.brakeFactor('derived', { H, d, E }).factor;
+      return Math.round(100 * (dv - r) / r);
+    },
+    authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell (H=20, d=16, E=8), row 1.67 H1',
+  },
+  {
+    id: 'brake-gain-unbraked',
+    what: 'the strategic attacker\'s gain over a random one, with no brake',
+    grid: null,
+    sweep: [/\((\d\.\d\d)&times; &rarr; \d\.\d\d&times;\)/i],
+    measure: () => {
+      const c = { H: 20, d: 16, E: 8 };
+      return Number((gc.brakeFactor('derived', c).full / gc.brakeFactor('random', c).full).toFixed(2));
+    },
+    authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell, row 1.67 H1',
+  },
+  {
+    id: 'brake-gain-braked',
+    what: 'the strategic attacker\'s gain over a random one, under the brake',
+    grid: null,
+    sweep: [/\(\d\.\d\d&times; &rarr; (\d\.\d\d)&times;\)/i],
+    measure: () => {
+      const c = { H: 20, d: 16, E: 8 };
+      return Number((gc.brakeFactor('derived', c).braked / gc.brakeFactor('random', c).braked).toFixed(2));
+    },
+    authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell, row 1.67 H1 — the brake RAISES the value of targeting, which is the finding',
   },
   {
     id: 'strategic-gain',

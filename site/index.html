@@ -296,7 +296,7 @@
       <dl class="figs wide">
         <div class="fig"><dt>Protocol version</dt><dd>11<small>the integrity hash is the network's identity</small></dd></div>
         <div class="fig"><dt>Integrity zome</dt><dd>3,996<small>lines · 19 entry types · 31 link types</small></dd></div>
-        <div class="fig"><dt>Coordinator zome</dt><dd>12,462<small>lines · 100 callable functions</small></dd></div>
+        <div class="fig"><dt>Coordinator zome</dt><dd>12,497<small>lines · 100 callable functions</small></dd></div>
         <div class="fig"><dt>Verification harness</dt><dd>82<small>live-conductor harnesses · 38,016 lines</small></dd></div>
         <div class="fig"><dt>Document &amp; spec gates</dt><dd>21<small>run on every change · 8 more by hand</small></dd></div>
         <div class="fig"><dt>Merged pull requests</dt><dd>580<small>public history</small></dd></div>
@@ -884,6 +884,64 @@
         nothing about an attacker who rents real people.
       </p>
 
+      <h3 style="margin-top:2.2rem">The 18 December pass gave us a design rule, a vindication, and a result <em>against</em> the rule</h3>
+      <p>
+        The newest revision is mostly cosmology and has almost nothing to do with biology &mdash; but
+        its account of how life got started carries a rule that applies directly to any layered
+        defence. <strong>Fidelity multiplies across <em>independent</em> checking stages</strong>: error
+        falls as &epsilon;<sub>0</sub><sup>n</sup> in the number of stages, which is why a copying
+        chemistry that errs at 7&ndash;26% per base can still carry a genome, and why warm life needs
+        about three checking stages &mdash; modern replication has exactly three. Read as advice, it
+        says this project has been optimising the wrong axis: we harden <em>one</em> gate at a time,
+        where the win is supposed to be in <em>adding</em> a stage.
+      </p>
+      <p>
+        <strong>We had the candidate already, built and deliberately wired to nothing.</strong> The
+        reader&rsquo;s own first-sight log &mdash; when <em>this</em> node first saw each entry &mdash; is the
+        one input in the whole system an attacker cannot write, because nobody can make you have seen
+        them earlier. It has sat there recording and changing no weight, waiting for exactly the
+        strategic-attacker test that now exists. So we pre-registered the question, hashed it before
+        writing the instrument, and reused the existing attacker rather than building a friendly one.
+      </p>
+      <p>
+        <strong>The rule did not survive the crossing, and the direction is against us.</strong> The two
+        stages are <em>not</em> independent: a delay on admission drops the attacker&rsquo;s most recent
+        captures, and an attacker who takes its best target first has its worst edges at the end. So the
+        brake subsidises precisely the attacker it was aimed at &mdash; it is worth <strong>36% less</strong>
+        against a strategic attacker than a random one, and under the brake the value of good targeting
+        <em>rises</em>. The stacking rule is sound upstream; what it quantifies over is independence, and
+        independence has to be measured per stage rather than assumed from two stages being different
+        mechanisms.
+      </p>
+      <p>
+        <strong>The other half transferred exactly, and it is the more useful half.</strong> The same
+        revision separates a <em>stock</em> from a <em>flow</em> and gives the rule connecting them:
+        <em>order exists only while paid</em>. Upstream this explained one of their own failures &mdash; a
+        quantity they had been treating as a stored total turned out to grow with the depth they measured
+        it over. Applied here it is decisive and it is arithmetic: a delay paid <strong>once</strong> rises
+        to a factor of exactly <strong>1.000000</strong> and stays there forever &mdash; the attacker buys the
+        wait once and then holds the position &mdash; while a delay that must be <em>re-earned</em> stays flat
+        at its cost indefinitely. <strong>A gate that is not re-paid is not a gate; it is a purchase.</strong>
+        That is the same shape as the decay-clock result from three days earlier, reached by a different
+        mechanism, and it is now the test we apply to every defence here: not <em>how strong is it</em>, but
+        <em>does it have to be paid again</em>.
+      </p>
+      <p class="note">
+        <strong>A separate run in the same revision tested a change to this protocol and recommended
+        against it</strong> &mdash; the second time the upstream work has measured something named as ours.
+        The standing objection to our bounded-depth rule is that a hard cutoff looks like an attack
+        surface, and the standard repair is to replace it with a smooth decay over depth. Both were run:
+        <strong>smooth weighting gives sybils 2&ndash;4&times; more mass</strong>, and the hard window turns
+        out to have no exploitable cliff at all. The reason is structural rather than a tuning accident
+        &mdash; a smooth ramp hands a swarm partial credit at <em>every</em> depth where the cutoff gives it
+        none. That is the third imported upgrade this project has declined on a measurement rather than a
+        preference. <strong>What does not transfer:</strong> it was run in a model of this protocol and not
+        this code, the two schemes were matched by mean walk length (which is a choice that could move the
+        figure), our own 36% is one cell of one synthetic population, and one of our four pre-registered
+        hypotheses was <em>falsified by its own comparison column</em> &mdash; we picked a control case that
+        was degenerate, and the finding held only once we had noticed and said so.
+      </p>
+
       <blockquote class="pull">
         <p>The thing that catches errors is a specific objection from someone who read it, and no
         amount of automated checking substitutes.</p>
@@ -988,7 +1046,14 @@
           (half-reached per 30 days of sustained feeding), and a <strong>stopped</strong> attack halves every
           30 days &mdash; it must keep paying to persist. A reader who switches decay off for their own
           lens keeps quiet participants from going stale <em>and</em> keeps quiet attacks from expiring;
-          that trade is now printed on the policy field itself. <strong>Nothing on this page should be read
+          that trade is now printed on the policy field itself. <strong>And the obvious next move &mdash; stack a
+          second gate &mdash; was measured and does not pay what the stacking rule promises:</strong> a second
+          independent-looking stage is worth <strong>36% less</strong> against a strategic attacker than against a
+          random one, because it drops the attacker&rsquo;s <em>worst</em> edges and leaves its best in place, which
+          makes targeting <em>more</em> valuable rather than less (5.63&times; &rarr; 7.69&times;). The 30-day tenure
+          bar, run through the same harness, contributes a factor of <strong>exactly 1.000000</strong> &mdash; it is
+          not a weak gate to be tightened but no gate at all, because the quantity it reads is written by the
+          author it is reading. <strong>Nothing on this page should be read
           as a guarantee against a competent attacker</strong>; a bound measured against a random one
           reports its best case, and these bounds are measured in a mirror over a synthetic population.
         </li>

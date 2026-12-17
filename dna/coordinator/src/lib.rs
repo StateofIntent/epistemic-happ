@@ -1333,6 +1333,25 @@ fn effective_conductance_with_lens(
 // author's own machine is not a repair for any of them. This surface says
 // only: of the timestamps this read consulted, these are ahead of your own
 // clock, by this much.
+//
+// ⛔⛔ AND AS OF 2026-12-18 THE TENURE BAR'S WORTH IS MEASURED AS A NUMBER
+// RATHER THAN DESCRIBED AS A GAP (open-work 1.67, prereg a070e678…). Run
+// through the same harness as an observed-time bar, against the same attacker:
+// the author-stamped bar vests the attacker's whole capture programme at every
+// horizon and every delay, so it contributes a factor of **EXACTLY 1.000000**,
+// while the observed-time bar in that harness gives 0.0000 / 0.5000 / 1.0000 as
+// the horizon crosses the delay. The imported frame names the class
+// (ECM Volume II §11.617): a stage whose input is written by the thing it is
+// reading is a CONTAMINATED REFERENCE and multiplies fidelity by one. So the
+// 30-day bar is not a weak gate to be tightened — it is no gate, and tightening
+// it (60 days, 90) changes nothing, because the quantity it reads costs the
+// author nothing to produce at any magnitude.
+// ⛔ What does NOT follow is that observed time should replace it: observed age
+// is not conserved under splitting (a thousand keys accrue one reader's
+// observation in parallel — `pilot-node/first-sight-log.mjs` asserts that as a
+// negative), and 1.67 measured the per-agent placement giving a factor of
+// exactly 1.000000 at 1, 10, 100 and 1000 keys. The only placement that binds
+// is on `in(S)`, the boundary flow, and only while it is RE-PAID.
 // ============================================================================
 
 /// Timestamps a conductance read consulted that are AHEAD of the reading
@@ -5113,6 +5132,22 @@ pub struct AttestationPolicy {
     /// at depth 0. The change is coordinator-only (read layer), so no DNA hash
     /// moves and every existing caller now gets the safe read by default; a
     /// reader wanting a transitive hop sets `Some(1)`.
+    ///
+    /// ⛔ **AND THE OBVIOUS SOFTENING IS MEASURED WORSE, NOT MERELY
+    /// UNJUSTIFIED (open-work 8.164, imported 2026-12-18).** The standing
+    /// objection to a hard window is that its cliff looks like an attack
+    /// surface, and the standard repair is to replace it with a smooth
+    /// geometric decay over depth. Upstream ran both against a sybil swarm
+    /// (ECM Volume II §11.497 item 961, in a model of this happ and explicitly
+    /// *not* this code): **smooth weighting gives sybils 2–4× more mass
+    /// (0/15), and the hard window has no exploitable cliff.** The reason is
+    /// structural rather than a tuning accident — a smooth ramp hands a swarm
+    /// partial credit at *every* depth where the window gives it none past the
+    /// bound, and a positive conserved flow has no cancellation that a
+    /// discontinuity could spoil. Recommendation at source: no change here.
+    /// ⛔ Its own caveat, carried rather than dropped: the two schemes were
+    /// matched by **mean walk length**, which is a choice; the direction
+    /// transfers and the 2–4× is one model's.
     ///
     /// Ignored when require_attestation_from is None, since without a
     /// root set there's nothing to be a bounded number of hops away from.
