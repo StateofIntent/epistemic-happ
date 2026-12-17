@@ -415,6 +415,20 @@ jobs:
       - name: capacity ceiling — mirror pinned to the closed form, schedule fully admitted
         run: node scripts/capacity-ceiling.mjs --selftest
 
+      # Row 8.163's [M] (row 1.67). Does a second gate multiply? Pre-registered
+      # docs/predictions/2026-12-18-gate-composition.md, sha256 a070e678…b257fd,
+      # written and hashed BEFORE the instrument existed. The load-bearing arm
+      # is the EXACT zero at v = 0: every figure in that file is a ratio of π(S)
+      # with some edges admitted to π(S) with all admitted, so a swarm behind NO
+      # admitted edge reading nonzero would mean the file is measuring weight
+      # leaked into an unreachable region and calling it a brake. The share
+      # returns dangling weight to the roots, so the correct value is exactly 0
+      # and the probe asserts `=== 0`, not a tolerance. A second arm pins the
+      # harness to the gated sweep figure (16.66×) rather than rebuilding it, so
+      # every arm is a positive control against the recorded sweep.
+      - name: gate composition — the exact zero holds, and the harness is the recorded sweep's
+        run: node scripts/gate-composition.mjs --selftest
+
       # Row 1.44's re-measure carried into the CONDUCTANCE model (row 1.65).
       # Pre-registered before the run:
       # docs/predictions/2026-12-14-strategic-timing-attack.md,
