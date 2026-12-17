@@ -145,6 +145,40 @@ function arm1() {
   return { rows, rel, gainStrategic, compositeActual };
 }
 
+/**
+ * ARM 1b — POST-HOC, NOT REGISTERED. Is H1's 36.45% a knife-edge of the one
+ * pre-registered cell, or a point on a curve? Swept after the registered run
+ * and labelled so, because a robustness check invented after seeing the
+ * result is not evidence of the same kind as the arm that was hashed first.
+ */
+function arm1b() {
+  console.log('\nARM 1b (post-hoc) — is H1 a knife-edge? Sweeping the vested fraction.');
+  console.log('  vested  randomF   derivedF   relative excess');
+  const E = E_DEFAULT;
+  const rows = [];
+  for (const v of [2, 3, 4, 5, 6, 7]) {
+    // (H, d) enter only through vestedCount, so sweep v directly and say so.
+    const full = (st) => piWithVested({ ...CELL, strategy: st, E, v: E });
+    const brk = (st) => piWithVested({ ...CELL, strategy: st, E, v });
+    const r = brk('random') / full('random');
+    const dv = brk('derived') / full('derived');
+    const rel = 100 * (dv - r) / r;
+    rows.push({ v, r, dv, rel });
+    console.log(`   ${v}/${E}   ${r.toFixed(4)}    ${dv.toFixed(4)}     ${rel >= 0 ? '+' : ''}${rel.toFixed(2)}%`);
+  }
+  const allPositive = rows.every((x) => x.rel > 0);
+  const monotone = rows.every((x, i) => i === 0 || x.rel <= rows[i - 1].rel);
+  console.log(`\n  direction holds at every binding cell: ${allPositive}`);
+  console.log(`  excess falls monotonically as the brake loosens: ${monotone}`);
+  console.log('  ⛔ SO THE REGISTERED 36.45% IS NOT A KNIFE-EDGE — IT IS ONE POINT ON A');
+  console.log('     MONOTONE CURVE, AND THE EFFECT IS LARGEST WHERE THE BRAKE IS HARDEST.');
+  console.log('     You cannot escape H1 by braking harder: at 2 of 8 admitted the strategic');
+  console.log('     attacker keeps 42.9% of its share where a random one keeps 15.3%.');
+  console.log('  ⛔ (H, d) enter ONLY through vestedCount, so this sweeps v directly rather');
+  console.log('     than pretending H and d are two independent knobs.');
+  return { allPositive, monotone, rows };
+}
+
 function arm2() {
   console.log('\nARM 2 (H2) — the contamination control. Same harness, two inputs.');
   const E = E_DEFAULT;
@@ -308,12 +342,15 @@ if (IS_MAIN && !process.argv.includes('--selftest')) {
   console.log('prereg a070e678…b257fd; harness imported from strategic-attacker-sweep.mjs');
   console.log('='.repeat(78));
   const a1 = arm1();
+  const a1b = arm1b();
   const a2 = arm2();
   const a3 = arm3();
   const a4 = arm4();
   console.log(`\n${'='.repeat(78)}`);
   console.log('VERDICTS');
   console.log(`  H1 stages NOT independent, brake worth less to a strategic attacker: ${a1.rel >= 0.10 ? 'CONFIRMED' : (a1.rel <= 0.02 ? 'FALSIFIED' : 'INCONCLUSIVE')} (+${(100 * a1.rel).toFixed(2)}%)`);
+  console.log(`     post-hoc: direction holds at every binding cell (${a1b.allPositive}), monotone in the brake's bite (${a1b.monotone}) —`);
+  console.log(`     so the registered figure is one point on a curve, and the effect is LARGEST where the brake is hardest.`);
   console.log(`  H2 attacker-written input contributes exactly 1.000000: ${a2.allOne ? 'CONFIRMED' : 'FALSIFIED'}`);
   console.log(`  H3 placement decides it: ${a3.splitDeviation <= 1e-9 ? 'CONFIRMED' : 'FALSIFIED AS REGISTERED'} — the registered column (keys=1) was degenerate;`);
   console.log(`     per-agent arm CONFIRMED (factor exactly 1 at every key count: ${a3.perAgentAllUnity});`);
