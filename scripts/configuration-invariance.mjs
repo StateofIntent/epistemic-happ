@@ -198,6 +198,65 @@ function swarmInflow(edges, pi, S) {
   return acc;
 }
 
+
+// ── THE SHIPPED PATH IS BOUNDED, AND THE MIRROR IS NOT ──────────────────────
+// ⛔ POST-HOC, added after reading dna/coordinator/src/lib.rs:5415-5460. The
+// Rust kernel differs from `gatedShare` in one way that bears directly on H1:
+// it routes the portion of every node's share aimed at targets OUTSIDE the
+// bounded node set to the ROOTS (lib.rs:5437-5439, "fix 1"), and the shipped
+// caller prunes to MAX_SHARE_NODES = 2000. The mirror has no bounded set, so
+// H1 is a property of the UNBOUNDED recursion and this arm asks whether it
+// survives the prune.
+//
+// It also iterates 200 times to a 1e-9 tolerance, not 60 — so the shipped path
+// is strictly CLOSER to converged than anything measured above.
+function boundedShare(edges, roots, inSet, alpha = 0.15, iters = 200) {
+  const S = new Set(inSet);
+  const trueOut = {};                       // out-degree over ALL targets
+  const inTargets = {};                     // the subset landing inside the set
+  for (const [f, t] of edges) {
+    trueOut[f] = (trueOut[f] ?? 0) + 1;
+    if (S.has(t)) (inTargets[f] ??= []).push(t);
+  }
+  let pi = Object.fromEntries(inSet.map((n) => [n, 0]));
+  for (const r of roots) pi[r] = 1 / roots.length;
+  for (let it = 0; it < iters; it += 1) {
+    const next = Object.fromEntries(inSet.map((n) => [n, 0]));
+    for (const r of roots) next[r] += alpha / roots.length;
+    let toRoots = 0;
+    for (const n of inSet) {
+      const deg = trueOut[n] ?? 0;
+      if (deg === 0) { toRoots += (1 - alpha) * pi[n]; continue; }
+      const per = (1 - alpha) * pi[n] / deg;
+      for (const t of (inTargets[n] ?? [])) next[t] += per;
+      toRoots += per * (deg - (inTargets[n] ?? []).length);   // outside -> roots
+    }
+    for (const r of roots) next[r] += toRoots / roots.length;
+    pi = next;
+  }
+  return pi;
+}
+
+
+/** Fraction of a swarm's weight LOST when the shipped prune cuts half of it out.
+ *  ⛔ The gate calls this, so the public page's percentages are computed from the
+ *  same code as the report rather than being a second copy of its output. */
+function prunedLoss(topology, { keys = KEYS, edges = EDGES, keep = 0.5 } = {}) {
+  const g = honestGraph({ roots: CELL.roots, members: CELL.members, grants: CELL.grants, seed: CELL.graphSeed, spread: CELL.spread });
+  const pi0 = gatedShare(g.edges, g.rootIds, g.nodes, CELL.alpha);
+  const targets = chooseTargets('derived', g, pi0, edges, CELL.targetSeed);
+  const swarm = Array.from({ length: keys }, (_, i) => `s${i}`);
+  const e = [...g.edges];
+  for (const t of targets) e.push([t, swarm[0]]);
+  for (const [a, b] of TOPOLOGIES[topology](swarm)) e.push([a, b]);
+  const full = boundedShare(e, g.rootIds, [...g.nodes, ...swarm], CELL.alpha);
+  const kept = swarm.slice(0, Math.round(keys * keep));
+  const cut = boundedShare(e, g.rootIds, [...g.nodes, ...kept], CELL.alpha);
+  const f = swarm.reduce((a, n) => a + (full[n] ?? 0), 0);
+  const c = kept.reduce((a, n) => a + (cut[n] ?? 0), 0);
+  return Math.round(100 * (1 - c / f));
+}
+
 // ── report ─────────────────────────────────────────────────────────────────
 function report() {
   const L = (s = '') => console.log(s);
@@ -321,6 +380,57 @@ function report() {
   L('cost** — the same free evasion H3 reports, reached by a second route.');
   L();
 
+  L('### H2d — DOES THE INVARIANCE SURVIVE THE SHIPPED PRUNE? (post-hoc)');
+  L('⛔ POST-HOC and the most important arm here, because everything above measures the');
+  L('MIRROR. The shipped kernel (`dna/coordinator/src/lib.rs:5415-5460`) routes the part');
+  L('of a node\'s share aimed OUTSIDE the bounded set to the ROOTS, and the caller prunes');
+  L('to `MAX_SHARE_NODES = 2000`. H1 is a property of the UNBOUNDED recursion.');
+  L();
+  {
+    const g = honestGraph({ roots: CELL.roots, members: CELL.members, grants: CELL.grants, seed: CELL.graphSeed, spread: CELL.spread });
+    const pi0 = gatedShare(g.edges, g.rootIds, g.nodes, CELL.alpha);
+    const targets = chooseTargets('derived', g, pi0, EDGES, CELL.targetSeed);
+    const swarm = Array.from({ length: KEYS }, (_, i) => `s${i}`);
+    const rows = [];
+    for (const t of NO_DANGLE) {
+      const e = [...g.edges];
+      for (const tg of targets) e.push([tg, swarm[0]]);
+      for (const [a, b] of TOPOLOGIES[t](swarm)) e.push([a, b]);
+      // unpruned: the whole swarm is inside the set
+      const full = boundedShare(e, g.rootIds, [...g.nodes, ...swarm], CELL.alpha);
+      // pruned: HALF the swarm is outside the bounded set
+      const kept = swarm.slice(0, KEYS / 2);
+      const cut = boundedShare(e, g.rootIds, [...g.nodes, ...kept], CELL.alpha);
+      rows.push({
+        t,
+        full: swarm.reduce((a, n) => a + (full[n] ?? 0), 0),
+        cut: kept.reduce((a, n) => a + (cut[n] ?? 0), 0),
+      });
+    }
+    L('| topology | π(S), whole swarm in the set | π(S∩set), half the swarm pruned out |');
+    L('|---|---:|---:|');
+    for (const r of rows) L(`| ${r.t} | ${r.full.toExponential(12)} | ${r.cut.toExponential(12)} |`);
+    const fs = rows.map((r) => r.full), cs = rows.map((r) => r.cut);
+    const fsp = Math.max(...fs) - Math.min(...fs);
+    const csp = Math.max(...cs) - Math.min(...cs);
+    L();
+    L(`**unpruned spread = ${fsp.toExponential(3)}** → invariance ${fsp <= 1e-12 ? 'HOLDS in the shipped kernel' : 'BREAKS'}`);
+    L(`**pruned spread  = ${csp.toExponential(3)}** → invariance ${csp <= 1e-12 ? 'HOLDS even pruned' : 'BREAKS under the prune'}`);
+    L(`**pruned range: ${Math.min(...cs).toExponential(4)} … ${Math.max(...cs).toExponential(4)} (${(Math.max(...cs) / Math.min(...cs)).toFixed(3)}×)**`);
+    L(`**every pruned value ≤ its unpruned one** → ${rows.every((r) => r.cut <= r.full * (1 + 1e-12)) ? 'CONFIRMED — the prune only ever COSTS the attacker' : '⛔⛔ FALSIFIED — pruning can RAISE a swarm, which would be a denial-of-service lever'}`);
+    L();
+    L('⛔⛔ **THE QUALIFICATION THIS ARM EXISTS TO FIND.** With the whole swarm inside the');
+    L('bounded set the shipped kernel reproduces H1 exactly. **Once the prune cuts into');
+    L('the swarm, topology matters again** — a clique\'s 9,900 internal edges mostly aim');
+    L('at pruned-out nodes and that weight goes to the roots, while a cycle\'s 100 mostly');
+    L('do not. So the attacker DOES have something to optimise, but only in the regime');
+    L('where its swarm exceeds the cap, and the optimisation is to **stay under it**.');
+    L('⛔ **The direction is the defender\'s:** every pruned value is ≤ its unpruned one, so');
+    L('the flow bound is never violated and the prune is conservative, which is the');
+    L('monotonicity the shipped report already claims via `pruned_mass`.');
+    L();
+  }
+
   L('## H3 — THE PRICE OF SHAPE CAMOUFLAGE (consequence of H1, not a separate finding)');
   L();
   const dens = h1.map((r) => r.density);
@@ -395,10 +505,35 @@ if (IS_MAIN && process.argv.includes('--selftest')) {
   const lone = run('clique', { keys: 1 });
   probe('a lone key is degenerate (dangles) — 1.67 H3\'s recorded defect', lone.dangling === 1 && lone.ratio < 0.5, lone.ratio);
 
+  // H2d: the SHIPPED kernel's bounded set. Unpruned it must reproduce H1; pruned
+  // it must NOT (that is the finding), and it must never RAISE a swarm.
+  const nodesAll = (() => {
+    const g = honestGraph({ roots: CELL.roots, members: CELL.members, grants: CELL.grants, seed: CELL.graphSeed, spread: CELL.spread });
+    return g;
+  })();
+  {
+    const g = nodesAll;
+    const pi0 = gatedShare(g.edges, g.rootIds, g.nodes, CELL.alpha);
+    const tg = chooseTargets('derived', g, pi0, EDGES, CELL.targetSeed);
+    const sw = Array.from({ length: KEYS }, (_, i) => `s${i}`);
+    const mk = (top) => { const e = [...g.edges]; for (const t of tg) e.push([t, sw[0]]); for (const [a, b] of TOPOLOGIES[top](sw)) e.push([a, b]); return e; };
+    const tot = (pi, ns) => ns.reduce((a, n) => a + (pi[n] ?? 0), 0);
+    const fc = tot(boundedShare(mk('clique'), g.rootIds, [...g.nodes, ...sw], CELL.alpha), sw);
+    const fy = tot(boundedShare(mk('cycle'), g.rootIds, [...g.nodes, ...sw], CELL.alpha), sw);
+    probe('shipped kernel UNPRUNED reproduces H1 (clique ≡ cycle to 1e-12)', Math.abs(fc - fy) <= 1e-12, Math.abs(fc - fy));
+    const half = sw.slice(0, KEYS / 2);
+    const pc = tot(boundedShare(mk('clique'), g.rootIds, [...g.nodes, ...half], CELL.alpha), half);
+    const py = tot(boundedShare(mk('cycle'), g.rootIds, [...g.nodes, ...half], CELL.alpha), half);
+    probe('shipped kernel PRUNED breaks invariance — the finding, asserted so it cannot regress', Math.abs(pc - py) > 1e-3, Math.abs(pc - py));
+    probe('the SPARSE topology is the one that survives the prune (cycle > clique)', py > pc, { cycle: py, clique: pc });
+    probe('the prune never RAISES a swarm (clique)', pc <= fc * (1 + 1e-12), { pruned: pc, full: fc });
+    probe('the prune never RAISES a swarm (cycle)', py <= fy * (1 + 1e-12), { pruned: py, full: fy });
+  }
+
   console.log(bad === 0 ? '\nselftest: all probes passed' : `\nselftest: ${bad} FAILED`);
   process.exit(bad === 0 ? 0 : 1);
 } else if (IS_MAIN) {
   report();
 }
 
-export { TOPOLOGIES, run, NO_DANGLE, DANGLES };
+export { TOPOLOGIES, run, NO_DANGLE, DANGLES, boundedShare, prunedLoss };

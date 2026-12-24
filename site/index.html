@@ -1091,7 +1091,22 @@
           profile &mdash; every structural statistic moves across that whole 99&times; range at a
           weight cost of zero. Detection has to read the boundary, the content, or the timing, and
           never the shape. This project had already ranked its detectors that way; it was a
-          preference when it was written and it is a consequence now. One further measurement in the
+          preference when it was written and it is a consequence now.
+          <br><br>
+          <strong>And one qualification, found by checking the shipped code rather than the model
+          it is usually tested in.</strong> The weighting the running protocol uses prunes its
+          working set at two thousand accounts, and weight aimed outside that set returns to the
+          reader&rsquo;s own starting points. While an attack fits inside the set, the shipped code
+          reproduces the blindness above exactly. <strong>Once the attack is larger than the set,
+          shape matters again</strong> &mdash; and not in the direction the literature assumes. A
+          densely wired clique loses about <strong>70%</strong> of its weight to the pruning and a
+          two-sided split loses <strong>82%</strong>, while a sparse ring loses almost nothing. So
+          the best arrangement for a very large attack is the <em>thin</em> one, which is precisely
+          the shape no published attack model uses and the one this project had never run. The
+          pruning never <em>raises</em> an attack&rsquo;s weight, so nothing here is a hole; what it
+          means is that the shape-blindness is a property of the arithmetic in the regime where an
+          attack fits the working set, and a claim about that regime rather than about all of
+          them. One further measurement in the
           same run: weight down a chain falls by exactly <strong>0.850000</strong> per hop, so an
           account buried more than about <strong>28</strong> hops behind an attack&rsquo;s entry point
           contributes under one percent of a single account&rsquo;s worth. A swarm of a million keys

@@ -124,6 +124,35 @@ A *count of identities* fails both. A **conserved share anchored outside the thi
 > returned **56% of the swarm's weight** to the reader's roots), and burying
 > sinks deeper is free.
 >
+> #### ⛔⛔ THE REGIME BOUND, FOUND BY CHECKING THE SHIPPED KERNEL RATHER THAN THE MIRROR
+>
+> Everything above runs on the JS mirror, which has **no bounded set**. The
+> shipped kernel (`dna/coordinator/src/lib.rs:5415–5460`) routes the portion of
+> every node's share aimed *outside* the bounded set to the **roots**, and the
+> caller prunes to `MAX_SHARE_NODES = 2000`.
+>
+> **Unpruned, the shipped kernel reproduces the invariance exactly (spread
+> 3.192e-15). Pruned into the swarm, it breaks — 5.536×.** And the direction is
+> the reverse of what the clique-based literature would predict:
+>
+> | wiring | kept after the prune cuts half the swarm |
+> |---|---|
+> | cycle (100 internal edges) | **99.98%** |
+> | clique (9,900) | **30.4%** |
+> | complete bipartite (5,000) | **18.1%** |
+>
+> A densely wired swarm aims most of its internal edges at pruned-out nodes, and
+> that weight returns to the reader's roots. **So above the cap the attacker's
+> optimum is to be THIN** — exactly the chain-like shape the biology source's
+> item 1496 named, and the opposite of the clique that every published attack
+> model and every simulation in this repository uses.
+>
+> ✅ **Every pruned value is ≤ its unpruned one, asserted in the selftest: the
+> prune is conservative and the flow bound is never violated.** It is not a
+> hole. What it means is that **shape-blindness is a claim about the regime
+> where an attack fits the working set**, and the honest form of the result
+> carries that bound.
+>
 > ⛔ **WHAT THIS DOES NOT DO.** It adds no gate and removes none; it is a
 > property the shipped design already had and nobody had checked. The honest
 > residual in §IV is untouched, and H3 makes residual 3 *harder* by ruling out

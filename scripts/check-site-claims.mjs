@@ -501,6 +501,22 @@ const CLAIMS = [
     authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell (H=20, d=16, E=8), row 1.67 H1',
   },
   {
+    id: 'prune-loss-clique',
+    what: 'the share a densely wired clique loses to the shipped prune',
+    grid: null,
+    sweep: [/densely wired clique loses about <strong>(\d+)%<\/strong>/i],
+    measure: () => ci.prunedLoss('clique'),
+    authority: 'prunedLoss() in scripts/configuration-invariance.mjs, row 1.68 H2d',
+  },
+  {
+    id: 'prune-loss-bipartite',
+    what: 'the share a two-sided split loses to the shipped prune',
+    grid: null,
+    sweep: [/two-sided split loses <strong>(\d+)%<\/strong>/i],
+    measure: () => ci.prunedLoss('bipartite'),
+    authority: 'prunedLoss() in scripts/configuration-invariance.mjs, row 1.68 H2d',
+  },
+  {
     id: 'shape-edge-span',
     what: 'the internal-edge span across the wirings the page says return the same weight',
     grid: null,
