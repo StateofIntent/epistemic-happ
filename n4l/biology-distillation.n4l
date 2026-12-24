@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 747 of 1403 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 839 of 1490 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -923,6 +923,15 @@
 @dist_ecm_11_64d "Which field matters, and it resolves a gap between two earlier results" (measured as) "cited 3x over 15 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_658 "Direct sprinklings of curved spacetime (items 1479–1484; 20–23 December 2026)" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_662 "A frame-free Lorentzian action and the axial term (items 1487, 1488; theory, 0 bits)" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_667 "The frame-free Lorentzian combination at a₄: an exact obstruction (item 1495; theory, 0 bits)" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_69c "The anchor was not unsolved — it was unneeded, and the error was one turn old" (measured as) "cited 3x over 15 revisions"
      "                (at locus) "section 11"
 
@@ -998,6 +1007,9 @@
 @dist_ecm_5_1 "The asymmetry is selected-for" (measured as) "cited 3x over 15 revisions"
      "                (at locus) "section 5"
 
+@dist_ecm_6_4 "Geometry imposed in vivo: existence proofs" (measured as) "cited 3x over 15 revisions"
+     "                (at locus) "section 6"
+
 @dist_ecm_6_6 "The adult load response in dense fibrous tissue — and the correction it forces" (measured as) "cited 3x over 15 revisions"
      "                (at locus) "section 6"
 
@@ -1017,6 +1029,9 @@
      "                (at locus) "section 8"
 
 :: standing ::
+
+@dist_e_s_digitalReference "BIOLOGY STORES WHAT IT CAN DIGITIZE AND RENTS WHAT IT CANNOT — the Form Ledger is the POSITIVE complement to the ∄, and the genome is the existence proof" (measured as) "cited 2x over 9 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
 @dist_ecm_10_3a "The immune candidate, corrected: it is modulation, not suppression" (measured as) "cited 2x over 15 revisions"
      "                (at locus) "section 10"
@@ -1375,10 +1390,22 @@
 @dist_ecm_11_64c "Local checks require a field, and the field does the non-local computation" (measured as) "cited 2x over 15 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_661 "The a₄ term: a grid that fails and a symbol that works (items 1486, 1493)" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_66c "The enumeration: four outcomes, not one" (measured as) "cited 2x over 15 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_66e "The second fixed length is external, and it is the only one above a nanometre" (measured as) "cited 2x over 15 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_670 "The full a₄ mismatch: a magnetic term, and a twisting frame (item 1497; theory, 0 bits)" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_676 "The chain congruence measures stretching and shearing (item 1501)" (measured as) "cited 2x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_679 "The time-derivative piece is not resolved at sandbox density (item 1503)" (measured as) "cited 2x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_67c "The credential, third appearance, now self-undermining" (measured as) "cited 2x over 15 revisions"
@@ -1504,9 +1531,6 @@
 @dist_ecm_6 "Mechanical stimulation: the one lever that works, and why" (measured as) "cited 2x over 15 revisions"
      "                (at locus) "section 6"
 
-@dist_ecm_6_4 "Geometry imposed in vivo: existence proofs" (measured as) "cited 2x over 15 revisions"
-     "                (at locus) "section 6"
-
 @dist_ecm_8_1b "The subtractive term: a dimension set by removal, and it is druggable" (measured as) "cited 2x over 15 revisions"
      "                (at locus) "section 8"
 
@@ -1518,6 +1542,21 @@
 
 @dist_ecm_9_2 "Bioelectricity: what is solid" (measured as) "cited 2x over 15 revisions"
      "                (at locus) "section 9"
+
+@dist_e_s_boundedGateEntropy "A BOUNDED GATE CANNOT SUPPRESS A SUPER-EXTENSIVE CLASS — the reason row 1.67's second gate did not multiply, independent of the independence it blamed, and the reason the conserved share is not that kind of thing at all" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+
+@dist_e_s_compositionLaw "FIDELITY MULTIPLIES ONLY ACROSS INDEPENDENT STAGES, AND A COST PAID ONCE IS A PURCHASE — the two laws that priced this tree's own defences, and the first one does not survive the strategic attacker" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+
+@dist_e_s_noClosedReference "REFERENCES ARE DONATED, OR THEY ARE NOT REFERENCES — the no-closed-reference theorem, and the ∄ derived as its corollary" (measured as) "cited 1x over 10 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+
+@dist_e_s_oneTableFiveLevels "COSMIC BOUNCES ARE NATURAL SELECTION, EXACTLY — one table from bounces to brains, three identities, and a residue the theory says it cannot reach" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+
+@dist_e_s_unifiedTheory "THE THREE LAWS COLLAPSED INTO ONE GENERATOR AND A CLAUSE SET SHRANK ON A PROOF — the unified theory consolidated, then simplified, with the grounds for every removal stated" (measured as) "cited 1x over 6 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
 
 @dist_ecm_10_2 "How the framework survives it — and what the survival costs" (measured as) "cited 1x over 15 revisions"
      "                (at locus) "section 10"
@@ -2143,13 +2182,88 @@
 @dist_ecm_11_61b "Two loops do close, both local, both bypassing the nervous system" (measured as) "cited 1x over 15 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_626 "The first causal-set × Connes test: a two-sheeted causal set (item 1353; 18 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_627 "The two-sheet constant r: a continuum value, but a property of the path ensemble (items 1353b and 1355; 18 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_630 "Round 4: the causal-set Dirac operator is the BD kernel times the displacement (items 1361, 1362 and 1365; 18 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_632 "4D: the conjecture holds in the mean, with exact normalisation √(3/2); fluctuations need a cluster (items 1364, 1367, 1369, 1370 and 1371; 18 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_634 "The 4D two-sheet product, and the four remaining rungs (items 1374 and 1375; 19 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_635 "A Krein-self-adjoint causal-set Dirac operator; curved quadratics (items 1376 and 1377; 19 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_640 "Hyperuniformity measured directly (items 1386–1388; 19 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_649 "The kernel discrepancy and the renormalised 4D operator (items 1409–1414; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_650 "Time-symmetric composition: the drift cancels, the chaos theory of the correction, and the full d'Alembertian (items 1415–1421; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_651 "Curved spacetime, control variates, wave dispersion, and Connes' first-order condition (items 1422–1429; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_653 "A causal-set spectral triple: product with the Standard-Model finite triple, J, Yang–Mills, and a first spectral action (items 1440–1446; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_654 "Weyl's law, doublers, the chiral overlap, Krein space, the a₂ coefficient, and a Lorentzian spectral action (items 1447–1456; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_655 "The intrinsic frame: longest chains, four cosmologies, and the Einstein–aether term (items 1457–1466; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_656 "The sprinkled cell operator: noise, doubling, the Weyl law, and the axial counterterm (items 1467–1473; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_657 "The curvature term a₂, the frame beyond FRW, and the cluster package (items 1474–1478; 20–23 December 2026)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_665 "An intrinsic Dirac operator on 2D orders, and fermions in the quantum sum (item 1494)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_66b "The criterion is one line of algebra, and it classifies the whole document" (measured as) "cited 1x over 15 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_671 "Count-normalised fermions at larger N, and near the transition (item 1498)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_675 "State after §11.673–§11.674 (23 December 2026)" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_67a "The same negative, in the time dimension, from an unrelated dataset" (measured as) "cited 1x over 15 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_67b "An order statistic read as a constant — and the document already owns the machinery" (measured as) "cited 1x over 15 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_680 "On conformally flat spacetimes the a₄ correction is pure slice curvature (item 1504; derivation and check, 0 bits)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_682 "The curvature of the chain slices, measured from distances (item 1505)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_688 "The a₄ correction computed from the causal set, and a second curved geometry (item 1508)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_690 "The chain-transport offset: diagnosis, and a failed transfer model (item 1509)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_691 "The a₄ correction without the time derivative: the tidal-field form (item 1510; derivation, 0 bits)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_693 "The tidal field measured from timelike triangles (item 1511)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_696 "The Ricci part subtracted: the electric Weyl tidal field measured locally (item 1513)" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_69b "A and B are a conjunction, and C bypasses both without solving either" (measured as) "cited 1x over 15 revisions"
@@ -2162,6 +2276,12 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_6q "Reviewer-domain routing applied: four mismatched domains, three corrections" (measured as) "cited 1x over 15 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_700 "curl K measured; the general a₄ correction assembled entirely from counts (item 1515, jobs 1 and 4)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_703 "The full a₄ measurement on a second background, AdS₂ × R² (item 1517)" (measured as) "cited 1x over 1 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_73c "What the parse covered, what it did not, and the two silences" (measured as) "cited 1x over 15 revisions"
@@ -2316,6 +2436,162 @@
 
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "level 2 organ · limb segment"
+
+@dist_e_s_causalSetBridge "THE QUANTUM-GRAVITY LEG IS A TESTED BRIDGE AND NOT A UNIFICATION, AND THE SOURCE SAYS SO IN ITS OWN WORDS — graded here because this tree has quoted a completeness figure for it outward" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+
+@dist_e_s_depthDiscount "THE SHARE FORGIVES A SWARM'S SLOPPINESS EXPONENTIALLY IN HOW DEEP IT IS BURIED — measured hop ratio exactly (1-α), so a swarm of a million keys is about thirty layers deep and the rest is below the arithmetic" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "synthesis — clause 4 and sybil resistance are one condition"
+
+@dist_ecm_11_624 "Height-4 suppression, the α scan, and the first write-up (items 1351–1352; 18 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_625 "An outside assessment, the language programme, and the literature on causal sets × Connes (item 1354; 18 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_628 "Rung 2: a causal-set Dirac operator from null-strip smearing (items 1356 and 1356b; 18 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_629 "Fermions need a frame; boost-invariant selection; BD-type rounds 1–3 (items 1357–1360; 18 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_631 "The two-sheet (Franco–Eckstein) product with the real D (items 1363, 1366 and 1368; 18 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_633 "4D noise: sampling cannot beat enumeration, but predictive coding can (items 1372 and 1373; 18–19 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_636 "4D curved space: the noise is curvature-driven, and the means are unbiased (items 1378 and 1379; 19 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_637 "Finite internal algebras at operator level: M₂(ℂ) and the first-order condition (items 1380 and 1381; 19 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_638 "The finite real structure JF, and the scaling of the first-order-condition noise (items 1382 and 1383; 19 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_639 "The noise is a correlated field with long null lobes that cancel: the pair sum rule (items 1384 and 1385; 19 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_641 "The spectral-action coefficient of the quadratic defect term in 2D (item 1389; 19 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_642 "Region-size growth from long light-like pairs, and the frame cutoff (items 1390 and 1391; 19–20 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_643 "4D frame cutoff: where the derivative lives, the noise law, and the renormalised operator (items 1392–1394; 20 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_644 "The 4D coefficient Φ: first numbers, a slab tool, a failed grid theory, and a retraction (items 1395–1398; 20 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_645 "Region-free smoothing, shot noise, and the density series to ρVk = 128 (items 1399–1402; 20 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_646 "The exact-light-cone theory in Fourier space: the linear term is not zero (items 1403 and 1404; 20 December 2026; theory, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_647 "Fresh scored tests of the asymptotic term by matched-filter covariance (items 1405–1408; 20 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_648 "State of the programme after §11.637–§11.647" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_652 "Curvature from counting, the spin connection, the locality of the noise, and the Higgs-like kinetic term (items 1430–1439; 20–23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_659 "State of the programme after §11.649–§11.658: how far the unification of causal sets and spectral triples has come (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_660 "The time direction on curved sprinklings: a mean-field model (item 1485)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_663 "The Higgs sector (item 1489; literature, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_664 "The quantum layer opened (items 1490–1492)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_666 "State of the programme after §11.660–§11.665 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_668 "A count-normalised intrinsic Dirac operator: fermions keep the 2D sum manifold-like (item 1496)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_669 "State after §11.667–§11.668 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_672 "State after §11.670–§11.671 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_673 "The 2D transition at N = 40, and fermions at it (item 1499)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_674 "Intervals cannot see expansion; the congruence can (item 1500; exploratory, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_677 "State after §11.676 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_678 "The chain frame cannot twist (item 1502; theorem, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_681 "State after §11.678–§11.680 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_683 "State after §11.682 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_684 "A calibrated distance estimator, and slice curvature in a curved spacetime (item 1506)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_685 "State after §11.684 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_686 "The curved-spacetime shortfall explained, and the full signal recovered (item 1507)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_687 "State after §11.686 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_689 "State after §11.688 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_692 "State after §11.690–§11.691 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_694 "The transport offset: a clock bias, plus a second effect (items 1511b, 1512)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_695 "State after §11.693–§11.694 (23 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_697 "The z-plane offset was bottom-boundary truncation; the chain-based a₄ correction recovered (items 1513a, 1514)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_698 "State after §11.696–§11.697 (24 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_699 "The boosted-diamond prediction made exact; the Ricci part recovered to 1% (item 1515, job 2; deterministic, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_701 "The flat-plane residual removed (item 1516)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_702 "State after §11.699–§11.701 (24 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_704 "The chain frame is the gradient frame (item 1518)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_705 "The vorticity term is not needed for causal sets (item 1519; theory, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_706 "Quantum layer: fermions shift the 2D transition, as predicted (item 1520)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_707 "State after §11.703–§11.706 (24 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
 
 :: the story that survived ::
 
