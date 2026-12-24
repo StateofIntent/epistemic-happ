@@ -441,6 +441,9 @@ function report() {
   L('degree profile — is evaded by rewiring S at a share cost of zero to the precision');
   L('of this instrument. Detection must read the BOUNDARY or the CONTENT, never the');
   L('SHAPE.** Same shape as row 1.43\'s free evasion; registered as a consequence.');
+  L('⛔ **IN THE REGIME H2d BOUNDS** — while the swarm fits inside the shipped bounded set.');
+  L('Above `MAX_SHARE_NODES`, interior structure is readable again at 5.5×, and what it');
+  L('reads is that the SPARSE swarm is the one that survived the prune.');
   L();
 
   L('## H4 — THE BOUNDEDNESS ARITHMETIC (derivation, 0 bits, registered as arithmetic)');
@@ -462,6 +465,12 @@ function report() {
   L('quantifies over the boundary alone, so the whole 10^' + (log10cfg).toFixed(0) + ' is QUOTIENTED AWAY rather');
   L('than out-paid. That is the mechanism by which the design survives item 1492 —');
   L('and the reason row 1.67 found that adding bounded gates does not multiply.');
+  L();
+  L('⛔ **WITH H2d\'S REGIME BOUND: that quotient is exact for a swarm inside the shipped');
+  L('bounded set and approximate above it.** The prune is conservative in direction —');
+  L('every pruned value ≤ its unpruned one — so the flow bound holds either way; what');
+  L('moves is whether the attacker has anything left to optimise, and above the cap it');
+  L('does: be THIN.');
   L();
   L('⛔ **THE n² IS THE ATTACKER\'S WIRING SPACE, NOT ITS COST.** H4 upper-bounds what a');
   L('bounded gate can do; it lower-bounds nothing about what an attacker will do.');
