@@ -146,6 +146,7 @@ import * as fa from './flash-attack-sim.mjs';
 import * as sta from './strategic-timing-attack.mjs';
 import * as cc from './capacity-ceiling.mjs';
 import * as gc from './gate-composition.mjs';
+import * as ci from './configuration-invariance.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -498,6 +499,52 @@ const CLAIMS = [
       return Math.round(100 * (dv - r) / r);
     },
     authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell (H=20, d=16, E=8), row 1.67 H1',
+  },
+  {
+    id: 'prune-loss-clique',
+    what: 'the share a densely wired clique loses to the shipped prune',
+    grid: null,
+    sweep: [/densely wired clique loses about <strong>(\d+)%<\/strong>/i],
+    measure: () => ci.prunedLoss('clique'),
+    authority: 'prunedLoss() in scripts/configuration-invariance.mjs, row 1.68 H2d',
+  },
+  {
+    id: 'prune-loss-bipartite',
+    what: 'the share a two-sided split loses to the shipped prune',
+    grid: null,
+    sweep: [/two-sided split loses <strong>(\d+)%<\/strong>/i],
+    measure: () => ci.prunedLoss('bipartite'),
+    authority: 'prunedLoss() in scripts/configuration-invariance.mjs, row 1.68 H2d',
+  },
+  {
+    id: 'shape-edge-span',
+    what: 'the internal-edge span across the wirings the page says return the same weight',
+    grid: null,
+    sweep: [/spans a <strong>(\d+)&times;<\/strong>\s*\n?\s*range in internal connections/i],
+    measure: () => {
+      const e = ci.NO_DANGLE.map((t) => ci.TOPOLOGIES[t](Array.from({ length: 100 }, (_, i) => `s${i}`)).length);
+      return Math.round(Math.max(...e) / Math.min(...e));
+    },
+    authority: 'TOPOLOGIES in scripts/configuration-invariance.mjs, row 1.68 H1',
+  },
+  {
+    id: 'shape-depth-ratio',
+    what: 'the per-hop weight ratio down a chain, which the page prints to six figures',
+    grid: null,
+    sweep: [/falls by exactly <strong>(0\.\d{6})<\/strong> per hop/i],
+    // ⛔ THE PAGE PRINTS SIX FIGURES, SO THE GATE COMPARES SIX. It is (1-alpha)
+    // by derivation, and the point of pinning it is that a change to the
+    // shipped alpha default must change the page or fail here.
+    measure: () => Number((1 - sweep.ALPHA_DEFAULT).toFixed(6)),
+    authority: 'ALPHA_DEFAULT in scripts/strategic-attacker-sweep.mjs (= SHARE_ALPHA_DEFAULT), row 1.68 H2c',
+  },
+  {
+    id: 'shape-effective-depth',
+    what: 'the depth at which a buried key is worth under one percent of a key',
+    grid: null,
+    sweep: [/more than about <strong>(\d+)<\/strong> hops behind/i],
+    measure: () => Math.round(Math.log(0.01) / Math.log(1 - sweep.ALPHA_DEFAULT)),
+    authority: 'ln(0.01)/ln(1-alpha) at the shipped alpha, row 1.68 H2c',
   },
   {
     id: 'brake-gain-unbraked',

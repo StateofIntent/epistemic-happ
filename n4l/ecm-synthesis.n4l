@@ -121,7 +121,21 @@
 # and **validates `$alias.N` references strictly AND IN ORDER** — a probe that
 # emitted definitions alphabetically aborted at line 7 with *"No such alias or
 # \" reference exists to fill in"* because a reference preceded its definition.
-# The real files pass that ordering by construction. Beyond that, the
+# The real files pass that ordering by construction. ⛔⛔ MEASURED FALSE
+# 2026-12-24 AND CORRECTED HERE RATHER THAN DELETED: this file carries TWELVE
+# forward references — $e_a_retrospective (lines 298, 302), $e_m_next (323, 335,
+# 495, 547), $e_m_nostop (324, 349, 351, 353), $e_s_story (383) and
+# $e_s_amplifier (469) are each referenced before they are defined. All twelve
+# PRE-DATE this pass (the three notes added 2026-12-24 sit at lines 917, 924 and
+# 931, after everything they cite), so nothing regressed; the sentence above was
+# simply never checked against the file it describes. On the ordering rule
+# recorded two sentences up, the real N4L binary would abort on the first of
+# them. The references are correct by NAME — the alias sweep resolves all but
+# the known `$e_s_commonmode` — so this is a third failure class again: a right
+# name, in the right file, in the wrong PLACE. Not repaired in this pass because
+# reordering notes would renumber every line reference in this header, which is
+# a larger edit than the finding warrants; it is recorded so the next person to
+# run the binary knows what it will say. Beyond that, the
 # verification here is this repository's OWN reader: `scripts/n4l-read.mjs`
 # parses 972 notes, resolves `(in volume)` as a FIELD rather than prose
 # (725 volume I, 83 volume II = 78 generated + the five notes added below), and
@@ -211,6 +225,48 @@
 # identities. Everything else — the Λ mechanisms, the axion, the Higgs miss, the
 # 26 constants' linkage map — is recorded as cited-but-not-folded, which is the
 # standing treatment and not neglect.
+#
+# RE-CHECKED 2026-12-24 AFTER A TWELFTH VOLUME II REVISION, AND IT IS THE FIRST
+# REFRESH IN WHICH THE NEW MATERIAL IS ENTIRELY PHYSICS. The volume grew
+# 224,870 -> 264,740 words, 610 -> 845 headings, §11.623 -> §11.707, items to
+# 1520; the heading-set diff is again a PURE INSERT (zero removed, 214 added).
+# Generator: 554 of 845 headings — the ided fraction FELL A SECOND TIME, 77.0%
+# -> 65.6%, from the same cause as last pass (the campaign's prose furniture:
+# "Results", "Method", "Verdict", "Construction" headings carry no id) and NOT
+# from a convention change. Still 2.6x the 25% floor. Corpus: 2,048 headings,
+# 1,279 ids, 2,934 edges, 935 distinct cited sections. Volume I did not move for
+# the eighth consecutive pass. The findings diff DELETED exactly three lines,
+# all of them this generator's own header counts — no claim was withdrawn
+# upstream, which is the thing step 4 exists to look for.
+#
+# ⛔ AND THE RESOLUTION RATE ROSE AGAIN, 96.0% -> 96.1% (7,379 § references
+# appear, 7,091 resolve, 288 do not) — second consecutive rise, same cause: the
+# new sections cite each other densely and inside the corpus.
+# ⛔⛔ THE TWO FIGURES DISAGREED BEFORE THEY AGREED, AND THAT IS WHY THIS
+# SENTENCE NAMES ITS COMMAND. A first count gave 6,804 appearing, FEWER than the
+# recorded 7,217 in a LARGER document, which cannot be right. The cause: the
+# recorded figure counts ALL § forms, `grep -oE '§[0-9]+\.[0-9]+[a-z]*'`, and
+# the first count took §11 only. Reproduced on the 12-18 backup at exactly
+# 7,217, which is what makes the 7,379 comparable rather than merely newer.
+#
+# ⛔ THE ALIAS SWEEP IS CLEAN THIS PASS ON THE UPSTREAM HALF: all 19 distinct
+# `$ecm_*` references still resolve after a regeneration that added 84 ids, and
+# the only internal dangle is the known `$e_s_commonmode` (it means
+# `$e_s_anchor`), recorded rather than repointed. ⛔ THE SWEEP ITSELF HAD TO BE
+# FIXED FIRST: a naive grep reported all 19 as dangling, because N4L references
+# carry an ITEM SUFFIX (`$ecm_11_93b.1` addresses item 1 of `@ecm_11_93b`) and
+# the suffix must be stripped before comparing. A sweep that reports every
+# reference broken is not finding 19 defects; it is one defect in the sweep.
+#
+# ⛔⛔ AND THIS PASS CORRECTS A READING OF §11.426 THIS TREE HAS BEEN CARRYING.
+# Its title — "a spectral triple on a code, defined, OBSTRUCTED, built and
+# escalated" — was read here as a verdict that the synthesis failed. It is not:
+# "obstructed" is the third of five stages in a sequence the section then works
+# through, and its own Standing paragraph reads "the synthesis object survives
+# definition, construction and first escalations," on 3/3 then 5/6
+# pre-registered clauses. The caution the misreading was used to support (that
+# a quantum-gravity completeness claim needs its own grade) is still right, and
+# @e_s_causalSetBridge below grades it; the evidence cited for it was wrong.
 # ============================================================================
 
 - biology
@@ -870,3 +926,26 @@
      "                (holds because) "THE TABLE IS menu / address / register / engine / gate ACROSS FIVE LEVELS and the standpoint follows the PAID GATE in each row — cosmos, spacetime, matter, life (pattern menus / genome / repaired DNA / metabolism / proofreading and membrane), mind (quality space / learned weights / memory / brain metabolism / broadcast). For life the gate first appears at internalisation, so §11.618 puts the origin of life and the origin of the first inside at the same step."
      "                (concludes) "THE COROLLARY THAT REACHES THIS TREE IS THE ERROR THRESHOLD: with mutation per bounce, Eigen's threshold applies to universes, and it is the same mathematics as abiogenesis and the heredity of constants (P362). That is the law $e_s_compositionLaw measures here. Nothing else in the table is operational for a vouch graph, and it is recorded as cited-but-not-folded rather than stretched."
      "                (evidence note) "⛔ DO NOT CARRY THE IDENTITIES OUTWARD AS THIS TREE'S RESULTS — they are the source's and graded there (1 theorem, its corollary follows-untested, 2 and 3 instances, the cut-as-reader a shared cause, coarse-before-fine a parallel). ⛔ AND +7.8 IS NOT A SCORE OF CONFIRMATION: the same session booked Postulate E as an explicit postulate at -1 bit, P360 retired item 1349 as formulated, P334 failed at the collider line, and two earlier passes were WITHDRAWN as conservative. ⛔ What does NOT unify, at source: why alpha_geom = 0.187, the collider exponent k, and the intrinsic residue — why there is anything it is like at all, the same residue as the constants and the Past Hypothesis."
+
+
+@e_s_boundedGateEntropy "A BOUNDED GATE CANNOT SUPPRESS A SUPER-EXTENSIVE CLASS — the reason row 1.67's second gate did not multiply, independent of the independence it blamed, and the reason the conserved share is not that kind of thing at all" (was narrowed from) $e_s_compositionLaw.1
+     "                (in volume) "II, §11.664 item 1492 (twelfth revision, 23 December 2026); measured here as row 1.68, prereg 1047ff52…01eb4"
+     "                (measured as) "Upstream, a derivation with no numerics: a heat-trace weight Tr f(D²/Λ²) with 0 ≤ f ≤ 1 is AT MOST N per causal set, so it cannot overcome the e^(N² ln2/4) entropy of Kleitman-Rothschild orders; the suppression has to come from the a₂ part, whose causal-set surrogate is the Benincasa-Dowker COUNT. Here, the same inequality in this tree's own units: digraphs on 100 labelled keys number 2^9900 ≈ 10^2980, while a gate spending at most one unit of penalty per identity can reweight that space by at most e^100 ≈ 10^43 — a shortfall of 10^2937."
+     "                (holds because) "THE PENALTY IS EXTENSIVE AND THE CONFIGURATION SPACE IS SUPER-EXTENSIVE. O(n) of discount against e^(Θ(n²)) of wiring choices shifts the honest/fake ratio by a CONSTANT, not by a function of n, so stacking bounded stages buys a constant per stage against something that is growing. ⛔ THIS IS A SECOND AND INDEPENDENT REASON FROM ROW 1.67's: 1.67 measured that the stages are not independent and blamed that; this says that GRANTING independence for free, a bounded per-identity gate is still asymptotically powerless. Two unrelated reasons the same practice fails."
+     "                (concludes) "AND IT CLASSIFIES THE SHIPPED DESIGN AS THE OTHER KIND. The conserved share is not a penalty that must out-pay the entropy; its bound π(S) ≤ ((1-α)/α)·in(S) quantifies over the BOUNDARY alone, so the whole 10^2980 is QUOTIENTED AWAY rather than out-paid. Measured as row 1.68 H1: eight internal wirings of a 100-key swarm spanning 99x in internal edge count — clique, cycle, 2-ring, star, complete bipartite, two random densities, and the physics' own Kleitman-Rothschild shape closed — give π(S) = 1.992654550698e-1 on every one, spread 1.221e-15. The recursion π_{t+1}(S) = (1-α)[π_t(S) + in_t(S)] contains only aggregates, which is why, and that was derived and hashed before the instrument existed."
+     "                (corrected by) "⛔⛔ REGIME-BOUNDED BY A LATER ARM IN THE SAME RUN (1.68 H2d, post-hoc). H1 above measures the JS MIRROR, which has no bounded set. The SHIPPED kernel (dna/coordinator/src/lib.rs:5415-5460) routes weight aimed outside the bounded set to the ROOTS and the caller prunes to MAX_SHARE_NODES = 2000. Unpruned it reproduces H1 exactly (spread 3.192e-15); pruned into the swarm it BREAKS at 5.536x, and the SPARSE topology is the survivor — cycle keeps 99.98% of its unpruned weight, clique 30.4%, complete bipartite 18.1%, because dense internal wiring aims at pruned-out nodes. So above the cap the attacker's optimum is to be THIN, which is exactly the chain-like shape $e_s_depthDiscount's upstream half named. Every pruned value is <= its unpruned one (asserted), so the prune is conservative and the flow bound is never violated. THE HONEST FORM OF H1 CARRIES THE REGIME: shape-blind while the swarm fits the working set."
+     "                (evidence note) "⛔ THE n² IS THE ATTACKER'S WIRING SPACE, NOT ITS COST — counting configurations upper-bounds what a bounded gate can do and lower-bounds nothing about what an attacker will do or afford. ⛔ A SYNTHETIC GRAPH AGAIN, honestGraph's population as in rows 1.44/1.65/1.66/1.67; what transfers is the invariance and the derivation, both properties of the recursion rather than of the generator. ⛔ AND IT PROPOSES NO SHIP: H1 passing means the shipped design has a property nobody had checked, not that a defence was added."
+
+@e_s_depthDiscount "THE SHARE FORGIVES A SWARM'S SLOPPINESS EXPONENTIALLY IN HOW DEEP IT IS BURIED — measured hop ratio exactly (1-α), so a swarm of a million keys is about thirty layers deep and the rest is below the arithmetic" (co measured with) $e_s_boundedGateEntropy.1
+     "                (in volume) "II, §11.665 and §11.668 items 1494 and 1496 (twelfth revision, 23 December 2026); measured here as row 1.68 H2b/H2c, POST-HOC and labelled"
+     "                (measured as) "Upstream: an UN-normalised intrinsic Dirac weight drove the 2D quantum sum toward CHAIN-LIKE orders (ordering fraction 0.617, height 16.6 against 0.496/10.0 unweighted, P557 FAIL), and bounding the weights at the COUNT scale restored manifold-like behaviour (0.484/9.8, P559 and P560 PASS). Here: the share's per-key weight down an open path falls by a measured ratio of 0.850000, 0.850000, 0.850000, 0.850000, 0.850000 at depths 1, 2, 5, 10, 20 against (1-α) = 0.850000 exactly, so mass at depth d is (1-α)^d and falls below 1% at d = 28.3."
+     "                (fails because) "A REGISTERED ARM OF ROW 1.68 FAILED ON THIS AND THE FAILURE IS THE FINDING. H2 registered that a dangling swarm node makes the attack STRICTLY weaker. The open path TIES the cycle to six figures instead, because its sink sits 99 hops from the entry and holds 0.85^99 ≈ 1e-7 of the flow. ⛔ MY FIRST DIAGNOSIS WAS ALSO WRONG — I read the shipped 60 power iterations against the path's diameter of 99 and called it truncation; the 200- and 800-iteration arms refute that, since the value stops moving at 200. The mechanism is depth-discounting, not horizon. The acyclic Kleitman-Rothschild arm, whose 25 maximal elements sit TWO hops in, pays in full: 0.439684 of the cycle, 56% of the swarm's weight returned to the reader's roots."
+     "                (concludes) "IT SHARPENS CLAUSE 2 FROM USELESS TO INVISIBLE. The criterion says splitting cannot RAISE the total; the depth law says a key buried more than ~28 hops behind the swarm's entry contributes under 1% of one key's worth, so minting past that is not merely unprofitable but below the arithmetic of the computation that reads it. ⛔ AND IT MAKES H2's DIRECTION NOT A DEFENCE: an attacker pays the dangling penalty only for sinks left NEAR the entry, and burying them is free — the same free evasion row 1.43 found, reached by a second route."
+     "                (evidence note) "⛔ THE LOAD-BEARING SIGN CHECK PASSED AND IT IS THE ONE THAT MATTERS: no dangling topology scored HIGHER than the closed one on any arm, so the share never leaks weight into a region it should be returning it from. What failed was the word STRICTLY in my own registration, not the safety property. ⛔ The upstream half is a quantum-gravity result about a Monte Carlo over 2D orders at N = 40 and does not transfer as physics; what transfers is the SHAPE — an unnormalised weight concentrates on degenerate thin configurations, and normalising by a count is what stops it, which is this tree's own concentration-neutrality uniqueness result reached from the other side."
+
+@e_s_causalSetBridge "THE QUANTUM-GRAVITY LEG IS A TESTED BRIDGE AND NOT A UNIFICATION, AND THE SOURCE SAYS SO IN ITS OWN WORDS — graded here because this tree has quoted a completeness figure for it outward" (restates) $e_s_oneTableFiveLevels.1
+     "                (in volume) "II, §11.624-§11.707, items 1351-1520, plus the standing status file ~/Projects/unification-status.md (twelfth revision, 18-24 December 2026); falsifier ledger +7.8 -> +133.8"
+     "                (measured as) "The campaign joins causal sets to Connes noncommutative geometry. Scored and standing: the Weyl law a₀ and the Einstein-Hilbert term a₂ confirmed for the chiral overlap operator built from the sprinkled cell operator (ratios 1.079 ± 0.005 and 1.03 ± 0.02); the Yang-Mills normalisation at 1.00 ± 0.01; the full a₄ correction assembled ENTIRELY FROM COUNTS on two backgrounds (-7.36 ± 0.18 against an exact -7.524 on dS₂ × R², -3.34 ± 0.17 against -3.038 on AdS₂ × R²); the Standard-Model finite triple ℂ⊕ℍ⊕M₃(ℂ) with KO-dimension 6 and its product with the causal-set Dirac operator, algebraically exact; fermion doubling solved by the overlap construction and shown doubler-free on sprinklings to 6⁴ cells; the longest-chain frame proved twist-free and measured to be the spectral-action frame."
+     "                (fails because) "ITS OWN STATUS FILE OPENS 'The two frameworks are not yet unified' AND NAMES THE FOUR OPEN PROBLEMS: a Lorentzian spectral action intrinsic to the signature, exact rather than statistical axioms, the full Standard Model algebra beyond one generation, and quantum dynamics. Layer 3 — the sum over causal sets — is '2D replication only; open worldwide', and §11.669 says in the source's own voice: 'Quantum gravity remains unsolved.' The 23 December self-assessment is 'classical joining is about three-quarters done; quantum gravity is opened, not solved.' ⛔ THAT FIGURE IS DATED AT LEDGER +86.8 AND THE TOTAL IS NOW +133.8: §11.707 (24 December) carries a DIFFERENT open list rather than a smaller one — a 4D intrinsic operator and 4D quantum sum, unitarity, a 4D continuum limit, a spectral-action weight inside the path sum, and A NEW PREDICTION. What the bridge has is agreement with the continuum at rising precision, not yet a number it predicts that neither framework gives alone."
+     "                (concludes) "SO THE OUTWARD FORM IS THE SOURCE'S OWN TWO-PART ONE: the classical join is about three-quarters done and the quantum layer is opened, not solved. ⛔ A PREVIOUSLY RECORDED CAUTION IS WITHDRAWN AS TO ITS EVIDENCE: §11.426's title listing 'obstructed' was read here as the verdict on the spectral-triple-on-a-code synthesis, and it is a STAGE in a five-word sequence whose section concludes 'the synthesis object survives definition, construction and first escalations' on 3/3 then 5/6 pre-registered clauses. The caution stands on the status file instead, which is stronger and is maintained."
+     "                (evidence note) "⛔ NOTHING IN THIS NOTE IS THIS TREE'S RESULT and none of it is a happ mechanism — it is graded here for one reason: a completeness figure for this leg has been stated outward, and the number a reader should get is the source's. ⛔ THE LEDGER'S +133.8 IS NOT A CONFIDENCE SCORE: the same campaign books FAILs throughout (P521, P538-P539, P547, P553, P557, P563, P569, P593) and WITHDRAWS its own results when they prove ensemble-dependent (the two-sheet r = 0.818 'withdrawn as physics' at item 1355). ⛔ AND THE TERMINOLOGY TRAP IS UNCHANGED: this corpus's free energy is THERMODYNAMIC, not variational."

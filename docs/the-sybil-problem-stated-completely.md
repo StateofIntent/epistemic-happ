@@ -60,6 +60,106 @@ A *count of identities* fails both. A **conserved share anchored outside the thi
 > --epsilon` and `--door`), so the insufficiency cannot be quietly forgotten the
 > next time a pool needs dividing.
 
+> ### ⛔⛔ WHY THE CRITERION WORKS AT ALL, ADDED 2026-12-24 (row 1.68) — THE THREE CLAUSES HAVE A COMMON REASON, AND IT IS A CLASSIFICATION
+>
+> **Measured and derived, not argued.** The twelfth revision of the biology
+> source contains a derivation about this problem with nothing of biology or
+> physics in it (item 1492): *a weight bounded by the number of parts cannot
+> overcome an entropy that grows super-extensively in the parts.* In its own
+> setting a heat-trace weight is at most `N` per causal set and the dominant
+> degenerate class has entropy `e^{N²ln2/4}`, so **boundedness itself is the
+> obstruction — not the choice of weight.**
+>
+> In this tree's units: an attacker holding `n` keys has `2^{n(n−1)}` ways to
+> wire them — `10^2980` at `n = 100`. A gate that spends at most one unit of
+> penalty per identity has `e^100 ≈ 10^43` of reweighting available. **It is
+> short by `10^2937`.** So a per-identity-bounded gate is asymptotically
+> powerless *even granting perfect independence between stages* — which is a
+> second and entirely separate reason from the one row 1.67 measured, where the
+> stages turned out not to be independent.
+>
+> **The conserved share is not a penalty of that kind, and that is the whole
+> difference.** Its bound quantifies over the boundary alone, so the attacker's
+> configuration space is **quotiented away rather than out-paid**. Row 1.68
+> measured exactly that: with no edge leaving `S` and no node dangling,
+>
+> ```
+> π_{t+1}(S) = (1−α) · [ π_t(S) + in_t(S) ]
+> ```
+>
+> **is a recursion in aggregates only** — the internal wiring of `S` does not
+> appear in it, at the fixed point or at any finite iteration. Eight topologies
+> of a 100-key swarm spanning **99× in internal edge count** (clique 9,900 edges,
+> cycle 100, star, 2-ring, complete bipartite, two random densities, and the
+> physics' own Kleitman–Rothschild 3-layer shape) all return
+> **`π(S) = 1.992654550698e-1`, spread `1.2e-15`.**
+>
+> **So the classification is: a sybil defence is either a conservation law or
+> asymptotically useless.** Clauses 1, 2 and 3 are three faces of it — minting,
+> splitting and dividing are all operations *inside* `S`, and a bound that reads
+> only the boundary is invariant under all of them at once.
+>
+> #### ⛔ AND THE SAME THEOREM COSTS THE DEFENDER SOMETHING, SYMMETRICALLY
+>
+> If the attacker cannot optimise inside `S`, neither can the defender detect
+> inside it. **Any detector reading `S`'s internal structure — density,
+> conductance, clustering, degree profile — is evaded by rewiring `S` at a share
+> cost of `1.2e-15`, which is zero to the precision of the instrument.** This is
+> the same free evasion row 1.43 found, reached by a second route, and it
+> *derives* the §IV(3) ranking that put lineage, content and timing detectors
+> above shape: **detection must read the boundary or the content, never the
+> shape.** That ranking was a preference when it was written; it is a
+> consequence now.
+>
+> #### THE DEPTH LAW, AND WHAT IT DOES TO CLAUSE 2
+>
+> Measured in the same run: the share's weight down a chain falls by exactly
+> `(1−α)` per hop — hop ratio **0.850000** at depths 1, 2, 5, 10 and 20 — so mass
+> at depth `d` is `(1−α)^d` and drops below 1% of one key's worth at **`d ≈ 28`**.
+> **A swarm of a million keys is, to the share, about thirty layers deep.**
+> Clause 2 says splitting cannot *raise* the total; the depth law says minting
+> past the effective depth is *below the arithmetic of the computation that reads
+> it.* ⛔ It cuts the other way too: an attacker pays for a dangling sink only
+> near its entry (the acyclic arm, whose maximal elements sit two hops in,
+> returned **56% of the swarm's weight** to the reader's roots), and burying
+> sinks deeper is free.
+>
+> #### ⛔⛔ THE REGIME BOUND, FOUND BY CHECKING THE SHIPPED KERNEL RATHER THAN THE MIRROR
+>
+> Everything above runs on the JS mirror, which has **no bounded set**. The
+> shipped kernel (`dna/coordinator/src/lib.rs:5415–5460`) routes the portion of
+> every node's share aimed *outside* the bounded set to the **roots**, and the
+> caller prunes to `MAX_SHARE_NODES = 2000`.
+>
+> **Unpruned, the shipped kernel reproduces the invariance exactly (spread
+> 3.192e-15). Pruned into the swarm, it breaks — 5.536×.** And the direction is
+> the reverse of what the clique-based literature would predict:
+>
+> | wiring | kept after the prune cuts half the swarm |
+> |---|---|
+> | cycle (100 internal edges) | **99.98%** |
+> | clique (9,900) | **30.4%** |
+> | complete bipartite (5,000) | **18.1%** |
+>
+> A densely wired swarm aims most of its internal edges at pruned-out nodes, and
+> that weight returns to the reader's roots. **So above the cap the attacker's
+> optimum is to be THIN** — exactly the chain-like shape the biology source's
+> item 1496 named, and the opposite of the clique that every published attack
+> model and every simulation in this repository uses.
+>
+> ✅ **Every pruned value is ≤ its unpruned one, asserted in the selftest: the
+> prune is conservative and the flow bound is never violated.** It is not a
+> hole. What it means is that **shape-blindness is a claim about the regime
+> where an attack fits the working set**, and the honest form of the result
+> carries that bound.
+>
+> ⛔ **WHAT THIS DOES NOT DO.** It adds no gate and removes none; it is a
+> property the shipped design already had and nobody had checked. The honest
+> residual in §IV is untouched, and H3 makes residual 3 *harder* by ruling out
+> the cheapest class of detector. The graph is synthetic, as in rows 1.44 and
+> 1.65–1.67; what transfers is the invariance and the derivation, both properties
+> of the recursion rather than of the generator.
+
 **The mechanism [built].** Each reader computes a **reader-relative conserved share**: personalised PageRank from their own root set R,
 
 ```
@@ -144,4 +244,10 @@ Perfect sybil resistance and a stored biological size are impossible for the sam
 - **The pilot overlap metric:** median pairwise root-set Jaccard > ~50% at fifteen people means monoculture is the default human behaviour, and the defaults question becomes first-order.
 - **The ploidy sweep (item 662), the Fankhauser primary read (item 605), and δ_env (item 525):** the biology's share/counter split and the exogeneity of the molecular unit are the two unverified legs of the size account.
 - **The two-ratchet operator** — the allowance-vs-usage question is answered and the aggregate cap is coded (2026-12-08, per-epoch cap on the cross-key sum); what would change it now is word that the intended operator was the literal running-max allowance instead, or a measured case where the fixed-window 2× boundary burst matters in practice.
+- **The configuration-invariance result (row 1.68)** would be changed by a
+  measurement on a *non-synthetic* graph where `π(S)` moves with the swarm's
+  internal shape. The recursion says it cannot without an edge leaving `S` or a
+  node dangling, so such a measurement would mean the shipped share is not
+  computing the recursion the derivation describes — which is the more likely
+  failure and the one worth looking for.
 - **Local push + multi-base fetch (item 641)** before the membrane opens past invited participants — the current extern is pilot-only by recorded blocker.
