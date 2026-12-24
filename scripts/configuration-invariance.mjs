@@ -33,9 +33,11 @@
 // ⛔ AND THE SECOND REASON. Item 1496 (§11.668) found an UN-normalised weight
 // drove the 2D quantum sum toward CHAIN-LIKE (tall, thin) orders, and that
 // bounding weights at the count scale restored manifold-like behaviour. Every
-// sybil sim in this repo uses a CLIQUE swarm — attack() at
+// sybil sim here THAT WIRES A SWARM INTO A GRAPH wires a CLIQUE — attack() at
 // strategic-attacker-sweep.mjs:215 wires "every key to every other" and says
-// so. The chain-shaped swarm has never been run here.
+// so, and the six Python sims all run `for a in Sy: for b in Sy: if a!=b`.
+// (independence-residual.mjs wires no graph; it models stances.) The
+// chain-shaped swarm has never been run here.
 //
 // ⛔ NOTHING HERE PROPOSES A SHIP. H1 passing means the shipped design has a
 // property nobody had checked. It adds no gate. The §IV residual is untouched
