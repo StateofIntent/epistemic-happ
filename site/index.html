@@ -956,7 +956,7 @@
       <h2>Two operators is not a network.</h2>
       <p class="lede">
         One day of adversarial use is an anecdote, not a measurement, and it should not be read as
-        more. <strong>The protocol is not at scale and is not close.</strong> Nine specific
+        more. <strong>The protocol is not at scale and is not close.</strong> Ten specific
         weaknesses, stated plainly:
       </p>
 
@@ -1059,6 +1059,45 @@
           author it is reading. <strong>Nothing on this page should be read
           as a guarantee against a competent attacker</strong>; a bound measured against a random one
           reports its best case, and these bounds are measured in a mirror over a synthetic population.
+        </li>
+        <li>
+          <strong>The weighting is blind to the shape of an attack, which is the one result in this
+          list that is not a correction &mdash; and it cuts both ways.</strong> Every simulation this
+          project had run wired its fake accounts as a clique, because that is what the literature
+          attacks with. Wiring the same hundred accounts eight other ways &mdash; a ring, a star, a
+          chain, a random graph at two densities, a complete bipartite split, and the degenerate
+          three-layer shape that dominates the combinatorics &mdash; spans a <strong>99&times;</strong>
+          range in internal connections and returns <strong>the same weight to fifteen decimal
+          places</strong>. The reason was derived and published as a hash before the instrument
+          existed: as long as nothing leaves the region and nothing inside it is a dead end, the
+          region&rsquo;s total obeys a recursion in aggregates only, so the internal wiring never
+          enters it. An attacker holding a hundred keys has about
+          <strong>10<sup>2980</sup></strong> ways to arrange them, and none of them is worth
+          anything.
+          <br><br>
+          <strong>That also explains why adding more gates does not help, from a different direction
+          than the measurement above.</strong> A gate that charges each identity something has, at
+          most, as much to spend as there are identities. The arrangements it is trying to police
+          grow as the <em>square</em> of that in the exponent. At a hundred keys the gate is short by
+          a factor of <strong>10<sup>2937</sup></strong>. So a bounded per-identity gate is not a
+          weak defence to be tuned &mdash; it is the wrong kind of object, and no number of them
+          composes into the right kind. What works instead is not a charge at all: it is a
+          conservation law, which is why the weight each reader distributes sums to one and is
+          priced entirely at the boundary of a region rather than inside it. The boundary is what is
+          left once the arrangements are quotiented away.
+          <br><br>
+          <strong>And the honest half: if no rearrangement inside a region changes its weight, then
+          no inspection of the inside detects anything either.</strong> Density, clustering, degree
+          profile &mdash; every structural statistic moves across that whole 99&times; range at a
+          weight cost of zero. Detection has to read the boundary, the content, or the timing, and
+          never the shape. This project had already ranked its detectors that way; it was a
+          preference when it was written and it is a consequence now. One further measurement in the
+          same run: weight down a chain falls by exactly <strong>0.850000</strong> per hop, so an
+          account buried more than about <strong>28</strong> hops behind an attack&rsquo;s entry point
+          contributes under one percent of a single account&rsquo;s worth. A swarm of a million keys
+          is, to this arithmetic, about thirty layers deep. <strong>As with everything else in this
+          list, the population is synthetic and the result is a property of the arithmetic rather
+          than of any real network.</strong>
         </li>
         <li>
           <strong>Erasure is impossible</strong>, which is a legal and ethical cost before it is a
