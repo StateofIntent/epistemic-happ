@@ -148,6 +148,7 @@ import * as cc from './capacity-ceiling.mjs';
 import * as gc from './gate-composition.mjs';
 import * as ci from './configuration-invariance.mjs';
 import * as apc from './above-the-prune-cap.mjs';
+import * as rp from './relation-pricing.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -500,6 +501,25 @@ const CLAIMS = [
       return Math.round(100 * (dv - r) / r);
     },
     authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell (H=20, d=16, E=8), row 1.67 H1',
+  },
+  {
+    id: 'relation-price-attacker',
+    what: 'relations per identity for the attacker\'s cheapest non-dangling wiring (row 1.70 P2)',
+    grid: null,
+    sweep: [/wired as a ring carry <strong>(\d\.\d\d)<\/strong> endorsements each/i],
+    measure: () => Number(rp.relations('cycle').perIdentity.toFixed(2)),
+    authority: 'relations(cycle) in scripts/relation-pricing.mjs, row 1.70 P2',
+  },
+  {
+    id: 'relation-price-honest',
+    what: 'relations per identity for an honest member, measured off the generator (row 1.70 P2)',
+    grid: null,
+    sweep: [/honest\s*\n?\s*participant in the same population carries <strong>(\d\.\d\d)<\/strong>/i],
+    // ⛔ MEASURED, NOT THE `grants` PARAMETER ECHOED BACK: spread varies the
+    // out-degree, so this is 4.18 and not 4.00, and a probe in the instrument
+    // asserts the population is members − roots because the roots are a SUBSET.
+    measure: () => Number(rp.honestPerIdentity().mean.toFixed(2)),
+    authority: 'honestPerIdentity() in scripts/relation-pricing.mjs, row 1.70 P2',
   },
   {
     id: 'cap-thin-keeps',

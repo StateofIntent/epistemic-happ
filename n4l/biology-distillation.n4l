@@ -5,7 +5,7 @@
 # where it does not. Dormant notes are NOT deleted anywhere — they are absent
 # from this file only, and reappear the moment something cites them again.
 #
-# 749 of 1490 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
+# 768 of 1504 notes survived at MIN_CITES=1, MIN_REVISIONS=2.
 # 51 of them sit on the (narrows to) spine; the rest have no declared refinement order.
 #
 # Raise MIN_CITES and this file shortens, and the story at the end shortens
@@ -956,6 +956,9 @@
 @dist_ecm_11_70e "The animal route needs no clock, and nothing uses it" (measured as) "cited 3x over 16 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_713 "An intrinsic 4D matter propagator, KR suppression in 4D, and the Lorentzian sum at N = 11 (items 1525–1527)" (measured as) "cited 3x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_73b "The quantitative consequences, and §11.55c re-measured a third time" (measured as) "cited 3x over 16 revisions"
      "                (at locus) "section 11"
 
@@ -1400,6 +1403,12 @@
      "                (at locus) "section 11"
 
 @dist_ecm_11_6u "Termination removal: the first demonstrated absolute-size increase in this review" (measured as) "cited 2x over 16 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_700 "curl K measured; the general a₄ correction assembled entirely from counts (item 1515, jobs 1 and 4)" (measured as) "cited 2x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_703 "The full a₄ measurement on a second background, AdS₂ × R² (item 1517)" (measured as) "cited 2x over 2 revisions"
      "                (at locus) "section 11"
 
 @dist_ecm_11_70d "The quasi-static loophole, instantiated — and §11.66e's predicate is wrong as written" (measured as) "cited 2x over 16 revisions"
@@ -2170,6 +2179,27 @@
 @dist_ecm_11_6q "Reviewer-domain routing applied: four mismatched domains, three corrections" (measured as) "cited 1x over 16 revisions"
      "                (at locus) "section 11"
 
+@dist_ecm_11_704 "The chain frame is the gradient frame (item 1518)" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_705 "The vorticity term is not needed for causal sets (item 1519; theory, 0 bits)" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_706 "Quantum layer: fermions shift the 2D transition, as predicted (item 1520)" (measured as) "cited 1x over 2 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_708 "An intrinsic 4D operator reads the Ricci scalar, and converges (items 1521–1522)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_710 "A first unitarity probe: the Lorentzian 2D sum by exact enumeration (item 1523)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_711 "The candidate discreteness prediction fails (item 1524)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_718 "A correction, and intrinsic radar coordinates as the neighbour-consistent frame for the causal-set Dirac operator (item 1531)" (measured as) "cited 1x over 1 revisions"
+     "                (at locus) "section 11"
+
 @dist_ecm_11_73c "What the parse covered, what it did not, and the two silences" (measured as) "cited 1x over 16 revisions"
      "                (at locus) "section 11"
 
@@ -2322,6 +2352,33 @@
 
 @dist_specmap_109 "Centralized, then federated" (measured as) "cited 1x over 3 revisions"
      "                (at locus) "level 2 organ · limb segment"
+
+@dist_ecm_11_709 "State after §11.708 (24 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_712 "State after §11.710–§11.711 (24 December 2026)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_714 "How close is unification? An honest status assessment (24 December 2026; assessment, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_715 "The celestial sphere of an element from its links, framed by its chain: a first step toward an intrinsic 4D Dirac operator (item 1528)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_716 "Spinors on links: a link-spinor Weyl operator whose square is a wave operator (item 1529)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_717 "An exact light cone for the link-spinor operator, and an order-only spinor connection that fails (item 1530)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_719 "Radar coordinates with the weaknesses fixed; hop-vector accuracy at the operator's scale (item 1532)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_720 "The response-level intrinsic test: the causal-set Dirac operator keeps its curvature response on radar coordinates (item 1533)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
+
+@dist_ecm_11_721 "Unrecorded answers from 24 December 2026: the twistor video, the feasibility of the intrinsic R/4 run, and a note on the thinking framework (record only, 0 bits)" (measured as) "cited 0x over 1 revisions"
+     "                (at locus) "section 11"
 
 :: the story that survived ::
 
