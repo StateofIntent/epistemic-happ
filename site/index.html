@@ -1106,7 +1106,28 @@
           pruning never <em>raises</em> an attack&rsquo;s weight, so nothing here is a hole; what it
           means is that the shape-blindness is a property of the arithmetic in the regime where an
           attack fits the working set, and a claim about that regime rather than about all of
-          them. One further measurement in the
+          them.
+          <br><br>
+          <strong>That was first measured on a model of the pruning. It has since been measured on
+          the real thing, and it is worse than the model said.</strong> Running two and a half
+          thousand accounts against the actual two-thousand limit, with the pruning reproduced step
+          by step from the shipped code: a thinly wired attack &mdash; a ring, or a simple chain
+          &mdash; keeps <strong>100.00%</strong> of the weight it would have had with no pruning at
+          all. A hub-and-spoke arrangement keeps 56% and a layered one 40%. The same number of
+          accounts is dropped in every case; what differs is only where the dropped accounts&rsquo;
+          endorsements were pointing. <strong>So above the limit the thin attack pays nothing, and
+          the thin attack is the one no published model uses.</strong> Two things predicted before
+          that run held: the loss for a <em>densely</em> wired attack follows a formula derived from
+          the weighting itself, and that result does not change when the limit and the attack are
+          scaled together &mdash; which is what makes the smaller, cheaper runs usable as evidence.
+          The formula does <em>not</em> carry over to thin attacks, under-predicting their survival
+          by up to <strong>2.85&times;</strong>, for the same reason the depth figure above exists:
+          in a thin attack the accounts that get dropped are the ones holding almost nothing.
+          <br><br>
+          <strong>One thing the shipped code does do here, and it is the right thing:</strong> when
+          a reader asks about an account that is itself inside an oversized group, the code
+          <em>flags the answer as understated</em> rather than quietly returning a reduced number.
+          It does not pretend to a precision it has lost. One further measurement in the
           same run: weight down a chain falls by exactly <strong>0.850000</strong> per hop, so an
           account buried more than about <strong>28</strong> hops behind an attack&rsquo;s entry point
           contributes under one percent of a single account&rsquo;s worth. A swarm of a million keys

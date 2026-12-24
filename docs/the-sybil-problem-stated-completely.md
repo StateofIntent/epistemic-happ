@@ -149,7 +149,48 @@ A *count of identities* fails both. A **conserved share anchored outside the thi
 >
 > ✅ **Every pruned value is ≤ its unpruned one, asserted in the selftest: the
 > prune is conservative and the flow bound is never violated.** It is not a
-> hole. What it means is that **shape-blindness is a claim about the regime
+> hole.
+>
+> #### ⛔⛔ AND IT IS NOW MEASURED AT THE SHIPPED CONSTANT, NOT MODELLED (row 1.69)
+>
+> The table above holds half a 100-key swarm outside the set. **Row 1.69 mirrors
+> the real pipeline** — reachability, the ancestor `route` walk, the 20-iteration
+> ranking pass, the degenerate branch, `pruned_mass` — **and runs 2,500 keys
+> against the shipped `cap = 2000`:**
+>
+> | wiring | kept at the shipped cap |
+> |---|---|
+> | **cycle** | **1.0000** |
+> | **path** | **1.0000** |
+> | **ring2** | **1.0000** |
+> | random05 | 0.5719 |
+> | star | 0.5599 |
+> | krClosed | 0.4007 |
+>
+> **A swarm wired as a cycle or a path loses *nothing* to the prune.** 1,802 keys
+> are kept in every arm; the difference is entirely where the dropped nodes'
+> out-edges pointed.
+>
+> **Two things were derived before the run and both held.** The ratio obeys
+> `α/(1−(1−α)f)` for a *dense* swarm — confirmed at 1.20× and 1.19× the form,
+> inside a registered `[cf, 1.6·cf]` — and that result is **scale-invariant in
+> `swarm/cap`** (clique moved 0.0392 across a 2× size change, registered ±0.05),
+> which is the licence for running most arms at a scaled cap.
+>
+> ⛔ **The closed form does NOT extend to the sparse case: it under-predicts by
+> up to 2.85×.** The reason is the depth law — `f` is a *mean* over kept nodes and
+> the form assumes uniform weight, but a sparse swarm's weight decays
+> geometrically, so the nodes whose edges point outside hold almost nothing.
+>
+> ⛔ **And which branch the shipped code takes is decided by strong
+> connectivity.** A reader scoring a *swarm* member above the cap gets the
+> degenerate branch and **`understated` set** — it flags rather than silently
+> under-reporting. A reader scoring an *honest* member leaves the swarm
+> off-route, competing for leftover slots by weight.
+>
+> ⛔ **Declared gap: no dense topology was run at the shipped cap** (a 2,500-key
+> clique is 6.25M edges at ~57s per pass). The dense case rests on the scaled
+> runs plus the scale-invariance result. What it means is that **shape-blindness is a claim about the regime
 > where an attack fits the working set**, and the honest form of the result
 > carries that bound.
 >

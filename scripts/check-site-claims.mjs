@@ -147,6 +147,7 @@ import * as sta from './strategic-timing-attack.mjs';
 import * as cc from './capacity-ceiling.mjs';
 import * as gc from './gate-composition.mjs';
 import * as ci from './configuration-invariance.mjs';
+import * as apc from './above-the-prune-cap.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -499,6 +500,48 @@ const CLAIMS = [
       return Math.round(100 * (dv - r) / r);
     },
     authority: 'brakeFactor() in scripts/gate-composition.mjs at the prereg cell (H=20, d=16, E=8), row 1.67 H1',
+  },
+  {
+    id: 'cap-thin-keeps',
+    what: 'what a thinly wired attack keeps at the SHIPPED cap (row 1.69 P6)',
+    grid: null,
+    sweep: [/keeps <strong>(\d+\.\d\d)%<\/strong> of the weight it would have had/i],
+    measure: () => Number((100 * apc.cell('cycle', { keys: 2500, cap: apc.SHIPPED_CAP }).ratio).toFixed(2)),
+    authority: 'cell(cycle, 2500 keys vs MAX_SHARE_NODES) in scripts/above-the-prune-cap.mjs, row 1.69 P6',
+  },
+  {
+    id: 'cap-hub-keeps',
+    what: 'what a hub-and-spoke attack keeps at the SHIPPED cap (row 1.69 P6)',
+    grid: null,
+    sweep: [/hub-and-spoke arrangement keeps (\d+)%/i],
+    measure: () => Math.round(100 * apc.cell('star', { keys: 2500, cap: apc.SHIPPED_CAP }).ratio),
+    authority: 'cell(star, 2500 keys vs MAX_SHARE_NODES) in scripts/above-the-prune-cap.mjs, row 1.69 P6',
+  },
+  {
+    id: 'cap-layered-keeps',
+    what: 'what a layered attack keeps at the SHIPPED cap (row 1.69 P6)',
+    grid: null,
+    sweep: [/a layered one (\d+)%/i],
+    // ⛔ THE EXPENSIVE ONE, ~19s: a 2,500-key three-layer shape is ~1.95M
+    // internal edges. It is pinned anyway rather than left unchecked, because a
+    // number on a page served to strangers with no authority behind it is the
+    // exact defect this gate exists for. If gate runtime ever matters more than
+    // this figure, delete the figure from the page — not the pin.
+    measure: () => Math.round(100 * apc.cell('krClosed', { keys: 2500, cap: apc.SHIPPED_CAP }).ratio),
+    authority: 'cell(krClosed, 2500 keys vs MAX_SHARE_NODES) in scripts/above-the-prune-cap.mjs, row 1.69 P6',
+  },
+  {
+    id: 'cap-form-shortfall',
+    what: 'how badly the dense-case formula under-predicts a thin attack (row 1.69)',
+    grid: null,
+    sweep: [/by up to <strong>(\d+\.\d\d)&times;<\/strong>/i],
+    // ⛔ The WORST sparse cell, which is ring2 at the scaled cap. Computed, not
+    // restated: a change to alpha or to the prune moves this and the page fails.
+    measure: () => {
+      const r = apc.cell('ring2', { keys: 600, cap: 300 });
+      return Number((r.ratio / apc.closedForm(r.f)).toFixed(2));
+    },
+    authority: 'cell(ring2, 600 keys vs cap 300) / closedForm(f) in scripts/above-the-prune-cap.mjs, row 1.69',
   },
   {
     id: 'prune-loss-clique',
